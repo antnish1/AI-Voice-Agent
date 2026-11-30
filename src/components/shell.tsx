@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
+import {WorkspaceAdvanced} from "@/components/workspace-advanced";
 import {useState,useEffect,Suspense} from "react";
 import {WorkspacePreferences} from "@/components/workspace-preferences";
 import {AnimatePresence,motion} from "motion/react";
@@ -109,7 +110,8 @@ export function Shell({children,membership,userEmail,userId,displayName,avatarPa
     <div className="ref-topbar-right">
 
      <Suspense fallback={null}><WorkspacePreferences userId={userId} it={isItAdmin}/></Suspense>
-     <ApprovalNotifications count={pendingApprovals} canReview={isItAdmin}/>
+     <WorkspaceAdvanced userId={userId}/>
+     <ApprovalNotifications userId={userId} dealershipId={membership.dealership_id} count={pendingApprovals} canReview={isItAdmin}/>
      <ProfileMenu userId={userId} email={userEmail} role={membership.role} dealershipName={membership.dealerships?.name??"Dealership"} initialName={displayName} initialAvatarPath={avatarPath}/>
     </div>
    </header>
