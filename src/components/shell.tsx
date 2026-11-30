@@ -2,7 +2,8 @@
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {WorkspaceAdvanced} from "@/components/workspace-advanced";
-import {useState,useEffect} from "react";
+import {useState,useEffect,Suspense} from "react";
+import {WorkspacePreferences} from "@/components/workspace-preferences";
 import {AnimatePresence,motion} from "motion/react";
 import {createPortal} from "react-dom";
 import type {FocusEvent,MouseEvent} from "react";
@@ -108,6 +109,7 @@ export function Shell({children,membership,userEmail,userId,displayName,avatarPa
     <div className="ref-header-breadcrumbs"><PortalBreadcrumbs/></div>
     <div className="ref-topbar-right">
 
+     <Suspense fallback={null}><WorkspacePreferences userId={userId} it={isItAdmin}/></Suspense>
      <WorkspaceAdvanced userId={userId}/>
      <ApprovalNotifications userId={userId} dealershipId={membership.dealership_id} count={pendingApprovals} canReview={isItAdmin}/>
      <ProfileMenu userId={userId} email={userEmail} role={membership.role} dealershipName={membership.dealerships?.name??"Dealership"} initialName={displayName} initialAvatarPath={avatarPath}/>

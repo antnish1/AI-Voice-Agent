@@ -34,8 +34,8 @@ function Icon({name,size=18}:{name:IconName;size?:number}){
 export type CallRecord={id:string;customer_name:string|null;registration_number:string|null;vehicle_model:string|null;service_type:string|null;call_summary:string|null;disposition:string|null;next_action:string|null;sarvam_attempt_id:string;sarvam_interaction_id:string|null;sarvam_campaign_id:string|null;agent_id:string|null;dialed_number:string|null;status:string;duration_seconds:number|null;started_at:string|null;transcript:TranscriptTurn[]|null};
 const cards=[{label:"Total Calls",icon:"phone" as const,tone:"blue"},{label:"Answered Calls",icon:"answered" as const,tone:"green"},{label:"Failed Calls",icon:"failed" as const,tone:"rose"},{label:"Avg. Call Duration",icon:"clock" as const,tone:"amber"}];
 const tabs=[["all","All Calls"],["answered","Answered"],["failed","Failed"],["busy","Busy"],["no_answer","No Answer"],["other","Other"]] as const;
-export function CallLogsDirectory({calls}:{calls:CallRecord[]}){
- const [period,setPeriod]=useState("all"),[campaign,setCampaign]=useState("all"),[tab,setTab]=useState<(typeof tabs)[number][0]>("all"),[search,setSearch]=useState("");
+export function CallLogsDirectory({calls,initialSearch=""}:{calls:CallRecord[];initialSearch?:string}){
+ const [period,setPeriod]=useState("all"),[campaign,setCampaign]=useState("all"),[tab,setTab]=useState<(typeof tabs)[number][0]>("all"),[search,setSearch]=useState(initialSearch);
  const [page,setPage]=useState(1);
  const [from,setFrom]=useState(""),[to,setTo]=useState("");
  const invalidRange=!!(from&&to&&from>to);
