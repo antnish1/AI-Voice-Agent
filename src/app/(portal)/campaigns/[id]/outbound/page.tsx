@@ -31,6 +31,12 @@ export default async function OutboundPage({params}:{params:Promise<{id:string}>
   const {data,error}=await supabase.rpc("frontvox_refresh_campaign_voice",{p_campaign:id,p_missing_only:false});
   if(!error&&data)config=data as typeof config;
  }
+ // Read optional diagnostics separately so existing deployments still load before migration.
+ let diagnostics:{failure_stage:string|null;failure_http_status:number|null;failure_message:string|null}|null=null;
+ if(launches.data?.state==="needs_reconciliation"){
+  const result=await supabase.from("voice_campaign_launches").select("failure_stage,failure_http_status,failure_message").eq("campaign_id",id).eq("dealership_id",campaign.dealership_id).maybeSingle();
+  if(!result.error)diagnostics=result.data;
+ }
  return <main className="review-reference-page">
- <CampaignReview campaign={{id:campaign.id,name:campaign.name,status:campaign.status,dealershipId:campaign.dealership_id}} dealership={dealer.data?.name??"Assigned dealership"} email={dealer.data?.email??""} config={config} batch={batches.data?{eligible_records:batches.data.eligible_records,total_records:batches.data.total_records}:null} launch={launches.data} columns={columns} rows={rows} recordError={recordError} liveEnabled={process.env.ENABLE_LIVE_CALLS==="true"}/></main>;
+ <CampaignReview campaign={{id:campaign.id,name:campaign.name,status:campaign.status,dealershipId:campaign.dealership_id}} dealership={dealer.data?.name??"Assigned dealership"} email={dealer.data?.email??""} config={config} batch={batches.data?{eligible_records:batches.data.eligible_records,total_records:batches.data.total_records}:null} launch={launches.data?{...launches.data,...diagnostics}:null} columns={columns} rows={rows} recordError={recordError} liveEnabled={process.env.ENABLE_LIVE_CALLS==="true"}/></main>;
 }
