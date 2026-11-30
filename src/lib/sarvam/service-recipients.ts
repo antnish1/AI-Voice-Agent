@@ -1,17 +1,17 @@
 import {normalizePhone} from "./recipient-validation";
-import {RECIPIENT_TEMPLATE_HEADERS,REQUIRED_FULL_RECIPIENT_HEADERS,LEGACY_RECIPIENT_HEADERS,RECIPIENT_BOOLEAN_HEADERS} from "./recipient-template";
+import {RECIPIENT_TEMPLATE_HEADERS,REQUIRED_FULL_RECIPIENT_HEADERS,LEGACY_RECIPIENT_HEADERS,RECIPIENT_BOOLEAN_HEADERS,normalizeRegistrationHeader} from "./recipient-template";
 export const SERVICE_INPUT_HEADERS=LEGACY_RECIPIENT_HEADERS;
 const generated=["dealership_brand","vehicle_manufacturer","dealership_location","service_schedule_verified","free_service_eligible","free_service_expiry_date","free_service_terms_verified","warranty_terms_verified","customer_address","service_due_km","warranty_active","time_due_verified","authorized_contact_for_crm","free_expiry_wording_approved","approved_price_range","call_plus_3_date","call_plus_7_date"];
 const brands=["Volkswagen","Skoda","Škoda","Honda","Kia","MG","Tata","JCB","Hyundai","Mahindra","Toyota","Maruti Suzuki"];
 export function enrichServiceRecipients(rows:string[][],dealerName:string,blocked:Set<string>){
- const input=rows[0]?.map(x=>x.trim())??[];
+ const input=rows[0]?.map(normalizeRegistrationHeader)??[];
  const full=input.includes("user_phone_number");
  const required=full?REQUIRED_FULL_RECIPIENT_HEADERS:LEGACY_RECIPIENT_HEADERS;
  if(rows.length<2||rows.length>251||new Set(input).size!==input.length||required.some(h=>!input.includes(h)))throw Error("Recipient CSV must contain the 28-column template (or previous 27-column / legacy 10-column template) and 1–250 rows.");
  const manufacturer=brands.find(b=>new RegExp("\\b"+b+"\\b","i").test(dealerName))??"";
  const brand=/^Frontier\b/i.test(dealerName)?"Frontier":"";
  const location=brand&&manufacturer?dealerName.replace(/^Frontier\s+/i,"").replace(manufacturer,"").trim():"";
- const headers=[...SERVICE_INPUT_HEADERS,...generated,...(input.includes("vehicle_registration_number")?["vehicle_registration_number"]:[]),"consent","do_not_call"];
+ const headers=[...SERVICE_INPUT_HEADERS.slice(0,3),"vehicle_registration_number",...SERVICE_INPUT_HEADERS.slice(3),...generated,"consent","do_not_call"];
  const values=rows.slice(1).map(row=>{
   if(row.length!==input.length)throw Error("Recipient CSV row has incorrect column count.");
   const v:Record<string,string>=Object.fromEntries(RECIPIENT_TEMPLATE_HEADERS.map(h=>[h,row[input.indexOf(h)]?.trim()??""]));
