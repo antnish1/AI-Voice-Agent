@@ -15,7 +15,7 @@ const {RECIPIENT_TEMPLATE_HEADERS,LEGACY_RECIPIENT_HEADERS}=load("recipient-temp
 const {enrichServiceRecipients}=load("service-recipients");
 const {parseCSV,prepareRecipients}=load("recipient-validation");
 function verify(headers){
- const rows=[headers,headers.map(h=>["user_phone_number","phone_number"].includes(h)?"9999999999":/reg|vehicle number/i.test(h)?"TEST1234":h==="customer_name"?"Test Customer":"")];
+ const rows=[headers,headers.map(h=>["user_phone_number","phone_number"].includes(h)?"9999999999":/reg|vehicle number|rc no/i.test(h)?"TEST1234":h==="customer_name"?"Test Customer":"")];
  const result=enrichServiceRecipients(rows,"Frontier MG Noida",new Set());
  const parsed=parseCSV(result.csv),i=parsed[0].indexOf("vehicle_registration_number");
  assert.equal(i,parsed[0].indexOf("vehicle_model")+1);
