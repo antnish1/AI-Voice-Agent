@@ -1,4 +1,3 @@
-import {DashboardWidgetPreferences} from "@/components/dashboard-widget-preferences";
 import {isItSuperUser} from "@/lib/it-access";
 import {EmptyState} from "@/components/empty-state";
 import Link from "next/link";
@@ -121,7 +120,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
  {name:"Ongoing Campaigns",value:String(activeCount.count??0),note:"Scheduled or active",icon:"▶",tone:"violet"},
  {name:"Pending Campaigns",value:String((approvalCount.count??0)+Math.max(0,(approvedCount.count??0)-(providerCount.count??0))),note:"Waiting to start",icon:"◷",tone:"amber"},
  {name:"Total Calls",value:String(callCount.count??0),note:String(answeredCount.count??0)+" answered",icon:"◕",tone:"blue"}];
- return <DashboardWidgetPreferences userId={user.id}><div className="ref-dashboard dashboard-reference">
+ return <div className="ref-dashboard dashboard-reference">
  <section className="dashboard-hero" aria-label="Dashboard welcome"><div className="dashboard-hero-copy"><h1>{greeting}, <strong>{userName}!</strong></h1></div>
 <div className="dashboard-reference-toolbar"><div className="ref-dashboard-heading-actions">{canCreate&&<Link href="/campaigns/new" className="ref-create-button">＋ &nbsp; Create Campaign</Link>}</div></div></section>
  <div className="ref-kpi-grid dashboard-separated-kpis" aria-label="Dashboard key metrics">{metrics.map((m,index)=><Link key={m.name} href={["/customers?summary=all","/campaigns","/campaigns?status=Ongoing","/campaigns?status=Pending","/call-logs"][index]} aria-label={"View "+m.name} className={"ref-kpi-card tone-"+m.tone+" unified-summary-card unified-summary-navigation"}><div className={"ref-kpi-icon tone-"+m.tone}><img src={"/assets/artwork/"+["total-customers","campaigns-megaphone","active-campaigns-play","scheduled-campaigns-calendar","total-calls-phone"][index]+".webp"} alt="" width={40} height={40}/></div><span className="ref-kpi-label">{m.name}</span><CountUp className="ref-kpi-value" value={m.value}/></Link>)}</div>
@@ -142,5 +141,5 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
   <section className="ref-dashboard-panel ref-activity"><div className="ref-panel-header"><h2><span className="ref-heading-icon dashboard-heading-art" aria-hidden="true"><img src="/assets/artwork/average-call-duration-stopwatch.webp" alt="" width={26} height={26}/></span> Recent Activity</h2><Link href="/campaigns">View All</Link></div><div className="ref-activity-list">{activity.length?activity.map(item=><div className="ref-activity-item" key={item.key}><span className={"ref-activity-icon tone-"+item.tone+(item.tone.startsWith("campaign-")?" campaign-status-"+item.tone.slice(9):"")}>{item.icon}</span><div className={item.tone.startsWith("campaign-")?"dashboard-activity-campaign-name":undefined}>{item.tone.startsWith("campaign-")?<><strong>{item.detail}</strong><span className={"ref-campaign-status campaign-status-badge campaign-status-"+item.tone.slice(9)+" dashboard-activity-status"}>{item.title.replace("Campaign · ","")}</span></>:<><strong>{item.title}</strong><p>{item.detail}</p></>}</div><time dateTime={item.at}>{formatted(item.at)}</time></div>):<EmptyState compact kind="activity" title="No recent activity" description="Campaign and import activity will appear here."/>}</div></section>
  </div>
  </div>
- </div></DashboardWidgetPreferences>;
+ </div>;
 }
