@@ -2,7 +2,8 @@ import {isItSuperUser} from "@/lib/it-access";
 import {requireMembership} from "@/lib/auth";
 import {textValue} from "@/lib/report-fields";
 import {CallLogsDirectory,type CallRecord} from "./call-logs-directory";
-export default async function CallLogs(){
+export default async function CallLogs({searchParams}:{searchParams:Promise<{q?:string}>}){
+ const search=String((await searchParams).q??"").slice(0,120);
  const {supabase,membership,user,memberships}=await requireMembership();
  if(!membership)return null;
  const itUser=isItSuperUser(user.id,user.email??"",memberships.some(m=>m.role==="super_admin")?"super_admin":"");
@@ -28,5 +29,5 @@ export default async function CallLogs(){
   const {output_variables,customer_id,...call}=r;
   return {...call,customer_name:textValue(output.customer_name)||names.get(textValue(customer_id))||null,registration_number:textValue(output.registration_number)||null,vehicle_model:textValue(output.vehicle_model)||null,service_type:textValue(output.service_type)||null,call_summary:textValue(output.call_summary)||null,disposition:textValue(output.call_disposition)||null,next_action:textValue(output.next_sales_followup_action)||null} as CallRecord;
  });
- return <CallLogsDirectory calls={calls}/>;
+ return <CallLogsDirectory key={search} calls={calls} initialSearch={search}/>;
 }
