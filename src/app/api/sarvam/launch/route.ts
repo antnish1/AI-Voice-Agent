@@ -3,6 +3,7 @@ import {requireItSuperUser} from "@/lib/it-access";
 import {callingEnabled,sha256,sarvamPost,sarvamPath,friendlySarvamFailure,SarvamRequestError} from "@/lib/sarvam/outbound-provider";
 import {agentCohortSchemas} from "@/lib/sarvam/agent-cohort-schemas";
 import {followUpDate} from "@/lib/sarvam/service-recipients";
+import {earliestCampaignStart,resolveCampaignStart,hasCallingWindow} from "@/lib/sarvam/campaign-start";
 import {normalizePhone,prepareRecipients} from "@/lib/sarvam/recipient-validation";
 export const runtime="nodejs";
 
@@ -36,17 +37,18 @@ export async function POST(request:Request){
   if(global.agent_id!==agent||global.app_version!==version||global.connection_id!==connection||normalizePhone(global.caller_number)!==sender)return NextResponse.json({error:"Voice defaults changed. Refresh the campaign configuration and review the latest version before starting."},{status:409});
   const schedule=setup.schedule;
   const approvedStart=new Date((schedule?.start??"")+"T"+(schedule?.from??"")+":00+05:30"),end=new Date((schedule?.end??"")+"T"+(schedule?.to??"")+":00+05:30");
-  const start=new Date(Math.max(approvedStart.getTime(),schedule?.start_mode==="now"?Date.now()+120000:approvedStart.getTime()));
+  const initialNow=Date.now();
+  let start=new Date(resolveCampaignStart(approvedStart.getTime(),initialNow,schedule?.start_mode));
   const istDate=(date:Date)=>{
    const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
    const get=(part:string)=>parts.find(p=>p.type===part)?.value??"";
    return get("year")+"-"+get("month")+"-"+get("day");
   };
   if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||
-     start.getTime()<Date.now()||end.getTime()<=start.getTime()||end.getTime()>start.getTime()+30*86400000||
+     start.getTime()<earliestCampaignStart(initialNow)||end.getTime()<=start.getTime()||end.getTime()>start.getTime()+30*86400000||
      (schedule?.start_mode!=="now"&&istDate(start)!==setup.schedule?.start)||
      istDate(end)!==setup.schedule?.end)
-   return NextResponse.json({error:"Use a valid approved IST schedule with a future end time and a maximum 30-day period. For immediate calling select Now."},{status:400});
+   return NextResponse.json({error:"Choose a valid IST schedule starting at least five minutes ahead, with a future end time and a maximum 30-day period. For immediate calling select Now."},{status:400});
   const interval=schedule?.retry_interval_minutes??30;
   if(!Number.isInteger(interval)||interval<1||interval>10080)return NextResponse.json({error:"Approved retry interval is invalid."},{status:400});
   if(!schedule||!/^([01]\d|2[0-3]):[0-5]\d$/.test(schedule.from??"")||
@@ -62,6 +64,10 @@ export async function POST(request:Request){
   const prepared=prepareRecipients(csv,{phoneColumn:batch.phone_column,consentColumn:batch.consent_column,dncColumn:batch.dnc_column,variableMapping:batch.variable_mapping??{}});
   if(prepared.eligible!==batch.eligible_records||prepared.excluded!==0)
    return NextResponse.json({error:"Recipient counts do not match the locked approved cohort."},{status:409});
+  // Recompute after storage and validation, before the payload and its reservation hash are built.
+  const submitNow=Date.now();
+  start=new Date(resolveCampaignStart(approvedStart.getTime(),submitNow,schedule.start_mode));
+  if(start.getTime()<earliestCampaignStart(submitNow)||start>=end||!hasCallingWindow(start,end,schedule.days,schedule.from!,schedule.to!))return NextResponse.json({error:"No valid calling window remains with the required five-minute scheduling buffer. Extend or edit the schedule before starting. No remote campaign was created."},{status:400});
   const schema=agentCohortSchemas[agent]?.[version];
   // Manual versions are submitted to Sarvam unchanged; only known schemas receive local compatibility filtering.
   if(!/^[A-Za-z0-9_ -]{1,50}$/.test(batch.cohort_name))return NextResponse.json({error:"Cohort name must contain 1–50 letters, numbers, spaces, underscores or hyphens."},{status:400});
