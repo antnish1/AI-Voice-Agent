@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
+import {WorkspaceAdvanced} from "@/components/workspace-advanced";
 import {useState,useEffect} from "react";
 import {AnimatePresence,motion} from "motion/react";
 import {createPortal} from "react-dom";
@@ -107,7 +108,8 @@ export function Shell({children,membership,userEmail,userId,displayName,avatarPa
     <div className="ref-header-breadcrumbs"><PortalBreadcrumbs/></div>
     <div className="ref-topbar-right">
 
-     <ApprovalNotifications count={pendingApprovals} canReview={isItAdmin}/>
+     <WorkspaceAdvanced userId={userId}/>
+     <ApprovalNotifications userId={userId} dealershipId={membership.dealership_id} count={pendingApprovals} canReview={isItAdmin}/>
      <ProfileMenu userId={userId} email={userEmail} role={membership.role} dealershipName={membership.dealerships?.name??"Dealership"} initialName={displayName} initialAvatarPath={avatarPath}/>
     </div>
    </header>
