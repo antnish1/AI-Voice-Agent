@@ -2,6 +2,8 @@ import {NextResponse} from "next/server";
 import {requireItSuperUser} from "@/lib/it-access";
 import {callingEnabled,sarvamGet,sarvamPut,sarvamPath} from "@/lib/sarvam/outbound-provider";
 export const runtime="nodejs";
+export const dynamic="force-dynamic";
+export const maxDuration=60;
 export async function POST(request:Request){
  try{
   const {supabase,user}=await requireItSuperUser();
@@ -25,6 +27,7 @@ export async function POST(request:Request){
   const path=sarvamPath("campaigns","/"+encodeURIComponent(launch.sarvam_campaign_id));
   const provider=await sarvamGet(path);
   const status=String(provider.status??"").toLowerCase();
+  if(["scheduled","active","paused","completed","ended","cancelled","canceled","in_progress"].includes(status)){const {error}=await supabase.from("voice_campaign_launches").update({provider_status:status}).eq("campaign_id",campaignId).eq("dealership_id",campaign.dealership_id).eq("sarvam_campaign_id",launch.sarvam_campaign_id);if(error)throw Error("Unable to save verified provider status");}
   if(action==="pause"&&status==="paused"||action==="resume"&&status==="active"||action==="cancel"&&["cancelled","canceled"].includes(status)){const {error}=await supabase.from("voice_campaign_launches").update({provider_status:status}).eq("campaign_id",campaignId);if(error)throw Error("Status could not be saved");return NextResponse.json({ok:true,providerStatus:status,message:"Sarvam campaign is already in the requested state."});}
   if(action==="pause"&&!["active","scheduled","in_progress"].includes(status)||action==="resume"&&status!=="paused"||action==="cancel"&&!["active","scheduled","in_progress","paused"].includes(status))
    return NextResponse.json({error:"Sarvam reports "+(status||"an unknown state")+". The requested transition is not available."},{status:409});
@@ -51,4 +54,4 @@ export async function POST(request:Request){
  }catch{return NextResponse.json({error:"Could not authorize campaign lifecycle action."},{status:403});}
 }
 
-export async function GET(request:Request){try{const {supabase}=await requireItSuperUser();const id=new URL(request.url).searchParams.get("campaignId")??"";if(!/^[a-f0-9-]{36}$/i.test(id))return NextResponse.json({error:"Invalid campaign ID"},{status:400});const {data:l,error}=await supabase.from("voice_campaign_launches").select("sarvam_campaign_id").eq("campaign_id",id).maybeSingle();if(error||!l?.sarvam_campaign_id)return NextResponse.json({error:"No provider campaign"},{status:404});const result=await sarvamGet(sarvamPath("campaigns","/"+encodeURIComponent(l.sarvam_campaign_id)));const status=String(result.status??"").toLowerCase();if(!["scheduled","active","paused","completed","ended","cancelled","canceled","in_progress"].includes(status))return NextResponse.json({error:"Unrecognized provider status"},{status:409});const {error:save}=await supabase.from("voice_campaign_launches").update({provider_status:status}).eq("campaign_id",id);if(save)throw Error();return NextResponse.json({ok:true,providerStatus:status});}catch{return NextResponse.json({error:"Unable to verify provider status"},{status:502});}}
+export async function GET(request:Request){try{const {supabase}=await requireItSuperUser();const id=new URL(request.url).searchParams.get("campaignId")??"";if(!/^[a-f0-9-]{36}$/i.test(id))return NextResponse.json({error:"Invalid campaign ID"},{status:400});const {data:l,error}=await supabase.from("voice_campaign_launches").select("sarvam_campaign_id,dealership_id,provider_status").eq("campaign_id",id).maybeSingle();if(error||!l?.sarvam_campaign_id)return NextResponse.json({error:"No provider campaign"},{status:404});const result=await sarvamGet(sarvamPath("campaigns","/"+encodeURIComponent(l.sarvam_campaign_id)));const status=String(result.status??"").toLowerCase();if(!["scheduled","active","paused","completed","ended","cancelled","canceled","in_progress"].includes(status))return NextResponse.json({error:"Unrecognized provider status"},{status:409});const q=supabase.from("voice_campaign_launches").update({provider_status:status}).eq("campaign_id",id).eq("dealership_id",l.dealership_id).eq("sarvam_campaign_id",l.sarvam_campaign_id);const {error:save}=await (l.provider_status===null?q.is("provider_status",null):q.eq("provider_status",l.provider_status));if(save)throw Error();return NextResponse.json({ok:true,providerStatus:status});}catch{return NextResponse.json({error:"Unable to verify provider status"},{status:502});}}
