@@ -31,7 +31,7 @@ function downloadBlob(blob:Blob,name:string) {
 export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound}:{dealerships:Dealer[];initialDealershipId:string;canOpenOutbound:boolean}){
  const router=useRouter();
  const uploadInputRef=useRef<HTMLInputElement>(null);
- const removeUploadedFile=()=>{if(busy||reading||existingDraft)return;setPreview(null);setConsentCertified(false);setError("");if(uploadInputRef.current)uploadInputRef.current.value="";};
+ const removeUploadedFile=()=>{if(busy||reading||existingDraft)return;setPreview(null);setScreening(null);setConsentCertified(false);setError("");if(uploadInputRef.current)uploadInputRef.current.value="";};
  const [modalHost,setModalHost]=useState<HTMLElement|null>(null);
  useEffect(()=>{setModalHost(document.querySelector<HTMLElement>(".crm-app"));},[]);
  const [dealershipId,setDealershipId]=useState(initialDealershipId);
@@ -41,10 +41,11 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound}
  const [reference,setReference]=useState(""),[success,setSuccess]=useState(false),[copied,setCopied]=useState(false);
  const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
  const [preview,setPreview]=useState<Preview|null>(null),[busy,startTransition]=useTransition(),[reading,setReading]=useState(false);
+ const [screening,setScreening]=useState<{eligible:number;excluded:number;unverified:number;dnc:number}|null>(null);
  const [consentCertified,setConsentCertified]=useState(false),[error,setError]=useState(""),[existingDraft,setExistingDraft]=useState("");
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!busy)router.push("/campaigns");};document.addEventListener("keydown",key);return ()=>document.removeEventListener("keydown",key);},[router,busy]);
  async function chooseFile(file:File|undefined){
-  if(!file)return;setPreview(null);setExistingDraft("");setConsentCertified(false);setError("");
+  if(!file)return;setScreening(null);setPreview(null);setExistingDraft("");setConsentCertified(false);setError("");
   if(file.size>5*1024*1024||file.size<1||!/\.(xlsx|csv)$/i.test(file.name)){setError("Choose an Excel (.xlsx) or CSV file up to 5 MB.");return;}
   setReading(true);
   try{
@@ -92,6 +93,7 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound}
    try{
     const response=await fetch("/api/sarvam/recipients",{method:"POST",body:form,cache:"no-store"});
     const data=await response.json();
+    if(data.screening)setScreening(data.screening);
     if(!response.ok||!data.ok){setError((data.error??"Could not stage recipient file.")+" The draft was retained; retrying will not create another draft.");return;}
     setSuccess(true);
    }catch{setError("Upload failed. Your draft was retained; retry to securely stage the same file.");}
@@ -130,7 +132,7 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound}
     <div className="fc-compact-fields">
      {canOpenOutbound&&<label className="campaign-form-label">Dealership <span>*</span>
       <span className="fc-create-dealer-select"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10h18l-2-6H5l-2 6Zm2 0v10h14V10M9 20v-6h6v6M2 10c0 2 3 3 5 1 2 2 4 2 5 0 2 2 4 2 5 0 2 2 5 1 5-1"/></svg>
-      <select className="campaign-pill-input" value={dealershipId} disabled={busy||!!existingDraft||dealerships.length===1} onChange={e=>{setDealershipId(e.target.value);setPreview(null);setExistingDraft("");}}>
+      <select className="campaign-pill-input" value={dealershipId} disabled={busy||!!existingDraft||dealerships.length===1} onChange={e=>{setDealershipId(e.target.value);setScreening(null);setPreview(null);setExistingDraft("");}}>
        {dealerships.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}
       </select></span>
      </label>}
@@ -148,11 +150,11 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound}
     {preview?<div className="fc-reference-upload-success"><span className="fc-reference-file-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M10 9v12M4 15h16"/></svg></span><div className="fc-reference-file-copy"><strong>{preview.filename}</strong><span>Successfully validated</span></div><button type="button" aria-label="Remove uploaded file" title={existingDraft?"Campaign draft already created":"Remove file"} disabled={busy||reading||!!existingDraft} onClick={removeUploadedFile}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6m4-6v6"/></svg></button></div>:
     <label htmlFor="fc-create-upload-input" className="upload-zone fc-compact-upload"><strong>{reading?"Checking file…":"Upload Excel / CSV"}</strong><small>Up to 5 MB</small></label>}
     {preview&&<div className="fc-reference-readiness">
-     <h3>Recipient Readiness</h3>
+     <h3>Recipient Readiness</h3><p className="muted">{screening?`Backend screening: ${screening.unverified} consent not verified, ${screening.dnc} DNC.`:"File checks only. Final consent and DNC screening runs on the server."}</p>
      <div className="fc-reference-metrics">
       <div className="fc-reference-metric"><strong>{preview.total}</strong><span>Total rows</span></div>
-      <div className="fc-reference-metric fc-reference-eligible"><strong>{preview.eligible}</strong><span>Eligible</span></div>
-      <div className="fc-reference-metric fc-reference-excluded"><strong>{preview.excluded}</strong><span>Excluded</span></div>
+      <div className="fc-reference-metric fc-reference-eligible"><strong>{screening?.eligible??preview.eligible}</strong><span>{screening?"Eligible":"Format eligible"}</span></div>
+      <div className="fc-reference-metric fc-reference-excluded"><strong>{screening?.excluded??preview.excluded}</strong><span>Excluded</span></div>
       <div className="fc-reference-metric fc-reference-invalid"><strong>{preview.invalid} / {preview.duplicate}</strong><span>Invalid / Duplicate</span></div>
      </div>
      <div className="fc-reference-sample"><table><thead><tr><th>Mobile</th><th>Customer</th><th>Model</th><th>Reg. No.</th></tr></thead><tbody>{preview.sample.map((row,i)=>{const get=(...names:string[])=>{const index=preview.headers.findIndex(h=>names.some(n=>h.trim().toLowerCase()===n.toLowerCase()));return index<0?"—":row[index]||"—";};const mobile=get("Mobile","phone_number","user_phone_number");return <tr key={i}><td>{mobile==="—"?"—":"••••••"+mobile.replace(/\D/g,"").slice(-4)}</td><td>{get("Customer Name","Customer","Name","customer_name")}</td><td>{get("Model","Vehicle Model","vehicle_model")}</td><td>{get("Reg. Number","Registration Number","Reg No.","Reg. No.","Vehicle Number")}</td></tr>;})}</tbody></table></div>
@@ -160,7 +162,7 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound}
     <label className="fc-compact-consent fc-reference-consent"><input type="checkbox" checked={consentCertified} disabled={busy} onChange={e=>setConsentCertified(e.target.checked)}/>I confirm customer consent and DNC/suppression screening.</label>
     {error&&<p role="alert" className="form-error">{error}</p>}
    </div>
-   <footer className="campaign-modal-footer fc-reference-create-footer"><div className="fc-reference-eligible-footer">{preview&&<><span aria-hidden="true">♧</span> {preview.eligible} eligible {preview.eligible===1?"recipient":"recipients"}</>}</div><div className="fc-reference-footer-buttons"><button type="button" className="campaign-modal-back" disabled={busy} onClick={()=>router.push("/campaigns")}>Cancel</button><button type="button" disabled={busy||reading||!preview||!preview.eligible||!consentCertified} onClick={submit} className="campaign-modal-next"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5.2 3.2h3.5l1.5 5-2.3 2a17 17 0 0 0 6.2 6.2l2-2.3 4.7 1.5v3.5c0 1.6-1.1 2.2-2.6 2C10.8 20 4 13.3 3.3 5.6c-.1-1.1.5-2.4 1.9-2.4Z"/><path d="M14 4a6 6 0 0 1 6 6m-6-3a3 3 0 0 1 3 3"/></svg>{busy?"Creating…":"Create Campaign"}</button></div></footer>
+   <footer className="campaign-modal-footer fc-reference-create-footer"><div className="fc-reference-eligible-footer">{preview&&<><span aria-hidden="true">♧</span> {screening?.eligible??preview.eligible} {screening?"eligible":"format eligible"} {(screening?.eligible??preview.eligible)===1?"recipient":"recipients"}</>}</div><div className="fc-reference-footer-buttons"><button type="button" className="campaign-modal-back" disabled={busy} onClick={()=>router.push("/campaigns")}>Cancel</button><button type="button" disabled={busy||reading||!preview||!preview.eligible||!consentCertified} onClick={submit} className="campaign-modal-next"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5.2 3.2h3.5l1.5 5-2.3 2a17 17 0 0 0 6.2 6.2l2-2.3 4.7 1.5v3.5c0 1.6-1.1 2.2-2.6 2C10.8 20 4 13.3 3.3 5.6c-.1-1.1.5-2.4 1.9-2.4Z"/><path d="M14 4a6 6 0 0 1 6 6m-6-3a3 3 0 0 1 3 3"/></svg>{busy?"Creating…":existingDraft?"Retry Screening":"Create Campaign"}</button></div></footer>
   </section>
  </div>,modalHost);
 }

@@ -26,20 +26,27 @@ export async function POST(request:Request){
   const options={phoneColumn:String(form.get("phoneColumn")??""),consentColumn:String(form.get("consentColumn")??""),dncColumn:String(form.get("dncColumn")??""),variableMapping:mapping};
   if(form.get("certifyConsent")!=="yes")return NextResponse.json({error:"Confirm customer consent and DNC screening before staging."},{status:400});
   let csv=await file.text();
+  let screening:{eligible:number;excluded:number;unverified:number;dnc:number}|undefined;
   if(form.get("serviceTemplate")==="yes"){
    const {data:dealer,error:dealerError}=await supabase.from("dealerships").select("name").eq("id",campaign.dealership_id).single();
    if(dealerError||!dealer)throw Error("Recipient dealership configuration unavailable.");
-   const blocked=new Set<string>();
+   const blocked=new Set<string>(),unverified=new Set<string>(),dnc=new Set<string>();
    for(let offset=0;;offset+=500){
     const {data:customers,error:customerError}=await supabase.from("customers").select("mobile,consent_status,do_not_call").eq("dealership_id",campaign.dealership_id).order("id").range(offset,offset+499);
     if(customerError||!customers)throw Error("Recipient DNC screening unavailable.");
     for(const customer of customers){
     const number=normalizePhone(customer.mobile??"");
-    if(number&&(customer.do_not_call||!["yes","true","1","opted_in","consented","granted"].includes(String(customer.consent_status??"").toLowerCase())))blocked.add(number);
+    if(number){if(customer.do_not_call){dnc.add(number);blocked.add(number);}else if(!["verified","yes","true","1","opted_in","consented","granted"].includes(String(customer.consent_status??"").trim().toLowerCase())){unverified.add(number);blocked.add(number);}}
     }
     if(customers.length<500)break;
    }
-   const result=enrichServiceRecipients(parseCSV(csv),dealer.name,blocked);
+   const rows=parseCSV(csv);
+   const result=enrichServiceRecipients(rows,dealer.name,blocked);
+   const idx=rows[0].map(h=>h.trim()).findIndex(h=>h==="user_phone_number"||h==="phone_number");
+   const seen=new Set<string>();let eligible=0,unverifiedCount=0,dncCount=0;
+   for(const row of rows.slice(1)){const number=normalizePhone(row[idx]??"");if(!number||seen.has(number))continue;seen.add(number);if(dnc.has(number))dncCount++;else if(unverified.has(number))unverifiedCount++;else eligible++;}
+   screening={eligible,excluded:rows.length-1-eligible,unverified:unverifiedCount,dnc:dncCount};
+   if(!eligible)return NextResponse.json({error:unverifiedCount||dncCount?`No eligible recipients: ${unverifiedCount} with unverified or unrecognized consent, ${dncCount} on the DNC list. Verify genuine consent in the customer record before retrying; DNC restrictions remain enforced.`:"No valid unique recipients remain.",screening},{status:400,headers:{"Cache-Control":"no-store"}});
    csv=result.csv;mapping=result.mapping;
    options.phoneColumn="phone_number";options.consentColumn="consent";options.dncColumn="do_not_call";options.variableMapping=mapping;
   }
@@ -65,6 +72,6 @@ export async function POST(request:Request){
   if(syncError)return NextResponse.json({error:"Customer synchronization failed. The campaign remains a draft; retry the upload before launching."},{status:503});
   const {data:finalized,error:finalizeError}=await supabase.from("campaigns").update({status:"PENDING"}).eq("id",campaignId).eq("dealership_id",campaign.dealership_id).eq("status","DRAFT").select("id");
   if(finalizeError||!finalized?.length)return NextResponse.json({error:"Recipient file staged but campaign could not be marked pending."},{status:409});
-  return NextResponse.json({ok:true,eligible:prepared.eligible,excluded:prepared.excluded,sha256:digest,staged:true},{headers:{"Cache-Control":"no-store"}});
+  return NextResponse.json({ok:true,eligible:prepared.eligible,excluded:prepared.excluded,screening,sha256:digest,staged:true},{headers:{"Cache-Control":"no-store"}});
  }catch(e){return NextResponse.json({error:e instanceof Error&&/recipient|CSV|column|Row|mapping|consent|DNC|phone/i.test(e.message)?e.message:"Recipient staging failed."},{status:400});}
 }
