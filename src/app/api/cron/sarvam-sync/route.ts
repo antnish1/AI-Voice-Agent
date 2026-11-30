@@ -18,6 +18,7 @@ export async function GET(request:Request){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!url||!key)return reply({error:"Database configuration unavailable"},503);
  const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
  const began=Date.now(),end=new Date(began).toISOString(),start=new Date(began-48*3600000).toISOString();
+ const lifecycle=await syncCampaignStatuses(admin,Math.min(Date.now()+18000,began+18000)).catch(()=>({saved:0,failed:1,incomplete:0}));
  const {data:links,error}=await admin.from("voice_campaign_links").select("dealership_id,sarvam_campaign_id,agent_id").order("sarvam_campaign_id").limit(101);
  if(error)return reply({error:"Campaign lookup unavailable"},503);
  if((links??[]).length>100)return reply({error:"Too many linked campaigns for a single scheduled run"},503);
@@ -48,6 +49,5 @@ export async function GET(request:Request){
    }
   }catch{failed++;}
  }
- const lifecycle=await syncCampaignStatuses(admin,Math.min(Date.now()+18000,began+45000)).catch(()=>({saved:0,failed:1,incomplete:0}));
  return reply({ok:failed===0&&incomplete===0&&!lifecycle.failed&&!lifecycle.incomplete,saved,failed,incomplete,lifecycle,linkedCampaigns:links?.length??0},failed||incomplete||lifecycle.failed||lifecycle.incomplete?503:200);
 }
