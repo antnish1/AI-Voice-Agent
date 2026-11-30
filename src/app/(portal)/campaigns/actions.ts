@@ -106,3 +106,18 @@ export async function saveReviewSchedule(id:string,dealershipId:string,schedule:
 export async function setUnlaunchedCampaignState(id:string,dealershipId:string,decision:"PAUSED"|"REJECTED"){const {requireItSuperUser}=await import("@/lib/it-access");const {supabase,user}=await requireItSuperUser();if(!["PAUSED","REJECTED"].includes(decision))throw Error("Invalid action");const {data,error}=await supabase.from("campaigns").update({status:decision,approved_by:decision==="REJECTED"?user.id:null,approved_at:decision==="REJECTED"?new Date().toISOString():null}).eq("id",id).eq("dealership_id",dealershipId).in("status",["DRAFT","PENDING","PENDING_MANAGER_APPROVAL","APPROVED","PAUSED"]).select("id");if(error||!data?.length)throw Error("Campaign cannot be changed, or has already launched.");revalidatePath("/campaigns");revalidatePath("/campaigns/"+id+"/outbound");}
 
 export async function refreshCampaignVoice(id:string):Promise<{error?:string;ok?:boolean}>{try{const {requireItSuperUser}=await import("@/lib/it-access");const {supabase}=await requireItSuperUser();const {error}=await supabase.rpc("frontvox_refresh_campaign_voice",{p_campaign:id,p_missing_only:false});if(error)return {error:"Unable to refresh voice configuration. Verify that global voice defaults are active and the campaign is not locked."};revalidatePath("/campaigns/"+id+"/outbound");return {ok:true};}catch{return {error:"Unable to refresh voice configuration."};}}
+
+type CampaignVoiceFields={agentId:string;version:string;connectionId:string;callerNumber:string};
+export async function saveCampaignVoice(id:string,dealershipId:string,voice:CampaignVoiceFields,expected:CampaignVoiceFields):Promise<{error?:string;voice?:CampaignVoiceFields}>{
+ try{
+  const {requireItSuperUser}=await import("@/lib/it-access");const {supabase}=await requireItSuperUser();
+  if(!/^[0-9a-f-]{36}$/i.test(id)||!/^[0-9a-f-]{36}$/i.test(dealershipId))return {error:"Invalid campaign."};
+  const agentId=String(voice?.agentId??"").trim(),version=Number(voice?.version),connectionId=String(voice?.connectionId??"").trim();
+  const raw=String(voice?.callerNumber??"").trim().replace(/[\s()-]/g,""),callerNumber=/^[6-9]\d{9}$/.test(raw)?"+91"+raw:/^91[6-9]\d{9}$/.test(raw)?"+"+raw:raw;
+  if(!/^[A-Za-z0-9_.-]{3,200}$/.test(agentId)||!Number.isSafeInteger(version)||version<1||version>2147483647||!/^[A-Za-z0-9_.-]{3,200}$/.test(connectionId)||!/^\+[1-9]\d{7,14}$/.test(callerNumber))return {error:"Enter a real Sarvam agent ID, committed version, telephony connection ID and valid caller number."};
+  const next={agentId,version:String(version),connectionId,callerNumber};
+  const {error}=await supabase.rpc("frontvox_save_campaign_voice",{p_campaign:id,p_dealership:dealershipId,p_agent:agentId,p_version:version,p_connection:connectionId,p_caller:callerNumber,p_expected:expected});
+  if(error)return {error:"Voice settings could not be saved. Refresh the campaign, check its launch state and verify the database migration."};
+  revalidatePath("/campaigns");revalidatePath("/campaigns/"+id+"/outbound");return {voice:next};
+ }catch{return {error:"Unable to save campaign voice configuration."};}
+}

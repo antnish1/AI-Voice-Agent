@@ -25,7 +25,7 @@ export async function POST(request:Request){
   ]);
   if(batchError||!batch)return NextResponse.json({error:"The locked recipient cohort is missing or unavailable."},{status:409});
   if(configError||!config)return NextResponse.json({error:"Campaign configuration is missing or unavailable."},{status:409});
-  const setup=config.configuration as {agent_label?:string;agent_version_label?:string;telephony_label?:string;outgoing_number_label?:string;schedule?:{start_mode?:"now"|"custom";start?:string;end?:string;days?:string[];from?:string;to?:string;retry_interval_minutes?:number}};
+  const setup=config.configuration as {voice_override?:boolean;agent_label?:string;agent_version_label?:string;telephony_label?:string;outgoing_number_label?:string;schedule?:{start_mode?:"now"|"custom";start?:string;end?:string;days?:string[];from?:string;to?:string;retry_interval_minutes?:number}};
   const agent=String(input.agentId??""),version=Number(input.appVersion),connection=String(input.connectionId??""),sender=normalizePhone(String(input.callerNumber??""));
   if(!/^[\w.\-]{3,200}$/.test(agent)||!Number.isInteger(version)||version<1||
      !/^[\w.\-]{3,200}$/.test(connection)||!sender||
@@ -34,7 +34,7 @@ export async function POST(request:Request){
    return NextResponse.json({error:"Agent, committed version, connection and caller number must exactly match the approved campaign draft."},{status:400});
   const {data:global,error:globalError}=await supabase.from("global_voice_defaults").select("agent_id,app_version,connection_id,caller_number,active").eq("singleton",true).maybeSingle();
   if(globalError||!global?.active)return NextResponse.json({error:"Global voice defaults are unavailable or inactive. Ask IT to check Voice Agent Defaults."},{status:409});
-  if(global.agent_id!==agent||global.app_version!==version||global.connection_id!==connection||normalizePhone(global.caller_number)!==sender)return NextResponse.json({error:"Voice defaults changed. Refresh the campaign configuration and review the latest version before starting."},{status:409});
+  if(setup.voice_override!==true&&(global.agent_id!==agent||global.app_version!==version||global.connection_id!==connection||normalizePhone(global.caller_number)!==sender))return NextResponse.json({error:"Voice defaults changed. Refresh the campaign configuration and review the latest version before starting."},{status:409});
   const schedule=setup.schedule;
   const approvedStart=new Date((schedule?.start??"")+"T"+(schedule?.from??"")+":00+05:30"),end=new Date((schedule?.end??"")+"T"+(schedule?.to??"")+":00+05:30");
   const initialNow=Date.now();
