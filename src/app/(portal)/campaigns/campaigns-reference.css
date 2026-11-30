@@ -384,11 +384,11 @@
 
 
 /* Compact Campaign Details popup: only the native campaign "View" dialog.
-   The four existing values are arranged in a balanced two-column grid. */
+   The campaign identity and creation date occupy two compact rows. */
 .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog{
  box-sizing:border-box;
- width:min(560px,calc(100vw - 32px))!important;
- max-width:560px!important;
+ width:min(420px,calc(100vw - 32px))!important;
+ max-width:420px!important;
  max-height:calc(100dvh - 32px)!important;
  padding:0!important;margin:auto!important;
  border:1px solid #dbe3ed!important;border-radius:16px!important;
@@ -435,37 +435,38 @@
  background:#eaf0f7!important;color:#142d4e!important;
 }
 .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-grid{
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:10px!important;margin:0!important;padding:13px 14px 15px!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ gap:0!important;margin:12px!important;padding:0!important;
+ border-radius:10px;overflow:hidden;
 }
 .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-grid>div,
 .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-grid>div:first-child{
- display:flex!important;flex-direction:column!important;align-items:stretch!important;
- justify-content:center!important;gap:5px!important;min-width:0;min-height:70px;
- grid-column:auto!important;margin:0!important;padding:11px 12px!important;
- border:1px solid #e3eaf2!important;border-radius:10px!important;
+ display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;align-items:center!important;
+ justify-content:space-between!important;gap:8px!important;min-width:0;min-height:42px;
+ grid-column:auto!important;margin:0!important;padding:10px!important;
+ border:0!important;border-radius:0!important;
  background:#f8fafc!important;
 }
 .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-grid dt{
  font-size:11px!important;line-height:1.25!important;font-weight:500;
- color:#6b7b8e!important;
+ color:#6b7b8e!important;text-align:left!important;
 }
 .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-grid dd,
 .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-identity dd{
- display:flex;align-items:center;gap:7px;margin:0!important;
+ display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0!important;min-width:0;
  font-size:12px!important;line-height:1.4!important;font-weight:680!important;
- color:#1d3049!important;text-align:left!important;overflow-wrap:anywhere;
+ color:#1d3049!important;text-align:right!important;overflow-wrap:anywhere;
 }
 .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-identity dd{
- font-size:13px!important;
+ font-size:12px!important;
 }
 .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-grid dd>svg{
  display:block;flex:0 0 16px;width:16px;height:16px;color:#6b7b8e;
 }
-.crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-status dd .campaign-status-badge{
+.crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-identity dd .campaign-status-badge{
  font-size:10px!important;font-weight:650!important;
- width:max-content;max-width:100%;
- padding:5px 9px!important;line-height:1.2!important;
+ width:max-content;max-width:100%;flex:0 0 auto;white-space:nowrap;
+ padding:4px 8px!important;line-height:1.2!important;
 }
 .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-footer{
  display:flex!important;align-items:center!important;justify-content:flex-end!important;
@@ -474,7 +475,7 @@
 }
 .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-footer .fc-details-ok{
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
- gap:6px!important;width:100px!important;min-width:100px!important;
+ gap:6px!important;width:100%!important;min-width:0!important;
  height:36px!important;min-height:36px!important;padding:0 12px!important;
  border-radius:8px!important;border:1px solid #142d4e!important;
  background:#142d4e!important;background-image:none!important;
@@ -504,12 +505,17 @@
  }
  .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-grid{
   grid-template-columns:minmax(0,1fr)!important;
-  gap:8px!important;padding:10px!important;
+  gap:0!important;padding:0!important;margin:10px!important;
  }
  .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-grid>div{
-  min-height:60px;
+  min-height:42px;
  }
  .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-footer{
   padding:10px!important;
  }
 }
+
+/* Preserve the single-row identity/status group even on narrow screens; long names may wrap within their own cell. */
+.crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-name{min-width:0;overflow-wrap:anywhere;text-align:right}
+.crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-grid>div+div{border-top:1px solid #e3eaf2!important}
+:root[data-theme="dark"] .crm-app .fc-campaign-details-dialog.fc-compact-details-dialog .fc-details-grid>div+div{border-top-color:#40536b!important}
