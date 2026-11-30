@@ -86,7 +86,7 @@ export async function POST(request:Request){
    name:campaign.name,description:"Approved Frontier Voice CRM campaign",app_config:{
     app_id:agent,app_version:version,app_type:"agent",attempts_per_second:1,
     connection_configs:[{connection_id:connection,phone_numbers:[sender],weight:1}],
-    retry_config:{max_retries:0,retry_interval_minutes:interval},
+    retry_config:{max_retries:0,retry_interval_minutes:[]},
     webhook_config:{webhook_id:process.env.SARVAM_STORED_WEBHOOK_ID}
    },
    start_timestamp:start.toISOString(),end_timestamp:end.toISOString(),
