@@ -1,0 +1,20 @@
+.crm-app .settings-voice-summary{min-width:0;padding:12px!important;margin:0 0 10px!important}
+.settings-voice-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.crm-app .settings-voice-actions .settings-voice-defaults-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:38px;padding:7px 15px;border:1px solid #dbe3ed;border-radius:999px;background:#fff;color:#343a46;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 12px #18334e18}
+.settings-voice-defaults-link svg{width:20px;height:20px;color:#d71920;flex:none}
+.crm-app .settings-voice-actions .agent-test-header-action{margin:0}
+.crm-app .settings-voice-actions .agent-test-header-action>button{background:#142d4e!important;background-image:none!important;color:#fff!important;border:1px solid #142d4e!important;border-radius:12px!important;min-height:38px;padding:7px 13px!important;font-size:12px;font-weight:650;box-shadow:none!important}
+.settings-voice-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;min-width:0}
+.settings-voice-field{min-width:0;display:grid;gap:6px;grid-template-rows:18px 36px}
+.settings-voice-label,.settings-voice-value{display:flex;align-items:center;gap:5px;min-width:0}
+.settings-voice-label{font-size:11px;font-weight:550}
+.settings-voice-label svg,.settings-voice-value button svg{width:14px;height:14px;flex:none;color:#c91523}
+.settings-voice-label span,.settings-voice-value>span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.settings-voice-value{box-sizing:border-box;background:#f3f5f8;border:1px solid #d3d9e2;border-radius:8px;padding:0 8px;color:#153454;font-size:12px}
+.crm-app .settings-voice-value button{display:grid;place-items:center;flex:none;padding:0!important;width:20px;height:24px;min-width:0!important;min-height:0!important;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer}
+.settings-voice-value button:disabled{opacity:.4;cursor:not-allowed}
+.settings-voice-summary .settings-voice-notice{font-size:11px;margin:6px 0 0}
+:root[data-theme="dark"] .crm-app .settings-voice-actions .settings-voice-defaults-link{background:#20374f;color:#e7eef9;border-color:#40536b}
+:root[data-theme="dark"] .settings-voice-value{background:#20374f;color:#e7eef9;border-color:#40536b}
+@media(max-width:900px){.settings-voice-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.settings-voice-fields{grid-template-columns:minmax(0,1fr)}}

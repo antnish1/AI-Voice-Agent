@@ -9,9 +9,10 @@ import {SarvamConnectionCard} from "./sarvam-connection-card";
 import {MotionPreferences} from "@/components/motion/motion-preference";
 import {useNavigationLayout} from "@/components/navigation-layout-preference";
 import {ThemeSwitcher} from "@/components/theme-preference";
+import {VoiceDefaultsSummary,type VoiceDefaultsSummaryProps} from "./voice-defaults-summary";
 
 type Section="profile"|"organization"|"notifications"|"api"|"security"|"workspace"|"billing"|"advanced";
-type Props={userId:string;email:string;role:string;dealership:string;displayName:string;phone:string;avatarPath:string};
+type Props={userId:string;email:string;role:string;dealership:string;displayName:string;phone:string;avatarPath:string;voiceDefaults?:VoiceDefaultsSummaryProps};
 const sections:{id:Section;label:string;icon:string}[]=[
  {id:"profile",label:"Profile",icon:"user"},{id:"organization",label:"Organization",icon:"building"},
  {id:"notifications",label:"Notifications",icon:"bell"},{id:"api",label:"API Integration",icon:"code"},
@@ -45,7 +46,7 @@ function Icon({name,size=18}:{name:string;size?:number}){
 const settingsPanels:Record<Section,string>={
  profile:"Profile Settings",organization:"Organization",notifications:"Notification Preferences",api:"API Integration",security:"Security Settings",workspace:"Workspace Preferences",billing:"Billing & Plan",advanced:"Advanced Settings"
 };
-export function SettingsDirectory({userId,email,role,dealership,displayName,phone,avatarPath}:Props){
+export function SettingsDirectory({userId,email,role,dealership,displayName,phone,avatarPath,voiceDefaults}:Props){
  const supabase=useMemo(()=>createBrowserSupabase(),[]),router=useRouter();
  const canManageAccount=role==="super_admin";
  const visibleSections=canManageAccount?sections:sections.filter(item=>!["organization","api","security","billing"].includes(item.id));
@@ -117,6 +118,7 @@ export function SettingsDirectory({userId,email,role,dealership,displayName,phon
        </label>
       </div></div><div className="frontier-theme-control frontier-appearance-theme-half"><div className="frontier-layout-title frontier-theme-title"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg><h3>Theme</h3></div><ThemeSwitcher/></div>
      </section>
+     {voiceDefaults&&<VoiceDefaultsSummary {...voiceDefaults}/>}
      <div className="settings-ref-card-grid"><MotionPreferences/>
       <section className="settings-ref-card"><h3><Icon name="bell" size={18}/> Notification Preferences</h3><p>Choose how you want to receive notifications</p>{[["Campaign Status Updates","Get notified about campaign progress"],["Call Summary Reports","Receive periodic call reports"],["Approval Requests","Be notified of pending approvals"],["System Updates","Get notified about new features"]].map(([label,desc])=><div className="settings-ref-preference" key={label}><div><strong>{label}</strong><small>{desc}</small></div><span className="settings-ref-switch-disabled" title="Notification delivery is not configured" aria-label={label+" not configured"}><span/></span></div>)}<small className="settings-ref-footnote">Notification delivery and preferences are not connected yet.</small></section>
       {canManageAccount&&<SarvamConnectionCard compact/>}
