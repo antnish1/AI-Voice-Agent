@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {timingSafeEqual} from "node:crypto";
 import {requireProviderConfig,sarvamGet} from "@/lib/sarvam/outbound-provider";
+import {syncCampaignStatuses} from "@/lib/sarvam/sync-campaign-status";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 export const maxDuration=60;
@@ -47,5 +48,6 @@ export async function GET(request:Request){
    }
   }catch{failed++;}
  }
- return reply({ok:failed===0&&incomplete===0,saved,failed,incomplete,linkedCampaigns:links?.length??0},failed||incomplete?503:200);
+ const lifecycle=await syncCampaignStatuses(admin,Math.min(Date.now()+18000,began+45000)).catch(()=>({saved:0,failed:1,incomplete:0}));
+ return reply({ok:failed===0&&incomplete===0&&!lifecycle.failed&&!lifecycle.incomplete,saved,failed,incomplete,lifecycle,linkedCampaigns:links?.length??0},failed||incomplete||lifecycle.failed||lifecycle.incomplete?503:200);
 }
