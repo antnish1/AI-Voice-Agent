@@ -146,3 +146,7 @@
  margin:0!important;padding:0!important;
  flex:none!important;transform:none!important;
 }
+
+/* Personal workspace navigation remains available without exposing admin sections. */
+.settings-ref-dealership .settings-ref-workspace-local-nav{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;width:100%;margin-bottom:12px}
+.settings-ref-dealership .settings-ref-workspace-local-nav button{width:auto;flex:0 1 auto}
