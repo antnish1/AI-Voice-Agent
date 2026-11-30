@@ -5,3 +5,10 @@ export const LEGACY_RECIPIENT_HEADERS=["phone_number","customer_name","vehicle_m
 export const RECIPIENT_BOOLEAN_HEADERS=["service_schedule_verified","time_due_verified","warranty_active","warranty_terms_verified","free_service_eligible","free_service_terms_verified","free_expiry_wording_approved","complimentary_pickup_drop_available","authorized_contact_for_crm"] as const;
 
 export const REQUIRED_FULL_RECIPIENT_HEADERS=RECIPIENT_TEMPLATE_HEADERS.filter(h=>h!=="vehicle_registration_number");
+
+// Normalize registration aliases only; other template fields retain their existing contract.
+export function normalizeRegistrationHeader(value:string):string {
+ const trimmed=value.trim();
+ const key=trimmed.toLowerCase().replace(/[^a-z0-9]/g,"");
+ return ["vehicleregistrationnumber","vehicleregistrationno","registrationnumber","registrationno","regnumber","regno","vehiclenumber","vehicleno","rcnumber","rcno"].includes(key)?"vehicle_registration_number":trimmed;
+}

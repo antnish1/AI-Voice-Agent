@@ -9,7 +9,7 @@ import {excelToRows,makeRecipientTemplate,rowsToCsv} from "@/lib/campaign-excel"
 
 type Dealer={id:string;name:string;configured:boolean};
 type Preview={filename:string;csv:string;total:number;eligible:number;excluded:number;invalid:number;duplicate:number;sample:string[][];headers:string[];simple:boolean};
-import {LEGACY_RECIPIENT_HEADERS,REQUIRED_FULL_RECIPIENT_HEADERS} from "@/lib/sarvam/recipient-template";
+import {LEGACY_RECIPIENT_HEADERS,REQUIRED_FULL_RECIPIENT_HEADERS,normalizeRegistrationHeader} from "@/lib/sarvam/recipient-template";
 const consentYes=new Set(["yes","true","1","opted_in","consented"]);
 const dncNo=new Set(["no","false","0",""]);
 const phone=(s:string)=>{const v=s.trim().replace(/[\s().-]/g,"");return /^[6-9]\d{9}$/.test(v)?"+91"+v:/^91[6-9]\d{9}$/.test(v)?"+"+v:/^\+[1-9]\d{7,14}$/.test(v)?v:null;};
@@ -51,8 +51,10 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound}
   try{
    const rows=/\.xlsx$/i.test(file.name)?await excelToRows(file):parseCsv(await file.text());
    if(rows.length<2||rows.length>251)throw Error("Upload 1–250 recipient rows per campaign.");
-   const headers=rows[0].map(x=>x.trim());
-   if(headers.some(x=>!x)||new Set(headers).size!==headers.length)throw Error("Excel headers must be unique and non-empty.");
+   const rawHeaders=rows[0].map(x=>x.trim());
+   const headers=rawHeaders.includes("user_phone_number")||rawHeaders.includes("phone_number")?rawHeaders.map(normalizeRegistrationHeader):rawHeaders;
+   rows[0]=headers;
+   if(headers.some(x=>!x)||new Set(headers).size!==headers.length)throw Error("Excel headers must be unique and non-empty, including registration number aliases.");
    const full=headers.includes("user_phone_number");
    const simple=full||headers.includes("phone_number");
    for(const required of simple?(full?REQUIRED_FULL_RECIPIENT_HEADERS:LEGACY_RECIPIENT_HEADERS):["Mobile","consent","do_not_call"])if(!headers.includes(required))throw Error("Missing required column: "+required+". Download the template.");
