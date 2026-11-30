@@ -7,9 +7,9 @@ export async function POST(request:Request){
   const {supabase,user}=await requireItSuperUser();
   const input=await request.json();
   const campaignId=String(input.campaignId??""),action=String(input.action??"");
-  if(!/^[a-f0-9-]{36}$/i.test(campaignId)||!["pause","resume"].includes(action))
+  if(!/^[a-f0-9-]{36}$/i.test(campaignId)||!["pause","resume","cancel"].includes(action))
    return NextResponse.json({error:"Invalid campaign action."},{status:400});
-  if(input.confirm!==(action==="pause"?"PAUSE CAMPAIGN":"RESUME CAMPAIGN"))
+  if(input.confirm!==(action==="pause"?"PAUSE CAMPAIGN":action==="cancel"?"CANCEL CAMPAIGN":"RESUME CAMPAIGN"))
    return NextResponse.json({error:"Explicit lifecycle confirmation required."},{status:400});
   if(action==="resume"&&!callingEnabled("campaign"))
    return NextResponse.json({error:"Campaign resuming is disabled by the production launch switch."},{status:403});
@@ -25,24 +25,25 @@ export async function POST(request:Request){
   const path=sarvamPath("campaigns","/"+encodeURIComponent(launch.sarvam_campaign_id));
   const provider=await sarvamGet(path);
   const status=String(provider.status??"").toLowerCase();
-  if(action==="pause"&&status==="paused"||action==="resume"&&status==="active"){const {error}=await supabase.from("voice_campaign_launches").update({provider_status:status}).eq("campaign_id",campaignId);if(error)throw Error("Status could not be saved");return NextResponse.json({ok:true,providerStatus:status,message:"Sarvam campaign is already in the requested state."});}
-  if(action==="pause"&&!["active","scheduled"].includes(status)||action==="resume"&&status!=="paused")
+  if(action==="pause"&&status==="paused"||action==="resume"&&status==="active"||action==="cancel"&&["cancelled","canceled"].includes(status)){const {error}=await supabase.from("voice_campaign_launches").update({provider_status:status}).eq("campaign_id",campaignId);if(error)throw Error("Status could not be saved");return NextResponse.json({ok:true,providerStatus:status,message:"Sarvam campaign is already in the requested state."});}
+  if(action==="pause"&&!["active","scheduled","in_progress"].includes(status)||action==="resume"&&status!=="paused"||action==="cancel"&&!["active","scheduled","in_progress","paused"].includes(status))
    return NextResponse.json({error:"Sarvam reports "+(status||"an unknown state")+". The requested transition is not available."},{status:409});
   const {data:reservation,error:reservationError}=await supabase.from("voice_campaign_control_events").insert({
    campaign_id:campaignId,dealership_id:campaign.dealership_id,action,status:"pending",initiated_by:user.id,provider_status:status
   }).select("id").single();
   if(reservationError||!reservation)return NextResponse.json({error:"A lifecycle action is already pending; check its provider outcome before retrying."},{status:409});
   try{
-   const result=await sarvamPut(path+"/status",{action});
-   const state=String(result.status??"").toLowerCase();
-   const expected=action==="pause"?"paused":"active";
-   if(state&&state!==expected)throw Error("Provider returned an unexpected campaign state.");
+   await sarvamPut(path+"/status",{action});
+   const expected=action==="pause"?"paused":action==="cancel"?"cancelled":"active";
+   const checked=await sarvamGet(path);
+   const state=String(checked.status??"").toLowerCase();
+   if(state!==expected&&!(action==="cancel"&&state==="canceled"))throw Error("Provider transition not confirmed.");
    const {error:logError}=await supabase.from("voice_campaign_control_events").update({
     status:"confirmed",provider_status:expected,updated_at:new Date().toISOString()
    }).eq("id",reservation.id).eq("status","pending");
    if(logError)throw Error("Provider accepted action but audit update failed.");
    const {error:syncError}=await supabase.from("voice_campaign_launches").update({provider_status:expected}).eq("campaign_id",campaignId);if(syncError)throw Error("Could not save confirmed status");
-   return NextResponse.json({ok:true,providerStatus:state||"accepted",message:"Sarvam accepted the campaign "+action+" request. Check the provider status to confirm no further calls are being queued."});
+   return NextResponse.json({ok:true,providerStatus:state,message:"Sarvam confirmed the campaign "+action+" status."});
   }catch{
    await supabase.from("voice_campaign_control_events").update({status:"unknown",updated_at:new Date().toISOString()}).eq("id",reservation.id);
    return NextResponse.json({error:"Provider outcome uncertain. Verify campaign status in Sarvam before another action."},{status:502});
