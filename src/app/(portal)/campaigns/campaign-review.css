@@ -127,3 +127,11 @@ html[data-theme=dark] .crm-app .campaign-review .review-issue-refresh:hover{back
 @media(max-width:1000px){.review-issue-footer{flex-wrap:wrap}.review-issue-guidance{flex-basis:100%}.review-issue-actions{margin-left:auto}}
 @media(max-width:600px){.crm-app .campaign-review .review-issue-panel{padding:10px!important;gap:8px}.review-issue-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.review-issue-heading{flex-wrap:wrap}.review-issue-intro{flex-basis:calc(100% - 36px)}.review-issue-heading>.review-issue-badge{margin-left:32px}.review-issue-facts>div{gap:5px;padding:7px}.review-issue-facts>div>svg{width:15px;height:15px}.review-issue-actions{width:100%}.review-issue-actions :is(a,button){flex:1}}
 @media(prefers-reduced-motion:reduce){.review-issue-actions :is(a,button){transition:none!important}}
+
+/* Verified recipient workbook export, scoped to the Review & Start records toolbar. */
+.crm-app .campaign-review .review-record-head .review-download-records{margin-left:auto;align-self:stretch;display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 14px!important;white-space:nowrap;border:1px solid #153454!important;border-radius:8px!important;background:#153454!important;background-image:none!important;color:#fff!important;font-size:12px;font-weight:600;box-shadow:none!important;cursor:pointer}
+.crm-app .campaign-review .review-download-records svg{width:16px;height:16px;flex:none}
+.crm-app .campaign-review .review-download-records:not(:disabled):hover{background:#102942!important;border-color:#102942!important}
+.crm-app .campaign-review .review-download-records:disabled{opacity:.5;cursor:not-allowed}
+.crm-app .campaign-review .review-download-records:focus-visible{outline:2px solid #427bb4!important;outline-offset:2px}
+@media(max-width:560px){.crm-app .campaign-review .review-record-head .review-download-records{min-height:38px;align-self:auto}}
