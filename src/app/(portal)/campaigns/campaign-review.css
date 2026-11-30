@@ -84,4 +84,46 @@
 @media(prefers-reduced-motion:no-preference){.crm-app .campaign-review .review-title-row .campaign-status-pending{transform-origin:center;animation:review-pending-gentle-shrink 2.4s ease-in-out infinite}}
 @media(prefers-reduced-motion:reduce){.crm-app .campaign-review .review-title-row .campaign-status-pending{animation:none!important;transform:none!important}}
 
-.review-issue-panel{border:1px solid #d85b55!important;border-left:4px solid #d85b55!important;padding:16px!important;display:grid;gap:10px}.review-issue-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.review-issue-heading h2{font-size:16px;margin:0}.review-issue-panel p{margin:0;line-height:1.5;font-size:13px}.review-issue-badge{background:#fce8e6;color:#a82323;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:650}.review-issue-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.review-issue-facts>div{display:grid;gap:4px;border:1px solid #a3aeb84d;border-radius:8px;padding:9px;overflow-wrap:anywhere}.review-issue-facts span{font-size:11px;opacity:.75}.review-issue-facts strong{font-size:13px}.review-issue-actions{display:flex;gap:8px;flex-wrap:wrap}html[data-theme=dark] .review-issue-badge{background:#572829;color:#ffd4d4}
+
+/* Compact reconciliation card: styling only, all launch safeguards remain unchanged. */
+.crm-app .campaign-review .review-issue-panel{box-sizing:border-box;border:1px solid #e8aaa7!important;border-left:3px solid #dd5754!important;border-radius:12px;padding:12px 14px!important;display:grid;gap:10px;background:linear-gradient(110deg,#fff9f9,#fffdfd);box-shadow:0 3px 10px #20345408}
+.review-issue-heading{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.review-issue-alert-icon{width:23px;height:23px;flex:none;color:#d54545;margin-top:1px}
+.review-issue-intro{min-width:0;flex:1;display:grid;gap:3px}
+.crm-app .campaign-review .review-issue-heading h2{font-size:15px;font-weight:750;line-height:1.35;margin:0;color:#14234b}
+.crm-app .campaign-review .review-issue-panel p{font-size:12px;line-height:1.45;margin:0;color:#47556c;overflow-wrap:anywhere}
+.crm-app .campaign-review .review-issue-badge{display:inline-flex;align-items:center;justify-content:center;flex:none;white-space:nowrap;background:#fce8e6;color:#a82323;border:0;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:700}
+.review-issue-facts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.review-issue-facts>div{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 8px;background:#ffffffa8;border:1px solid #dfe3eb;border-radius:8px}
+.review-issue-facts>div>svg{width:19px;height:19px;flex:none;color:#526075}
+.review-issue-facts>div>div{min-width:0;display:grid;gap:3px}
+.review-issue-facts span{font-size:10px;line-height:1.3;color:#58677d}
+.review-issue-facts strong{font-size:12px;line-height:1.35;font-weight:700;color:#14234b;overflow-wrap:anywhere}
+.review-issue-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #e3e5eb;padding-top:8px}
+.review-issue-guidance{display:flex;gap:7px;align-items:flex-start;min-width:0;flex:1}
+.review-issue-guidance>svg{width:17px;height:17px;flex:none;margin-top:1px;color:#d54545}
+.review-issue-guidance strong{font-weight:750;color:#14234b}
+.review-issue-guidance small{display:block;font-size:10px;line-height:1.4;margin-top:3px;color:#627087}
+.review-issue-actions{display:flex;flex:none;gap:7px;align-items:center;flex-wrap:wrap}
+.crm-app .campaign-review .review-issue-actions :is(a,button){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 12px;border-radius:7px;font-family:inherit;font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .15s,border-color .15s}
+.review-issue-actions svg{width:15px;height:15px;flex:none}
+.crm-app .campaign-review .review-issue-open{background:#fff;border:1px solid #cdd5e1;color:#25364d}
+.crm-app .campaign-review .review-issue-open:hover{background:#f0f4fa;border-color:#a6b5c8}
+.crm-app .campaign-review .review-issue-refresh{background:#142d50;border:1px solid #142d50;color:#fff}
+.crm-app .campaign-review .review-issue-refresh:hover{background:#21466f;border-color:#21466f}
+.review-issue-actions :is(a,button):focus-visible{outline:2px solid #337bc4;outline-offset:3px}
+html[data-theme=dark] .crm-app .campaign-review .review-issue-panel{background:#25222d;border-color:#965759!important;border-left-color:#df7272!important}
+html[data-theme=dark] .crm-app .campaign-review .review-issue-badge{background:#572829;color:#ffd4d4}
+html[data-theme=dark] .review-issue-facts>div{background:#1f2838;border-color:#465164}
+html[data-theme=dark] .review-issue-facts>div>svg,html[data-theme=dark] .review-issue-facts span,html[data-theme=dark] .review-issue-guidance small{color:#b3c1d5}
+html[data-theme=dark] .crm-app .campaign-review .review-issue-heading h2,html[data-theme=dark] .review-issue-facts strong,html[data-theme=dark] .review-issue-guidance strong{color:#edf3ff}
+html[data-theme=dark] .crm-app .campaign-review .review-issue-panel p{color:#c6d2e5}
+html[data-theme=dark] .review-issue-footer{border-color:#465164}
+html[data-theme=dark] .crm-app .campaign-review .review-issue-open{background:#202d40;color:#e4eefc;border-color:#53657e}
+html[data-theme=dark] .crm-app .campaign-review .review-issue-open:hover{background:#304157}
+html[data-theme=dark] .crm-app .campaign-review .review-issue-refresh{background:#214b7a;border-color:#385d8c}
+html[data-theme=dark] .crm-app .campaign-review .review-issue-refresh:hover{background:#2d5c91}
+@media(max-width:1350px){.review-issue-facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.review-issue-footer{flex-wrap:wrap}.review-issue-guidance{flex-basis:100%}.review-issue-actions{margin-left:auto}}
+@media(max-width:600px){.crm-app .campaign-review .review-issue-panel{padding:10px!important;gap:8px}.review-issue-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.review-issue-heading{flex-wrap:wrap}.review-issue-intro{flex-basis:calc(100% - 36px)}.review-issue-heading>.review-issue-badge{margin-left:32px}.review-issue-facts>div{gap:5px;padding:7px}.review-issue-facts>div>svg{width:15px;height:15px}.review-issue-actions{width:100%}.review-issue-actions :is(a,button){flex:1}}
+@media(prefers-reduced-motion:reduce){.review-issue-actions :is(a,button){transition:none!important}}
