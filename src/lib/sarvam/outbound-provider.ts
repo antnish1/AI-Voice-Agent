@@ -21,7 +21,7 @@ export function safeValidationFields(body:Record<string,unknown>):string[]{
  const detail=body.detail; if(!Array.isArray(detail))return [];
  const paths=new Set<string>();
  for(const issue of detail.slice(0,20)){if(!issue||typeof issue!=="object"||!Array.isArray(issue.loc))continue;const parts=issue.loc; if(parts.length>12||!parts.every((x:unknown)=>typeof x==="string"&&permitted.has(x)||typeof x==="number"&&Number.isInteger(x)&&x>=0&&x<=250))continue;const path=parts.filter((x:unknown)=>x!=="body").join(".");if(path)paths.add(path);}
- return [...paths];
+ return Array.from(paths);
 }
 export async function sarvamPost(path:string,data:unknown){
  const {key,base}=requireProviderConfig();
