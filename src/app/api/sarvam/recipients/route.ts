@@ -30,13 +30,14 @@ export async function POST(request:Request){
   if(form.get("serviceTemplate")==="yes"){
    const {data:dealer,error:dealerError}=await supabase.from("dealerships").select("name").eq("id",campaign.dealership_id).single();
    if(dealerError||!dealer)throw Error("Recipient dealership configuration unavailable.");
+   // The authorized uploader has certified consent for this batch above. Missing or unverified master consent is not an additional veto; explicit negative consent and DNC are.
    const blocked=new Set<string>(),unverified=new Set<string>(),dnc=new Set<string>();
    for(let offset=0;;offset+=500){
     const {data:customers,error:customerError}=await supabase.from("customers").select("mobile,consent_status,do_not_call").eq("dealership_id",campaign.dealership_id).order("id").range(offset,offset+499);
     if(customerError||!customers)throw Error("Recipient DNC screening unavailable.");
     for(const customer of customers){
     const number=normalizePhone(customer.mobile??"");
-    if(number){if(customer.do_not_call){dnc.add(number);blocked.add(number);}else if(!["verified","yes","true","1","opted_in","consented","granted"].includes(String(customer.consent_status??"").trim().toLowerCase())){unverified.add(number);blocked.add(number);}}
+    if(number){if(customer.do_not_call){dnc.add(number);blocked.add(number);}else if(["declined","denied","revoked","withdrawn","opted_out","no","false","0","rejected"].includes(String(customer.consent_status??"").trim().toLowerCase())){unverified.add(number);blocked.add(number);}}
     }
     if(customers.length<500)break;
    }
@@ -46,7 +47,7 @@ export async function POST(request:Request){
    const seen=new Set<string>();let eligible=0,unverifiedCount=0,dncCount=0;
    for(const row of rows.slice(1)){const number=normalizePhone(row[idx]??"");if(!number||seen.has(number))continue;seen.add(number);if(dnc.has(number))dncCount++;else if(unverified.has(number))unverifiedCount++;else eligible++;}
    screening={eligible,excluded:rows.length-1-eligible,unverified:unverifiedCount,dnc:dncCount};
-   if(!eligible)return NextResponse.json({error:unverifiedCount||dncCount?`No eligible recipients: ${unverifiedCount} with unverified or unrecognized consent, ${dncCount} on the DNC list. Verify genuine consent in the customer record before retrying; DNC restrictions remain enforced.`:"No valid unique recipients remain.",screening},{status:400,headers:{"Cache-Control":"no-store"}});
+   if(!eligible)return NextResponse.json({error:unverifiedCount||dncCount?`No eligible recipients: ${unverifiedCount} with explicitly negative consent, ${dncCount} on the DNC list. Explicit refusal and DNC restrictions remain enforced.`:"No valid unique recipients remain.",screening},{status:400,headers:{"Cache-Control":"no-store"}});
    csv=result.csv;mapping=result.mapping;
    options.phoneColumn="phone_number";options.consentColumn="consent";options.dncColumn="do_not_call";options.variableMapping=mapping;
   }
