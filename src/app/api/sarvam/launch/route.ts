@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {requireItSuperUser} from "@/lib/it-access";
-import {callingEnabled,sha256,sarvamPost,sarvamPath,friendlySarvamFailure} from "@/lib/sarvam/outbound-provider";
+import {callingEnabled,sha256,sarvamPost,sarvamPath,friendlySarvamFailure,SarvamRequestError} from "@/lib/sarvam/outbound-provider";
 import {agentCohortSchemas} from "@/lib/sarvam/agent-cohort-schemas";
 import {followUpDate} from "@/lib/sarvam/service-recipients";
 import {normalizePhone,prepareRecipients} from "@/lib/sarvam/recipient-validation";
@@ -95,34 +95,43 @@ export async function POST(request:Request){
   const configHash=sha256(JSON.stringify(launchBody));
   const {data:reservation,error:reserveError}=await supabase.rpc("frontvox_reserve_direct_launch",{p_campaign:id,p_dealer:campaign.dealership_id,p_expected_config:config.configuration,p_recipient_hash:batch.csv_sha256,p_config_hash:configHash});
   if(reserveError||!reservation)return NextResponse.json({error:"This campaign already has a launch attempt. Check its state; do not retry blindly."},{status:409});
-  let providerId="";
+  const persistFailure=async(stage:string,message:string,cause?:unknown)=>{
+   const base={state:"needs_reconciliation",updated_at:new Date().toISOString()};
+   const scoped=()=>supabase.from("voice_campaign_launches");
+   const diagnostic=await scoped().update({...base,failure_stage:stage,failure_http_status:cause instanceof SarvamRequestError?cause.status:null,failure_message:message.slice(0,2000)}).eq("campaign_id",id).eq("dealership_id",campaign.dealership_id);
+   if(diagnostic.error){const fallback=await scoped().update(base).eq("campaign_id",id).eq("dealership_id",campaign.dealership_id);if(fallback.error)console.warn("Launch reconciliation persistence failed",{campaignId:id,stage});}
+  };
+  let providerId="",stage="campaign_creation";
   try{
    const created=await sarvamPost(sarvamPath("campaigns"),launchBody);
    if(typeof created.campaign_id!=="string"||!created.campaign_id)throw Error("Missing provider campaign ID");
-   providerId=created.campaign_id;
+   providerId=created.campaign_id;stage="save_campaign_reference";
    const {error:updatedError}=await supabase.from("voice_campaign_launches").update({sarvam_campaign_id:providerId,state:"campaign_created",updated_at:new Date().toISOString()}).eq("campaign_id",id);
    if(updatedError)throw Error("Could not save remote campaign ID");
+   stage="map_campaign_webhooks";
    const {error:linkError}=await supabase.from("voice_campaign_links").insert({campaign_id:id,dealership_id:campaign.dealership_id,sarvam_campaign_id:providerId,agent_id:agent});
    if(linkError)throw Error("Could not map remote campaign for signed webhooks");
   }catch(e){
-   await supabase.from("voice_campaign_launches").update({state:"needs_reconciliation",updated_at:new Date().toISOString()}).eq("campaign_id",id);
+   await persistFailure(stage,stage==="save_campaign_reference"?"Provider returned a campaign ID but CRM could not save it.":stage==="map_campaign_webhooks"?"CRM could not map the campaign for signed webhooks.":friendlySarvamFailure(e),e);
    return NextResponse.json({error:"Campaign creation could not be confirmed for the selected agent version "+version+". "+friendlySarvamFailure(e)+" Check the campaign in Sarvam before trying again.",reconciliationRequired:true},{status:502});
   }
   // Reserve cohort submission before calling provider so retries cannot double-enqueue calls.
   const {data:cohortReservation,error:reserveCohortError}=await supabase.from("voice_campaign_launches").update({state:"cohort_submitting",updated_at:new Date().toISOString()}).eq("campaign_id",id).eq("state","campaign_created").select("campaign_id").maybeSingle();
-  if(reserveCohortError||!cohortReservation)return NextResponse.json({error:"Campaign created in Sarvam, but CRM could not prepare the customer list for upload. Check the campaign in Sarvam before trying again.",reconciliationRequired:true},{status:502});
+  if(reserveCohortError||!cohortReservation){if(reserveCohortError)await persistFailure("reserve_cohort","CRM could not reserve customer upload.");return NextResponse.json({error:"Campaign created in Sarvam, but CRM could not prepare the customer list for upload. Check the campaign in Sarvam before trying again.",reconciliationRequired:true},{status:502});}
+  stage="cohort_submission";
   try{
    const streamed=await sarvamPost(sarvamPath("campaigns","/"+encodeURIComponent(providerId)+"/cohorts/stream"),{
     name:batch.cohort_name,users:cohortUsers
    });
    const cohortId=typeof streamed.cohort_id==="string"?streamed.cohort_id:typeof streamed.id==="string"?streamed.id:"";
    if(!/^[A-Za-z0-9_-]{1,200}$/.test(cohortId))throw Error("Provider did not acknowledge cohort");
+   stage="save_cohort_reference";
    const {error:statusError}=await supabase.from("voice_campaign_launches").update({state:"cohort_submitted",provider_status:"scheduled",sarvam_cohort_id:cohortId,updated_at:new Date().toISOString()}).eq("campaign_id",id);
    if(statusError)throw Error("Could not persist cohort state");
    return NextResponse.json({ok:true,campaignId:providerId,cohortId:cohortId,cohortStatus:streamed.status??"processing",message:"Sarvam accepted campaign and recipient cohort. Confirm processing status before the scheduled dialing window."});
   }catch(e){
    console.warn("Sarvam cohort submission requires reconciliation",{campaignId:id,reason:friendlySarvamFailure(e)});
-   await supabase.from("voice_campaign_launches").update({state:"needs_reconciliation",updated_at:new Date().toISOString()}).eq("campaign_id",id);
+   await persistFailure(stage,stage==="save_cohort_reference"?"Sarvam accepted the list, but CRM could not save its reference.":e instanceof Error&&e.message==="Provider did not acknowledge cohort"?"Sarvam did not return a customer-list ID.":friendlySarvamFailure(e),e);
    return NextResponse.json({error:"Campaign created in Sarvam, but customer upload could not be confirmed. "+(e instanceof Error&&e.message==="Provider did not acknowledge cohort"?"Sarvam did not return a customer-list ID.":e instanceof Error&&e.message==="Could not persist cohort state"?"Sarvam accepted the list, but CRM could not save its reference.":friendlySarvamFailure(e))+" Check Sarvam before retrying to avoid duplicate calls.",reconciliationRequired:true},{status:502});
   }
  }catch{return NextResponse.json({error:"Campaign launch was not authorized or its configuration could not be validated."},{status:403});}
