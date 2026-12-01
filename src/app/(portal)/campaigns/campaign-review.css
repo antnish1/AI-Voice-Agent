@@ -137,3 +137,61 @@ html[data-theme=dark] .crm-app .campaign-review .review-issue-refresh:hover{back
 @media(max-width:560px){.crm-app .campaign-review .review-record-head .review-download-records{min-height:38px;align-self:auto}}
 
 .crm-app .review-voice-dialog{width:min(570px,calc(100vw - 32px));color:inherit;background:var(--surface,#fff)}.review-voice-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-top:14px}.review-voice-fields input{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--border,#d7e2ed);border-radius:7px;padding:9px 10px;font:inherit;color:inherit;background:transparent}.review-voice-fields label>span{font-size:12px;font-weight:600}.review-voice-close{background:transparent;color:inherit;border:0;font-size:23px;cursor:pointer}.review-voice-dialog .review-start-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.review-voice-dialog .review-start-actions button{width:100%}@media(max-width:560px){.review-voice-fields{grid-template-columns:1fr}}
+
+
+/* Review & Start: compact cancelled badge, icon-only Excel export, and
+   permanent outlined red Back action. Keep other campaign controls intact. */
+:root .crm-app .campaign-review .review-title-row .review-cancelled-badge{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:5px!important;flex:none;border:1px solid #f5c2c7!important;
+ padding:5px 10px!important;border-radius:999px!important;
+ background:#fee8e8!important;background-image:none!important;
+ color:#b91c1c!important;font-size:11px!important;font-weight:700!important;
+ line-height:1.3!important;white-space:nowrap;
+}
+:root .crm-app .campaign-review .review-title-row .review-cancelled-badge .review-cancelled-icon{
+ width:13px;height:13px;flex:none;display:block;
+ stroke:currentColor!important;
+}
+:root .crm-app .campaign-review .review-record-head .review-download-records{
+ box-sizing:border-box!important;display:inline-grid!important;place-items:center!important;
+ width:40px!important;min-width:40px!important;max-width:40px!important;
+ height:40px!important;min-height:40px!important;max-height:40px!important;
+ flex:0 0 40px!important;align-self:center!important;
+ gap:0!important;padding:0!important;margin-left:auto;
+ border:1px solid #142d4e!important;border-radius:8px!important;
+ background:#142d4e!important;background-image:none!important;
+ color:#fff!important;line-height:1!important;
+}
+:root .crm-app .campaign-review .review-record-head .review-download-records svg{
+ display:block!important;width:18px!important;height:18px!important;
+ flex:none!important;margin:0!important;stroke:currentColor!important;
+}
+:root .crm-app .campaign-review .review-record-head .review-download-records:not(:disabled):is(:hover,:focus-visible){
+ background:#0d2039!important;background-image:none!important;
+ border-color:#0d2039!important;color:#fff!important;
+}
+:root .crm-app .campaign-review .review-actions button.review-cancel,
+:root .crm-app .campaign-review .review-actions button.review-cancel:not(:disabled):is(:hover,:focus-visible,:active){
+ box-sizing:border-box!important;
+ background:#fff!important;background-image:none!important;
+ border:1px solid #f5d2d2!important;
+ color:#b91c1c!important;
+ border-radius:12px!important;box-shadow:none!important;
+ transform:none!important;
+}
+:root .crm-app .campaign-review .review-actions button.review-cancel:focus-visible{
+ outline:2px solid #b91c1c!important;outline-offset:2px!important;
+}
+:root[data-theme="dark"] .crm-app .campaign-review .review-title-row .review-cancelled-badge{
+ background:#512b39!important;border-color:#945163!important;color:#ffc0ca!important;
+}
+:root[data-theme="dark"] .crm-app .campaign-review .review-actions button.review-cancel,
+:root[data-theme="dark"] .crm-app .campaign-review .review-actions button.review-cancel:not(:disabled):is(:hover,:focus-visible,:active){
+ background:#fff!important;border-color:#f5d2d2!important;color:#b91c1c!important;
+}
+@media(max-width:560px){
+ :root .crm-app .campaign-review .review-record-head .review-download-records{
+  align-self:center!important;
+ }
+}
