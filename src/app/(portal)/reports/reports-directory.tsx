@@ -46,7 +46,6 @@ const tabs:{key:ReportTab;label:string;icon:string}[]=[{key:"campaign",label:"Ca
 const statusText=(value:string)=>value.split("_").join(" ").toLowerCase().replace(/\b\w/g,m=>m.toUpperCase());
 const date=(value:string)=>new Date(value).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Kolkata"});
 const outcomeColors:Record<string,string>={answered:"#00a77b",failed:"#df3049",busy:"#2584ef",no_answer:"#9254dc",other:"#7d90ad",cancelled:"#ef9027"};
-const reportAssets:Record<Category,string>={all:"total-calls",appointment:"appointment",callback:"callback",pickup:"pickup-drop"};
 const escapeCsv=(value:string)=>'"'+(/^[\s]*[=+\-@\t\r]/.test(value)?"'"+value:value).replace(/"/g,'""')+'"';
 export function ReportsDirectory({metrics,campaigns,serviceRecords,dealershipView=false,campaignRecords=[],testReports=[],testLoadError=false,dealershipOptions=[],dealershipMetrics=[]}:{metrics:Metrics;campaigns:Campaign[];serviceRecords:OperationalReport[];dealershipView?:boolean;campaignRecords?:OperationalReport[];testReports?:TestCallReport[];testLoadError?:boolean;dealershipOptions?:{id:string;name:string}[];dealershipMetrics?:(Metrics&{dealershipId:string})[]}){
  const [period,setPeriod]=useState("all"),[tab,setTab]=useState<ReportTab>("customer"),[query,setQuery]=useState(""),[page,setPage]=useState(1),[selected,setSelected]=useState<Campaign|null>(null);
