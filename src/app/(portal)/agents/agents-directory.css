@@ -799,3 +799,14 @@ dialog.configured-agent-dialog::backdrop{background:#183f5b65;backdrop-filter:bl
  .crm-app .agent-directory .agent-current-card .agent-card-status{min-height:38px}
  .crm-app .agent-directory .agent-card-grid>.agent-preview-card{min-height:146px}
 }
+
+
+/* Original 3D robot reference artwork: remove the coloured icon block so
+   the transparent sprite shows cleanly on every agent KPI card. */
+.crm-app .agent-directory .agent-stat-card:has(.reference-robot-summary-icon) .agent-stat-icon{
+ background:transparent!important;
+ background-image:none!important;
+ box-shadow:none!important;
+ border-radius:0!important;
+ overflow:visible!important;
+}
