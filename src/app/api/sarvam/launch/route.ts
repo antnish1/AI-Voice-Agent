@@ -75,9 +75,9 @@ export async function POST(request:Request){
   if(!/^[A-Za-z0-9_ -]{1,50}$/.test(batch.cohort_name))return NextResponse.json({error:"Cohort name must contain 1–50 letters, numbers, spaces, underscores or hyphens."},{status:400});
   const allowed=new Set(schema??[]),incompatible=new Set<string>();
   const defaults:Record<string,string[]>={time_due_verified:["FALSE"],authorized_contact_for_crm:["TRUE"],free_expiry_wording_approved:["FALSE"],service_schedule_verified:["FALSE"],free_service_eligible:["FALSE"],free_service_terms_verified:["FALSE"],warranty_terms_verified:["FALSE"],warranty_active:["FALSE"]};
-  const cohortUsers=schema?prepared.users.map(user=>{
-   const variables:Record<string,string>={};
-   for(const [key,value] of Object.entries(user.app_variables)){
+  const cohortUsers=prepared.users.map(user=>{
+   const variables:Record<string,string>=schema?{}:{...user.app_variables};
+   if(schema)for(const [key,value] of Object.entries(user.app_variables)){
     if(allowed.has(key))variables[key]=value;
     else if(key==="vehicle_registration_number"&&allowed.has("registration_number"))variables.registration_number=value;
     else if(!value)continue;
@@ -86,11 +86,13 @@ export async function POST(request:Request){
    }
    if(batch.phone_column==="phone_number"){
     if(allowed.has("vehicle_registration_number")&&!Object.prototype.hasOwnProperty.call(variables,"vehicle_registration_number"))variables.vehicle_registration_number="";
-    if(allowed.has("call_plus_3_date"))variables.call_plus_3_date=followUpDate(istDate(start),3);
-    if(allowed.has("call_plus_7_date"))variables.call_plus_7_date=followUpDate(istDate(start),7);
+    // The service template clears date columns at staging so the exact dates
+    // must always be recomputed here, even for not-yet-registered agent versions.
+    if(allowed.has("call_plus_3_date")||(!schema&&Object.prototype.hasOwnProperty.call(variables,"call_plus_3_date")))variables.call_plus_3_date=followUpDate(istDate(start),3);
+    if(allowed.has("call_plus_7_date")||(!schema&&Object.prototype.hasOwnProperty.call(variables,"call_plus_7_date")))variables.call_plus_7_date=followUpDate(istDate(start),7);
    }
    return {...user,app_variables:variables};
-  }):prepared.users;
+  });
   if(incompatible.size)return NextResponse.json({error:"Selected agent version does not support these populated fields: "+[...incompatible].sort().join(", ")+". Review the approved mapping or choose a compatible committed version. No remote campaign was created."},{status:400});
   // For Kajal V61/V62 use the exact original IST campaign date and verified inputs.
   // Reject missing or conflicting thresholds before any provider side effect.
