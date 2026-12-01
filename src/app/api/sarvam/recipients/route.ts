@@ -14,8 +14,12 @@ export async function POST(request:Request){
   const form=await request.formData();
   const campaignId=String(form.get("campaignId")??"");
   if(!/^[0-9a-f-]{36}$/i.test(campaignId))return NextResponse.json({error:"Invalid campaign ID"},{status:400});
-  const {data:campaign,error:campaignError}=await supabase.from("campaigns").select("id,dealership_id,status,created_by").eq("id",campaignId).eq("dealership_id",membership.dealership_id).maybeSingle();
-  if(campaignError||!campaign||campaign.status!=="DRAFT"||(!it&&campaign.created_by!==user.id))return NextResponse.json({error:"You may upload recipients only to your own dealership drafts."},{status:403});
+  // Keep the authenticated RLS client. Only the verified IT Super User may query drafts across dealerships.
+  let campaignQuery=supabase.from("campaigns").select("id,dealership_id,status,created_by").eq("id",campaignId);
+  if(!it)campaignQuery=campaignQuery.eq("dealership_id",membership.dealership_id);
+  const {data:campaign,error:campaignError}=await campaignQuery.maybeSingle();
+  if(campaignError||!campaign||(!it&&(campaign.dealership_id!==membership.dealership_id||campaign.created_by!==user.id)))return NextResponse.json({error:"You may upload recipients only to authorized dealership drafts."},{status:403});
+  if(campaign.status!=="DRAFT")return NextResponse.json({error:"This campaign is no longer a draft. Open the existing campaign instead of retrying recipient screening."},{status:409});
   const file=form.get("file");
   if(!(file instanceof File)||file.size>5*1024*1024||!file.size||!/\.csv$/i.test(file.name))
    return NextResponse.json({error:"Upload one CSV file (1 byte–5 MB)."},{status:400});
