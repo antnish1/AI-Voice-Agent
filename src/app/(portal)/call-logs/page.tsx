@@ -2,7 +2,7 @@ import {callReportingDate} from "@/lib/call-reporting";
 import {isItSuperUser} from "@/lib/it-access";
 import {requireMembership} from "@/lib/auth";
 import {loadCallRecipientDetails,callRecipientKey} from "@/lib/sarvam/call-recipient-details";
-import {textValue} from "@/lib/report-fields";
+import {textValue,reportCallCategory} from "@/lib/report-fields";
 import {CallLogsDirectory,type CallRecord} from "./call-logs-directory";
 export default async function CallLogs({searchParams}:{searchParams:Promise<{q?:string}>}){
  const search=String((await searchParams).q??"").slice(0,120);
@@ -31,7 +31,7 @@ export default async function CallLogs({searchParams}:{searchParams:Promise<{q?:
   const output=r.output_variables&&typeof r.output_variables==="object"&&!Array.isArray(r.output_variables)?r.output_variables as Record<string,unknown>:{};
   const input=recipientDetails.get(callRecipientKey(r));
   const {output_variables,customer_id,dealership_id,...call}=r;
-  return {...call,reporting_date:callReportingDate(r).date,reporting_date_source:callReportingDate(r).source,customer_name:textValue(output.customer_name)||input?.customer_name||names.get(textValue(customer_id))||null,registration_number:input?.registration_number||textValue(output.registration_number)||textValue(output.vehicle_registration_number)||null,vehicle_model:input?.vehicle_model||textValue(output.vehicle_model)||null,service_type:input?.service_type||textValue(output.service_type)||null,call_summary:textValue(output.call_summary)||null,disposition:textValue(output.call_disposition)||null,next_action:textValue(output.next_sales_followup_action)||null} as CallRecord;
+  return {...call,callCategory:reportCallCategory(r),reporting_date:callReportingDate(r).date,reporting_date_source:callReportingDate(r).source,customer_name:textValue(output.customer_name)||input?.customer_name||names.get(textValue(customer_id))||null,registration_number:input?.registration_number||textValue(output.registration_number)||textValue(output.vehicle_registration_number)||null,vehicle_model:input?.vehicle_model||textValue(output.vehicle_model)||null,service_type:input?.service_type||textValue(output.service_type)||null,call_summary:textValue(output.call_summary)||null,disposition:textValue(output.call_disposition)||null,next_action:textValue(output.next_sales_followup_action)||null} as CallRecord;
  });
  calls.sort((a,b)=>(b.reporting_date??"").localeCompare(a.reporting_date??""));
  return <CallLogsDirectory key={search} calls={calls} initialSearch={search}/>;

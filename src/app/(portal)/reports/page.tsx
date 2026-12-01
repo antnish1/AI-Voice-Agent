@@ -1,7 +1,7 @@
 import {callReportingDate} from "@/lib/call-reporting";
 import {requireMembership} from "@/lib/auth";
 import {isItSuperUser} from "@/lib/it-access";
-import {reportValues,phoneKey,type OperationalReport} from "@/lib/report-fields";
+import {reportCallCategory,reportValues,phoneKey,type OperationalReport} from "@/lib/report-fields";
 import {loadCallRecipientDetails,callRecipientKey} from "@/lib/sarvam/call-recipient-details";
 import type {CampaignSchedule} from "@/lib/campaign-display-status";
 import type {ReportCampaign} from "@/lib/campaign-report-summary";
@@ -126,7 +126,7 @@ export default async function Reports(){
   const base=match?.[1].values??[];
   const person=byId.get(str(c.customer_id));
   const input=[recipient?.customer_name||str(p?.customer_name)||base[0]||str(person?.name),str(c.dialed_number)||base[1]||"",recipient?.vehicle_model||str(p?.vehicle_model)||base[2]||"",recipient?.registration_number||str(p?.registration_number)||base[3]||"",recipient?.service_type||str(p?.service_type)||base[4]||"",str(p?.service_due)||base[5]||"",str(p?.last_service)||base[6]||"",base[7]||"",base[8]||"",base[9]||"",base[10]||""];
-  return {id:"call:"+str(c.id),callId:str(c.id),agentId:str(c.agent_id),agentName:str(vars.agent_name)||(str(c.agent_id)==="Conversatio-95f7d6e8-61a2"?"Kajal":""),agentVersion:agentVersions.get(reportAgentVersionKey(c))||"",date:callReportingDate(c).date??"",dateSource:callReportingDate(c).source,campaignId:campaign,values:reportValues(input,c,p,operations(str(c.customer_id)),recipient)};
+  return {id:"call:"+str(c.id),callId:str(c.id),callCategory:reportCallCategory(c),agentId:str(c.agent_id),agentName:str(vars.agent_name)||(str(c.agent_id)==="Conversatio-95f7d6e8-61a2"?"Kajal":""),agentVersion:agentVersions.get(reportAgentVersionKey(c))||"",date:callReportingDate(c).date??"",dateSource:callReportingDate(c).source,campaignId:campaign,values:reportValues(input,c,p,operations(str(c.customer_id)),recipient)};
  });
  for(const [k,row] of inputs)if(!matched.has(k)){
   const phone=phoneKey(row.values[1]);
