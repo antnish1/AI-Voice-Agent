@@ -1,5 +1,6 @@
 import {isItSuperUser} from "@/lib/it-access";
 import {requireMembership} from "@/lib/auth";
+import {loadCallRecipientDetails,callRecipientKey} from "@/lib/sarvam/call-recipient-details";
 import {textValue} from "@/lib/report-fields";
 import {CallLogsDirectory,type CallRecord} from "./call-logs-directory";
 export default async function CallLogs({searchParams}:{searchParams:Promise<{q?:string}>}){
@@ -9,7 +10,7 @@ export default async function CallLogs({searchParams}:{searchParams:Promise<{q?:
  const itUser=isItSuperUser(user.id,user.email??"",memberships.some(m=>m.role==="super_admin")?"super_admin":"");
  const rows:Record<string,unknown>[]=[];
  for(let offset=0;;offset+=250){
-  let query=supabase.from("voice_call_records").select("id,customer_id,sarvam_attempt_id,sarvam_interaction_id,sarvam_campaign_id,agent_id,dialed_number,status,duration_seconds,started_at,transcript,output_variables");
+  let query=supabase.from("voice_call_records").select("id,dealership_id,customer_id,sarvam_attempt_id,sarvam_interaction_id,sarvam_campaign_id,agent_id,dialed_number,status,duration_seconds,started_at,transcript,output_variables");
   if(!itUser)query=query.eq("dealership_id",membership.dealership_id);
   const {data,error}=await query.order("started_at",{ascending:false,nullsFirst:false}).order("id").range(offset,offset+249);
   if(error)throw new Error("Unable to load verified call records.");
@@ -24,10 +25,12 @@ export default async function CallLogs({searchParams}:{searchParams:Promise<{q?:
   if(error)throw new Error("Unable to load linked customer names.");
   for(const c of data??[])names.set(c.id,c.name);
  }
+ const recipientDetails=await loadCallRecipientDetails(supabase,rows);
  const calls=rows.map(r=>{
   const output=r.output_variables&&typeof r.output_variables==="object"&&!Array.isArray(r.output_variables)?r.output_variables as Record<string,unknown>:{};
-  const {output_variables,customer_id,...call}=r;
-  return {...call,customer_name:textValue(output.customer_name)||names.get(textValue(customer_id))||null,registration_number:textValue(output.registration_number)||null,vehicle_model:textValue(output.vehicle_model)||null,service_type:textValue(output.service_type)||null,call_summary:textValue(output.call_summary)||null,disposition:textValue(output.call_disposition)||null,next_action:textValue(output.next_sales_followup_action)||null} as CallRecord;
+  const input=recipientDetails.get(callRecipientKey(r));
+  const {output_variables,customer_id,dealership_id,...call}=r;
+  return {...call,customer_name:textValue(output.customer_name)||input?.customer_name||names.get(textValue(customer_id))||null,registration_number:input?.registration_number||textValue(output.registration_number)||textValue(output.vehicle_registration_number)||null,vehicle_model:input?.vehicle_model||textValue(output.vehicle_model)||null,service_type:input?.service_type||textValue(output.service_type)||null,call_summary:textValue(output.call_summary)||null,disposition:textValue(output.call_disposition)||null,next_action:textValue(output.next_sales_followup_action)||null} as CallRecord;
  });
  return <CallLogsDirectory key={search} calls={calls} initialSearch={search}/>;
 }

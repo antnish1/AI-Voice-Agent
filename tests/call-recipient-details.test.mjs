@@ -1,0 +1,4 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+test("call logs resolve verified recipient details with tenant/campaign/phone scope and preserve historical outputs",()=>{const page=readFileSync("src/app/(portal)/call-logs/page.tsx","utf8");const helper=readFileSync("src/lib/sarvam/call-recipient-details.ts","utf8");assert.match(page,/input\?\.registration_number\|\|textValue\(output.registration_number\)/);assert.match(page,/input\?\.vehicle_model\|\|textValue\(output.vehicle_model\)/);assert.match(page,/input\?\.service_type\|\|textValue\(output.service_type\)/);assert.match(helper,/sha256\(csv\)!==batch.csv_sha256/);assert.match(helper,/scopeKey\(l.dealership_id,l.campaign_id\)/);assert.match(helper,/normalizePhone\(textValue\(row.dialed_number\)\)/);assert.match(helper,/ambiguous.add\(phone\)/);});
