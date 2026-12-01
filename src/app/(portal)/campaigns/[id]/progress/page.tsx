@@ -33,7 +33,7 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
    const csv=await data.text();const index=verifiedRecipientIndex(csv,batch);
    if(index.size!==batch.eligible_records)throw Error("Recipient identity verification failed");
    const parsed=parseCSV(csv);columns=parsed[0]??[];rows=parsed.slice(1);recordError="";
-   for(const [phone,detail] of index)customers.set(phone,{phone,name:detail.customer_name,vehicle:detail.vehicle_model,registration:detail.registration_number,attempts:0,connected:false,ended:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null});
+   for(const [phone,detail] of index)customers.set(phone,{phone,name:detail.customer_name,vehicle:detail.vehicle_model,registration:detail.registration_number,attempts:0,connected:false,ended:false,busyCall:false,noAnswerCall:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null});
    cohortVerified=index.size===batch.eligible_records;
   }catch{columns=[];rows=[];recordError="Unable to verify the locked recipient file.";}
  }
@@ -55,9 +55,9 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
     daily.set(day,entry);
    }
    const phone=normalizePhone(call.dialed_number??"");if(!phone)continue;
-   const row:ProgressCustomer=customers.get(phone)??{phone,name:textValue(output.customer_name),vehicle:textValue(output.vehicle_model),registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number),attempts:0,connected:false,ended:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null};
+   const row:ProgressCustomer=customers.get(phone)??{phone,name:textValue(output.customer_name),vehicle:textValue(output.vehicle_model),registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number),attempts:0,connected:false,ended:false,busyCall:false,noAnswerCall:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null};
    if(row.attempts===0){row.last=call.started_at??call.ended_at??null;row.duration=call.duration_seconds??null;row.outcome=textValue(output.call_disposition);row.followup=textValue(output.next_sales_followup_action);row.summary=textValue(output.call_summary);row.transcript=call.transcript??null;}
-   row.attempts++;row.connected ||= call.status==="answered";row.ended ||= !!call.ended_at;customers.set(phone,row);
+   row.attempts++;row.connected ||= bucket==="answered";row.ended ||= !!call.ended_at;row.busyCall ||= bucket==="busy";row.noAnswerCall ||= bucket==="no_answer";customers.set(phone,row);
   }
   if((data??[]).length<250)break;
  }

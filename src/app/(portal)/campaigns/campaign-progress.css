@@ -185,3 +185,28 @@
 :root[data-theme="dark"] .crm-app .cp-page .cp-compact-progress{border-color:#40536b;--cp-ring-track:#354960}
 :root[data-theme="dark"] .crm-app .cp-page .cp-compact-ring:before{background:#14243a}
 @media(max-width:760px){.crm-app .cp-page .cp-header-progress{gap:8px}.crm-app .cp-page .cp-compact-progress{padding:6px 8px}}
+
+/* Compact header percentage sits directly before lifecycle status; no secondary copy. */
+.crm-app .cp-page .cp-header-progress{gap:9px;flex-wrap:nowrap}
+.crm-app .cp-page .cp-compact-progress{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;gap:0!important}
+.crm-app .cp-page .cp-compact-ring{width:34px!important;height:34px!important;flex:0 0 34px!important}
+.crm-app .cp-page .cp-compact-ring:before{inset:4px!important}
+.crm-app .cp-page .cp-compact-ring strong{font-size:10px!important;line-height:1}
+.crm-app .cp-page .cp-compact-detail{display:none!important}
+/* Schedule disclosure sits next to end date instead of below the whole metadata row. */
+.crm-app .cp-page .cp-end-date{position:relative;overflow:visible!important}
+.crm-app .cp-page .cp-end-date-line{display:flex;align-items:center;gap:6px;min-width:0}
+.crm-app .cp-page .cp-end-date-line>strong{min-width:0}
+.crm-app .cp-page .cp-schedule-inline{position:relative;flex:none}
+.crm-app .cp-page .cp-schedule-inline>summary{list-style:none;display:grid;place-items:center;width:26px;height:26px;cursor:pointer;border:1px solid #dae2ed;border-radius:7px;color:#24496a;background:#fff}
+.crm-app .cp-page .cp-schedule-inline>summary::-webkit-details-marker{display:none}
+.crm-app .cp-page .cp-schedule-inline>summary svg{width:16px;height:16px;transition:transform .15s}
+.crm-app .cp-page .cp-schedule-inline[open]>summary svg{transform:rotate(180deg)}
+.crm-app .cp-page .cp-schedule-content{position:absolute;top:calc(100% + 5px);right:0;z-index:20;width:min(300px,75vw);padding:11px 12px;border:1px solid #dbe3ed;border-radius:10px;background:#fff;box-shadow:0 10px 25px #172f4a1f;font-size:12px;line-height:1.5}
+.crm-app .cp-page .cp-schedule-content p{margin:5px 0 0}
+.crm-app .cp-page .cp-schedule-inline>summary:focus-visible{outline:2px solid #367bd0;outline-offset:2px}
+:root[data-theme="dark"] .crm-app .cp-page .cp-schedule-inline>summary,
+:root[data-theme="dark"] .crm-app .cp-page .cp-schedule-content{background:#20344d;color:#e8eff9;border-color:#425570}
+@media(prefers-reduced-motion:reduce){.crm-app .cp-page .cp-schedule-inline>summary svg{transition:none}}
+/* Seven compact KPI cards on desktop, with existing small-screen breakpoints. */
+@media(min-width:1251px){.crm-app .cp-page .cp-kpis{grid-template-columns:repeat(7,minmax(0,1fr))}}
