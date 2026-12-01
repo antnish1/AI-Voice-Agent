@@ -1,0 +1,76 @@
+"use client";
+import {useMemo,useState,useEffect} from "react";
+import {useSearchParams} from "next/navigation";
+import Link from "next/link";
+import {EmptyState} from "@/components/empty-state";
+import {campaignStatuses,type CampaignDisplayStatus} from "@/lib/campaign-display-status";
+import {CampaignDetailsPopup} from "./campaign-details-popup";
+import {CampaignActionToast} from "./campaign-action-toast";
+import {CampaignStatusRefresh} from "./campaign-status-refresh";
+import {CampaignArtwork} from "./campaign-artwork";
+type Filters={dealership?:string;q?:string;status?:string;from?:string;to?:string;view?:string};
+export type CampaignRow={id:string;name:string;dealershipId:string;dealership:string;historical:boolean;created:string;approved:string|null;status:CampaignDisplayStatus;needsReview:boolean;count:number|null;recorded:number;agent:string;version:string;schedule:{start_mode?:string;start?:string;end?:string;from?:string;to?:string}|null};
+function CampaignIcon({kind}:{kind:"all"|"draft"|"pending"|"grid"|"search"|"filter"|"calendar"|"voice"}){
+ const shapes:Record<typeof kind,React.ReactNode>={
+  all:<><path d="M4 11V7l9-4v18l-9-4v-6ZM13 7l6-2v14l-6-2M4 11H2v6a3 3 0 0 0 3 3h2l2 3" /></>,
+  draft:<><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></>,
+  pending:<><circle cx="12" cy="12" r="9"/><path d="M12 6v7l5 3"/></>,
+  grid:<><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
+  search:<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
+  filter:<><path d="M3 5h18l-7 8v5l-4 2v-7L3 5Z"/></>,
+  calendar:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></>,
+  voice:<><path d="M2 12h2m2-4v8m3-12v16m3-14v12m3-10v8m3-13v18m3-12v6"/></>
+ };
+ return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{shapes[kind]}</svg>;
+}
+function HeaderWave(){
+ return <svg className="fc-campaign-wave" viewBox="0 0 490 125" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fc-wave" x1="0" x2="1"><stop stopColor="#75cafa" stopOpacity=".15"/><stop offset=".65" stopColor="#1d9fe8"/><stop offset="1" stopColor="#2dd8f1" stopOpacity=".45"/></linearGradient></defs>{Array.from({length:47},(_,i)=>{const h=7+Math.abs(Math.sin(i*.44)*Math.cos(i*.19))*(i>9&&i<37?87:30);return <rect key={i} x={i*10+2} y={62-h/2} rx="3" width="4.2" height={h} fill="url(#fc-wave)"/>;})}</svg>;
+}
+function CountsCard({kind,label,value,onClick,selected}:{kind:"all"|"draft"|"pending"|"hold"|"reject"|"complete";label:string;value:number;onClick:()=>void;selected:boolean}){
+ const icon=kind==="complete"?<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12" fill="#15966b"/><path d="m13 24 7 7 15-16" stroke="white" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>:<CampaignArtwork kind={kind==="draft"?"ongoing":kind}/>;
+ return <button type="button" onClick={onClick} aria-pressed={selected} className={`fc-count-card fc-count-${kind} unified-summary-card${selected?" unified-summary-selected":""}`}><span className="fc-count-icon">{icon}</span><span className="fc-count-content"><span>{label}</span><strong>{value}</strong></span>{selected&&<span className="unified-summary-check" aria-hidden="true">✓</span>}</button>;
+}
+function normalizeDate(input?:string){return input&&/^\d{4}-\d{2}-\d{2}$/.test(input)?input:"";}
+
+export function CampaignList({rows,dealerOptions,itUser,permitted,initial}:{rows:CampaignRow[];dealerOptions:{id:string;name:string}[];itUser:boolean;permitted:boolean;initial:Filters}){
+ const params=useSearchParams(),url=params.toString();
+ const [filters,setFilters]=useState<Filters>(initial);
+ useEffect(()=>{const p=new URLSearchParams(url);setFilters(Object.fromEntries(["dealership","q","status","from","to","view"].map(k=>[k,p.get(k)??""])));},[url]);
+ function update(patch:Partial<Filters>){const next={...filters,...patch};setFilters(next);const p=new URLSearchParams();for(const [k,v] of Object.entries(next))if(v)p.set(k,v);window.history.pushState(null,"","/campaigns"+(p.size?"?"+p.toString():""));}
+ const selectedDealer=itUser&&dealerOptions.some(d=>d.id===filters.dealership)?filters.dealership!:"";
+ const selectedStatus=campaignStatuses.some(s=>s===filters.status)?filters.status!:"";
+ const q=(filters.q??"").slice(0,120),from=normalizeDate(filters.from),to=normalizeDate(filters.to);
+ const viewId=filters.view??"";
+ const scoped=useMemo(()=>rows.filter(c=>!selectedDealer||c.dealershipId===selectedDealer),[rows,selectedDealer]);
+ const statusCounts=useMemo(()=>new Map(campaignStatuses.map(s=>[s,scoped.filter(c=>c.status===s).length])),[scoped]);
+ const total=scoped.length;
+ const shown=useMemo(()=>scoped.filter(c=>{const day=new Date(Date.parse(c.created)+19800000).toISOString().slice(0,10);return (!q||[c.name,c.id,...(itUser?[c.dealership]:[])].some(v=>v.toLowerCase().includes(q.trim().toLowerCase())))&&(!selectedStatus||c.status===selectedStatus)&&(!from||day>=from)&&(!to||day<=to);}),[scoped,q,itUser,selectedStatus,from,to]);
+ const filtered=!!(q||selectedStatus||from||to||selectedDealer);
+ const formatDate=(value:string)=>new Date(value).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Kolkata"});
+ const dateTime=(value:string|null|undefined)=>{if(!value||!Number.isFinite(Date.parse(value)))return <span>—</span>;const d=new Date(value);return <time className="fc-created-datetime" dateTime={value} title="Indian Standard Time"><span>{formatDate(value)}</span><span className="fc-created-time">{d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"})}</span></time>;};
+ const scheduled=(day?:string,hour?:string)=>day&&hour&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&/^\d{2}:\d{2}$/.test(hour)?day+"T"+hour+":00+05:30":null;
+
+ const display=(c:CampaignRow)=>c.status;
+ return <div className="fc-campaign-page"><CampaignActionToast/>
+  <header className="fc-campaign-hero">
+   <div className="fc-hero-copy"><h1><CampaignArtwork kind="hero" className="fc-campaign-hero-art"/> <span>Campaigns</span></h1></div>
+   <HeaderWave/>
+   <div className="fc-hero-actions">{itUser&&<CampaignStatusRefresh/>}{itUser&&<Link href="/settings/voice-profiles" className="fc-voice-button"><CampaignIcon kind="voice"/> Voice Agent Defaults</Link>}{permitted&&<Link href="/campaigns/new" className="fc-primary-button"><span>＋</span> New Campaign</Link>}</div>
+  </header>
+  <div className="fc-campaign-stats">{([{kind:"all",label:"Total Campaigns",status:""},{kind:"draft",label:"Ongoing",status:"Ongoing"},{kind:"pending",label:"Pending",status:"Pending"},{kind:"hold",label:"Hold",status:"Hold"},{kind:"complete",label:"Completed",status:"Complete"},{kind:"reject",label:"Rejected",status:"Reject"},{kind:"reject",label:"Cancelled",status:"Cancelled"}] as const).map(c=><CountsCard key={c.label} kind={c.kind} label={c.label} value={c.status?statusCounts.get(c.status)??0:total} selected={selectedStatus===c.status} onClick={()=>update({status:c.status,view:""})}/>)}</div>
+  <section className="fc-campaign-list" aria-label="All campaigns">
+   <div className="fc-list-toolbar"><h2><span className="fc-grid-icon"><CampaignIcon kind="grid"/></span> All Campaigns</h2>
+    <form className="fc-filters" onSubmit={e=>e.preventDefault()}>
+     <label className="fc-search"><CampaignIcon kind="search"/><input type="search" name="q" aria-label="Search campaigns" placeholder="Search campaigns..." value={q} onChange={e=>update({q:e.target.value,view:""})}/></label>
+     <div className="fc-filter-right">
+     {itUser&&<label className="fc-status"><select name="dealership" aria-label="Filter by dealership" value={selectedDealer} onChange={e=>update({dealership:e.target.value,view:""})}><option value="">All Dealerships</option>{dealerOptions.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
+     <label className="fc-status"><CampaignIcon kind="filter"/><select name="status" aria-label="Filter by status" value={selectedStatus} onChange={e=>update({status:e.target.value,view:""})}><option value="">All Status</option>{campaignStatuses.map(s=><option key={s} value={s}>{s}</option>)}</select></label>
+     <details className="fc-date-details"><summary><CampaignIcon kind="calendar"/> {from||to?"Date Range Set":"Date Range"}</summary><div className="fc-date-panel"><label>From<input name="from" type="date" value={from} onChange={e=>update({from:e.target.value,view:""})}/></label><label>To<input name="to" type="date" value={to} onChange={e=>update({to:e.target.value,view:""})}/></label></div></details>
+     </div>
+    </form>
+   </div>
+   {shown.length?<div className="fc-tablewrap"><table className={"crm-table fc-full-campaign-table"+(!itUser?" fc-dealer-campaign-table":"")}><thead><tr><th>Campaign</th>{itUser&&<th>Dealership</th>}{itUser&&<th>AI Agent</th>}<th>Status</th><th>Customers</th><th>Progress</th><th>Created At (IST)</th><th>Start Date &amp; Time</th><th>End Date &amp; Time</th><th>Actions</th></tr></thead><tbody>{shown.map(c=>{const schedule=c.schedule,needsReview=c.needsReview,count=c.count,recorded=c.recorded,percent=count&&recorded<=count?Math.round(recorded/count*100):null,agent=c.agent;const action=needsReview?"Resolve Issue":display(c)==="Ongoing"?"View Progress":display(c)==="Complete"?"View Details":display(c)==="Hold"?"Review / Resume":["Reject","Cancelled"].includes(display(c))?"View Details":"Review / Start";return <tr key={c.id}><td><strong>{c.name}</strong><div className="fc-row-id">#{c.id.slice(0,8)}</div></td>{itUser&&<td>{c.dealership}</td>}{itUser&&<td><strong>{agent??"—"}</strong><div className="fc-row-id">{c.version?"Version "+c.version:"—"}</div></td>}<td><span className={needsReview?"fc-needs-review":`status-pill campaign-status-badge campaign-status-${display(c).toLowerCase()}`}>{needsReview?"Needs Review":display(c)}</span></td><td>{count??"—"}</td><td>{percent===null?<span>—</span>:<div className="fc-progress" title="Unique numbers with recorded ended calls / eligible recipients; not provider completion"><span className="fc-progress-count">{recorded}/{count} · {percent}%</span><div className="fc-progress-track" role="progressbar" aria-label={`Recorded call progress for ${c.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span className={"fc-progress-fill "+(percent===100?"fc-progress-complete":percent>0?"fc-progress-partial":"fc-progress-zero")} style={{width:`${percent}%`}}/></div><small>Recorded calls</small></div>}</td><td>{dateTime(c.created)}</td><td>{schedule?.start_mode==="now"?<span>On confirmed launch</span>:dateTime(scheduled(schedule?.start,schedule?.from))}</td><td>{dateTime(scheduled(schedule?.end,schedule?.to))}</td><td>{c.historical?<div className="fc-row-actions"><Link className="fc-review-start" href="/reports">View Reports</Link></div>:itUser?<div className="fc-row-actions"><Link className={"fc-review-start "+(needsReview?"fc-action-issue":action==="View Progress"?"fc-action-progress":action==="Review / Resume"?"fc-action-resume":action==="View Details"?"fc-action-details":"fc-action-default")} data-action-tone={needsReview?"issue":action==="View Progress"?"progress":action==="Review / Resume"?"resume":action==="View Details"?"details":"default"} href={"/campaigns/"+c.id+"/outbound"}>{needsReview?"View Issue":action}</Link></div>:<CampaignDetailsPopup name={c.name} dealership={c.dealership} status={display(c)} created={new Date(c.created).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})+" IST"} approved={c.approved?new Date(c.approved).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})+" IST":"Not approved"} autoOpen={viewId===c.id}/>}</td></tr>})}</tbody></table><p className="fc-list-count">Showing {shown.length} of {total} campaigns</p></div>:
+   <EmptyState kind="campaigns" title={filtered?"No matching campaigns":"No campaigns yet"} description={filtered?"Try another search, status, or date range.":"Your campaigns will appear here once created."} action={filtered?<button type="button" onClick={()=>update({q:"",status:"",dealership:"",from:"",to:"",view:""})}>Clear filters</button>:permitted?<Link href="/campaigns/new">Create Campaign</Link>:undefined}/>}
+  </section>
+ </div>;
+}
