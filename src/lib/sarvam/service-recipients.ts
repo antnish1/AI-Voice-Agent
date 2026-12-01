@@ -11,9 +11,9 @@ export function enrichServiceRecipients(rows:string[][],dealerName:string,blocke
  // Previously the phone_number form was treated as legacy, silently resetting
  // service_due_km, warranty, verification and other uploaded fields.
  const full=hasUserPhone||(hasPhone&&REQUIRED_FULL_RECIPIENT_HEADERS.filter(h=>h!=="user_phone_number").every(h=>input.includes(h)));
- const required=full
-  ?REQUIRED_FULL_RECIPIENT_HEADERS.filter(h=>h!=="user_phone_number").concat(hasUserPhone?["user_phone_number"]:["phone_number"])
-  :LEGACY_RECIPIENT_HEADERS;
+ const required:string[]=full
+  ?[...REQUIRED_FULL_RECIPIENT_HEADERS.filter(h=>h!=="user_phone_number"),hasUserPhone?"user_phone_number":"phone_number"]
+  :[...LEGACY_RECIPIENT_HEADERS];
  if(rows.length<2||rows.length>251||new Set(input).size!==input.length||required.some(h=>!input.includes(h)))throw Error("Recipient CSV must contain the 28-column template (or previous 27-column / legacy 10-column template) and 1–250 rows.");
  const manufacturer=brands.find(b=>new RegExp("\\b"+b+"\\b","i").test(dealerName))??"";
  const brand=/^Frontier\b/i.test(dealerName)?"Frontier":"";
