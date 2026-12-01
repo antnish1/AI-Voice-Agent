@@ -55,9 +55,9 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
   scoped((itUser?supabase.from("campaigns").select("id",{count:"exact",head:true}):supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",id))),
   scoped((itUser?supabase.from("campaigns").select("id",{count:"exact",head:true}):supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",id)).in("status",["DRAFT","PENDING","PENDING_MANAGER_APPROVAL"])),
   scoped((itUser?supabase.from("campaigns").select("id",{count:"exact",head:true}):supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",id)).eq("status","APPROVED")),
-  scoped((itUser?supabase.from("campaigns").select("id,name,status,created_at,dealership_id"):supabase.from("campaigns").select("id,name,status,created_at,dealership_id").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(7),
+  scoped((itUser?supabase.from("campaigns").select("id,name,status,created_at,dealership_id"):supabase.from("campaigns").select("id,name,status,created_at,dealership_id").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(12),
   fetchPeriod(),
-  scoped((itUser?supabase.from("customer_import_batches").select("id,filename,imported_rows,rejected_rows,created_at"):supabase.from("customer_import_batches").select("id,filename,imported_rows,rejected_rows,created_at").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(6),
+  scoped((itUser?supabase.from("customer_import_batches").select("id,filename,imported_rows,rejected_rows,created_at"):supabase.from("customer_import_batches").select("id,filename,imported_rows,rejected_rows,created_at").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(12),
   scoped((itUser?supabase.from("voice_call_records").select("id",{count:"exact",head:true}):supabase.from("voice_call_records").select("id",{count:"exact",head:true}).eq("dealership_id",id)),"started_at"),
   scoped((itUser?supabase.from("voice_call_records").select("id",{count:"exact",head:true}):supabase.from("voice_call_records").select("id",{count:"exact",head:true}).eq("dealership_id",id)).eq("status","answered"),"started_at"),
   scoped((itUser?supabase.from("voice_campaign_launches").select("campaign_id,campaigns!inner(created_at)",{count:"exact",head:true}):supabase.from("voice_campaign_launches").select("campaign_id,campaigns!inner(created_at)",{count:"exact",head:true}).eq("dealership_id",id)).in("provider_status",["active","scheduled","in_progress"]),"campaigns.created_at"),
@@ -65,7 +65,8 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
   (itUser?supabase.from("voice_campaign_launches").select("campaign_id,provider_status"):supabase.from("voice_campaign_launches").select("campaign_id,provider_status").eq("dealership_id",id))
  ]);
  if([customerCount,campaignCount,approvalCount,approvedCount,recentCampaigns,periodCampaigns,recentImports,callCount,answeredCount,activeCount,providerCount,recentLaunches].some(x=>x.error))throw new Error("Could not load dealership dashboard.");
- const recent=(recentCampaigns.data??[]) as Campaign[];
+ const activityCampaigns=(recentCampaigns.data??[]) as Campaign[];
+ const recent=activityCampaigns.slice(0,5);
  const recentDealerIds=Array.from(new Set(recent.map(c=>c.dealership_id)));
  const dealerNames=new Map<string,string>();
  if(itUser&&recentDealerIds.length){
@@ -112,7 +113,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
   let count=0;for(let j=i*bucketSize;j<Math.min(days,(i+1)*bucketSize);j++)count+=counts.get(shift(first,j))??0;
   return {key,label:key===end?label(key):label(key)+" – "+label(end),count};
  });
- const activity=[...recent.map(c=>({key:"c-"+c.id,title:"Campaign · "+display(c),detail:c.name,at:c.created_at,icon:"◫",tone:"campaign-"+display(c).toLowerCase()})),...imports.map(x=>({key:"i-"+x.id,title:"Customer list imported",detail:x.filename+" · "+x.imported_rows+" new",at:x.created_at,icon:"⇧",tone:"blue"}))].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,5);
+ const activity=[...activityCampaigns.map(c=>({key:"c-"+c.id,title:"Campaign · "+display(c),detail:c.name,at:c.created_at,icon:"◫",tone:"campaign-"+display(c).toLowerCase()})),...imports.map(x=>({key:"i-"+x.id,title:"Customer list imported",detail:x.filename+" · "+x.imported_rows+" new",at:x.created_at,icon:"⇧",tone:"blue"}))].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,12);
  const hour=Number(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hour12:false,timeZone:"Asia/Kolkata"}).format(new Date()));
  const greeting=hour<12?"Good Morning":hour<17?"Good Afternoon":"Good Evening";
  const metrics=[{name:"Total Customers",value:String(customerCount.count??0),note:itUser?"All dealerships":"Dealership records",icon:"♙",tone:"blue"},
