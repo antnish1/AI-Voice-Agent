@@ -6,7 +6,8 @@ import {useState,useRef,useEffect,useCallback} from "react";
 import {useRouter} from "next/navigation";
 import {setUnlaunchedCampaignState,saveReviewSchedule,saveCampaignVoice} from "./actions";
 import "./campaign-review.css";
-import {campaignDisplayStatus} from "@/lib/campaign-display-status";
+import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh";
+import {campaignDisplayStatus,campaignTransitionTimes} from "@/lib/campaign-display-status";
 import {makeServiceReport} from "@/lib/campaign-excel";
 type VoiceFields={agentId:string;version:string;connectionId:string;callerNumber:string};
 type Props={campaign:{id:string;name:string;status:string;dealershipId:string};dealership:string;email:string;config:{voice_override?:boolean;agent_label?:string;agent_version_label?:string;telephony_label?:string;outgoing_number_label?:string;schedule?:{start_mode?:"now"|"custom";start?:string;end?:string;days?:string[];from?:string;to?:string;cps?:number;max_retries?:number;retry_interval_minutes?:number}}|null;batch:{eligible_records:number;total_records:number}|null;launch:{state:string;sarvam_campaign_id:string|null;sarvam_cohort_id:string|null;provider_status?:string|null;updated_at?:string|null;failure_stage?:string|null;failure_http_status?:number|null;failure_message?:string|null}|null;columns:string[];rows:string[][];recordError:string;liveEnabled:boolean};
@@ -64,15 +65,17 @@ export function CampaignReview({campaign,dealership,email,config,batch,launch,co
 
  function closeSchedule(){setEditing(false);setError("");scheduleDialog.current?.close();}
  async function saveSchedule(){const invalid=scheduleValidation();if(invalid){setError(invalid);return;}setBusy(true);setError("");try{const result=await saveReviewSchedule(campaign.id,campaign.dealershipId,draft);if(result.error)throw Error(result.error);setSchedule(draft);setStart(draft.start+"T"+draft.from);setEnd(draft.end+"T"+draft.to);setEditing(false);scheduleDialog.current?.close();router.refresh();}catch(e){setError(e instanceof Error?e.message:"Unable to save schedule.");}finally{setBusy(false);}}
- const resumeReady=!!launch?.sarvam_campaign_id&&launch.state==="cohort_completed"&&launch.provider_status==="paused"&&campaign.status==="APPROVED"&&liveEnabled;
+ const lifecycle={schedule:config?.schedule,launched:!!remoteId&&["cohort_submitted","cohort_completed"].includes(launch?.state??""),launchState:launch?.state};
+ const lifecycleStatus=campaignDisplayStatus(campaign.status,providerStatus,lifecycle);
+ const resumeReady=lifecycleStatus!=="Ended"&&!!launch?.sarvam_campaign_id&&launch.state==="cohort_completed"&&launch.provider_status==="paused"&&campaign.status==="APPROVED"&&liveEnabled;
  const registrationIndex=columns.findIndex(h=>["vehicle_registration_number","registration_number"].includes(h));
  const modelIndex=columns.indexOf("vehicle_model");
  const displayIndexes=columns.map((_,i)=>i).filter(i=>i!==registrationIndex);
  if(registrationIndex>=0)displayIndexes.splice(modelIndex>=0?displayIndexes.indexOf(modelIndex)+1:displayIndexes.length,0,registrationIndex);
  const filtered=rows.filter(r=>r.some(v=>v.toLowerCase().includes(query.trim().toLowerCase()))),pages=Math.max(1,Math.ceil(filtered.length/15)),current=Math.min(page,pages);
  const ready=!reconcileRequired&&unlaunched&&voiceReady&&!!batch&&batch.eligible_records>0&&!recordError&&!launch&&liveEnabled;
- const cancelAllowed=!!launch?.sarvam_campaign_id&&campaign.status==="APPROVED"&&["active","scheduled","in_progress","paused"].includes(launch.provider_status??"");
- const holdAllowed=unlaunched&&campaign.status!=="PAUSED"||!!launch?.sarvam_campaign_id&&["active","scheduled","in_progress"].includes(launch.provider_status??"");
+ const cancelAllowed=lifecycleStatus!=="Ended"&&!!launch?.sarvam_campaign_id&&campaign.status==="APPROVED"&&["active","scheduled","in_progress","paused"].includes(launch.provider_status??"");
+ const holdAllowed=lifecycleStatus!=="Ended"&&(unlaunched&&campaign.status!=="PAUSED"||!!launch?.sarvam_campaign_id&&["active","scheduled","in_progress"].includes(launch.provider_status??""));
  function open(a:typeof action){setAction(a);setError("");dialog.current?.showModal();}
  async function execute(consent=false){if(busy||!consent)return;setBusy(true);setError("");try{
   if(action==="hold"&&!launch){await setUnlaunchedCampaignState(campaign.id,campaign.dealershipId,"PAUSED");}
@@ -88,9 +91,9 @@ export function CampaignReview({campaign,dealership,email,config,batch,launch,co
  const startAllowed=!editing&&!voiceEditing&&!voiceAwaitingRefresh&&(resumeReady||ready);
  const needsReview=launch?.state==="needs_reconciliation"||reconcileRequired;
  const stageLabels:Record<string,string>={campaign_creation:"Create campaign in Sarvam",save_campaign_reference:"Save campaign reference",map_campaign_webhooks:"Map signed webhooks",reserve_cohort:"Prepare recipient upload",cohort_submission:"Submit recipient cohort",save_cohort_reference:"Save cohort reference"};
- const displayStatus=needsReview?"Needs Review":campaignDisplayStatus(campaign.status,launch?.provider_status);
+ const displayStatus=needsReview?"Needs Review":lifecycleStatus;
  return <div className="campaign-review">
- <section className="crm-panel review-panel review-summary"><div className="review-title-row"><h1><ReviewArtwork kind="review"/>{needsReview?"Campaign Issue":"Review & Start"}</h1><span className={needsReview?"status-pill review-issue-badge":"status-pill campaign-status-badge campaign-status-"+displayStatus.toLowerCase()+(["cancelled","canceled"].includes(displayStatus.toLowerCase())?" review-cancelled-badge":"")}>{["cancelled","canceled"].includes(displayStatus.toLowerCase())&&<svg className="review-cancelled-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>}{displayStatus}</span></div><div className="review-details">{[["Dealership Name",dealership],["Email",email||"Not configured"],["Campaign ID",campaign.name]].map(([k,v],i)=><div key={k}><ReviewArtwork kind={i===0?"dealer":i===1?"email":"campaign"}/><div><span>{k}</span><strong>{v}</strong></div></div>)}</div></section>
+ <section className="crm-panel review-panel review-summary"><CampaignLifecycleRefresh times={campaignTransitionTimes(lifecycle)}/><div className="review-title-row"><h1><ReviewArtwork kind="review"/>{needsReview?"Campaign Issue":"Review & Start"}</h1><span className={needsReview?"status-pill review-issue-badge":"status-pill campaign-status-badge campaign-status-"+displayStatus.toLowerCase()+(["cancelled","canceled"].includes(displayStatus.toLowerCase())?" review-cancelled-badge":"")}>{["cancelled","canceled"].includes(displayStatus.toLowerCase())&&<svg className="review-cancelled-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>}{displayStatus}</span></div><div className="review-details">{[["Dealership Name",dealership],["Email",email||"Not configured"],["Campaign ID",campaign.name]].map(([k,v],i)=><div key={k}><ReviewArtwork kind={i===0?"dealer":i===1?"email":"campaign"}/><div><span>{k}</span><strong>{v}</strong></div></div>)}</div></section>
  {needsReview&&<section className="crm-panel review-panel review-issue-panel" aria-label="Campaign launch issue">
   <div className="review-issue-heading"><svg className="review-issue-alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg><div className="review-issue-intro"><h2>Campaign launch requires reconciliation</h2><p role="alert">{error||launch?.failure_message||(!launch?.sarvam_campaign_id?"Campaign creation could not be confirmed. No Sarvam campaign ID was saved in CRM.":"Campaign creation was recorded, but a later launch step could not be confirmed.")}</p></div><span className="review-issue-badge">Needs Review</span></div>
   <div className="review-issue-facts">{[

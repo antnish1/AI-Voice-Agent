@@ -2,6 +2,7 @@ import {requireMembership} from "@/lib/auth";
 import {isItSuperUser} from "@/lib/it-access";
 import {reportValues,phoneKey,type OperationalReport} from "@/lib/report-fields";
 import {loadCallRecipientDetails,callRecipientKey} from "@/lib/sarvam/call-recipient-details";
+import type {CampaignSchedule} from "@/lib/campaign-display-status";
 import type {ReportCampaign} from "@/lib/campaign-report-summary";
 import {resolveReportAgentVersions,reportAgentVersionKey} from "@/lib/sarvam/report-agent-versions";
 import {ReportsDirectory} from "./reports-directory";
@@ -45,9 +46,9 @@ export default async function Reports(){
  if([customers,campaigns,imports,pending].some(x=>x.error))throw Error("Could not load dealership report records.");
  const listed:ReportCampaign[]=[];
  for(let offset=0;;offset+=500){
-  const {data,error}=await supabase.from("campaigns").select("id,name,status,created_at,dealership_id").eq("dealership_id",dealerId).order("id").range(offset,offset+499);
+  const {data,error}=await supabase.from("campaigns").select("id,name,status,created_at,dealership_id,historical_read_only").eq("dealership_id",dealerId).order("id").range(offset,offset+499);
   if(error)throw Error("Could not load campaigns.");
-  listed.push(...(data??[]));if((data??[]).length<500)break;
+  listed.push(...(data??[]).map(c=>({...c,historical:c.historical_read_only})));if((data??[]).length<500)break;
  }
  const all=async (table:string,columns:string,orderColumn="id")=>{
   const rows:Record<string,unknown>[]=[];
@@ -145,6 +146,7 @@ export default async function Reports(){
  // Execution state and sync counts are independent of manager approval.
  const batchByCampaign=new Map(recipientBatches.map(b=>[str(b.campaign_id),b]));
  const launchByCampaign=new Map(launches.map(l=>[str(l.campaign_id),l]));
+ const configByCampaign=new Map(configs.map(c=>[str(c.campaign_id),c.configuration as {schedule?:CampaignSchedule}|null]));
  const linkedIds=new Set(links.map(l=>str(l.campaign_id)));
  const actualByCampaign=new Map<string,OperationalReport[]>();
  for(const r of campaignRecords)if(r.callId&&r.campaignId){const group=actualByCampaign.get(r.campaignId)??[];group.push(r);actualByCampaign.set(r.campaignId,group);}
@@ -154,6 +156,7 @@ export default async function Reports(){
   const batch=batchByCampaign.get(campaign.id),launch=launchByCampaign.get(campaign.id),actual=actualByCampaign.get(campaign.id)??[];
   campaign.recipientCount=batch?Number(batch.eligible_records):null;campaign.recipientTotal=batch?Number(batch.total_records):null;
   campaign.providerStatus=str(launch?.provider_status)||null;campaign.launchState=str(launch?.state)||null;
+  campaign.schedule=configByCampaign.get(campaign.id)?.schedule;campaign.launched=!!str(launch?.sarvam_campaign_id)&&["cohort_submitted","cohort_completed"].includes(str(launch?.state));
   campaign.linked=linkedIds.has(campaign.id)||Boolean(str(launch?.sarvam_campaign_id))||actual.length>0;
   campaign.totalCalls=actual.length;campaign.connectedCalls=actual.filter(r=>r.values[5]==="answered").length;
   // Count per-call provider appointment requests only, not unrelated customer-level appointments.

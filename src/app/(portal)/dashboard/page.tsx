@@ -2,13 +2,14 @@ import {isItSuperUser} from "@/lib/it-access";
 import {EmptyState} from "@/components/empty-state";
 import Link from "next/link";
 import {CampaignPeriodFilter} from "@/components/motion/campaign-period-filter";
-import {campaignDisplayStatus} from "@/lib/campaign-display-status";
+import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh";
+import {campaignDisplayStatus,campaignTransitionTimes,type CampaignSchedule} from "@/lib/campaign-display-status";
 import {CountUp} from "@/components/motion/count-up";
 import {CampaignActivityChart} from "@/components/motion/campaign-activity-chart";
 import {requireMembership,canCreateCampaign} from "@/lib/auth";
 import "./dashboard-crisp.css";
 
-type Campaign={dealership_id:string;id:string;name:string;status:string;created_at:string};
+type Campaign={historical_read_only?:boolean;dealership_id:string;id:string;name:string;status:string;created_at:string};
 type ImportBatch={id:string;filename:string;imported_rows:number;rejected_rows:number;created_at:string};
 const localDate=(date:string|Date)=>new Date(date).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"});
 const formatted=(date:string)=>new Date(date).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Kolkata"});
@@ -50,21 +51,25 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
    if((result.data??[]).length<500)return {data:rows,error:null};
   }
  };
- const [customerCount,campaignCount,approvalCount,approvedCount,recentCampaigns,periodCampaigns,recentImports,callCount,answeredCount,activeCount,providerCount,recentLaunches]=await Promise.all([
+ const loadLifecycleRows=async()=>{
+  const campaigns:Campaign[]=[],launches=new Map<string,{provider_status:string|null;state:string;sarvam_campaign_id:string|null;dealership_id:string}>(),configs=new Map<string,{schedule?:CampaignSchedule;dealership_id:string}>();
+  for(let offset=0;;offset+=500){const q=scoped(itUser?supabase.from("campaigns").select("id,name,status,created_at,dealership_id,historical_read_only"):supabase.from("campaigns").select("id,name,status,created_at,dealership_id,historical_read_only").eq("dealership_id",id));const r=await q.order("id").range(offset,offset+499);if(r.error)return {error:r.error,campaigns,launches,configs};campaigns.push(...(r.data??[]));if((r.data??[]).length<500)break;}
+  for(let i=0;i<campaigns.length;i+=100){const ids=campaigns.slice(i,i+100).map(c=>c.id);const [l,s]=await Promise.all([supabase.from("voice_campaign_launches").select("campaign_id,dealership_id,provider_status,state,sarvam_campaign_id").in("campaign_id",ids),supabase.from("campaign_draft_configs").select("campaign_id,dealership_id,configuration").in("campaign_id",ids)]);if(l.error||s.error)return {error:l.error||s.error,campaigns,launches,configs};for(const x of l.data??[])launches.set(x.campaign_id,x);for(const x of s.data??[])configs.set(x.campaign_id,{...(x.configuration as {schedule?:CampaignSchedule}),dealership_id:x.dealership_id});}
+  return {error:null,campaigns,launches,configs};
+ };
+ const [customerCount,campaignCount,approvalCount,approvedCount,recentCampaigns,periodCampaigns,recentImports,callCount,answeredCount,lifecycleRows]=await Promise.all([
   scoped((itUser?supabase.from("customers").select("id",{count:"exact",head:true}):supabase.from("customers").select("id",{count:"exact",head:true}).eq("dealership_id",id))),
   scoped((itUser?supabase.from("campaigns").select("id",{count:"exact",head:true}):supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",id))),
   scoped((itUser?supabase.from("campaigns").select("id",{count:"exact",head:true}):supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",id)).in("status",["DRAFT","PENDING","PENDING_MANAGER_APPROVAL"])),
   scoped((itUser?supabase.from("campaigns").select("id",{count:"exact",head:true}):supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",id)).eq("status","APPROVED")),
-  scoped((itUser?supabase.from("campaigns").select("id,name,status,created_at,dealership_id"):supabase.from("campaigns").select("id,name,status,created_at,dealership_id").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(12),
+  scoped((itUser?supabase.from("campaigns").select("id,name,status,created_at,dealership_id,historical_read_only"):supabase.from("campaigns").select("id,name,status,created_at,dealership_id,historical_read_only").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(12),
   fetchPeriod(),
   scoped((itUser?supabase.from("customer_import_batches").select("id,filename,imported_rows,rejected_rows,created_at"):supabase.from("customer_import_batches").select("id,filename,imported_rows,rejected_rows,created_at").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(12),
   scoped((itUser?supabase.from("voice_call_records").select("id",{count:"exact",head:true}):supabase.from("voice_call_records").select("id",{count:"exact",head:true}).eq("dealership_id",id)),"started_at"),
   scoped((itUser?supabase.from("voice_call_records").select("id",{count:"exact",head:true}):supabase.from("voice_call_records").select("id",{count:"exact",head:true}).eq("dealership_id",id)).eq("status","answered"),"started_at"),
-  scoped((itUser?supabase.from("voice_campaign_launches").select("campaign_id,campaigns!inner(created_at)",{count:"exact",head:true}):supabase.from("voice_campaign_launches").select("campaign_id,campaigns!inner(created_at)",{count:"exact",head:true}).eq("dealership_id",id)).in("provider_status",["active","scheduled","in_progress"]),"campaigns.created_at"),
-  scoped((itUser?supabase.from("voice_campaign_launches").select("campaign_id,campaigns!inner(created_at)",{count:"exact",head:true}):supabase.from("voice_campaign_launches").select("campaign_id,campaigns!inner(created_at)",{count:"exact",head:true}).eq("dealership_id",id)).in("provider_status",["active","scheduled","in_progress","paused","ended","completed","cancelled","canceled"]),"campaigns.created_at"),
-  (itUser?supabase.from("voice_campaign_launches").select("campaign_id,provider_status"):supabase.from("voice_campaign_launches").select("campaign_id,provider_status").eq("dealership_id",id))
+  loadLifecycleRows()
  ]);
- if([customerCount,campaignCount,approvalCount,approvedCount,recentCampaigns,periodCampaigns,recentImports,callCount,answeredCount,activeCount,providerCount,recentLaunches].some(x=>x.error))throw new Error("Could not load dealership dashboard.");
+ if([customerCount,campaignCount,approvalCount,approvedCount,recentCampaigns,periodCampaigns,recentImports,callCount,answeredCount,lifecycleRows].some(x=>x.error))throw new Error("Could not load dealership dashboard.");
  const activityCampaigns=(recentCampaigns.data??[]) as Campaign[];
  const recent=activityCampaigns.slice(0,5);
  const recentDealerIds=Array.from(new Set(recent.map(c=>c.dealership_id)));
@@ -98,8 +103,10 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
   }
   return [c.id,{agent:config.error&&!link.data?.agent_id?"Unavailable":agent,type:batch.data||link.data?"Outbound":"—",contacts:batch.error?null:batch.data?.eligible_records??null,calls,answerRate:calls!==null&&calls>0&&answered!==null?(100*answered/calls).toFixed(1).replace(/\.0$/,"")+"%":"—",unavailable:!!(config.error||batch.error||link.error)||calls===null||answered===null}] as const;
  })));
- const launchMap=new Map((recentLaunches.data??[]).map(l=>[l.campaign_id,l.provider_status]));
- const display=(c:Campaign)=>campaignDisplayStatus(c.status,launchMap.get(c.id));
+ const now=Date.now();
+ const lifecycle=(c:Campaign)=>{const l=lifecycleRows.launches.get(c.id),s=lifecycleRows.configs.get(c.id);return {schedule:s?.dealership_id===c.dealership_id?s.schedule:undefined,launched:l?.dealership_id===c.dealership_id&&!!l.sarvam_campaign_id&&["cohort_submitted","cohort_completed"].includes(l.state),launchState:l?.dealership_id===c.dealership_id?l.state:undefined,historical:c.historical_read_only,now};};
+ const display=(c:Campaign)=>{const l=lifecycleRows.launches.get(c.id);return campaignDisplayStatus(c.status,l?.dealership_id===c.dealership_id?l.provider_status:undefined,lifecycle(c));};
+ const countStatus=(status:string)=>lifecycleRows.campaigns.filter(c=>display(c)===status).length;
  const imports=(recentImports.data??[]) as ImportBatch[];
  const records=periodCampaigns.data??[];
  const first=chartFrom||(records.length?localDate(records[0].created_at):today);
@@ -118,13 +125,14 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
  const greeting=hour<12?"Good Morning":hour<17?"Good Afternoon":"Good Evening";
  const metrics=[{name:"Total Customers",value:String(customerCount.count??0),note:itUser?"All dealerships":"Dealership records",icon:"♙",tone:"blue"},
  {name:"Total Campaigns",value:String(campaignCount.count??0),note:"All campaign states",icon:"◫",tone:"mint"},
- {name:"Ongoing Campaigns",value:String(activeCount.count??0),note:"Scheduled or active",icon:"▶",tone:"violet"},
- {name:"Pending Campaigns",value:String((approvalCount.count??0)+Math.max(0,(approvedCount.count??0)-(providerCount.count??0))),note:"Waiting to start",icon:"◷",tone:"amber"},
+ {name:"Active Campaigns",value:String(countStatus("Active")),note:"Active",icon:"▶",tone:"violet"},
+ {name:"Ended Campaigns",value:String(countStatus("Ended")),note:"Ended",icon:"✓",tone:"mint"},
+ {name:"Pending Campaigns",value:String(countStatus("Pending")),note:"Waiting to start",icon:"◷",tone:"amber"},
  {name:"Total Calls",value:String(callCount.count??0),note:String(answeredCount.count??0)+" answered",icon:"◕",tone:"blue"}];
- return <div className="ref-dashboard dashboard-reference">
+ return <div className="ref-dashboard dashboard-reference"><CampaignLifecycleRefresh times={lifecycleRows.campaigns.flatMap(c=>campaignTransitionTimes(lifecycle(c)))}/>
  <section className="dashboard-hero" aria-label="Dashboard welcome"><div className="dashboard-hero-copy"><h1>{greeting}, <strong>{userName}!</strong></h1></div>
 <div className="dashboard-reference-toolbar"><div className="ref-dashboard-heading-actions">{canCreate&&<Link href="/campaigns/new" className="ref-create-button">＋ &nbsp; Create Campaign</Link>}</div></div></section>
- <div className="ref-kpi-grid dashboard-separated-kpis" aria-label="Dashboard key metrics">{metrics.map((m,index)=><Link key={m.name} href={["/customers?summary=all","/campaigns","/campaigns?status=Ongoing","/campaigns?status=Pending","/call-logs"][index]} aria-label={"View "+m.name} className={"ref-kpi-card tone-"+m.tone+" unified-summary-card unified-summary-navigation"}><div className={"ref-kpi-icon tone-"+m.tone}><img src={"/assets/artwork/"+["total-customers","campaigns-megaphone","active-campaigns-play","scheduled-campaigns-calendar","total-calls-phone"][index]+".webp"} alt="" width={40} height={40}/></div><span className="ref-kpi-label">{m.name}</span><CountUp className="ref-kpi-value" value={m.value}/></Link>)}</div>
+ <div className="ref-kpi-grid dashboard-separated-kpis" aria-label="Dashboard key metrics">{metrics.map((m,index)=><Link key={m.name} href={["/customers?summary=all","/campaigns","/campaigns?status=Active","/campaigns?status=Ended","/campaigns?status=Pending","/call-logs"][index]} aria-label={"View "+m.name} className={"ref-kpi-card tone-"+m.tone+" unified-summary-card unified-summary-navigation"}><div className={"ref-kpi-icon tone-"+m.tone}><img src={"/assets/artwork/"+["total-customers","campaigns-megaphone","active-campaigns-play","average-call-duration-stopwatch","scheduled-campaigns-calendar","total-calls-phone"][index]+".webp"} alt="" width={40} height={40}/></div><span className="ref-kpi-label">{m.name}</span><CountUp className="ref-kpi-value" value={m.value}/></Link>)}</div>
  <div className="ref-dashboard-columns">
  <div className="ref-dashboard-left">
   <section className="ref-dashboard-panel ref-performance"><div className="ref-panel-header"><div><h2><span className="ref-heading-icon dashboard-heading-art" aria-hidden="true"><img src="/assets/artwork/reports-icon.webp" alt="" width={26} height={26}/></span> Campaign <span className="dashboard-title-accent">Performance</span></h2></div><CampaignPeriodFilter period={chartPeriod} from={params.chartFrom??today} to={params.chartTo??today} today={today}/></div>
