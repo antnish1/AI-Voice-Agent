@@ -360,3 +360,28 @@
     width:46px;height:46px;min-width:46px;min-height:46px;flex-basis:46px;
   }
 }
+
+
+/* Reports: original distinct reference robots with consistent transparent-looking
+   white-card treatment; no coloured icon holder or rectangular paper edges. */
+:root .crm-app .reports-ref .reports-ref-heading .reports-ref-heading-icon,
+:root .crm-app .reports-ref .reports-ref-kpis .reports-ref-kpi .reports-ref-kpi-icon{
+ width:58px!important;height:58px!important;flex:0 0 58px!important;
+ display:grid!important;place-items:center!important;padding:0!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;background-image:none!important;
+ box-shadow:none!important;overflow:visible!important;
+}
+:root .crm-app .reports-ref .reports-ref-heading .reports-ref-heading-icon .reports-reference-robot,
+:root .crm-app .reports-ref .reports-ref-kpis .reports-ref-kpi .reports-ref-kpi-icon .reports-reference-robot{
+ display:block!important;width:56px!important;height:56px!important;flex:0 0 56px!important;
+ mix-blend-mode:multiply;
+ -webkit-mask-image:radial-gradient(ellipse 68% 68% at center,#000 74%,transparent 100%);
+ mask-image:radial-gradient(ellipse 68% 68% at center,#000 74%,transparent 100%);
+}
+@media(max-width:680px){
+ :root .crm-app .reports-ref .reports-ref-heading .reports-ref-heading-icon,
+ :root .crm-app .reports-ref .reports-ref-kpis .reports-ref-kpi .reports-ref-kpi-icon{width:46px!important;height:46px!important;flex-basis:46px!important}
+ :root .crm-app .reports-ref .reports-ref-heading .reports-ref-heading-icon .reports-reference-robot,
+ :root .crm-app .reports-ref .reports-ref-kpis .reports-ref-kpi .reports-ref-kpi-icon .reports-reference-robot{width:44px!important;height:44px!important;flex-basis:44px!important}
+}
