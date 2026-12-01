@@ -78,15 +78,10 @@ export async function createSimpleCampaign(dealershipId:string,filename:string,t
   const date=(value:number)=>new Date(value).toISOString().slice(0,10);
   const start=date(startUtc),end=date(startUtc+7*86400000);
   const name=(dealer.name+" Service Campaign "+start).slice(0,120);
-  const profileResult=await supabase.from("global_voice_defaults")
-   .select("agent_id,app_version,connection_id,caller_number,active")
-   .eq("singleton",true).maybeSingle();
-  if(profileResult.error)return {error:"Global voice settings are not available. Apply the reviewed profile migration first."};
-  const profile=profileResult.data?.active?profileResult.data:null;
-  // A draft may be prepared without a verified profile. It cannot launch until\n  // IT confirms the voice agent, telephony connection, and all safeguards.
+  // saveWizardDraft performs its own authoritative profile lookup and authorization.
   const draft=await saveWizardDraft({dealershipId,name,period,configuration:{
    description:description.trim()||"Service reminder calling",
-   agent_label:profile?.agent_id??"",agent_version_label:profile?String(profile.app_version):"",telephony_label:profile?.connection_id??"",outgoing_number_label:profile?.caller_number??"",
+   agent_label:"",agent_version_label:"",telephony_label:"",outgoing_number_label:"",
    schedule:{start,end,days:["Mon","Tue","Wed","Thu","Fri","Sat"],from:"10:00",to:"18:00",cps:1,max_retries:0,retry_interval_minutes:60},
    recipient_preview:{filename,total_rows:totalRows,phone_column:"Mobile",preview_only:true}
   }});
