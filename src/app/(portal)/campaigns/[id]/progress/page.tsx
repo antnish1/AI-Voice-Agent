@@ -39,7 +39,7 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
   for(const call of data??[]){
    const phone=normalizePhone(call.dialed_number??"");if(!phone)continue;
    const output=call.output_variables&&typeof call.output_variables==="object"&&!Array.isArray(call.output_variables)?call.output_variables as Record<string,unknown>:{};
-   const row=customers.get(phone)??{phone,name:textValue(output.customer_name),vehicle:textValue(output.vehicle_model),registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number),attempts:0,connected:false,ended:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null};
+   const row:ProgressCustomer=customers.get(phone)??{phone,name:textValue(output.customer_name),vehicle:textValue(output.vehicle_model),registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number),attempts:0,connected:false,ended:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null};
    if(row.attempts===0){row.last=call.started_at??call.ended_at??null;row.duration=call.duration_seconds??null;row.outcome=textValue(output.call_disposition);row.followup=textValue(output.next_sales_followup_action);row.summary=textValue(output.call_summary);row.transcript=call.transcript??null;}
    row.attempts++;row.connected ||= call.status==="answered";row.ended ||= !!call.ended_at;customers.set(phone,row);
   }
