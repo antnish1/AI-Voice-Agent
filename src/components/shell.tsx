@@ -8,6 +8,7 @@ import {AnimatePresence,motion} from "motion/react";
 import {createPortal} from "react-dom";
 import type {FocusEvent,MouseEvent} from "react";
 import {useMotionPreference,usePremiumMotion} from "@/components/motion/motion-preference";
+import {FullscreenToggle} from "@/components/fullscreen-toggle";
 import {ApprovalNotifications} from "@/components/motion/approval-notifications";
 import {MotionRoute} from "@/components/motion/motion-route";
 import {motionTokens} from "@/components/motion/motion-tokens";
@@ -111,6 +112,7 @@ export function Shell({children,membership,userEmail,userId,displayName,avatarPa
 
      <Suspense fallback={null}><WorkspacePreferences userId={userId} it={isItAdmin}/></Suspense>
      <WorkspaceAdvanced userId={userId}/>
+     <FullscreenToggle/>
      <ApprovalNotifications userId={userId} dealershipId={membership.dealership_id} count={pendingApprovals} canReview={isItAdmin}/>
      <ProfileMenu userId={userId} email={userEmail} role={membership.role} dealershipName={membership.dealerships?.name??"Dealership"} initialName={displayName} initialAvatarPath={avatarPath}/>
     </div>
