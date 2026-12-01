@@ -32,6 +32,13 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
  const lower=from?new Date(from+"T00:00:00+05:30").toISOString():"";
  const upper=to?new Date(Date.parse(to+"T00:00:00+05:30")+86400000).toISOString():"";
  const scoped=<T extends {gte:(column:string,value:string)=>T;lt:(column:string,value:string)=>T}>(q:T,column="created_at"):T=>{if(invalid)return q.gte(column,"9999-01-01T00:00:00Z");if(lower)q=q.gte(column,lower);if(upper)q=q.lt(column,upper);return q;};
+ // Match the reporting-date fallback without changing stored call timestamps.
+ const callScoped=<T extends {or:(filters:string)=>T;gte:(column:string,value:string)=>T}>(q:T):T=>{
+  if(invalid)return q.gte("started_at","9999-01-01T00:00:00Z");
+  if(!lower&&!upper)return q;
+  const bounds=(column:string)=>[lower?column+".gte."+lower:"",upper?column+".lt."+upper:""].filter(Boolean);
+  return q.or(["and("+bounds("started_at").join(",")+")","and(started_at.is.null,"+bounds("ended_at").join(",")+")","and(started_at.is.null,ended_at.is.null,"+bounds("last_synced_at").join(",")+")"].join(","));
+ };
  const chartPeriod=["all","today","mtd","custom"].includes(params.chartPeriod??"")?params.chartPeriod!:"all";
  const chartCustomValid=valid(params.chartFrom)&&valid(params.chartTo)&&params.chartFrom<=params.chartTo&&params.chartTo<=today;
  const ownFrom=chartPeriod==="today"?today:chartPeriod==="mtd"?today.slice(0,7)+"-01":chartPeriod==="custom"&&chartCustomValid?params.chartFrom!:"";
@@ -65,8 +72,8 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
   scoped((itUser?supabase.from("campaigns").select("id,name,status,created_at,dealership_id,historical_read_only"):supabase.from("campaigns").select("id,name,status,created_at,dealership_id,historical_read_only").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(12),
   fetchPeriod(),
   scoped((itUser?supabase.from("customer_import_batches").select("id,filename,imported_rows,rejected_rows,created_at"):supabase.from("customer_import_batches").select("id,filename,imported_rows,rejected_rows,created_at").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(12),
-  scoped((itUser?supabase.from("voice_call_records").select("id",{count:"exact",head:true}):supabase.from("voice_call_records").select("id",{count:"exact",head:true}).eq("dealership_id",id)),"started_at"),
-  scoped((itUser?supabase.from("voice_call_records").select("id",{count:"exact",head:true}):supabase.from("voice_call_records").select("id",{count:"exact",head:true}).eq("dealership_id",id)).eq("status","answered"),"started_at"),
+  callScoped((itUser?supabase.from("voice_call_records").select("id",{count:"exact",head:true}):supabase.from("voice_call_records").select("id",{count:"exact",head:true}).eq("dealership_id",id))),
+  callScoped((itUser?supabase.from("voice_call_records").select("id",{count:"exact",head:true}):supabase.from("voice_call_records").select("id",{count:"exact",head:true}).eq("dealership_id",id)).eq("status","answered")),
   loadLifecycleRows()
  ]);
  if([customerCount,campaignCount,approvalCount,approvedCount,recentCampaigns,periodCampaigns,recentImports,callCount,answeredCount,lifecycleRows].some(x=>x.error))throw new Error("Could not load dealership dashboard.");
