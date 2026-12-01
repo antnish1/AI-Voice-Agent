@@ -31,7 +31,7 @@ export async function saveVoiceProfile(form:FormData):Promise<{error?:string;ok?
    updated_at:new Date().toISOString()
   },{onConflict:"singleton"});
   if(error)return {error:"Unable to save global voice defaults. Verify RLS and the reviewed database migration."};
-  revalidatePath("/settings/voice-profiles");revalidatePath("/campaigns","layout");
+  revalidatePath("/settings");revalidatePath("/settings/voice-profiles");revalidatePath("/campaigns","layout");
   return {ok:true};
  }catch{return {error:"IT Super User authorization failed."};}
 }

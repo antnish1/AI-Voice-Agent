@@ -1,5 +1,5 @@
 "use client";
-import {useState,useTransition} from "react";
+import {useEffect,useRef,useState,useTransition} from "react";
 import {useRouter} from "next/navigation";
 import {saveVoiceProfile} from "./actions";
 type VoiceProfile={agent_id:string;app_version:number;connection_id:string;caller_number:string;active:boolean};
@@ -23,13 +23,15 @@ function CopyButton({value,label}:{value:string;label:string}) {
  const [copied,setCopied]=useState(false);
  return <button className="vdp-copy" type="button" disabled={!value} title={copied?"Copied":`Copy ${label}`} aria-label={`Copy ${label}`} onClick={async()=>{try{await navigator.clipboard.writeText(value);setCopied(true);}catch{setCopied(false);}}}>{copied?"✓":<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/></svg>}</button>;
 }
-export function ProfileEditor({profile:p}:{profile:VoiceProfile|null}) {
+export function ProfileEditor({profile:p,onDismiss,onSaved}:{profile:VoiceProfile|null;onDismiss?:()=>void;onSaved?:()=>void}) {
  const router=useRouter();
  const [busy,start]=useTransition(),[message,setMessage]=useState("");
  const initial={agent:p?.agent_id??"",version:p?String(p.app_version):"",connection:p?.connection_id??"",caller:p?.caller_number??"",active:p?.active??false};
  const [saved,setSaved]=useState(initial);
  const [agent,setAgent]=useState(initial.agent),[version,setVersion]=useState(initial.version),[connection,setConnection]=useState(initial.connection),[caller,setCaller]=useState(initial.caller),[active,setActive]=useState(initial.active);
- const [editing,setEditing]=useState(false);
+ const [editing,setEditing]=useState(Boolean(onDismiss));
+ const dialog=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{const d=dialog.current;if(d&&!d.open)d.showModal();return()=>{if(d?.open)d.close();};},[]);
  const changed=agent!==saved.agent||version!==saved.version||connection!==saved.connection||caller!==saved.caller||active!==saved.active;
  const cancelEdit=()=>{setAgent(saved.agent);setVersion(saved.version);setConnection(saved.connection);setCaller(saved.caller);setActive(saved.active);setMessage("");setEditing(false);};
  const save=async(form:FormData)=>{
@@ -41,10 +43,11 @@ export function ProfileEditor({profile:p}:{profile:VoiceProfile|null}) {
   setCaller(normalizedCaller);
   setSaved({agent,version,connection,caller:normalizedCaller,active});
   setEditing(false);
+  if(onSaved){router.refresh();onSaved();return;}
   setMessage(active?"Saved. Global calling defaults saved and applied to unlaunched campaigns. Live calling still requires separate authorization and verified telephony.":"Saved. Global calling defaults are inactive.");
  };
- return <section className="vdp-card" aria-labelledby="vdp-card-title">
-  <div className="vdp-card-title"><div className="vdp-gear"><FieldIcon kind="settings"/></div><h2 id="vdp-card-title">Global AI Calling Defaults</h2><button type="button" className="vdp-edit-toggle" disabled={busy} aria-label={editing?"Cancel editing voice agent defaults":"Edit voice agent defaults"} title={editing?"Cancel editing":"Edit defaults"} aria-pressed={editing} onClick={()=>{if(editing)cancelEdit();else{setMessage("");setEditing(true);}}}><FieldIcon kind={editing?"close":"edit"}/></button></div>
+ const content=<section className="vdp-card" aria-labelledby="vdp-card-title">
+  <div className="vdp-card-title"><div className="vdp-gear"><FieldIcon kind="settings"/></div><h2 id="vdp-card-title">Global AI Calling Defaults</h2><button type="button" className="vdp-edit-toggle" disabled={busy} aria-label={onDismiss?"Close global voice defaults":editing?"Cancel editing voice agent defaults":"Edit voice agent defaults"} title={onDismiss?"Close":editing?"Cancel editing":"Edit defaults"} aria-pressed={onDismiss?undefined:editing} onClick={()=>{if(onDismiss)onDismiss();else if(editing)cancelEdit();else{setMessage("");setEditing(true);}}}><FieldIcon kind={editing?"close":"edit"}/></button></div>
   <p className="vdp-active-context">Applies to all dealerships and unlaunched campaigns.</p>
   <div className="vdp-fields">
    <form id="vdp-save-form" className="vdp-form" data-editing={editing?"true":"false"} action={form=>start(()=>save(form))}>
@@ -55,8 +58,9 @@ export function ProfileEditor({profile:p}:{profile:VoiceProfile|null}) {
     <label className="vdp-field vdp-caller"><span className="vdp-label"><FieldIcon kind="phone"/> Connected Caller Number</span><span className="vdp-control"><input name="callerNumber" readOnly={!editing} type="tel" required value={caller} placeholder="Enter connected caller number" autoComplete="off" onChange={e=>setCaller(e.target.value)}/><CopyButton value={caller} label="caller number"/></span></label>
     <div className="vdp-checkbox-info"><label className="vdp-check"><input type="checkbox" name="active" value="yes" checked={active} disabled={!editing} onChange={e=>setActive(e.target.checked)}/><span>Use these defaults for all dealerships</span></label></div>
     {message&&<p className={message.startsWith("Saved.")?"vdp-success":"vdp-error"} role="status">{message}</p>}
-    <div className="vdp-footer"><button type="button" className="vdp-cancel" disabled={busy} onClick={()=>editing?cancelEdit():router.push("/campaigns")}>{editing?"Cancel Edit":"Cancel"}</button><button type="submit" className="vdp-save" disabled={busy||!editing||!changed}><FieldIcon kind="save"/><span>{busy?"Saving…":"Save Draft Profile"}</span></button></div>
+    <div className="vdp-footer"><button type="button" className="vdp-cancel" disabled={busy} onClick={()=>onDismiss?onDismiss():editing?cancelEdit():router.push("/campaigns")}>{onDismiss?"Cancel":editing?"Cancel Edit":"Cancel"}</button><button type="submit" className="vdp-save" disabled={busy||!editing||!changed}><FieldIcon kind="save"/><span>{busy?"Saving…":"Save Draft Profile"}</span></button></div>
    </form>
   </div>
  </section>;
+ return onDismiss?<dialog ref={dialog} className="settings-voice-editor-dialog" aria-labelledby="vdp-card-title" onCancel={e=>{e.preventDefault();if(!busy)onDismiss();}}>{content}</dialog>:content;
 }

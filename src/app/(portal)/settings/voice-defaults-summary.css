@@ -1,9 +1,9 @@
 .crm-app .settings-voice-summary{min-width:0;padding:12px!important;margin:0 0 10px!important}
 .settings-voice-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.crm-app .settings-voice-actions .settings-voice-defaults-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:38px;padding:7px 15px;border:1px solid #dbe3ed;border-radius:999px;background:#fff;color:#343a46;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 12px #18334e18}
-.settings-voice-defaults-link svg{width:20px;height:20px;color:#d71920;flex:none}
+.crm-app .settings-voice-actions .settings-voice-defaults-heading{display:inline-flex;align-items:center;justify-content:flex-start;gap:9px;min-height:38px;margin:0;padding:0 4px;border:0;background:transparent;color:#343a46;font-size:13px;font-weight:700;cursor:default;box-shadow:none}
+.settings-voice-defaults-heading svg{width:20px;height:20px;color:#d71920;flex:none}
 .crm-app .settings-voice-actions .agent-test-header-action{margin:0}
-.crm-app .settings-voice-actions .agent-test-header-action>button{background:#142d4e!important;background-image:none!important;color:#fff!important;border:1px solid #142d4e!important;border-radius:12px!important;min-height:38px;padding:7px 13px!important;font-size:12px;font-weight:650;box-shadow:none!important}
+.crm-app .settings-voice-actions .agent-test-header-action>button{background:#087f8c!important;background-image:none!important;color:#fff!important;border:1px solid #087f8c!important;border-radius:12px!important;min-height:38px;padding:7px 13px!important;font-size:12px;font-weight:650;box-shadow:none!important}
 .settings-voice-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;min-width:0}
 .settings-voice-field{min-width:0;display:grid;gap:6px;grid-template-rows:18px 36px}
 .settings-voice-label,.settings-voice-value{display:flex;align-items:center;gap:5px;min-width:0}
@@ -14,7 +14,45 @@
 .crm-app .settings-voice-value button{display:grid;place-items:center;flex:none;padding:0!important;width:20px;height:24px;min-width:0!important;min-height:0!important;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer}
 .settings-voice-value button:disabled{opacity:.4;cursor:not-allowed}
 .settings-voice-summary .settings-voice-notice{font-size:11px;margin:6px 0 0}
-:root[data-theme="dark"] .crm-app .settings-voice-actions .settings-voice-defaults-link{background:#20374f;color:#e7eef9;border-color:#40536b}
+:root[data-theme="dark"] .crm-app .settings-voice-actions .settings-voice-defaults-heading{background:transparent;color:#e7eef9;border-color:transparent}
 :root[data-theme="dark"] .settings-voice-value{background:#20374f;color:#e7eef9;border-color:#40536b}
 @media(max-width:900px){.settings-voice-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.settings-voice-fields{grid-template-columns:minmax(0,1fr)}}
+
+.settings-voice-controls{display:flex;align-items:center;gap:8px}
+.crm-app .settings-voice-actions .agent-test-header-action>button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.settings-voice-actions .agent-test-header-action>button svg,.settings-voice-edit svg{width:17px;height:17px;flex:none}
+.crm-app .settings-voice-actions .agent-test-header-action>button:hover{background:#066b76!important;border-color:#066b76!important}
+.crm-app .settings-voice-controls .settings-voice-edit,.crm-app .settings-voice-editor-dialog .vdp-edit-toggle{display:grid;place-items:center;flex:none;width:38px;height:38px;min-width:38px;min-height:38px;padding:0!important;border:1px solid #c5d7ed;background:#e5edf7;color:#15365b;border-radius:9px;box-shadow:none;cursor:pointer}
+.crm-app .settings-voice-controls .settings-voice-edit:hover:not(:disabled){background:#d5e5f8}
+.crm-app .settings-voice-controls .settings-voice-edit:disabled{opacity:.5;cursor:not-allowed}
+.crm-app .settings-voice-controls .settings-voice-edit:focus-visible{outline:2px solid #087f8c;outline-offset:2px}
+.crm-app .settings-voice-editor-dialog{position:fixed;inset:0;margin:auto;width:min(800px,calc(100% - 32px));max-height:calc(100dvh - 32px);box-sizing:border-box;padding:0;border:0;border-radius:20px;background:#fff;color:#10121f;overflow:auto;box-shadow:0 20px 70px #101c3c40}
+.settings-voice-editor-dialog::backdrop{background:#10203566}
+.crm-app .settings-voice-editor-dialog .vdp-card{padding:20px;border:1px solid #e0e3e8;border-radius:20px;box-shadow:none}
+.crm-app .settings-voice-editor-dialog .vdp-card-title{gap:12px;margin-bottom:16px;align-items:center}
+.crm-app .settings-voice-editor-dialog .vdp-card-title h2{font-size:19px;margin:0;color:#a80008}
+.crm-app .settings-voice-editor-dialog .vdp-gear{width:48px;height:48px;border-radius:13px;background:#fceff0;color:#b51c30}
+.crm-app .settings-voice-editor-dialog .vdp-gear svg{width:27px;height:27px}
+.crm-app .settings-voice-editor-dialog .vdp-edit-toggle{margin-left:auto}
+.crm-app .settings-voice-editor-dialog .vdp-edit-toggle svg{width:17px;height:17px}
+.crm-app .settings-voice-editor-dialog .vdp-active-context{margin:0 0 18px;font-size:14px}
+.crm-app .settings-voice-editor-dialog .vdp-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.crm-app .settings-voice-editor-dialog .vdp-fields::before{display:none}
+.crm-app .settings-voice-editor-dialog .vdp-agent{grid-column:1;grid-row:1}
+.crm-app .settings-voice-editor-dialog .vdp-version{grid-column:2;grid-row:1}
+.crm-app .settings-voice-editor-dialog .vdp-connection{grid-column:1;grid-row:2}
+.crm-app .settings-voice-editor-dialog .vdp-caller{grid-column:2;grid-row:2}
+.crm-app .settings-voice-editor-dialog .vdp-checkbox-info{grid-column:1/-1;grid-row:3}
+.crm-app .settings-voice-editor-dialog .vdp-label{font-size:13px}
+.crm-app .settings-voice-editor-dialog .vdp-control{height:44px;background:#f5f6f9}
+.crm-app .settings-voice-editor-dialog .vdp-control input{min-height:0;height:42px}
+.crm-app .settings-voice-editor-dialog .vdp-footer{grid-column:1/-1;grid-row:auto;padding-top:12px}
+.crm-app .settings-voice-editor-dialog .vdp-footer :is(.vdp-cancel,.vdp-save){height:42px;font-size:14px}
+.crm-app .settings-voice-editor-dialog .vdp-save:disabled{opacity:.48!important;cursor:not-allowed!important;box-shadow:none!important}
+:root[data-theme="dark"] .crm-app .settings-voice-controls .settings-voice-edit,:root[data-theme="dark"] .crm-app .settings-voice-editor-dialog .vdp-edit-toggle{background:#263d56;color:#e5edf7;border-color:#496680}
+:root[data-theme="dark"] .crm-app .settings-voice-editor-dialog,:root[data-theme="dark"] .crm-app .settings-voice-editor-dialog .vdp-card{background:#20374f;color:#e7eef9;border-color:#40536b}
+:root[data-theme="dark"] .crm-app .settings-voice-editor-dialog :is(.vdp-label,.vdp-check,.vdp-active-context,.vdp-card-title h2){color:#e7eef9}
+:root[data-theme="dark"] .crm-app .settings-voice-editor-dialog .vdp-control{background:#24354b;border-color:#40536b}
+:root[data-theme="dark"] .crm-app .settings-voice-editor-dialog .vdp-control input{color:#e7eef9}
+@media(max-width:600px){.crm-app .settings-voice-editor-dialog .vdp-fields{grid-template-columns:minmax(0,1fr)}.crm-app .settings-voice-editor-dialog :is(.vdp-agent,.vdp-version,.vdp-connection,.vdp-caller,.vdp-checkbox-info){grid-column:1;grid-row:auto}}
