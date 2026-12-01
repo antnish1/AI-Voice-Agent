@@ -591,11 +591,26 @@
 @media(max-width:700px){.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon,.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon .fc-3d-art.fc-robot-art{min-width:42px!important;min-height:42px!important}}
 
 
-/* Needs Review is an informational status, not a flashing alert.
-   Keep its existing pale-red colours and shape completely static. */
+/* Needs Review uses its own status class rather than .campaign-status-badge.
+   Match the other statuses' continuous shrink, with gentler motion, without
+   changing its existing pale-red colour, text or pill styling. */
+@keyframes fc-needs-review-gentle-shrink{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(.95)}
+}
 :root .crm-app .fc-campaign-page .fc-full-campaign-table tbody td .fc-needs-review{
-  animation:none!important;
-  transition:none!important;
-  transform:none!important;
-  opacity:1!important;
+  display:inline-flex;
+  transform-origin:center;
+  opacity:1;
+}
+@media(prefers-reduced-motion:no-preference){
+  :root .crm-app .fc-campaign-page .fc-full-campaign-table tbody td .fc-needs-review{
+    animation:fc-needs-review-gentle-shrink 2s ease-in-out infinite;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  :root .crm-app .fc-campaign-page .fc-full-campaign-table tbody td .fc-needs-review{
+    animation:none!important;
+    transform:none!important;
+  }
 }
