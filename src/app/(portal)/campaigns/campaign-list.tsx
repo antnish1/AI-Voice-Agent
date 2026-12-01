@@ -38,13 +38,15 @@ export function CampaignList({rows,dealerOptions,itUser,permitted,initial}:{rows
  useEffect(()=>{const p=new URLSearchParams(url);setFilters(Object.fromEntries(["dealership","q","status","from","to","view"].map(k=>[k,p.get(k)??""])));},[url]);
  function update(patch:Partial<Filters>,replace=false){const next={...filters,...patch};setFilters(next);const p=new URLSearchParams();for(const [k,v] of Object.entries(next))if(v)p.set(k,v);const target="/campaigns"+(p.size?"?"+p.toString():"");if(replace)window.history.replaceState(null,"",target);else window.history.pushState(null,"",target);}
  const selectedDealer=itUser&&dealerOptions.some(d=>d.id===filters.dealership)?filters.dealership!:"";
- const selectedStatus=campaignStatuses.some(s=>s===filters.status)?filters.status!:"";
+ const filterStatuses=[...campaignStatuses,"Needs Review"] as const;
+ const selectedStatus=filterStatuses.some(s=>s===filters.status)?filters.status!:"";
+ const visibleStatus=(c:CampaignRow)=>c.needsReview?"Needs Review":c.status;
  const q=(filters.q??"").slice(0,120),from=normalizeDate(filters.from),to=normalizeDate(filters.to);
  const viewId=filters.view??"";
  const scoped=useMemo(()=>rows.filter(c=>!selectedDealer||c.dealershipId===selectedDealer),[rows,selectedDealer]);
- const statusCounts=useMemo(()=>new Map(campaignStatuses.map(s=>[s,scoped.filter(c=>c.status===s).length])),[scoped]);
+ const statusCounts=useMemo(()=>new Map(filterStatuses.map(s=>[s,scoped.filter(c=>visibleStatus(c)===s).length])),[scoped]);
  const total=scoped.length;
- const shown=useMemo(()=>scoped.filter(c=>{const stamp=Date.parse(c.created);const day=Number.isFinite(stamp)?new Date(stamp+19800000).toISOString().slice(0,10):"";return (!q||[c.name,c.id,...(itUser?[c.dealership]:[])].some(v=>v.toLowerCase().includes(q.trim().toLowerCase())))&&(!selectedStatus||c.status===selectedStatus)&&(!from||day>=from)&&(!to||day<=to);}),[scoped,q,itUser,selectedStatus,from,to]);
+ const shown=useMemo(()=>scoped.filter(c=>{const stamp=Date.parse(c.created);const day=Number.isFinite(stamp)?new Date(stamp+19800000).toISOString().slice(0,10):"";return (!q||[c.name,c.id,...(itUser?[c.dealership]:[])].some(v=>v.toLowerCase().includes(q.trim().toLowerCase())))&&(!selectedStatus||visibleStatus(c)===selectedStatus)&&(!from||day>=from)&&(!to||day<=to);}),[scoped,q,itUser,selectedStatus,from,to]);
  const filtered=!!(q||selectedStatus||from||to||selectedDealer);
  const formatDate=(value:string)=>new Date(value).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Kolkata"});
  const dateTime=(value:string|null|undefined)=>{if(!value||!Number.isFinite(Date.parse(value)))return <span>—</span>;const d=new Date(value);return <time className="fc-created-datetime" dateTime={value} title="Indian Standard Time"><span>{formatDate(value)}</span><span className="fc-created-time">{d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"})}</span></time>;};
@@ -57,14 +59,14 @@ export function CampaignList({rows,dealerOptions,itUser,permitted,initial}:{rows
    <HeaderWave/>
    <div className="fc-hero-actions">{itUser&&<CampaignStatusRefresh/>}{itUser&&<Link href="/settings/voice-profiles" className="fc-voice-button"><CampaignIcon kind="voice"/> Voice Agent Defaults</Link>}{permitted&&<Link href="/campaigns/new" className="fc-primary-button"><span>＋</span> New Campaign</Link>}</div>
   </header>
-  <div className="fc-campaign-stats">{([{kind:"all",label:"Total Campaigns",status:""},{kind:"draft",label:"Ongoing",status:"Ongoing"},{kind:"pending",label:"Pending",status:"Pending"},{kind:"hold",label:"Hold",status:"Hold"},{kind:"complete",label:"Completed",status:"Complete"},{kind:"reject",label:"Rejected",status:"Reject"},{kind:"reject",label:"Cancelled",status:"Cancelled"}] as const).map(c=><CountsCard key={c.label} kind={c.kind} label={c.label} value={c.status?statusCounts.get(c.status)??0:total} selected={selectedStatus===c.status} onClick={()=>update({status:c.status,view:""})}/>)}</div>
+  <div className="fc-campaign-stats">{([{kind:"all",label:"Total Campaigns",status:""},{kind:"draft",label:"Ongoing",status:"Ongoing"},{kind:"pending",label:"Pending",status:"Pending"},{kind:"hold",label:"Hold",status:"Hold"},{kind:"complete",label:"Completed",status:"Complete"},{kind:"reject",label:"Needs Review",status:"Needs Review"},{kind:"reject",label:"Cancelled",status:"Cancelled"}] as const).map(c=><CountsCard key={c.label} kind={c.kind} label={c.label} value={c.status?statusCounts.get(c.status)??0:total} selected={selectedStatus===c.status} onClick={()=>update({status:c.status,view:""})}/>)}</div>
   <section className="fc-campaign-list" aria-label="All campaigns">
    <div className="fc-list-toolbar"><h2><span className="fc-grid-icon"><CampaignIcon kind="grid"/></span> All Campaigns</h2>
     <form className="fc-filters" onSubmit={e=>e.preventDefault()}>
      <label className="fc-search"><CampaignIcon kind="search"/><input type="search" name="q" aria-label="Search campaigns" placeholder="Search campaigns..." value={q} onChange={e=>update({q:e.target.value,view:""},true)}/></label>
      <div className="fc-filter-right">
      {itUser&&<label className="fc-status"><select name="dealership" aria-label="Filter by dealership" value={selectedDealer} onChange={e=>update({dealership:e.target.value,view:""})}><option value="">All Dealerships</option>{dealerOptions.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
-     <label className="fc-status"><CampaignIcon kind="filter"/><select name="status" aria-label="Filter by status" value={selectedStatus} onChange={e=>update({status:e.target.value,view:""})}><option value="">All Status</option>{campaignStatuses.map(s=><option key={s} value={s}>{s}</option>)}</select></label>
+     <label className="fc-status"><CampaignIcon kind="filter"/><select name="status" aria-label="Filter by status" value={selectedStatus} onChange={e=>update({status:e.target.value,view:""})}><option value="">All Status</option>{filterStatuses.map(s=><option key={s} value={s}>{s}</option>)}</select></label>
      <details className="fc-date-details"><summary><CampaignIcon kind="calendar"/> {from||to?"Date Range Set":"Date Range"}</summary><div className="fc-date-panel"><label>From<input name="from" type="date" value={from} onChange={e=>update({from:e.target.value,view:""})}/></label><label>To<input name="to" type="date" value={to} onChange={e=>update({to:e.target.value,view:""})}/></label></div></details>
      </div>
     </form>
