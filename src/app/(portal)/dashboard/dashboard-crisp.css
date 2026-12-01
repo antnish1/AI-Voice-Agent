@@ -443,3 +443,21 @@
 :root[data-theme="dark"] .crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis .ref-kpi-robot-art{
  mix-blend-mode:normal!important;
 }
+
+
+/* Ended Campaigns: use the original completion-checklist 3D robot from
+   the verified Reports reference artwork, replacing the standalone stopwatch. */
+.crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis .ref-kpi-card .ref-kpi-icon .ref-kpi-ended-robot{
+ display:block;
+ width:100%;
+ height:100%;
+ min-width:0;
+ background-image:url("/reports-reference-robots.webp");
+ background-repeat:no-repeat;
+ background-size:200% 200%;
+ background-position:100% 0%;
+ background-color:transparent;
+ border:0;
+ box-shadow:none;
+ mix-blend-mode:normal;
+}

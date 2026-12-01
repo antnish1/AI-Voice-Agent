@@ -1,6 +1,6 @@
 import {hasTerminalCallOutcome,callReportingDate} from "@/lib/call-reporting";
 import {notFound,redirect} from "next/navigation";
-import {requireItSuperUser} from "@/lib/it-access";
+import {requireCampaignDetail} from "@/lib/campaign-detail-access";
 import {campaignDisplayStatus,campaignTransitionTimes} from "@/lib/campaign-display-status";
 import {agentSnapshot} from "@/lib/sarvam/voice-discovery-snapshot";
 import {verifiedRecipientIndex} from "@/lib/sarvam/call-recipient-details";
@@ -9,9 +9,7 @@ import {textValue} from "@/lib/report-fields";
 import {CampaignProgress,type ProgressCustomer,type CallOutcomeCounts,type PerformanceDay} from "../../campaign-progress";
 export default async function ProgressPage({params}:{params:Promise<{id:string}>}){
  const {id}=await params;if(!/^[a-f0-9-]{36}$/i.test(id))notFound();
- const {supabase}=await requireItSuperUser();
- const {data:campaign,error}=await supabase.from("campaigns").select("id,name,status,dealership_id").eq("id",id).maybeSingle();
- if(error||!campaign)notFound();
+ const {supabase,campaign,readOnly}=await requireCampaignDetail(id);
  const dealer=campaign.dealership_id;
  const [configResult,batchResult,launchResult,dealerResult]=await Promise.all([
  supabase.from("campaign_draft_configs").select("configuration").eq("campaign_id",id).eq("dealership_id",dealer).maybeSingle(),
@@ -62,5 +60,5 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
   }
   if((data??[]).length<250)break;
  }
- return <CampaignProgress columns={columns} rows={rows} phoneColumn={batch?.phone_column??""} recordError={recordError} id={id} name={campaign.name} dealership={dealerResult.data?.name??"Assigned dealership"} agent={agentSnapshot.find(a=>a.id===config?.agent_label)?.name??config?.agent_label??"Not configured"} version={config?.agent_version_label??""} caller={config?.outgoing_number_label??""} schedule={config?.schedule??null} status={status} outcomeCounts={outcomeCounts} daily={[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day))} customers={[...customers.values()]} total={batch?.eligible_records??null} cohortVerified={cohortVerified} transitionTimes={campaignTransitionTimes(lifecycle)} canPause={campaign.status==="APPROVED"&&status==="Active"} canCancel={campaign.status==="APPROVED"&&["Active","Hold","Pending"].includes(status)} canResume={campaign.status==="APPROVED"&&status==="Hold"&&launch.state==="cohort_completed"&&launch.provider_status==="paused"&&process.env.ENABLE_LIVE_CALLS==="true"}/>;
+ return <CampaignProgress columns={columns} rows={rows} phoneColumn={batch?.phone_column??""} recordError={recordError} id={id} name={campaign.name} dealership={dealerResult.data?.name??"Assigned dealership"} agent={agentSnapshot.find(a=>a.id===config?.agent_label)?.name??config?.agent_label??"Not configured"} version={config?.agent_version_label??""} caller={config?.outgoing_number_label??""} schedule={config?.schedule??null} status={status} readOnly={readOnly} outcomeCounts={outcomeCounts} daily={[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day))} customers={[...customers.values()]} total={batch?.eligible_records??null} cohortVerified={cohortVerified} transitionTimes={campaignTransitionTimes(lifecycle)} canPause={!readOnly&&campaign.status==="APPROVED"&&status==="Active"} canCancel={!readOnly&&campaign.status==="APPROVED"&&["Active","Hold","Pending"].includes(status)} canResume={!readOnly&&campaign.status==="APPROVED"&&status==="Hold"&&launch.state==="cohort_completed"&&launch.provider_status==="paused"&&process.env.ENABLE_LIVE_CALLS==="true"}/>;
 }
