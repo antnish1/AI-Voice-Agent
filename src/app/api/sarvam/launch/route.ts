@@ -1,10 +1,12 @@
 import {NextResponse} from "next/server";
+import {createClient} from "@supabase/supabase-js";
 import {requireItSuperUser} from "@/lib/it-access";
 import {callingEnabled,sha256,sarvamPost,sarvamPath,friendlySarvamFailure,SarvamRequestError} from "@/lib/sarvam/outbound-provider";
 import {agentCohortSchemas} from "@/lib/sarvam/agent-cohort-schemas";
 import {followUpDate} from "@/lib/sarvam/service-recipients";
 import {earliestCampaignStart,resolveCampaignStart,hasCallingWindow} from "@/lib/sarvam/campaign-start";
 import {normalizePhone,prepareRecipients} from "@/lib/sarvam/recipient-validation";
+import {validateKajalInputs} from "@/lib/sarvam/cohort-integrity";
 export const runtime="nodejs";
 
 const days:Record<string,string>={Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday",Sun:"Sunday"};
@@ -90,6 +92,12 @@ export async function POST(request:Request){
    return {...user,app_variables:variables};
   }):prepared.users;
   if(incompatible.size)return NextResponse.json({error:"Selected agent version does not support these populated fields: "+[...incompatible].sort().join(", ")+". Review the approved mapping or choose a compatible committed version. No remote campaign was created."},{status:400});
+  // For Kajal V61/V62 use the exact original IST campaign date and verified inputs.
+  // Reject missing or conflicting thresholds before any provider side effect.
+  const inputProblems=validateKajalInputs(cohortUsers,agent,version,followUpDate(istDate(start),3),followUpDate(istDate(start),7));
+  if(inputProblems.length)return NextResponse.json({error:"Recipient data did not pass pre-launch verification. No calls were initiated.",details:inputProblems},{status:409,headers:{"Cache-Control":"no-store"}});
+  const recipientPayloadHash=sha256(JSON.stringify(cohortUsers));
+
   const launchBody={
    name:campaign.name,description:"Approved Frontier Voice CRM campaign",app_config:{
     app_id:agent,app_version:version,app_type:"agent",attempts_per_second:1,
@@ -100,7 +108,7 @@ export async function POST(request:Request){
    start_timestamp:start.toISOString(),end_timestamp:end.toISOString(),
    allowed_schedule:{timezone:"Asia/Kolkata",allowed_start_time:schedule.from,allowed_end_time:schedule.to,allowed_days:schedule.days.map(x=>days[x])}
   };
-  const configHash=sha256(JSON.stringify(launchBody));
+  const configHash=sha256(JSON.stringify({launchBody,recipientPayloadHash}));
   const {data:reservation,error:reserveError}=await supabase.rpc("frontvox_reserve_direct_launch",{p_campaign:id,p_dealer:campaign.dealership_id,p_expected_config:config.configuration,p_recipient_hash:batch.csv_sha256,p_config_hash:configHash});
   if(reserveError||!reservation)return NextResponse.json({error:"This campaign already has a launch attempt. Check its state; do not retry blindly."},{status:409});
   const persistFailure=async(stage:string,message:string,cause?:unknown)=>{
@@ -109,6 +117,23 @@ export async function POST(request:Request){
    const diagnostic=await scoped().update({...base,failure_stage:stage,failure_http_status:cause instanceof SarvamRequestError?cause.status:null,failure_message:message.slice(0,2000)}).eq("campaign_id",id).eq("dealership_id",campaign.dealership_id);
    if(diagnostic.error){const fallback=await scoped().update(base).eq("campaign_id",id).eq("dealership_id",campaign.dealership_id);if(fallback.error)console.warn("Launch reconciliation persistence failed",{campaignId:id,stage});}
   };
+  // Immutable, access-restricted launch snapshot for auditing the exact values
+  // sent to Sarvam. Persist before creating any chargeable remote campaign.
+  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if(!url||!serviceKey){
+   await persistFailure("input_snapshot","Secure input snapshot storage is not configured.");
+   return NextResponse.json({error:"Secure campaign input storage is unavailable. No remote campaign was created."},{status:503});
+  }
+  const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
+  const {error:snapshotError}=await admin.from("voice_campaign_input_snapshots").insert({
+   campaign_id:id,dealership_id:campaign.dealership_id,agent_id:agent,agent_version:version,
+   source_csv_sha256:batch.csv_sha256,payload_sha256:recipientPayloadHash,
+   recipient_count:cohortUsers.length,payload:cohortUsers
+  });
+  if(snapshotError){
+   await persistFailure("input_snapshot","Could not securely record the verified recipient payload.");
+   return NextResponse.json({error:"Secure campaign input snapshot failed. Apply the reviewed migration before launch. No remote campaign was created."},{status:503});
+  }
   let providerId="",stage="campaign_creation";
   try{
    const created=await sarvamPost(sarvamPath("campaigns"),launchBody);
