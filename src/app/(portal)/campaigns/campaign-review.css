@@ -195,3 +195,9 @@ html[data-theme=dark] .crm-app .campaign-review .review-issue-refresh:hover{back
   align-self:center!important;
  }
 }
+
+/* Active lifecycle buttons in the outbound footer, next to Refresh Status and Back. */
+:root .crm-app .campaign-review .review-active-actions button.review-hold{background:#e5edf9!important;color:#315d9c!important;border-color:#d5e2f4!important}
+:root .crm-app .campaign-review .review-active-actions button.review-reject{background:#fff0ed!important;color:#ad2525!important;border-color:#f5d6d1!important}
+:root[data-theme="dark"] .crm-app .campaign-review .review-active-actions button.review-hold{background:#193653!important;color:#93c5fd!important;border-color:#315d9c!important}
+:root[data-theme="dark"] .crm-app .campaign-review .review-active-actions button.review-reject{background:#42232c!important;color:#fda4af!important;border-color:#814354!important}
