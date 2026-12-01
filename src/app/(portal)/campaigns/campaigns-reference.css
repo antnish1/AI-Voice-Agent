@@ -523,15 +523,25 @@
 .campaign-status-cancelled{background:#e9edf2!important;color:#475569!important}html[data-theme=dark] .campaign-status-cancelled{background:#344155!important;color:#e2e8f0!important}.fc-campaign-stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.fc-status-refresh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fc-status-refresh button{cursor:pointer}.fc-status-refresh small{max-width:220px}
 
 
-/* Campaigns: View Details is distinct blue, while Review/Start stays navy,
-   View Progress green, View Issue red, Review/Resume purple. */
+/* Match View Details and Review / Start to Complete and Pending badge palettes. */
 :root .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start.fc-action-details[data-action-tone="details"],
 :root[data-theme="dark"] .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start.fc-action-details[data-action-tone="details"]{
- background:#2563eb!important;background-color:#2563eb!important;background-image:none!important;
- border:1px solid #2563eb!important;color:#fff!important;
+ background:#ddf5e8!important;background-color:#ddf5e8!important;background-image:none!important;
+ border:1px solid #ddf5e8!important;color:#146d40!important;
 }
 :root .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start.fc-action-details[data-action-tone="details"]:is(:hover,:focus-visible),
 :root[data-theme="dark"] .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start.fc-action-details[data-action-tone="details"]:is(:hover,:focus-visible){
- background:#1d4ed8!important;background-color:#1d4ed8!important;background-image:none!important;
- border-color:#1d4ed8!important;color:#fff!important;
+ background:#c8ecd8!important;background-color:#c8ecd8!important;background-image:none!important;
+ border-color:#c8ecd8!important;color:#146d40!important;
+}
+
+:root .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start.fc-action-default[data-action-tone="default"],
+:root[data-theme="dark"] .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start.fc-action-default[data-action-tone="default"]{
+ background:#fff1d5!important;background-color:#fff1d5!important;background-image:none!important;
+ border:1px solid #fff1d5!important;color:#865406!important;
+}
+:root .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start.fc-action-default[data-action-tone="default"]:is(:hover,:focus-visible),
+:root[data-theme="dark"] .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start.fc-action-default[data-action-tone="default"]:is(:hover,:focus-visible){
+ background:#ffe4ad!important;background-color:#ffe4ad!important;background-image:none!important;
+ border-color:#ffe4ad!important;color:#865406!important;
 }
