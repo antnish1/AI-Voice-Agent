@@ -5,8 +5,15 @@ const generated=["dealership_brand","vehicle_manufacturer","dealership_location"
 const brands=["Volkswagen","Skoda","Škoda","Honda","Kia","MG","Tata","JCB","Hyundai","Mahindra","Toyota","Maruti Suzuki"];
 export function enrichServiceRecipients(rows:string[][],dealerName:string,blocked:Set<string>){
  const input=rows[0]?.map(normalizeRegistrationHeader)??[];
- const full=input.includes("user_phone_number");
- const required=full?REQUIRED_FULL_RECIPIENT_HEADERS:LEGACY_RECIPIENT_HEADERS;
+ const hasUserPhone=input.includes("user_phone_number");
+ const hasPhone=input.includes("phone_number");
+ // The full Kajal template is valid with either phone-column spelling.
+ // Previously the phone_number form was treated as legacy, silently resetting
+ // service_due_km, warranty, verification and other uploaded fields.
+ const full=hasUserPhone||(hasPhone&&REQUIRED_FULL_RECIPIENT_HEADERS.filter(h=>h!=="user_phone_number").every(h=>input.includes(h)));
+ const required=full
+  ?REQUIRED_FULL_RECIPIENT_HEADERS.filter(h=>h!=="user_phone_number").concat(hasUserPhone?["user_phone_number"]:["phone_number"])
+  :LEGACY_RECIPIENT_HEADERS;
  if(rows.length<2||rows.length>251||new Set(input).size!==input.length||required.some(h=>!input.includes(h)))throw Error("Recipient CSV must contain the 28-column template (or previous 27-column / legacy 10-column template) and 1–250 rows.");
  const manufacturer=brands.find(b=>new RegExp("\\b"+b+"\\b","i").test(dealerName))??"";
  const brand=/^Frontier\b/i.test(dealerName)?"Frontier":"";
@@ -15,7 +22,7 @@ export function enrichServiceRecipients(rows:string[][],dealerName:string,blocke
  const values=rows.slice(1).map(row=>{
   if(row.length!==input.length)throw Error("Recipient CSV row has incorrect column count.");
   const v:Record<string,string>=Object.fromEntries(RECIPIENT_TEMPLATE_HEADERS.map(h=>[h,row[input.indexOf(h)]?.trim()??""]));
-  v.phone_number=row[input.indexOf(full?"user_phone_number":"phone_number")]?.trim()??"";
+  v.phone_number=row[input.indexOf(hasUserPhone?"user_phone_number":"phone_number")]?.trim()??"";
   for(const h of RECIPIENT_BOOLEAN_HEADERS){if(v[h]){const flag=v[h].trim().toUpperCase();if(["TRUE","YES","1"].includes(flag))v[h]="TRUE";else if(["FALSE","NO","0"].includes(flag))v[h]="FALSE";else throw Error("Invalid recipient column "+h+": use TRUE/FALSE, Yes/No or 1/0.");}}
   const number=normalizePhone(v.phone_number);
   const allowed=!!number&&!blocked.has(number);
