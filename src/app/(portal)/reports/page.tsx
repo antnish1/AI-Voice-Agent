@@ -3,6 +3,7 @@ import {isItSuperUser} from "@/lib/it-access";
 import {reportValues,phoneKey,type OperationalReport} from "@/lib/report-fields";
 import {loadCallRecipientDetails,callRecipientKey} from "@/lib/sarvam/call-recipient-details";
 import type {ReportCampaign} from "@/lib/campaign-report-summary";
+import {resolveReportAgentVersions,reportAgentVersionKey} from "@/lib/sarvam/report-agent-versions";
 import {ReportsDirectory} from "./reports-directory";
 import type {TestCallReport} from "./test-call-reports";
 export default async function Reports(){
@@ -58,7 +59,7 @@ export default async function Reports(){
   }
   return rows;
  };
- const [people,history,prospects,batches,calls,links,appointments,callbacks,pickups,recipientBatches,launches]=await Promise.all([
+ const [people,history,prospects,batches,calls,links,appointments,callbacks,pickups,recipientBatches,launches,configs]=await Promise.all([
   all("customers","id,name,mobile,created_at"),
   all("customer_import_rows","id,customer_id,batch_id,row_number,source_data,status"),
   all("campaign_prospects","id,campaign_id,customer_name,mobile,vehicle_model,registration_number,service_type,service_due,last_service,follow_up_at,call_summary,next_action,created_at,updated_at"),
@@ -69,7 +70,8 @@ export default async function Reports(){
   all("crm_callbacks","id,customer_id,status,requested_at,updated_at"),
   all("crm_pickup_drop","id,customer_id,status,requested_at,pickup_address,drop_address,updated_at"),
   all("campaign_recipient_batches","id,campaign_id,eligible_records,total_records"),
-  all("voice_campaign_launches","campaign_id,sarvam_campaign_id,state,provider_status","campaign_id")
+  all("voice_campaign_launches","campaign_id,sarvam_campaign_id,state,provider_status","campaign_id"),
+  all("campaign_draft_configs","campaign_id,configuration","campaign_id")
  ]);
  const str=(x:unknown)=>typeof x==="string"||typeof x==="number"?String(x):"";
  const normalize=(x:string)=>x.toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -104,6 +106,7 @@ export default async function Reports(){
  const verified=await loadCallRecipientDetails(supabase,calls);
  const matched=new Set<string>();
  const testAttemptIds=new Set(testReports.map(t=>t.sarvam_attempt_id).filter(Boolean));
+ const agentVersions=await resolveReportAgentVersions(calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))),links,launches,configs);
  const serviceRecords:OperationalReport[]=calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))).map(c=>{
   const phone=phoneKey(c.dialed_number);
   const external=str(c.sarvam_campaign_id);
@@ -121,7 +124,7 @@ export default async function Reports(){
   const base=match?.[1].values??[];
   const person=byId.get(str(c.customer_id));
   const input=[recipient?.customer_name||str(p?.customer_name)||base[0]||str(person?.name),str(c.dialed_number)||base[1]||"",recipient?.vehicle_model||str(p?.vehicle_model)||base[2]||"",recipient?.registration_number||str(p?.registration_number)||base[3]||"",recipient?.service_type||str(p?.service_type)||base[4]||"",str(p?.service_due)||base[5]||"",str(p?.last_service)||base[6]||"",base[7]||"",base[8]||"",base[9]||"",base[10]||""];
-  return {id:"call:"+str(c.id),callId:str(c.id),agentId:str(c.agent_id),agentName:str(vars.agent_name)||(str(c.agent_id)==="Conversatio-95f7d6e8-61a2"?"Kajal":""),agentVersion:str(vars.agent_version)||str(vars.app_version),date:str(c.started_at),campaignId:campaign,values:reportValues(input,c,p,operations(str(c.customer_id)),recipient)};
+  return {id:"call:"+str(c.id),callId:str(c.id),agentId:str(c.agent_id),agentName:str(vars.agent_name)||(str(c.agent_id)==="Conversatio-95f7d6e8-61a2"?"Kajal":""),agentVersion:agentVersions.get(reportAgentVersionKey(c))||"",date:str(c.started_at),campaignId:campaign,values:reportValues(input,c,p,operations(str(c.customer_id)),recipient)};
  });
  for(const [k,row] of inputs)if(!matched.has(k)){
   const phone=phoneKey(row.values[1]);

@@ -1,0 +1,4 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+test("agent report versions use scoped launch configuration and verified historical provider metadata",()=>{const page=readFileSync("src/app/(portal)/reports/page.tsx","utf8");const helper=readFileSync("src/lib/sarvam/report-agent-versions.ts","utf8");assert.match(page,/resolveReportAgentVersions\(calls.filter/);assert.match(page,/agentVersions.get\(reportAgentVersionKey\(c\)\)/);assert.match(helper,/config.agent_version_label/);assert.match(helper,/str\(launch.sarvam_campaign_id\)===external/);assert.match(helper,/str\(remote.campaign_id\|\|remote.id\)!==external/);assert.match(helper,/str\(remote.app_id\|\|config.app_id\)!==agent/);assert.doesNotMatch(helper,/sarvamPost|sarvamPut/);});
