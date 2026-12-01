@@ -621,3 +621,40 @@
 :root[data-theme="dark"] .crm-app .customers-reference .customers-card-grid>.customer-rich-card{--customer-blue:#93c5fd;--customer-purple:#c4b5fd;--customer-green:#86efac;--customer-amber:#fcd34d;--customer-red:#fda4af;--customer-neutral:#dce8f7;background:#1a2a41!important;border-color:#3c5068!important}
 :root[data-theme="dark"] .crm-app .customers-reference .customer-rich-card .customer-card-vehicle{background:#243951!important}
 :root[data-theme="dark"] .crm-app .customers-reference .customer-rich-card>.customer-card-followup:last-child{background:#30254b!important}
+
+
+/* Customers: use only the five illustrations from the supplied reference.
+   Original reference order: waving robot, customers, chart, phone, calendar. */
+.crm-app .customers-reference .customers-reference-heading-art{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:74px!important;height:74px!important;flex:0 0 74px!important;
+ border-radius:0!important;background:transparent!important;background-image:none!important;
+ box-shadow:none!important;overflow:visible!important;padding:0!important;
+}
+.crm-app .customers-reference .customers-heading-icon.customers-reference-heading-art::before,
+.crm-app .customers-reference .customers-reference-heading-art::after{display:none!important}
+.crm-app .customers-reference .customers-stats .customers-stat .customers-stat-icon{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:55px!important;height:55px!important;flex:0 0 55px!important;
+ background:transparent!important;box-shadow:none!important;overflow:visible!important;
+}
+.crm-app .customers-reference .customers-ref-robot-crop{
+ display:block!important;position:relative!important;overflow:hidden!important;
+ width:100%!important;height:100%!important;flex:0 0 100%!important;
+ background:transparent!important;
+}
+.crm-app .customers-reference .customers-ref-robot-crop img{
+ display:block!important;position:absolute!important;
+ top:0!important;left:0!important;
+ width:500%!important;height:100%!important;max-width:none!important;
+ object-fit:fill!important;filter:none!important;
+ pointer-events:none;user-select:none;
+}
+@media(max-width:760px){
+ .crm-app .customers-reference .customers-heading-icon.customers-reference-heading-art{
+  width:56px!important;height:56px!important;flex-basis:56px!important;
+ }
+ .crm-app .customers-reference .customers-stats .customers-stat .customers-stat-icon{
+  width:44px!important;height:44px!important;flex-basis:44px!important;
+ }
+}
