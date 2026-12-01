@@ -13,7 +13,7 @@ import {CallRecordingPlayer} from "@/components/call-recording-player";
 import {SarvamImport} from "./sarvam-import";
 import {TestCallReports,type TestCallReport} from "./test-call-reports";
 import {makeServiceReport} from "@/lib/campaign-excel";
-import {REPORT_COLUMNS,type OperationalReport} from "@/lib/report-fields";
+import {reportCategoryColor,REPORT_COLUMNS,type OperationalReport} from "@/lib/report-fields";
 import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh";
 import {RobotSummaryIcon} from "@/components/robot-summary-icon";
 import {campaignTransitionTimes} from "@/lib/campaign-display-status";
@@ -45,7 +45,7 @@ function Glyph({name,size=18}:{name:string;size?:number}){
 const tabs:{key:ReportTab;label:string;icon:string}[]=[{key:"campaign",label:"Campaign Reports",icon:"bars"},{key:"agent",label:"Agent Reports",icon:"calendar"},{key:"customer",label:"Customer Reports",icon:"users"},{key:"detailed",label:"Detailed Reports",icon:"file"},{key:"test",label:"Test Call Reports",icon:"phone"}];
 // Display-only customer table columns; exports retain the complete REPORT_COLUMNS schema.
 const CUSTOMER_TABLE_INDICES=[0,2,3,4,5,7,8,9,17] as const;
-const categoryColor=(r:OperationalReport)=>{const raw=r.values[5],label=r.callCategory??"";if(raw!=="answered")return callStatusBadgeColor(raw);if(/confirmed/i.test(label))return "#087b55";if(/callback|tentative|requested/i.test(label))return "#315ca8";if(/escalation|complaint|opt-out|not interested/i.test(label))return "#b33a3a";return "#596579";};
+const categoryColor=(r:OperationalReport)=>reportCategoryColor(r.values[5],r.callCategory??"")||callStatusBadgeColor(r.values[5]);
 const displayCallCategory=(r:OperationalReport)=>r.callCategory&&r.values[5]==="answered"?r.callCategory:statusText(r.values[5]||"");
 const statusText=(value:string)=>value.split("_").join(" ").toLowerCase().replace(/\b\w/g,m=>m.toUpperCase());
 const date=(value:string)=>new Date(value).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Kolkata"});
