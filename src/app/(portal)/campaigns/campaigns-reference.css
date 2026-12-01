@@ -589,3 +589,13 @@
 .crm-app .fc-campaign-page .fc-campaign-hero-art.fc-3d-art,
 .crm-app .fc-campaign-page .fc-campaign-hero-art.fc-3d-art img{filter:none!important;mix-blend-mode:normal!important;transform:none!important;image-rendering:auto!important}
 @media(max-width:700px){.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon,.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon .fc-3d-art.fc-robot-art{min-width:42px!important;min-height:42px!important}}
+
+
+/* Needs Review is an informational status, not a flashing alert.
+   Keep its existing pale-red colours and shape completely static. */
+:root .crm-app .fc-campaign-page .fc-full-campaign-table tbody td .fc-needs-review{
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+  opacity:1!important;
+}
