@@ -455,3 +455,37 @@
     width:40px;height:40px;
   }
 }
+
+
+/* Each of the six call statuses gets its own artwork position or source.
+   Busy is a clock/checklist reference instead of repeating No Answer. */
+:root .crm-app .calllogs-reference .calllogs-robot-busy{
+ background-image:url("/assets/artwork/dashboard-robots-reference.webp")!important;
+ background-size:500% 100%!important;
+ background-position:75% 50%!important;
+}
+:root .crm-app .calllogs-reference .calllogs-robot-no_answer{
+ background-image:url("/call-logs-reference-robots.webp")!important;
+ background-size:300% 200%!important;
+ background-position:50% 100%!important;
+}
+:root .crm-app .calllogs-reference .calllogs-heading-left .calllogs-main-icon,
+:root .crm-app .calllogs-reference .calllogs-stats>.calllogs-stat .calllogs-stat-icon{
+ width:56px!important;height:56px!important;flex:0 0 56px!important;
+ display:grid!important;place-items:center!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:transparent!important;background-image:none!important;
+}
+:root .crm-app .calllogs-reference .calllogs-heading-left .calllogs-main-icon .calllogs-robot-sprite,
+:root .crm-app .calllogs-reference .calllogs-stats>.calllogs-stat .calllogs-stat-icon .calllogs-robot-sprite{
+ display:block!important;width:52px!important;height:52px!important;
+ mix-blend-mode:multiply;
+ -webkit-mask-image:radial-gradient(ellipse 69% 69% at center,#000 74%,transparent 100%);
+ mask-image:radial-gradient(ellipse 69% 69% at center,#000 74%,transparent 100%);
+}
+@media(max-width:760px){
+ :root .crm-app .calllogs-reference .calllogs-heading-left .calllogs-main-icon,
+ :root .crm-app .calllogs-reference .calllogs-stats>.calllogs-stat .calllogs-stat-icon{width:44px!important;height:44px!important;flex-basis:44px!important}
+ :root .crm-app .calllogs-reference .calllogs-heading-left .calllogs-main-icon .calllogs-robot-sprite,
+ :root .crm-app .calllogs-reference .calllogs-stats>.calllogs-stat .calllogs-stat-icon .calllogs-robot-sprite{width:42px!important;height:42px!important}
+}
