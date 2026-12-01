@@ -42,7 +42,7 @@ function EmptyArt(){
  </svg>;
 }
 function CountsCard({kind,label,value,href,selected}:{kind:"all"|"draft"|"ended"|"pending"|"hold"|"reject"|"cancelled";label:string;value:number;href:string;selected:boolean}){
- const icon=kind==="ended"?<img src="/assets/artwork/average-call-duration-stopwatch.webp" alt="" width={46} height={46}/>:<CampaignArtwork kind={kind==="draft"?"ongoing":kind}/>;
+ const icon=<CampaignArtwork kind={kind==="draft"?"ongoing":kind}/>;
  return <Link href={href} aria-current={selected?"true":undefined} className={`fc-count-card fc-count-${kind} unified-summary-card${selected?" unified-summary-selected":""}`}><span className="fc-count-icon">{icon}</span><span className="fc-count-content"><span>{label}</span><strong>{value}</strong></span>{selected&&<span className="unified-summary-check" aria-hidden="true">✓</span>}</Link>;
 }
 function normalizeDate(input?:string){return input&&/^\d{4}-\d{2}-\d{2}$/.test(input)?input:"";}

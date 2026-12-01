@@ -550,8 +550,17 @@
 /* Keep the campaign summary on one row at desktop widths, without affecting other pages. */
 @media(min-width:1051px){.crm-app .fc-campaign-page .fc-campaign-stats{grid-template-columns:repeat(7,minmax(0,1fr))}.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card{min-width:0;padding-inline:10px;gap:8px}}
 
-/* Reference robot strip: exactly six distinct artworks, compact per-card frame. */
-.crm-app .fc-campaign-page .fc-count-icon .fc-3d-art.fc-robot-art{background-image:url("/assets/artwork/campaign-robots-strip.webp")!important;background-position:var(--robot-position) center!important;background-repeat:no-repeat!important;background-size:600% 100%!important;overflow:visible;aspect-ratio:1/1}
+/* Reference sprite requires higher specificity than the shared icon reset that clears background images. */
+:root .crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon .fc-3d-art.fc-robot-art{
+ background-image:url("/assets/artwork/campaign-robots-strip.webp")!important;
+ background-position:var(--robot-position) center!important;
+ background-repeat:no-repeat!important;
+ background-size:600% 100%!important;
+ background-color:transparent!important;
+ display:block!important;
+ overflow:visible;
+ aspect-ratio:1/1;
+}
 .crm-app .fc-campaign-page .fc-campaign-hero-art img{object-fit:contain}
 
 /* Cancelled details share the exact existing lifecycle badge palette; no green Complete fallback. */
