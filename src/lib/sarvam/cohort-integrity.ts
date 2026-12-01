@@ -1,0 +1,32 @@
+// Fail closed before creating a chargeable Sarvam campaign when the verified
+// Kajal service inputs conflict. These checks never infer an OEM schedule.
+export function validateKajalInputs(
+ users:Array<{user_phone_number:string;app_variables:Record<string,string>}>,
+ agentId:string,
+ version:number,
+ expectedFirst:string,
+ expectedSecond:string
+):string[]{
+ if(agentId!=="Conversatio-95f7d6e8-61a2"||![61,62].includes(version))return [];
+ const errors:string[]=[];
+ const iso=/^\d{4}-\d{2}-\d{2}$/;
+ if(!iso.test(expectedFirst)||!iso.test(expectedSecond)||expectedFirst>=expectedSecond)errors.push("Invalid campaign appointment date inputs.");
+ for(const [index,user] of users.entries()){
+  const v=user.app_variables;
+  const prefix="Recipient "+(index+1)+": ";
+  if(!v.customer_name?.trim()||v.customer_name==="NO_NAME_ON_FILE")errors.push(prefix+"customer_name is required.");
+  if(!v.vehicle_model?.trim())errors.push(prefix+"vehicle_model is required.");
+  if(!v.service_type?.trim())errors.push(prefix+"service_type is required.");
+  const due=v.service_due_km?.trim()??"";
+  if(due&&!/^[1-9]\d{2,6}$/.test(due))errors.push(prefix+"service_due_km must be a positive kilometre threshold.");
+  const code=v.service_type?.trim().match(/^(\d{1,3})K(?:[-_][A-Z]+)?$/i);
+  if(code){
+   if(!due)errors.push(prefix+"service_due_km is missing for a kilometre-coded service.");
+   else if(Number(due)!==Number(code[1])*1000)errors.push(prefix+"service_due_km conflicts with service_type. Verify the approved CRM service record.");
+  }
+  const last=v.last_reported_mileage?.trim()??"";
+  if(last&&!/^\d{1,7}$/.test(last))errors.push(prefix+"last_reported_mileage must be numeric.");
+  if(v.call_plus_3_date!==expectedFirst||v.call_plus_7_date!==expectedSecond)errors.push(prefix+"appointment dates are inconsistent with the original IST campaign start.");
+ }
+ return errors.slice(0,30);
+}

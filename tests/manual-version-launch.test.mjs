@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const source=readFileSync("src/app/api/sarvam/launch/route.ts","utf8");
 test("unknown manual versions use the already validated approved mapping",()=>{
- assert.match(source,/const cohortUsers=schema\?prepared\.users\.map/);
- assert.match(source,/\}\):prepared\.users;/);
+ assert.match(source,/const cohortUsers=prepared\.users\.map/);
+ assert.match(source,/const variables:Record<string,string>=schema\?\{\}:\{\.\.\.user\.app_variables\}/);
  assert.doesNotMatch(source,/if\(!schema\)return/);
  assert.match(source,/app_version:version/);
 });
