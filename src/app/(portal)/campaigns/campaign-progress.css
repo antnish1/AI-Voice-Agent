@@ -88,3 +88,17 @@
 .cp-performance-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px}
 .cp-performance-empty{min-height:174px;display:grid;place-items:center}
 :root[data-theme="dark"] .cp-performance-grid span{border-color:#3a4c64}
+
+/* Compact progress in header; preserve existing chart columns. */
+.crm-app .cp-page .cp-header-progress{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:100%}
+.crm-app .cp-page .cp-compact-progress{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #e2e8f0;border-radius:10px;max-width:100%;min-width:0}
+.crm-app .cp-page .cp-compact-ring{width:66px;height:66px;flex:0 0 66px;border-radius:50%;display:grid;place-items:center;position:relative}
+.crm-app .cp-page .cp-compact-ring:before{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff}
+.crm-app .cp-page .cp-compact-ring strong{position:relative;font-size:17px;color:#18865f;font-variant-numeric:tabular-nums}
+.crm-app .cp-page .cp-compact-detail{display:grid;gap:3px;min-width:0}
+.crm-app .cp-page .cp-compact-detail h2{font-size:13px;line-height:1.2}
+.crm-app .cp-page .cp-compact-detail span{font-size:12px;font-weight:600}
+.crm-app .cp-page .cp-compact-detail small{font-size:11px;color:var(--muted,#64748b)}
+:root[data-theme="dark"] .crm-app .cp-page .cp-compact-progress{border-color:#40536b;--cp-ring-track:#354960}
+:root[data-theme="dark"] .crm-app .cp-page .cp-compact-ring:before{background:#14243a}
+@media(max-width:760px){.crm-app .cp-page .cp-header-progress{gap:8px}.crm-app .cp-page .cp-compact-progress{padding:6px 8px}}
