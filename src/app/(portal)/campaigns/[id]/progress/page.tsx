@@ -4,7 +4,7 @@ import {campaignDisplayStatus,campaignTransitionTimes} from "@/lib/campaign-disp
 import {agentSnapshot} from "@/lib/sarvam/voice-discovery-snapshot";
 import {verifiedRecipientIndex} from "@/lib/sarvam/call-recipient-details";
 import {normalizePhone,parseCSV} from "@/lib/sarvam/recipient-validation";
-import {textValue} from "@/lib/report-fields";
+import {textValue,reportCallCategory} from "@/lib/report-fields";
 import {CampaignProgress,type ProgressCustomer,type CallOutcomeCounts,type PerformanceDay} from "../../campaign-progress";
 export default async function ProgressPage({params}:{params:Promise<{id:string}>}){
  const {id}=await params;if(!/^[a-f0-9-]{36}$/i.test(id))notFound();
@@ -56,7 +56,7 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
    }
    const phone=normalizePhone(call.dialed_number??"");if(!phone)continue;
    const row:ProgressCustomer=customers.get(phone)??{phone,name:textValue(output.customer_name),vehicle:textValue(output.vehicle_model),registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number),attempts:0,connected:false,ended:false,busyCall:false,noAnswerCall:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null};
-   if(row.attempts===0){row.last=call.started_at??call.ended_at??null;row.duration=call.duration_seconds??null;row.outcome=textValue(output.call_disposition);row.followup=textValue(output.next_sales_followup_action);row.summary=textValue(output.call_summary);row.transcript=call.transcript??null;}
+   if(row.attempts===0){row.last=call.started_at??call.ended_at??null;row.duration=call.duration_seconds??null;row.outcome=textValue(output.call_disposition);row.callCategory=reportCallCategory(call);row.rawStatus=bucket;row.followup=textValue(output.next_sales_followup_action);row.summary=textValue(output.call_summary);row.transcript=call.transcript??null;}
    row.attempts++;row.connected ||= bucket==="answered";row.ended ||= !!call.ended_at;row.busyCall ||= bucket==="busy";row.noAnswerCall ||= bucket==="no_answer";customers.set(phone,row);
   }
   if((data??[]).length<250)break;
