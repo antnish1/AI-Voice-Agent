@@ -410,9 +410,12 @@
  .crm-app .ref-dashboard.dashboard-reference .ref-activity-item:not(:has(.dashboard-activity-status)) time{grid-column:2;grid-row:2}
 }
 /* Solid status badges in dashboard activity and campaign table, in both themes. */
-:root .crm-app .ref-dashboard.dashboard-reference :is(.ref-campaign-table,.ref-activity-list) .campaign-status-badge.campaign-status-ongoing{
+:root .crm-app .ref-dashboard.dashboard-reference :is(.ref-campaign-table,.ref-activity-list) .campaign-status-badge.campaign-status-active{
  background:#9065D6!important;background-image:none!important;color:#fff!important;border-color:#9065D6!important;font-weight:600!important;opacity:1!important;
 }
 :root .crm-app .ref-dashboard.dashboard-reference :is(.ref-campaign-table,.ref-activity-list) .campaign-status-badge.campaign-status-hold{
  background:#2563EB!important;background-image:none!important;color:#fff!important;border-color:#2563EB!important;font-weight:600!important;opacity:1!important;
 }
+
+@media(min-width:1001px){.ref-dashboard.dashboard-reference .dashboard-separated-kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:600px){.ref-dashboard.dashboard-reference .dashboard-separated-kpis .ref-kpi-card:last-child{grid-column:auto}}

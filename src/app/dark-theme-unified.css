@@ -33,8 +33,8 @@
 :root[data-theme="dark"] .crm-app :is(.ref-kpi-icon.tone-amber,.agent-tone-orange .agent-stat-icon,.customers-tone-orange .customers-stat-icon,.calllogs-stat.tone-amber .calllogs-stat-icon,.reports-ref-kpi.tone-amber .reports-ref-kpi-icon){background:#3d3220;color:#fcd34d}
 :root[data-theme="dark"] .crm-app .calllogs-stat.tone-rose .calllogs-stat-icon{background:#42232c;color:#fda4af}
 :root[data-theme="dark"] .campaign-status-pending{--campaign-status-bg:#3d3220;--campaign-status-fg:#fcd34d}
-:root[data-theme="dark"] .campaign-status-ongoing{--campaign-status-bg:#30254b;--campaign-status-fg:#c4b5fd}
-:root[data-theme="dark"] .campaign-status-complete{--campaign-status-bg:#153d32;--campaign-status-fg:#86efac}
+:root[data-theme="dark"] .campaign-status-active{--campaign-status-bg:#30254b;--campaign-status-fg:#c4b5fd}
+:root[data-theme="dark"] .campaign-status-ended{--campaign-status-bg:#153d32;--campaign-status-fg:#86efac}
 :root[data-theme="dark"] .campaign-status-reject{--campaign-status-bg:#42232c;--campaign-status-fg:#fda4af}
 :root[data-theme="dark"] .campaign-status-hold{--campaign-status-bg:#193653;--campaign-status-fg:#93c5fd}
 :root[data-theme="dark"] .crm-app :is(.agent-state-active,.customers-consent-tag.accepted,.fc-details-ok){background:#153d32;color:#86efac;border-color:#285a49}
