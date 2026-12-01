@@ -36,3 +36,28 @@
 @media(prefers-reduced-motion:reduce){.crm-app .cp-page .cp-spin{animation:none}}
 @media(max-width:1250px){.crm-app .cp-page .cp-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.crm-app .cp-page .cp-meta,.crm-app .cp-page .cp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-app .cp-page .cp-charts{grid-template-columns:minmax(0,1fr)}.crm-app .cp-page .cp-footer>div{justify-content:flex-start}.crm-app .cp-page .cp-action{white-space:normal}}
+
+/* Campaign Progress: flat neutral canvas, no oversized inherited page artwork. */
+:root:not([data-theme="dark"]) .crm-app .crm-workspace:has(.cp-page),
+:root:not([data-theme="dark"]) .crm-app .crm-main.ref-main:has(.cp-page),
+:root:not([data-theme="dark"]) .crm-app .cp-page{background:#f5f6f8!important;background-image:none!important}
+:root:not([data-theme="dark"]) .crm-app .crm-workspace:has(.cp-page)::before,
+:root:not([data-theme="dark"]) .crm-app .crm-main.ref-main:has(.cp-page)::before{background-image:none!important}
+:root[data-theme="dark"] .crm-app .cp-page{background:#091525!important;background-image:none!important}
+/* Reference six-outcome doughnut, matching the reports card without changing call distribution. */
+.crm-app .cp-page .cp-outcomes-panel h2{display:flex;align-items:center;gap:10px}
+.crm-app .cp-page .cp-outcomes-heading-icon{width:19px;height:19px;flex:none;color:#d12c45}
+.crm-app .cp-page .cp-outcomes-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:20px;min-width:0;margin-top:10px}
+.crm-app .cp-page .cp-outcomes-donut{width:min(170px,100%);aspect-ratio:1;border-radius:50%;background:#e2e8f0;display:grid;place-items:center;position:relative;margin:0 auto;box-shadow:0 4px 12px #1a30451c}
+.crm-app .cp-page .cp-outcomes-center{width:66%;height:66%;border-radius:50%;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;z-index:1;gap:3px}
+.crm-app .cp-page .cp-outcomes-center strong{font-size:28px;line-height:1.1;color:#142d4e;font-weight:750;font-variant-numeric:tabular-nums}
+.crm-app .cp-page .cp-outcomes-center span{font-size:12px;color:#64748b}
+.crm-app .cp-page .cp-outcomes-legend{display:grid;gap:10px;min-width:0}
+.crm-app .cp-page .cp-outcomes-legend-row,.crm-app .cp-page .cp-outcomes-legend-row>span{display:flex;align-items:center;min-width:0;gap:10px}
+.crm-app .cp-page .cp-outcomes-legend-row{justify-content:space-between;font-size:12px;color:#263348}
+.crm-app .cp-page .cp-outcomes-legend-row i{display:inline-block;width:10px;height:10px;flex:0 0 10px;border-radius:50%}
+.crm-app .cp-page .cp-outcomes-legend-row strong{font-weight:600;font-variant-numeric:tabular-nums}
+.crm-app .cp-page .cp-outcomes-foot{text-align:center;margin:11px 0 0!important}
+:root[data-theme="dark"] .crm-app .cp-page .cp-outcomes-center{background:#14243a}
+:root[data-theme="dark"] .crm-app .cp-page .cp-outcomes-center strong,:root[data-theme="dark"] .crm-app .cp-page .cp-outcomes-legend-row{color:#e7eef9}
+@media(max-width:500px){.crm-app .cp-page .cp-outcomes-content{grid-template-columns:1fr;gap:13px}.crm-app .cp-page .cp-outcomes-legend{max-width:300px;width:100%;margin:0 auto}}
