@@ -61,3 +61,30 @@
 :root[data-theme="dark"] .crm-app .cp-page .cp-outcomes-center{background:#14243a}
 :root[data-theme="dark"] .crm-app .cp-page .cp-outcomes-center strong,:root[data-theme="dark"] .crm-app .cp-page .cp-outcomes-legend-row{color:#e7eef9}
 @media(max-width:500px){.crm-app .cp-page .cp-outcomes-content{grid-template-columns:1fr;gap:13px}.crm-app .cp-page .cp-outcomes-legend{max-width:300px;width:100%;margin:0 auto}}
+
+/* Campaign-specific performance: match the Reports grouped bars without global style changes. */
+.cp-performance-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.cp-performance-head h2{display:flex;align-items:center;gap:7px}
+.cp-performance-head h2 svg{width:18px;height:18px;color:#d12c45;flex:none}
+.cp-performance-legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:10px;color:var(--muted,#64748b)}
+.cp-performance-legend span{display:flex;align-items:center;gap:4px}
+.cp-performance-legend i{width:8px;height:8px;border-radius:50%;display:block}
+.cp-performance-legend .calls{background:#2484ee}.cp-performance-legend .connected{background:#00b58d}.cp-performance-legend .conversion{background:#9254dc}
+.cp-performance-plot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;height:174px;margin-top:18px}
+.cp-performance-axis{display:flex;flex-direction:column;justify-content:space-between;font-size:10px;color:var(--muted,#64748b);line-height:1;padding:0 0 24px;text-align:right}
+.cp-performance-rate{text-align:left}
+.cp-performance-body{position:relative;min-width:0}
+.cp-performance-grid{position:absolute;inset:5px 0 29px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.cp-performance-grid span{border-top:1px solid #e5eaf0}
+.cp-performance-scroll{position:absolute;inset:-12px 0 0;display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:17px 4px 5px}
+.cp-performance-day{display:flex;flex:1 0 94px;min-width:0;flex-direction:column;align-items:center}
+.cp-performance-bars{display:flex;align-items:flex-end;justify-content:center;gap:4px;width:100%;flex:1;min-height:0}
+.cp-performance-bar{position:relative;flex:0 1 29px;border-radius:5px 5px 0 0;min-width:0}
+.cp-performance-bar.calls{background:linear-gradient(#42a4ff,#1873d7)}
+.cp-performance-bar.connected{background:linear-gradient(#19d3ab,#00a581)}
+.cp-performance-bar.conversion{background:linear-gradient(#ac79ef,#8048cb)}
+.cp-performance-bar>span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:10px;line-height:1.2;font-weight:700;white-space:nowrap;padding-bottom:2px}
+.cp-performance-day small{height:24px;flex:0 0 24px;display:grid;place-items:center;font-size:10px;color:var(--muted,#64748b);white-space:nowrap}
+.cp-performance-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px}
+.cp-performance-empty{min-height:174px;display:grid;place-items:center}
+:root[data-theme="dark"] .cp-performance-grid span{border-color:#3a4c64}
