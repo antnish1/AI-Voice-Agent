@@ -1,6 +1,6 @@
 "use client";
 import {useMemo,useState,useEffect} from "react";
-import {useSearchParams} from "next/navigation";
+import {useRouter,useSearchParams} from "next/navigation";
 import Link from "next/link";
 import {EmptyState} from "@/components/empty-state";
 import {campaignStatuses,normalizeCampaignStatusFilter,type CampaignDisplayStatus} from "@/lib/campaign-display-status";
@@ -8,8 +8,9 @@ import {CampaignDetailsPopup} from "./campaign-details-popup";
 import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh";
 import {CampaignActionToast} from "./campaign-action-toast";
 import {CampaignStatusRefresh} from "./campaign-status-refresh";
+import {CampaignWizard} from "./wizard";
 import {CampaignArtwork} from "./campaign-artwork";
-type Filters={dealership?:string;q?:string;status?:string;from?:string;to?:string;view?:string};
+type Filters={create?:string;dealership?:string;q?:string;status?:string;from?:string;to?:string;view?:string};
 export type CampaignRow={id:string;name:string;dealershipId:string;dealership:string;historical:boolean;created:string;approved:string|null;status:CampaignDisplayStatus;needsReview:boolean;count:number|null;recorded:number;agent:string;version:string;schedule:{start_mode?:string;start?:string;end?:string;from?:string;to?:string}|null};
 function CampaignIcon({kind}:{kind:"all"|"draft"|"pending"|"grid"|"search"|"filter"|"calendar"|"voice"}){
  const shapes:Record<typeof kind,React.ReactNode>={
@@ -33,8 +34,11 @@ function CountsCard({kind,label,value,onClick,selected}:{kind:"all"|"draft"|"pen
 }
 function normalizeDate(input?:string){return input&&/^\d{4}-\d{2}-\d{2}$/.test(input)?input:"";}
 
-export function CampaignList({rows,dealerOptions,itUser,permitted,initial,transitionTimes}:{rows:CampaignRow[];dealerOptions:{id:string;name:string}[];itUser:boolean;permitted:boolean;initial:Filters;transitionTimes:number[]}){
- const params=useSearchParams(),url=params.toString();
+export function CampaignList({rows,dealerOptions,itUser,permitted,initialDealershipId,initial,transitionTimes}:{rows:CampaignRow[];dealerOptions:{id:string;name:string}[];itUser:boolean;permitted:boolean;initialDealershipId:string;initial:Filters;transitionTimes:number[]}){
+ const router=useRouter(),params=useSearchParams(),url=params.toString();
+ const [wizardOpen,setWizardOpen]=useState(permitted&&initial.create==="1");
+ useEffect(()=>{if(permitted&&params.get("create")==="1"){setWizardOpen(true);const next=new URLSearchParams(url);next.delete("create");window.history.replaceState(null,"","/campaigns"+(next.size?"?"+next.toString():""));}},[permitted,url,params]);
+ const closeWizard=(changed:boolean)=>{setWizardOpen(false);if(changed)router.refresh();};
  const [filters,setFilters]=useState<Filters>(initial);
  useEffect(()=>{const p=new URLSearchParams(url);setFilters(Object.fromEntries(["dealership","q","status","from","to","view"].map(k=>[k,p.get(k)??""])));},[url]);
  function update(patch:Partial<Filters>,replace=false){const next={...filters,...patch};setFilters(next);const p=new URLSearchParams();for(const [k,v] of Object.entries(next))if(v)p.set(k,v);const target="/campaigns"+(p.size?"?"+p.toString():"");if(replace)window.history.replaceState(null,"",target);else window.history.pushState(null,"",target);}
@@ -58,7 +62,7 @@ export function CampaignList({rows,dealerOptions,itUser,permitted,initial,transi
   <header className="fc-campaign-hero">
    <div className="fc-hero-copy"><h1><CampaignArtwork kind="hero" className="fc-campaign-hero-art"/> <span>Campaigns</span></h1></div>
    <HeaderWave/>
-   <div className="fc-hero-actions">{itUser&&<CampaignStatusRefresh/>}{itUser&&<Link href="/settings/voice-profiles" className="fc-voice-button"><CampaignIcon kind="voice"/> Voice Agent Defaults</Link>}{permitted&&<Link href="/campaigns/new" className="fc-primary-button"><span>＋</span> New Campaign</Link>}</div>
+   <div className="fc-hero-actions">{itUser&&<CampaignStatusRefresh/>}{itUser&&<Link href="/settings/voice-profiles" className="fc-voice-button"><CampaignIcon kind="voice"/> Voice Agent Defaults</Link>}{permitted&&<button type="button" onClick={()=>setWizardOpen(true)} className="fc-primary-button"><span>＋</span> New Campaign</button>}</div>
   </header>
   <CampaignLifecycleRefresh times={transitionTimes}/><div className="fc-campaign-stats">{([{kind:"all",label:"Total Campaigns",status:""},{kind:"draft",label:"Active",status:"Active"},{kind:"pending",label:"Pending",status:"Pending"},{kind:"hold",label:"Hold",status:"Hold"},{kind:"ended",label:"Ended",status:"Ended"},{kind:"reject",label:"Needs Review",status:"Needs Review"},{kind:"cancelled",label:"Cancelled",status:"Cancelled"}] as const).map(c=><CountsCard key={c.label} kind={c.kind} label={c.label} value={c.status?statusCounts.get(c.status)??0:total} selected={selectedStatus===c.status} onClick={()=>update({status:c.status,view:""})}/>)}</div>
   <section className="fc-campaign-list" aria-label="All campaigns">
@@ -73,7 +77,8 @@ export function CampaignList({rows,dealerOptions,itUser,permitted,initial,transi
     </form>
    </div>
    {shown.length?<div className="fc-tablewrap"><table className={"crm-table fc-full-campaign-table"+(!itUser?" fc-dealer-campaign-table":"")}><thead><tr><th>Campaign</th>{itUser&&<th>Dealership</th>}{itUser&&<th>AI Agent</th>}<th>Status</th><th>Customers</th><th>Progress</th><th>Created At (IST)</th><th>Start Date &amp; Time</th><th>End Date &amp; Time</th><th>Actions</th></tr></thead><tbody>{shown.map(c=>{const schedule=c.schedule,needsReview=c.needsReview,count=c.count,recorded=c.recorded,percent=count&&recorded<=count?Math.round(recorded/count*100):null,agent=c.agent;const action=needsReview?"Resolve Issue":display(c)==="Active"?"View Progress":display(c)==="Ended"?"View Details":display(c)==="Hold"?"Review / Resume":["Reject","Cancelled"].includes(display(c))?"View Details":"Review / Start";return <tr key={c.id}><td><strong>{c.name}</strong><div className="fc-row-id">#{c.id.slice(0,8)}</div></td>{itUser&&<td>{c.dealership}</td>}{itUser&&<td><strong>{agent||"—"}</strong><div className="fc-row-id">{c.version?"Version "+c.version:"—"}</div></td>}<td><span className={needsReview?"fc-needs-review":`status-pill campaign-status-badge campaign-status-${display(c).toLowerCase()}`}>{needsReview?"Needs Review":display(c)}</span></td><td>{count??"—"}</td><td>{percent===null?<span>—</span>:<div className="fc-progress" title="Unique numbers with recorded ended calls / eligible recipients; not provider completion"><span className="fc-progress-count">{recorded}/{count} · {percent}%</span><div className="fc-progress-track" role="progressbar" aria-label={`Recorded call progress for ${c.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span className={"fc-progress-fill "+(percent===100?"fc-progress-complete":percent>0?"fc-progress-partial":"fc-progress-zero")} style={{width:`${percent}%`}}/></div><small>Recorded calls</small></div>}</td><td>{dateTime(c.created)}</td><td>{schedule?.start_mode==="now"?<span>On confirmed launch</span>:dateTime(scheduled(schedule?.start,schedule?.from))}</td><td>{dateTime(scheduled(schedule?.end,schedule?.to))}</td><td>{c.historical?<div className="fc-row-actions"><Link className="fc-review-start" href="/reports">View Reports</Link></div>:itUser?<div className="fc-row-actions"><Link prefetch={false} className={"fc-review-start "+(needsReview?"fc-action-issue":action==="View Progress"?"fc-action-progress":action==="Review / Resume"?"fc-action-resume":action==="View Details"?(display(c)==="Cancelled"?"fc-action-details campaign-status-cancelled":"fc-action-details"):"fc-action-default")} data-action-tone={needsReview?"issue":action==="View Progress"?"progress":action==="Review / Resume"?"resume":action==="View Details"?(display(c)==="Cancelled"?"cancelled":"details"):"default"} href={"/campaigns/"+c.id+(display(c)==="Active"&&!needsReview?"/progress":"/outbound")}>{needsReview?"View Issue":action}</Link></div>:<CampaignDetailsPopup name={c.name} dealership={c.dealership} status={display(c)} created={new Date(c.created).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})+" IST"} approved={c.approved?new Date(c.approved).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})+" IST":"Not approved"} autoOpen={viewId===c.id}/>}</td></tr>})}</tbody></table><p className="fc-list-count">Showing {shown.length} of {total} campaigns</p></div>:
-   <EmptyState kind="campaigns" title={filtered?"No matching campaigns":"No campaigns yet"} description={filtered?"Try another search, status, or date range.":"Your campaigns will appear here once created."} action={filtered?<button type="button" onClick={()=>update({q:"",status:"",dealership:"",from:"",to:"",view:""})}>Clear filters</button>:permitted?<Link href="/campaigns/new">Create Campaign</Link>:undefined}/>}
+   <EmptyState kind="campaigns" title={filtered?"No matching campaigns":"No campaigns yet"} description={filtered?"Try another search, status, or date range.":"Your campaigns will appear here once created."} action={filtered?<button type="button" onClick={()=>update({q:"",status:"",dealership:"",from:"",to:"",view:""})}>Clear filters</button>:permitted?<button type="button" onClick={()=>setWizardOpen(true)}>Create Campaign</button>:undefined}/>}
   </section>
+  {permitted&&wizardOpen&&<CampaignWizard dealerships={(itUser?dealerOptions:[{id:initialDealershipId,name:"Assigned dealership"}]).map(d=>({...d,configured:false}))} initialDealershipId={selectedDealer||initialDealershipId} canOpenOutbound={itUser} onClose={closeWizard}/>}
  </div>;
 }
