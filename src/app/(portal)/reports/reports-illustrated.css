@@ -301,3 +301,62 @@
 :root:not([data-theme="dark"]) .crm-app .reports-ref .reports-ref-table-card{
   border-color:#e2e8f0;
 }
+
+
+/* Exact robot artwork cropped from the Reports reference uploaded by the user.
+   The sprite has four equal cells: growth, appointment, callback, pickup/drop. */
+:root .crm-app .reports-ref .reports-reference-robot{
+  display:block;
+  width:50px;
+  height:50px;
+  flex:0 0 50px;
+  background-image:url("/reports-reference-robots.webp");
+  background-repeat:no-repeat;
+  background-size:200% 200%;
+  background-position:0% 0%;
+  background-color:transparent!important;
+  box-shadow:none!important;
+  border:0;
+  border-radius:0;
+}
+:root .crm-app .reports-ref .reports-reference-robot-overview,
+:root .crm-app .reports-ref .reports-reference-robot-all{
+  background-position:0% 0%;
+}
+:root .crm-app .reports-ref .reports-reference-robot-appointment{background-position:100% 0%}
+:root .crm-app .reports-ref .reports-reference-robot-callback{background-position:0% 100%}
+:root .crm-app .reports-ref .reports-reference-robot-pickup{background-position:100% 100%}
+:root .crm-app .reports-ref .reports-ref-heading .reports-ref-heading-icon{
+  display:grid;
+  place-items:center;
+  width:54px;
+  height:54px;
+  flex:0 0 54px;
+  border:0;
+  border-radius:0;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:visible;
+}
+:root .crm-app .reports-ref .reports-ref-kpis .reports-ref-kpi .reports-ref-kpi-icon{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:54px;
+  height:54px;
+  min-width:54px;
+  min-height:54px;
+  flex:0 0 54px;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  border:0;
+}
+@media(max-width:680px){
+  :root .crm-app .reports-ref .reports-reference-robot{
+    width:44px;height:44px;flex-basis:44px;
+  }
+  :root .crm-app .reports-ref .reports-ref-kpis .reports-ref-kpi .reports-ref-kpi-icon{
+    width:46px;height:46px;min-width:46px;min-height:46px;flex-basis:46px;
+  }
+}
