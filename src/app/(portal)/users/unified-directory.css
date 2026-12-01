@@ -223,3 +223,9 @@ dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:
 .it-user-page .it-user-title .it-dimensional-icon{width:43px;height:43px}
 .it-user-page .it-icon-heading>.it-dimensional-icon{width:28px;height:28px}
 .it-user-page .it-account-table-tabs .it-dimensional-icon{width:23px;height:23px}
+
+/* User Management reference robots: only header + four KPI artwork, no changes to controls. */
+.crm-app .it-user-page .it-user-title .calllogs-main-icon:has(.user-reference-robot){width:55px!important;height:55px!important;min-width:55px!important;display:grid!important;place-items:center!important;background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;padding:0!important;overflow:visible!important}
+.crm-app .it-user-page .it-user-title .user-reference-robot{display:block!important;width:55px!important;height:55px!important;max-width:100%;background:transparent!important;filter:none!important}
+.crm-app .it-user-page .it-user-stats article>.user-reference-robot{display:block!important;width:52px!important;height:52px!important;min-width:52px!important;flex:0 0 52px!important;padding:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;filter:none!important;overflow:hidden!important}
+@media(max-width:650px){.crm-app .it-user-page .it-user-title .calllogs-main-icon:has(.user-reference-robot){width:46px!important;height:46px!important;min-width:46px!important}.crm-app .it-user-page .it-user-title .user-reference-robot{width:46px!important;height:46px!important}}
