@@ -1,3 +1,4 @@
+import {hasTerminalCallOutcome,callReportingDate} from "@/lib/call-reporting";
 import {notFound,redirect} from "next/navigation";
 import {requireCampaignDetail} from "@/lib/campaign-detail-access";
 import {campaignDisplayStatus,campaignTransitionTimes} from "@/lib/campaign-display-status";
@@ -36,7 +37,7 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
   }catch{columns=[];rows=[];recordError="Unable to verify the locked recipient file.";}
  }
  for(let offset=0;;offset+=250){
-  const {data,error}=await supabase.from("voice_call_records").select("id,dialed_number,status,started_at,ended_at,duration_seconds,output_variables,transcript").eq("dealership_id",dealer).eq("sarvam_campaign_id",launch.sarvam_campaign_id).order("started_at",{ascending:false,nullsFirst:false}).order("id").range(offset,offset+249);
+  const {data,error}=await supabase.from("voice_call_records").select("id,dialed_number,status,started_at,ended_at,last_synced_at,duration_seconds,output_variables,transcript").eq("dealership_id",dealer).eq("sarvam_campaign_id",launch.sarvam_campaign_id).order("started_at",{ascending:false,nullsFirst:false}).order("id").range(offset,offset+249);
   if(error)throw Error("Unable to load verified campaign calls.");
   for(const call of data??[]){
    // Count every stored provider call, not just each customer’s latest disposition.
@@ -44,7 +45,7 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
    const bucket: keyof CallOutcomeCounts=providerStatus==="answered"?"answered":providerStatus==="failed"?"failed":providerStatus==="busy"?"busy":providerStatus==="no_answer"||providerStatus==="not_answered"?"no_answer":providerStatus==="cancelled"||providerStatus==="canceled"?"cancelled":"other";
    outcomeCounts[bucket]++;
    const output=call.output_variables&&typeof call.output_variables==="object"&&!Array.isArray(call.output_variables)?call.output_variables as Record<string,unknown>:{};
-   const timestamp=call.started_at??call.ended_at;
+   const timestamp=callReportingDate(call).date;
    if(timestamp&&Number.isFinite(Date.parse(timestamp))){
     const day=new Date(timestamp).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
     const entry=daily.get(day)??{day,calls:0,connected:0,appointments:0};
@@ -55,7 +56,7 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
    const phone=normalizePhone(call.dialed_number??"");if(!phone)continue;
    const row:ProgressCustomer=customers.get(phone)??{phone,name:textValue(output.customer_name),vehicle:textValue(output.vehicle_model),registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number),attempts:0,connected:false,ended:false,busyCall:false,noAnswerCall:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null};
    if(row.attempts===0){row.last=call.started_at??call.ended_at??null;row.duration=call.duration_seconds??null;row.outcome=textValue(output.call_disposition);row.followup=textValue(output.next_sales_followup_action);row.summary=textValue(output.call_summary);row.transcript=call.transcript??null;}
-   row.attempts++;row.connected ||= bucket==="answered";row.ended ||= !!call.ended_at;row.busyCall ||= bucket==="busy";row.noAnswerCall ||= bucket==="no_answer";customers.set(phone,row);
+   row.attempts++;row.connected ||= bucket==="answered";row.ended ||= hasTerminalCallOutcome(call);row.busyCall ||= bucket==="busy";row.noAnswerCall ||= bucket==="no_answer";customers.set(phone,row);
   }
   if((data??[]).length<250)break;
  }
