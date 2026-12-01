@@ -1,3 +1,4 @@
+import {normalizePhone} from "@/lib/sarvam/recipient-validation";
 import {agentSnapshot} from "@/lib/sarvam/voice-discovery-snapshot";
 import {campaignDisplayStatus,campaignTransitionTimes} from "@/lib/campaign-display-status";
 import {requireMembership,canCreateCampaign} from "@/lib/auth";
@@ -54,6 +55,8 @@ export default async function Campaigns({searchParams}:{searchParams:Promise<Fil
   for(const x of data??[])if(ownerByCampaign.get(x.campaign_id)===x.dealership_id){remoteIds.set(x.dealership_id+":"+x.sarvam_campaign_id,x.campaign_id);fallbackAgents.set(x.campaign_id,x.agent_id);}
   if((data??[]).length<500)break;
  }})()]);
+ // Prefer the active launch reference, matching the progress page; retain links for historical campaigns.
+ for(const launch of launches){const dealer=ownerByCampaign.get(launch.campaign_id);if(!dealer||!launch.sarvam_campaign_id)continue;for(const [key,campaignId] of remoteIds)if(campaignId===launch.campaign_id)remoteIds.delete(key);remoteIds.set(dealer+":"+launch.sarvam_campaign_id,launch.campaign_id);}
  const providerIds=[...new Set([...remoteIds.keys()].map(k=>k.slice(k.indexOf(":")+1)))];
  // Only fetch ended calls for linked campaigns, in bounded batches; never serialize phone numbers to the browser.
  for(let index=0;index<providerIds.length;index+=100){
@@ -61,7 +64,7 @@ export default async function Campaigns({searchParams}:{searchParams:Promise<Fil
   for(let offset=0;;offset+=500){
    let q=supabase.from("voice_call_records").select("dealership_id,sarvam_campaign_id,dialed_number").in("sarvam_campaign_id",ids).not("ended_at","is",null);if(scope)q=q.eq("dealership_id",scope);
    const {data,error}=await q.order("id").range(offset,offset+499);if(error)throw Error("Could not load recorded campaign progress.");
-   for(const x of data??[]){const id=remoteIds.get(x.dealership_id+":"+x.sarvam_campaign_id);if(!id||!x.dialed_number)continue;const phone=x.dialed_number.replace(/[^0-9]/g,"");if(!phone)continue;const set=attempts.get(id)??new Set<string>();set.add(phone);attempts.set(id,set);}
+   for(const x of data??[]){const id=remoteIds.get(x.dealership_id+":"+x.sarvam_campaign_id);if(!id||!x.dialed_number)continue;const phone=normalizePhone(x.dialed_number);if(!phone)continue;const set=attempts.get(id)??new Set<string>();set.add(phone);attempts.set(id,set);}
    if((data??[]).length<500)break;
   }
  }
