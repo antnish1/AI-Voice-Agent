@@ -178,7 +178,7 @@
 
 /* Six compact, real-data KPI slots: existing artwork retained; new state icons stay crisp. */
 .crm-app .fc-campaign-page .fc-campaign-stats{
-  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-template-columns:repeat(7,minmax(0,1fr));
 }
 .crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card{
   min-width:0;padding:8px 12px;
@@ -245,7 +245,8 @@
 .fc-progress{display:grid;gap:4px;min-width:94px;font-variant-numeric:tabular-nums;font-size:11px}
 .fc-progress progress{width:100%;height:6px;accent-color:#17365d}
 .fc-progress small{font-size:10px;color:#64748b}
-.fc-needs-review{display:inline-flex;padding:5px 9px;border-radius:99px;background:#fff0ed;color:#ad2525;font-size:11px;white-space:nowrap;font-weight:600}
+.fc-campaign-page{--fc-needs-review-bg:#fff0ed;--fc-needs-review-fg:#ad2525}
+.fc-needs-review{display:inline-flex;padding:5px 9px;border-radius:99px;background:var(--fc-needs-review-bg,#fff0ed);color:var(--fc-needs-review-fg,#ad2525);font-size:11px;white-space:nowrap;font-weight:600}
 
 /* Campaign creation timestamp: date above time, matching the reference. */
 .fc-created-datetime{display:flex;flex-direction:column;align-items:flex-start;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -339,12 +340,12 @@
  border-color:#066e60!important;color:#fff!important;
 }
 :root .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start[data-action-tone="issue"]{
- background:#d9534f!important;background-color:#d9534f!important;background-image:none!important;
- border:1px solid #d9534f!important;color:#fff!important;
+ background:var(--fc-needs-review-bg)!important;background-color:var(--fc-needs-review-bg)!important;background-image:none!important;
+ border:1px solid var(--fc-needs-review-bg)!important;color:var(--fc-needs-review-fg)!important;
 }
 :root .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start[data-action-tone="issue"]:is(:hover,:focus-visible){
- background:#bd3d39!important;background-color:#bd3d39!important;background-image:none!important;
- border-color:#bd3d39!important;color:#fff!important;
+ background:var(--fc-needs-review-bg)!important;background-color:var(--fc-needs-review-bg)!important;background-image:none!important;
+ border:1px solid var(--fc-needs-review-bg)!important;color:var(--fc-needs-review-fg)!important;
 }
 :root .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start[data-action-tone="resume"]{
  background:#6d56b7!important;background-color:#6d56b7!important;background-image:none!important;
@@ -547,15 +548,36 @@
 }
 
 /* Keep the campaign summary on one row at desktop widths, without affecting other pages. */
-@media(min-width:1051px){.crm-app .fc-campaign-page .fc-campaign-stats{grid-template-columns:repeat(6,minmax(0,1fr))}.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card{min-width:0;padding-inline:10px;gap:8px}}
+@media(min-width:1051px){.crm-app .fc-campaign-page .fc-campaign-stats{grid-template-columns:repeat(7,minmax(0,1fr))}.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card{min-width:0;padding-inline:10px;gap:8px}}
 
-/* Responsive seven-card layout and consistent cancelled badge. */
-.crm-app .fc-campaign-page .fc-campaign-stats{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card{min-width:0;width:100%;cursor:pointer;font:inherit;text-align:inherit;gap:8px;padding-inline:8px}
+/* Reference sprite requires higher specificity than the shared icon reset that clears background images. */
+:root .crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon .fc-3d-art.fc-robot-art{
+ background-image:url("/assets/artwork/campaign-robots-strip.webp")!important;
+ background-position:var(--robot-position) center!important;
+ background-repeat:no-repeat!important;
+ background-size:600% 100%!important;
+ background-color:transparent!important;
+ display:block!important;
+ overflow:visible;
+ aspect-ratio:1/1;
+}
+.crm-app .fc-campaign-page .fc-campaign-hero-art img{object-fit:contain}
+
+/* Cancelled details share the exact existing lifecycle badge palette; no green Complete fallback. */
+:root .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start.fc-action-details[data-action-tone="cancelled"],
+:root[data-theme="dark"] .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start.fc-action-details[data-action-tone="cancelled"],
+:root .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start.fc-action-details[data-action-tone="cancelled"]:is(:hover,:focus-visible),
+:root[data-theme="dark"] .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr td .fc-row-actions a.fc-review-start.fc-action-details[data-action-tone="cancelled"]:is(:hover,:focus-visible){
+ background:var(--campaign-status-bg)!important;background-color:var(--campaign-status-bg)!important;background-image:none!important;
+ border:1px solid var(--campaign-status-bg)!important;color:var(--campaign-status-fg)!important;
+}
+
+.crm-app .fc-campaign-page .fc-count-ended{--fc-accent:#239461;--fc-soft:#ddf5e8}
+.crm-app .fc-campaign-page .fc-count-ended .fc-count-icon img{width:100%;height:100%;object-fit:contain}
+@media(min-width:1051px) and (max-width:1400px){.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card{padding-inline:6px;gap:4px}.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon,.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon .fc-3d-art{width:34px;height:34px;flex-basis:34px}}
+
+/* Local filter buttons retain existing robot artwork and status palette. */
+.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card{min-width:0;width:100%;cursor:pointer;font:inherit;text-align:inherit}
 .crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
-.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon,.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon .fc-3d-art{width:38px;height:38px;flex-basis:38px}
-.crm-app .fc-campaign-page .campaign-status-badge.campaign-status-cancelled{background:#FECACA!important;color:#B91C1C!important;border-color:transparent!important;border-radius:999px;padding:5px 12px;display:inline-flex;align-items:center}
-:root[data-theme="dark"] .crm-app .fc-campaign-page .campaign-status-badge.campaign-status-cancelled{background:#692b35!important;color:#fecaca!important}
-.fc-count-complete{--fc-accent:#15966b}
-@media(max-width:1250px){.crm-app .fc-campaign-page .fc-campaign-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1050px){.crm-app .fc-campaign-page .fc-campaign-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.crm-app .fc-campaign-page .fc-campaign-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
