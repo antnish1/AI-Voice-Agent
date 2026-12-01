@@ -1,7 +1,8 @@
-import {notFound} from "next/navigation";
+import {notFound,redirect} from "next/navigation";
 import {requireItSuperUser} from "@/lib/it-access";
 import {parseCSV} from "@/lib/sarvam/recipient-validation";
 import {sha256} from "@/lib/sarvam/outbound-provider";
+import {campaignDisplayStatus} from "@/lib/campaign-display-status";
 import {CampaignReview} from "../../campaign-review";
 export default async function OutboundPage({params}:{params:Promise<{id:string}>}){
  const {id}=await params;
@@ -16,6 +17,9 @@ export default async function OutboundPage({params}:{params:Promise<{id:string}>
   supabase.from("dealerships").select("name,email").eq("id",campaign.dealership_id).maybeSingle()
  ]);
  if(configs.error||batches.error||launches.error||dealer.error)throw Error("Unable to load campaign review.");
+ const savedConfig=configs.data?.configuration as {schedule?:{start_mode?:string;start?:string;end?:string;from?:string;to?:string}}|null;
+ const lifecycle=campaignDisplayStatus(campaign.status,launches.data?.provider_status,{schedule:savedConfig?.schedule,launchState:launches.data?.state,launched:!!launches.data?.sarvam_campaign_id&&["cohort_submitted","cohort_completed"].includes(launches.data.state)});
+ if(launches.data?.sarvam_campaign_id&&["Active","Hold","Ended","Cancelled"].includes(lifecycle))redirect("/campaigns/"+id+"/progress");
  let columns:string[]=[],rows:string[][]=[],recordError="";
  if(batches.data){
   try{
