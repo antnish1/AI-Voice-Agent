@@ -810,3 +810,10 @@ dialog.configured-agent-dialog::backdrop{background:#183f5b65;backdrop-filter:bl
  border-radius:0!important;
  overflow:visible!important;
 }
+
+/* Uploaded six-robot reference sheet, scoped to the Agents header and KPI cards. */
+.crm-app .agent-directory .agent-page-hero .agent-hero-icon:has(.reference-robot-summary-icon){width:62px!important;height:62px!important;flex:0 0 62px!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;display:grid;place-items:center;overflow:visible!important}
+.crm-app .agent-directory .agent-hero-icon .reference-robot-summary-icon{display:block!important;width:62px!important;height:62px!important;max-width:100%;overflow:hidden}
+.crm-app .agent-directory .agent-stats-grid .agent-stat-card .agent-stat-icon:has(.reference-robot-summary-icon){width:46px!important;height:46px!important;flex:0 0 46px!important;display:grid;place-items:center;background:transparent!important;background-image:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+.crm-app .agent-directory .agent-stat-icon .reference-robot-summary-icon{display:block!important;width:46px!important;height:46px!important;max-width:100%;overflow:hidden}
+@media(max-width:760px){.crm-app .agent-directory .agent-page-hero .agent-hero-icon:has(.reference-robot-summary-icon){width:48px!important;height:48px!important;flex-basis:48px!important}.crm-app .agent-directory .agent-hero-icon .reference-robot-summary-icon{width:48px!important;height:48px!important}}

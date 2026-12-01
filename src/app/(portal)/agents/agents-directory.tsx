@@ -1,7 +1,7 @@
 "use client";
 import {ArtworkImage} from "@/components/artwork-image";
 import {EmptyState} from "@/components/empty-state";
-import {RobotSummaryIcon} from "@/components/robot-summary-icon";
+import {ReferenceAgentRobot} from "./agents-robot-artwork";
 import {useMemo,useState,useEffect,useRef,useId,type ReactNode} from "react";
 import "./agents-directory.css";
 import type {ProviderAgent} from "@/lib/sarvam/agent-directory";
@@ -138,7 +138,7 @@ export function AgentsDirectory({provider,profiles,loadError,headerAction}:{prov
  const clear=()=>{setSearch("");setKpiFilter("all");setCategory("all");setVersion("all");};
  const selectKpi=(filter:"total"|"active"|"inactive"|"recommended")=>setKpiFilter(current=>current===filter?"all":filter);
  return <div className="agent-directory">
-  <div className="agent-page-hero"><div className="agent-hero-heading"><div className="agent-hero-icon"><Icon name="sound" size={26}/></div><div><h1>AI Voice Agents</h1><p className="agent-hero-subtitle">Create, manage and deploy intelligent voice agents for customer interactions.</p></div></div>
+  <div className="agent-page-hero"><div className="agent-hero-heading"><div className="agent-hero-icon"><ReferenceAgentRobot kind="hero"/></div><div><h1>AI Voice Agents</h1><p className="agent-hero-subtitle">Create, manage and deploy intelligent voice agents for customer interactions.</p></div></div>
    {headerAction}
   </div>
   {loadError&&<p role="alert">Saved agent configurations could not be loaded.</p>}
@@ -148,7 +148,7 @@ export function AgentsDirectory({provider,profiles,loadError,headerAction}:{prov
    {label:"CRM Configured",filter:"active" as const,number:loadError?"—":String(actual.filter(a=>a.profiles?.some(p=>p.active)).length),note:"Active saved configuration",icon:"check",tone:"green"},
    {label:"Draft Agents",filter:"inactive" as const,number:loadError?"—":String(actual.filter(a=>a.provider?.status.toLowerCase()==="draft").length),note:"Sarvam draft status",icon:"pause",tone:"purple"},
    {label:"Deployed Agents",filter:"recommended" as const,number:loadError?"—":String(actual.filter(a=>a.provider?.deployed).length),note:"Sarvam deployment status",icon:"star",tone:"orange"}
-  ].map(m=><button type="button" className={"agent-stat-card agent-tone-"+m.tone+" unified-summary-card"+((kpiFilter===m.filter||(kpiFilter==="all"&&m.filter==="total"))?" agent-stat-selected unified-summary-selected":"")} key={m.label} aria-pressed={kpiFilter===m.filter||(kpiFilter==="all"&&m.filter==="total")} aria-label={"Show "+m.label.toLowerCase()+" ("+m.number+")"} onClick={()=>selectKpi(m.filter)}><span className="agent-stat-icon"><RobotSummaryIcon kind={m.filter==="total"?"customers":m.filter==="active"?"voice":m.filter==="inactive"?"schedule":"campaigns"}/></span><div><span>{m.label}</span><strong>{m.number}</strong><small>{m.note}</small></div>{(kpiFilter===m.filter||(kpiFilter==="all"&&m.filter==="total"))&&<span className="unified-summary-check" aria-hidden="true">✓</span>}</button>)}</div>
+  ].map(m=><button type="button" className={"agent-stat-card agent-tone-"+m.tone+" unified-summary-card"+((kpiFilter===m.filter||(kpiFilter==="all"&&m.filter==="total"))?" agent-stat-selected unified-summary-selected":"")} key={m.label} aria-pressed={kpiFilter===m.filter||(kpiFilter==="all"&&m.filter==="total")} aria-label={"Show "+m.label.toLowerCase()+" ("+m.number+")"} onClick={()=>selectKpi(m.filter)}><span className="agent-stat-icon"><ReferenceAgentRobot kind={m.filter==="total"?"total":m.filter==="active"?"configured":m.filter==="inactive"?"draft":"deployed"}/></span><div><span>{m.label}</span><strong>{m.number}</strong><small>{m.note}</small></div>{(kpiFilter===m.filter||(kpiFilter==="all"&&m.filter==="total"))&&<span className="unified-summary-check" aria-hidden="true">✓</span>}</button>)}</div>
   <div className="agent-page-controls"><label className="agent-list-search"><Icon name="search"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search agents..." aria-label="Search agents"/></label>
    <select value={category} onChange={e=>setCategory(e.target.value)} aria-label="Filter channel type"><option value="all">All Channel Types</option>{Array.from(new Set(agents.map(a=>a.category))).map(x=><option key={x}>{x}</option>)}</select>
    <select value={version} onChange={e=>setVersion(e.target.value)} aria-label="Filter version"><option value="all">All Versions</option>{Array.from(new Set(agents.map(a=>a.version))).map(x=><option key={x}>{x}</option>)}</select>
