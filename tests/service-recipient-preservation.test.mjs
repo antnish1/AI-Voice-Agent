@@ -51,7 +51,7 @@ for(const phoneHeader of ["phone_number","user_phone_number"]){
   assert.equal(row.approved_price_range,"");
   assert.equal(row.call_plus_3_date,"");
   assert.equal(row.call_plus_7_date,"");
-  assert.equal(row.phone_number,"+919000000001"===row.phone_number?row.phone_number:"9000000001");
+  assert.equal(row.phone_number,"9000000001");
  });
 }
 test("original date offsets are independent",()=>{
