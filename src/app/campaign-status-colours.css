@@ -10,8 +10,7 @@
 .campaign-status-complete{--campaign-status-bg:#ddf5e8;--campaign-status-fg:#146d40}
 .campaign-status-reject{--campaign-status-bg:#fde5e8;--campaign-status-fg:#b62840}
 .campaign-status-hold{--campaign-status-bg:#e5edf9;--campaign-status-fg:#315d9c}
-.campaign-status-cancelled{--campaign-status-bg:#fce4e7;--campaign-status-fg:#b42339}
-:root[data-theme="dark"] .campaign-status-cancelled{--campaign-status-bg:#512b39;--campaign-status-fg:#ffc0ca}
+.campaign-status-cancelled{--campaign-status-bg:#dc2626;--campaign-status-fg:#ffffff}
 
 /* Consistent lighter navigation and status text across the portal. */
 .crm-app .frontier-reference-sidebar .frontier-nav-link,.crm-app .frontier-reference-sidebar .frontier-nav-link.active,.crm-app .frontier-reference-sidebar .frontier-campaign-subnav a,.crm-app .frontier-top-nav-link{font-weight:500}
