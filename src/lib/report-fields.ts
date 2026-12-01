@@ -38,3 +38,5 @@ export function reportCallCategory(call:Record<string,unknown>):string{
  if(["pickup_drop_requested","pickup_drop_required","pickup_required"].some(k=>textValue(v[k]).toLowerCase()==="true"))return "Pickup Requested";
  return "Outcome Pending";
 }
+
+export function reportCategoryColor(status:string,label:string):string{if(status!=="answered")return "";if(/confirmed/i.test(label))return "#087b55";if(/callback|tentative|requested/i.test(label))return "#315ca8";if(/escalation|complaint|opt-out|not interested/i.test(label))return "#b33a3a";return "#596579";}
