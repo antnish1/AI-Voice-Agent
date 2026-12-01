@@ -393,3 +393,65 @@
 @media(max-width:480px){
  :root .crm-app .calllogs-reference .calllogs-records-card .calllogs-search-controls{flex:1 1 160px;width:auto}
 }
+
+
+/* Reference artwork: six crops from the exact user-supplied 3D robot image.
+   Sprite layout = 3 columns x 2 rows, each source cell 56x56px. */
+:root .crm-app .calllogs-reference .calllogs-robot-sprite{
+  display:block;
+  flex:0 0 auto;
+  width:48px;height:48px;
+  background-image:url("/call-logs-reference-robots.webp");
+  background-repeat:no-repeat;
+  background-size:300% 200%;
+  background-position:0% 0%;
+  border:0;
+  box-shadow:none;
+  border-radius:0;
+  overflow:hidden;
+}
+:root .crm-app .calllogs-reference .calllogs-robot-header{
+  background-position:100% 0%;
+}
+:root .crm-app .calllogs-reference .calllogs-robot-all{
+  background-position:0% 0%;
+}
+:root .crm-app .calllogs-reference .calllogs-robot-answered{
+  background-position:50% 0%;
+}
+:root .crm-app .calllogs-reference .calllogs-robot-failed{
+  background-position:0% 100%;
+}
+:root .crm-app .calllogs-reference .calllogs-robot-busy,
+:root .crm-app .calllogs-reference .calllogs-robot-no_answer{
+  background-position:50% 100%;
+}
+:root .crm-app .calllogs-reference .calllogs-robot-other{
+  background-position:100% 100%;
+}
+:root .crm-app .calllogs-reference .calllogs-heading-left .calllogs-main-icon{
+  display:flex;align-items:center;justify-content:center;
+  width:51px;height:51px;flex:0 0 51px;
+  background:transparent!important;
+  box-shadow:none!important;
+  padding:0;
+}
+:root .crm-app .calllogs-reference .calllogs-stats>.calllogs-stat .calllogs-stat-icon{
+  display:flex;align-items:center;justify-content:center;
+  flex:0 0 51px;width:51px;height:51px;
+  min-width:51px;min-height:51px;
+  padding:0;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+:root .crm-app .calllogs-reference .calllogs-stats>.calllogs-stat .calllogs-stat-icon .calllogs-robot-sprite{
+  width:48px;height:48px;
+}
+@media(max-width:650px){
+  :root .crm-app .calllogs-reference .calllogs-stats>.calllogs-stat .calllogs-stat-icon{
+    width:42px;height:42px;min-width:42px;min-height:42px;flex-basis:42px;
+  }
+  :root .crm-app .calllogs-reference .calllogs-stats>.calllogs-stat .calllogs-stat-icon .calllogs-robot-sprite{
+    width:40px;height:40px;
+  }
+}
