@@ -4,7 +4,7 @@ import {requireMembership,canCreateCampaign} from "@/lib/auth";
 import {isItSuperUser} from "@/lib/it-access";
 import "./campaigns-reference.css";
 
-type Filters={dealership?:string;q?:string;status?:string;from?:string;to?:string;view?:string};
+type Filters={create?:string;dealership?:string;q?:string;status?:string;from?:string;to?:string;view?:string};
 type Campaign={historical_read_only:boolean;dealership_id:string;id:string;name:string;status:string;created_at:string;approved_at:string|null};
 
 import {CampaignList} from "./campaign-list";
@@ -68,5 +68,5 @@ export default async function Campaigns({searchParams}:{searchParams?:Promise<Fi
  const launchByCampaign=new Map(launches.map(l=>[l.campaign_id,l]));
  const now=Date.now();
  const rows:CampaignRow[]=campaigns.map(c=>{const launch=launchByCampaign.get(c.id),config=configs.get(c.id),agentId=config?.agent_label??fallbackAgents.get(c.id);return {id:c.id,name:c.name,dealershipId:c.dealership_id,dealership:nameFor(c.dealership_id),historical:c.historical_read_only,created:c.created_at,approved:c.approved_at,status:campaignDisplayStatus(c.status,launch?.provider_status,{schedule:config?.schedule,launched:!!launch?.sarvam_campaign_id&&["cohort_submitted","cohort_completed"].includes(launch.state),launchState:launch?.state,historical:c.historical_read_only,now}),needsReview:campaignDisplayStatus(c.status,launch?.provider_status,{schedule:config?.schedule,launched:!!launch?.sarvam_campaign_id&&["cohort_submitted","cohort_completed"].includes(launch.state),launchState:launch?.state,historical:c.historical_read_only,now})==="Needs Review",count:batches.get(c.id)??null,recorded:attempts.get(c.id)?.size??0,agent:agentSnapshot.find(a=>a.id===agentId)?.name??agentId??"",version:config?.agent_version_label??"",schedule:config?.schedule??null};});
- return <CampaignList rows={rows} dealerOptions={dealerOptions} itUser={itUser} permitted={canCreateCampaign(membership.role)} initial={params} transitionTimes={campaigns.flatMap(c=>{const launch=launchByCampaign.get(c.id);return campaignTransitionTimes({schedule:configs.get(c.id)?.schedule,launched:!!launch?.sarvam_campaign_id&&["cohort_submitted","cohort_completed"].includes(launch.state),launchState:launch?.state,historical:c.historical_read_only,now});})}/>;
+ return <CampaignList rows={rows} dealerOptions={dealerOptions} itUser={itUser} permitted={canCreateCampaign(membership.role)} initialDealershipId={membership.dealership_id} initial={params} transitionTimes={campaigns.flatMap(c=>{const launch=launchByCampaign.get(c.id);return campaignTransitionTimes({schedule:configs.get(c.id)?.schedule,launched:!!launch?.sarvam_campaign_id&&["cohort_submitted","cohort_completed"].includes(launch.state),launchState:launch?.state,historical:c.historical_read_only,now});})}/>;
 }
