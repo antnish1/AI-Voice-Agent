@@ -374,3 +374,8 @@
   grid-template-columns:1fr!important;
  }
 }
+
+.crm-app .calllogs-reference .calllogs-average-duration{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;padding:7px 10px;border-top:1px solid #e2e8f0;width:100%;box-sizing:border-box;font-size:12px;color:inherit}
+.crm-app .calllogs-reference .calllogs-average-duration img{width:28px;height:28px;object-fit:contain}
+.crm-app .calllogs-reference .calllogs-average-duration strong{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+:root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-average-duration{border-color:#354b63}
