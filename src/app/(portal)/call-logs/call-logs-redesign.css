@@ -489,3 +489,30 @@
  :root .crm-app .calllogs-reference .calllogs-heading-left .calllogs-main-icon .calllogs-robot-sprite,
  :root .crm-app .calllogs-reference .calllogs-stats>.calllogs-stat .calllogs-stat-icon .calllogs-robot-sprite{width:42px!important;height:42px!important}
 }
+
+
+/* Call Records: date/time now follows Sr. No.; campaign column is intentionally
+   hidden from the table only (campaign filtering/export data remain intact). */
+.crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table th:nth-child(1),
+.crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td:nth-child(1){
+ width:54px;min-width:54px;
+}
+.crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table th:nth-child(2),
+.crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td:nth-child(2){
+ width:132px;min-width:132px;
+}
+.crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td:nth-child(2) .calllogs-datetime{
+ white-space:nowrap;text-align:left;
+}
+.crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table th:nth-child(3),
+.crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td:nth-child(3){
+ min-width:155px;
+}
+.crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table th:nth-child(9),
+.crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td:nth-child(9){
+ min-width:175px;
+}
+.crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table th:nth-child(10),
+.crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td:nth-child(10){
+ width:75px;min-width:75px;
+}
