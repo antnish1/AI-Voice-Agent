@@ -595,3 +595,29 @@
 /* Contact status belongs to the vehicle heading in grid view only. */
 .crm-app .customers-reference .customer-rich-card .customer-card-vehicle-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;flex-wrap:wrap}
 .crm-app .customers-reference .customer-rich-card .customer-card-vehicle-heading .customers-consent-tag{margin-inline-start:auto;max-width:100%;white-space:normal;text-align:center;flex-shrink:0}
+
+/* Approved customer card palette; scoped to grid cards, never table or detail modal. */
+:root .crm-app .customers-reference .customers-card-grid>.customer-rich-card{
+ --customer-blue:#3269b7;--customer-purple:#8054bc;--customer-green:#14764c;--customer-amber:#98640c;--customer-red:#b43838;--customer-neutral:#334155;
+ background:#fff!important;border-color:#dce4ed!important;
+}
+:root .crm-app .customers-reference .customer-rich-card .customer-card-vehicle{background:#e8f0fc!important;border-radius:9px;padding:9px 10px;gap:4px}
+:root .crm-app .customers-reference .customer-rich-card .customer-card-label{display:flex;align-items:center;gap:5px;line-height:1.35;min-width:0}
+:root .crm-app .customers-reference .customer-rich-card .customer-card-label svg{flex:0 0 auto}
+:root .crm-app .customers-reference .customer-rich-card .customer-card-label-vehicle svg,.crm-app .customers-reference .customer-rich-card .customer-card-contacted svg{color:var(--customer-blue)}
+:root .crm-app .customers-reference .customer-rich-card .customer-card-attempts :is(svg,strong){color:var(--customer-purple)!important}
+:root .crm-app .customers-reference .customer-rich-card :is(.customer-card-outcome,.customer-card-due){--customer-value:var(--customer-neutral)}
+:root .crm-app .customers-reference .customer-rich-card :is(.tone-green,.tone-upcoming){--customer-value:var(--customer-green)}
+:root .crm-app .customers-reference .customer-rich-card :is(.tone-amber,.tone-today){--customer-value:var(--customer-amber)}
+:root .crm-app .customers-reference .customer-rich-card :is(.tone-red,.tone-overdue){--customer-value:var(--customer-red)}
+:root .crm-app .customers-reference .customer-rich-card :is(.customer-card-outcome,.customer-card-due) :is(svg,strong){color:var(--customer-value)!important}
+:root .crm-app .customers-reference .customer-rich-card>.customer-card-followup:last-child{background:#f2edfb!important;border:0!important;border-radius:8px;padding:9px 10px;min-height:32px;box-sizing:border-box}
+:root .crm-app .customers-reference .customer-rich-card .customer-card-followup small{color:var(--customer-purple)!important}
+:root .crm-app .customers-reference .customer-rich-card .customer-card-avatar-0{background:#dceafa!important;color:#315d9c!important}
+:root .crm-app .customers-reference .customer-rich-card .customer-card-avatar-1{background:#e9ddfb!important;color:#6735ad!important}
+:root .crm-app .customers-reference .customer-rich-card .customer-card-avatar-2{background:#ddf5e8!important;color:#146d40!important}
+:root .crm-app .customers-reference .customer-rich-card .customer-card-avatar-3{background:#fff1d5!important;color:#865406!important}
+:root .crm-app .customers-reference .customer-rich-card .customer-card-avatar-4{background:#fce5e8!important;color:#a9364c!important}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-card-grid>.customer-rich-card{--customer-blue:#93c5fd;--customer-purple:#c4b5fd;--customer-green:#86efac;--customer-amber:#fcd34d;--customer-red:#fda4af;--customer-neutral:#dce8f7;background:#1a2a41!important;border-color:#3c5068!important}
+:root[data-theme="dark"] .crm-app .customers-reference .customer-rich-card .customer-card-vehicle{background:#243951!important}
+:root[data-theme="dark"] .crm-app .customers-reference .customer-rich-card>.customer-card-followup:last-child{background:#30254b!important}
