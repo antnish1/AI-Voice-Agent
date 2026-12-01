@@ -1,0 +1,9 @@
+.crm-app .ref-topbar-right .frontier-fullscreen-control{position:relative;flex:none;display:flex;align-items:center}
+.crm-app .ref-topbar-right .frontier-fullscreen-button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:36px;padding:6px 11px;border:1px solid #dce2ea;border-radius:9px;background:#fff;color:#24354a;font:inherit;font-size:13px;font-weight:500;cursor:pointer;box-shadow:none}
+.crm-app .ref-topbar-right .frontier-fullscreen-button:not(:disabled):hover{background:#f1f5f9;border-color:#bdcad9}
+.crm-app .ref-topbar-right .frontier-fullscreen-button:focus-visible{outline:2px solid #3276be;outline-offset:2px}
+.crm-app .ref-topbar-right .frontier-fullscreen-button:disabled{opacity:.65;cursor:wait}
+.crm-app .ref-topbar-right .frontier-fullscreen-error{position:absolute;top:calc(100% + 8px);right:0;width:220px;z-index:1000;padding:9px;border:1px solid #dce2ea;border-radius:8px;background:#fff;color:#24354a;box-shadow:0 4px 12px #172b4520;font-size:12px;white-space:normal}
+:root[data-theme="dark"] .crm-app .ref-topbar-right .frontier-fullscreen-button,:root[data-theme="dark"] .crm-app .ref-topbar-right .frontier-fullscreen-error{background:#182a42;color:#e7eef9;border-color:#40536b}
+:root[data-theme="dark"] .crm-app .ref-topbar-right .frontier-fullscreen-button:not(:disabled):hover{background:#263d56}
+@media(max-width:760px){.crm-app .ref-topbar-right .frontier-fullscreen-button{min-height:32px;padding:5px 8px;font-size:11px}}
