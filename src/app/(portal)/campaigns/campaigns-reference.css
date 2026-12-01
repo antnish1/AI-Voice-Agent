@@ -574,10 +574,18 @@
 
 .crm-app .fc-campaign-page .fc-count-ended{--fc-accent:#239461;--fc-soft:#ddf5e8}
 .crm-app .fc-campaign-page .fc-count-ended .fc-count-icon img{width:100%;height:100%;object-fit:contain}
-@media(min-width:1051px) and (max-width:1400px){.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card{padding-inline:6px;gap:4px}.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon,.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon .fc-3d-art{width:34px;height:34px;flex-basis:34px}}
+@media(min-width:1051px) and (max-width:1400px){.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card{padding-inline:6px;gap:4px}.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon,.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon .fc-3d-art{width:44px;height:44px;flex-basis:44px}}
 
 /* Local filter buttons retain existing robot artwork and status palette. */
 .crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card{min-width:0;width:100%;cursor:pointer;font:inherit;text-align:inherit}
 .crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 @media(max-width:1050px){.crm-app .fc-campaign-page .fc-campaign-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.crm-app .fc-campaign-page .fc-campaign-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Campaign artwork sharpness: never shrink icons to 34px or blend / filter the reference imagery. */
+.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon,
+.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon .fc-3d-art.fc-robot-art{min-width:44px!important;min-height:44px!important;filter:none!important;transform:none!important;mix-blend-mode:normal!important;image-rendering:auto!important}
+.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon .fc-3d-art.fc-robot-art{background-color:transparent!important;box-shadow:none!important;will-change:auto}
+.crm-app .fc-campaign-page .fc-campaign-hero-art.fc-3d-art,
+.crm-app .fc-campaign-page .fc-campaign-hero-art.fc-3d-art img{filter:none!important;mix-blend-mode:normal!important;transform:none!important;image-rendering:auto!important}
+@media(max-width:700px){.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon,.crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon .fc-3d-art.fc-robot-art{min-width:42px!important;min-height:42px!important}}
