@@ -1,34 +1,19 @@
 "use client";
-import {EmptyState} from "@/components/empty-state";
+import {UploadedExcelRecords} from "./uploaded-excel-records";
 import {ReviewArtwork} from "./review-artwork";
-import {Pagination} from "@/components/pagination";
 import {useState,useRef,useEffect,useCallback} from "react";
 import {useRouter} from "next/navigation";
 import {setUnlaunchedCampaignState,saveReviewSchedule,saveCampaignVoice} from "./actions";
 import "./campaign-review.css";
 import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh";
 import {campaignDisplayStatus,campaignTransitionTimes} from "@/lib/campaign-display-status";
-import {makeServiceReport} from "@/lib/campaign-excel";
 type VoiceFields={agentId:string;version:string;connectionId:string;callerNumber:string};
 type Props={campaign:{id:string;name:string;status:string;dealershipId:string};dealership:string;email:string;config:{voice_override?:boolean;agent_label?:string;agent_version_label?:string;telephony_label?:string;outgoing_number_label?:string;schedule?:{start_mode?:"now"|"custom";start?:string;end?:string;days?:string[];from?:string;to?:string;cps?:number;max_retries?:number;retry_interval_minutes?:number}}|null;batch:{eligible_records:number;total_records:number}|null;launch:{state:string;sarvam_campaign_id:string|null;sarvam_cohort_id:string|null;provider_status?:string|null;updated_at?:string|null;failure_stage?:string|null;failure_http_status?:number|null;failure_message?:string|null}|null;columns:string[];rows:string[][];recordError:string;liveEnabled:boolean};
 export function CampaignReview({campaign,dealership,email,config,batch,launch,columns,rows,recordError,liveEnabled}:Props){
  const router=useRouter(),dialog=useRef<HTMLDialogElement>(null),scheduleDialog=useRef<HTMLDialogElement>(null),voiceDialog=useRef<HTMLDialogElement>(null);
  const s=config?.schedule;
- const [start,setStart]=useState(s?.start&&s?.from?s.start+"T"+s.from:""),[end,setEnd]=useState(s?.end&&s?.to?s.end+"T"+s.to:""),[query,setQuery]=useState(""),[page,setPage]=useState(1),[busy,setBusy]=useState(false),[error,setError]=useState(""),[action,setAction]=useState<"start"|"reject"|"hold"|"cancel">("start");
+ const [start,setStart]=useState(s?.start&&s?.from?s.start+"T"+s.from:""),[end,setEnd]=useState(s?.end&&s?.to?s.end+"T"+s.to:""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[action,setAction]=useState<"start"|"reject"|"hold"|"cancel">("start");
  const [editing,setEditing]=useState(false);
- const [exportError,setExportError]=useState("");
- const canDownloadRecords=!!batch&&!recordError&&columns.length>0&&rows.length>0&&rows.length===batch.eligible_records;
- function downloadRecords(){
-  if(!canDownloadRecords)return;
-  setExportError("");
-  try{
-   const file=makeServiceReport(rows,columns);
-   const url=URL.createObjectURL(file);
-   const a=document.createElement("a");
-   a.href=url;a.download=(campaign.name.trim().replace(/[^a-zA-Z0-9_-]+/g,"_").slice(0,120)||campaign.id)+"_Records.xlsx";
-   try{document.body.appendChild(a);a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  }catch{setExportError("Unable to download campaign records. Please try again.");}
- }
  const [statusBusy,setStatusBusy]=useState(false),[statusNotice,setStatusNotice]=useState("");
  const statusRunning=useRef(false),lastStatusCheck=useRef(0);
  const remoteId=launch?.sarvam_campaign_id,providerStatus=launch?.provider_status;
@@ -68,11 +53,6 @@ export function CampaignReview({campaign,dealership,email,config,batch,launch,co
  const lifecycle={schedule:config?.schedule,launched:!!remoteId&&["cohort_submitted","cohort_completed"].includes(launch?.state??""),launchState:launch?.state};
  const lifecycleStatus=campaignDisplayStatus(campaign.status,providerStatus,lifecycle);
  const resumeReady=lifecycleStatus!=="Ended"&&!!launch?.sarvam_campaign_id&&launch.state==="cohort_completed"&&launch.provider_status==="paused"&&campaign.status==="APPROVED"&&liveEnabled;
- const registrationIndex=columns.findIndex(h=>["vehicle_registration_number","registration_number"].includes(h));
- const modelIndex=columns.indexOf("vehicle_model");
- const displayIndexes=columns.map((_,i)=>i).filter(i=>i!==registrationIndex);
- if(registrationIndex>=0)displayIndexes.splice(modelIndex>=0?displayIndexes.indexOf(modelIndex)+1:displayIndexes.length,0,registrationIndex);
- const filtered=rows.filter(r=>r.some(v=>v.toLowerCase().includes(query.trim().toLowerCase()))),pages=Math.max(1,Math.ceil(filtered.length/15)),current=Math.min(page,pages);
  const ready=!reconcileRequired&&unlaunched&&voiceReady&&!!batch&&batch.eligible_records>0&&!recordError&&!launch&&liveEnabled;
  // Use the same lifecycle status as the campaign directory. The API still verifies the live provider state before any action.
  const activeControls=lifecycleStatus==="Active"&&!!remoteId&&campaign.status==="APPROVED"&&!reconcileRequired;
@@ -134,7 +114,7 @@ export function CampaignReview({campaign,dealership,email,config,batch,launch,co
  </div>
  {error&&editing&&<p className="error" role="alert">{error}</p>}
  <div className="review-edit-actions"><small>Pilot limits: 1 attempt/second, 0 retries.</small><button type="button" className="btn-outline small" disabled={busy} onClick={closeSchedule}>Cancel</button><button type="button" className="btn-primary small" disabled={busy} onClick={()=>void saveSchedule()}>{busy?"Saving…":"Save schedule"}</button></div></section></dialog>
- <section className="crm-panel review-panel"><div className="panel-title review-record-head"><h2><ReviewArtwork kind="excel"/>Uploaded Excel Records</h2><div className="review-search"><input type="search" placeholder="Search customer records…" aria-label="Search customer records" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></div><button type="button" className="review-download-records" disabled={!canDownloadRecords} onClick={downloadRecords} title="Download Excel" aria-label="Download Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></div>{exportError&&<p role="alert" className="review-note">{exportError}</p>}{recordError?<p role="alert">{recordError}</p>:<div className="tablewrap review-table" tabIndex={0} role="region" aria-label="Uploaded Excel records, scroll horizontally to view all columns"><table className="crm-table"><thead><tr><th>#</th>{displayIndexes.map(i=><th key={i}>{i===registrationIndex?"REG. NO.":columns[i]}</th>)}</tr></thead><tbody>{filtered.slice((current-1)*15,current*15).map((r,i)=><tr key={(current-1)*15+i}><td>{(current-1)*15+i+1}</td>{displayIndexes.map(j=><td key={j}>{r[j]||"—"}</td>)}</tr>)}{!filtered.length&&<tr><td colSpan={columns.length+1}><EmptyState kind="documents" title="No eligible records" description="No uploaded records match the current search." action={query?<button type="button" onClick={()=>{setQuery("");setPage(1);}}>Clear search</button>:undefined}/></td></tr>}</tbody></table></div>}<div className="review-pagination"><span>{filtered.length} matching records</span><Pagination label="Uploaded record pages" page={current} pages={pages} onChange={setPage}/></div></section>
+ <UploadedExcelRecords campaign={campaign} batch={batch} columns={columns} rows={rows} recordError={recordError}/>
  {error&&!editing&&<p role="alert" className="error">{error}</p>}
  <section className={"crm-panel review-panel review-actions"+(activeControls?" review-active-actions":"")} aria-label="Campaign actions">{remoteId&&<><small role="status">{statusNotice}</small><button type="button" className="btn-outline" disabled={busy||statusBusy} onClick={()=>void refreshStatus(true)}>{statusBusy?"Checking…":"↻ Refresh Status"}</button></>}<button type="button" className="btn-outline review-cancel" disabled={busy||editing} onClick={()=>router.push("/campaigns")}>Back</button>{(!launch||holdAllowed)&&<button className="btn-outline review-hold" disabled={busy||editing||!holdAllowed} onClick={()=>open("hold")}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg> {launch?"Pause Campaign":"Hold"}</button>}{cancelAllowed&&<button type="button" className="btn-outline review-reject" disabled={busy||editing} onClick={()=>open("cancel")}>Cancel Campaign</button>}{!launch&&<button className="btn-outline review-reject" disabled={busy||editing||!unlaunched} onClick={()=>open("reject")}>Reject</button>}{(!launch||resumeReady)&&<button className="btn-primary" disabled={busy||!startAllowed} onClick={()=>open("start")}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg> {resumeReady?"Resume Campaign":"Start"}</button>}</section>
  {!liveEnabled&&<p className="muted review-note">Live calling is disabled by the server.</p>}
