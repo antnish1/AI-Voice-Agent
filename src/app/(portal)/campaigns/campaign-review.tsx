@@ -32,7 +32,7 @@ export function CampaignReview({campaign,dealership,email,config,batch,launch,co
  function scheduleValidation(){const startTime=Date.parse(draft.start+"T"+draft.from+":00+05:30"),endTime=Date.parse(draft.end+"T"+draft.to+":00+05:30");if(!Number.isFinite(startTime)||!Number.isFinite(endTime))return "Select valid start and end dates and calling hours.";if(draft.start_mode==="custom"&&startTime<Date.now())return "Select Now or a future custom start time.";if(draft.start_mode==="now"&&endTime<=Date.now()+120000)return "Extend the campaign end time to allow provider preparation.";if(endTime<=startTime||draft.from>=draft.to)return "End must be later than start, and calling hours must end after they begin.";if(endTime-startTime>30*86400000)return "Campaign period cannot exceed 30 days.";if(!draft.days.length)return "Select at least one allowed day.";if(!Number.isInteger(draft.retry_interval_minutes)||draft.retry_interval_minutes<1||draft.retry_interval_minutes>10080)return "Enter a retry interval from 1 to 10080 minutes.";return "";}
  const [reconcileRequired,setReconcileRequired]=useState(false);
  const unlaunched=["DRAFT","PENDING","PENDING_MANAGER_APPROVAL","PAUSED","APPROVED"].includes(campaign.status)&&!launch;
- const editable=!readOnly&&unlaunched&&!!config;
+ const editable=unlaunched&&!!config;
  const voiceReady=!!(config?.agent_label&&config?.agent_version_label&&config?.telephony_label&&config?.outgoing_number_label);
  const [voiceNotice,setVoiceNotice]=useState("");
  const [voiceEditing,setVoiceEditing]=useState(false),[voiceError,setVoiceError]=useState("");
