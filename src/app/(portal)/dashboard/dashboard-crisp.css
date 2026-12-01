@@ -416,3 +416,28 @@
 :root .crm-app .ref-dashboard.dashboard-reference :is(.ref-campaign-table,.ref-activity-list) .campaign-status-badge.campaign-status-hold{
  background:#2563EB!important;background-image:none!important;color:#fff!important;border-color:#2563EB!important;font-weight:600!important;opacity:1!important;
 }
+
+
+/* Dashboard KPI artwork: five illustrations extracted from the user-supplied
+   robot reference, combined into one transparent WebP sprite. Keep card geometry. */
+.crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis .ref-kpi-card .ref-kpi-icon .ref-kpi-robot-art{
+ display:block!important;
+ flex:0 0 auto;
+ width:100%!important;
+ height:100%!important;
+ min-width:0;
+ background-image:url("/assets/artwork/dashboard-robots-reference.webp")!important;
+ background-repeat:no-repeat!important;
+ background-size:500% 100%!important;
+ background-color:transparent!important;
+ filter:none!important;
+ mix-blend-mode:normal!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis .ref-kpi-card .ref-kpi-robot-0{background-position:0% 50%!important}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis .ref-kpi-card .ref-kpi-robot-1{background-position:25% 50%!important}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis .ref-kpi-card .ref-kpi-robot-2{background-position:50% 50%!important}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis .ref-kpi-card .ref-kpi-robot-3{background-position:75% 50%!important}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis .ref-kpi-card .ref-kpi-robot-4{background-position:100% 50%!important}
+:root[data-theme="dark"] .crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis .ref-kpi-robot-art{
+ mix-blend-mode:normal!important;
+}
