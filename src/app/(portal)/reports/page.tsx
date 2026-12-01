@@ -1,6 +1,7 @@
 import {requireMembership} from "@/lib/auth";
 import {isItSuperUser} from "@/lib/it-access";
 import {reportValues,phoneKey,type OperationalReport} from "@/lib/report-fields";
+import {loadCallRecipientDetails,callRecipientKey} from "@/lib/sarvam/call-recipient-details";
 import {ReportsDirectory} from "./reports-directory";
 import type {TestCallReport} from "./test-call-reports";
 export default async function Reports(){
@@ -61,7 +62,7 @@ export default async function Reports(){
   all("customer_import_rows","id,customer_id,batch_id,row_number,source_data,status"),
   all("campaign_prospects","id,campaign_id,customer_name,mobile,vehicle_model,registration_number,service_type,service_due,last_service,follow_up_at,call_summary,next_action,created_at,updated_at"),
   all("customer_import_batches","id,created_at"),
-  all("voice_call_records","id,customer_id,sarvam_campaign_id,sarvam_attempt_id,agent_id,dialed_number,status,duration_seconds,started_at,output_variables"),
+  all("voice_call_records","id,dealership_id,customer_id,sarvam_campaign_id,sarvam_attempt_id,agent_id,dialed_number,status,duration_seconds,started_at,output_variables"),
   all("voice_campaign_links","id,campaign_id,sarvam_campaign_id"),
   all("crm_appointments","id,customer_id,status,appointment_at,updated_at"),
   all("crm_callbacks","id,customer_id,status,requested_at,updated_at"),
@@ -97,6 +98,7 @@ export default async function Reports(){
  const unique=<T,>(xs:T[])=>xs.length===1?xs[0]:undefined;
  const latest=(xs:Record<string,unknown>[],customerId:string)=>customerId?xs.filter(x=>str(x.customer_id)===customerId).sort((a,b)=>str(b.updated_at).localeCompare(str(a.updated_at)))[0]:undefined;
  const operations=(customerId:string)=>({appointment:latest(appointments,customerId),callback:latest(callbacks,customerId),pickup:latest(pickups,customerId)});
+ const verified=await loadCallRecipientDetails(supabase,calls);
  const matched=new Set<string>();
  const testAttemptIds=new Set(testReports.map(t=>t.sarvam_attempt_id).filter(Boolean));
  const serviceRecords:OperationalReport[]=calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))).map(c=>{
@@ -105,14 +107,18 @@ export default async function Reports(){
   const campaign=linkMap.get(external)||(external?"historical:"+dealerId+":"+external:undefined);
   if(campaign&&external&&!linkMap.has(external)&&!listed.some(x=>x.id===campaign))listed.push({id:campaign,name:external==="MG-Remainin-348e8be3-4718"?"MG Remaining november":external,status:"HISTORICAL",created_at:str(c.started_at),dealership_id:dealerId});
   const p=campaign&&phone?unique(prospects.filter(x=>str(x.campaign_id)===campaign&&phoneKey(x.mobile)===phone)):undefined;
+  const recipient=verified.get(callRecipientKey(c));
   const candidates=phone?inputs.filter(([,x])=>phoneKey(x.values[1])===phone):[];
-  const match=p&&str(p.registration_number)?unique(candidates.filter(([,x])=>normalize(x.values[3])===normalize(str(p.registration_number)))):unique(candidates);
-  if(match)matched.add(match[0]);
+  const vars=c.output_variables&&typeof c.output_variables==="object"&&!Array.isArray(c.output_variables)?c.output_variables as Record<string,unknown>:{};
+  const reg=recipient?.registration_number||str(p?.registration_number)||str(vars.registration_number)||str(vars.vehicle_registration_number);
+  // Never infer a vehicle from a phone number alone. An exact registration is required.
+  const exact=reg?candidates.filter(([,x])=>normalize(x.values[3])===normalize(reg)):[];
+  const match=unique(exact);
+  for(const [key] of exact)matched.add(key);
   const base=match?.[1].values??[];
   const person=byId.get(str(c.customer_id));
-  const input=[str(p?.customer_name)||base[0]||str(person?.name),str(c.dialed_number)||base[1]||"",str(p?.vehicle_model)||base[2]||"",str(p?.registration_number)||base[3]||"",str(p?.service_type)||base[4]||"",str(p?.service_due)||base[5]||"",str(p?.last_service)||base[6]||"",base[7]||"",base[8]||"",base[9]||"",base[10]||""];
-  const vars=c.output_variables&&typeof c.output_variables==="object"&&!Array.isArray(c.output_variables)?c.output_variables as Record<string,unknown>:{};
-  return {id:"call:"+str(c.id),callId:str(c.id),agentId:str(c.agent_id),agentName:str(vars.agent_name)||(str(c.agent_id)==="Conversatio-95f7d6e8-61a2"?"Kajal":""),agentVersion:str(vars.agent_version)||str(vars.app_version),date:str(c.started_at),campaignId:campaign,values:reportValues(input,c,p,operations(str(c.customer_id)))};
+  const input=[recipient?.customer_name||str(p?.customer_name)||base[0]||str(person?.name),str(c.dialed_number)||base[1]||"",recipient?.vehicle_model||str(p?.vehicle_model)||base[2]||"",recipient?.registration_number||str(p?.registration_number)||base[3]||"",recipient?.service_type||str(p?.service_type)||base[4]||"",str(p?.service_due)||base[5]||"",str(p?.last_service)||base[6]||"",base[7]||"",base[8]||"",base[9]||"",base[10]||""];
+  return {id:"call:"+str(c.id),callId:str(c.id),agentId:str(c.agent_id),agentName:str(vars.agent_name)||(str(c.agent_id)==="Conversatio-95f7d6e8-61a2"?"Kajal":""),agentVersion:str(vars.agent_version)||str(vars.app_version),date:str(c.started_at),campaignId:campaign,values:reportValues(input,c,p,operations(str(c.customer_id)),recipient)};
  });
  for(const [k,row] of inputs)if(!matched.has(k)){
   const phone=phoneKey(row.values[1]);
@@ -125,7 +131,7 @@ export default async function Reports(){
  const campaignRecords:OperationalReport[]=serviceRecords.filter(r=>!!r.callId);
  for(const prospect of prospects){
   const campaignId=str(prospect.campaign_id),mobile=phoneKey(prospect.mobile);
-  if(campaignRecords.some(r=>r.campaignId===campaignId&&phoneKey(r.values[1])===mobile&&normalize(r.values[2]??"")===normalize(str(prospect.registration_number))))continue;
+  if(campaignRecords.some(r=>r.campaignId===campaignId&&phoneKey(r.values[1])===mobile&&(normalize(r.values[2]??"")===normalize(str(prospect.registration_number))||(!str(prospect.registration_number)&&!!r.callId&&prospects.filter(x=>str(x.campaign_id)===campaignId&&phoneKey(x.mobile)===mobile).length===1))))continue;
   const person=mobile?unique(people.filter(x=>phoneKey(x.mobile)===mobile)):undefined;
   const input=[str(prospect.customer_name),str(prospect.mobile),str(prospect.vehicle_model),str(prospect.registration_number),str(prospect.service_type),str(prospect.service_due),str(prospect.last_service),"","","",""];
   campaignRecords.push({id:"campaign-prospect:"+str(prospect.id),campaignId,date:str(prospect.updated_at)||str(prospect.created_at),values:reportValues(input,undefined,prospect,operations(str(person?.id)))});
