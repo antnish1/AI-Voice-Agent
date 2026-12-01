@@ -95,7 +95,7 @@ await statusButton('campaign-hold','hold');
 await statusButton('campaign-rejected','reject');
 
 // Reuse the supplied dimensional handset silhouette with distinct status overlays.
-for(const [name,color,symbol] of [['no-answer-phone','#8655d9','<path d="M93 99l102 90m0-90L93 189" stroke="#fff" stroke-width="23" stroke-linecap="round"/>'],['other-calls-phone','#64748b','<circle cx="144" cy="103" r="13" fill="#fff"/><path d="M144 132v62" stroke="#fff" stroke-width="22" stroke-linecap="round"/>']]){
+for(const [name,color,symbol] of [['busy-calls-phone','#347ac5','<path d="M91 144h106" stroke="#fff" stroke-width="27" stroke-linecap="round"/>'],['no-answer-phone','#8655d9','<path d="M93 99l102 90m0-90L93 189" stroke="#fff" stroke-width="23" stroke-linecap="round"/>'],['other-calls-phone','#64748b','<circle cx="144" cy="103" r="13" fill="#fff"/><path d="M144 132v62" stroke="#fff" stroke-width="22" stroke-linecap="round"/>']]){
  const phone=await sharp(join(target,'total-calls-phone.webp')).resize(190,190,{fit:'inside'}).png().toBuffer();
  const badge=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 288 288"><defs><linearGradient id="g" x2=".8" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs><circle cx="144" cy="144" r="128" fill="'+color+'"/><circle cx="144" cy="144" r="124" fill="url(#g)"/>'+symbol+'</svg>');
  const composite=await sharp({create:{width:240,height:240,channels:4,background:'#00000000'}}).composite([{input:phone,gravity:'northwest'},{input:badge,gravity:'southeast'}]).png().toBuffer();
