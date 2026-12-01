@@ -3,7 +3,7 @@ import {requireItSuperUser} from "@/lib/it-access";
 import {campaignDisplayStatus,campaignTransitionTimes} from "@/lib/campaign-display-status";
 import {agentSnapshot} from "@/lib/sarvam/voice-discovery-snapshot";
 import {verifiedRecipientIndex} from "@/lib/sarvam/call-recipient-details";
-import {normalizePhone} from "@/lib/sarvam/recipient-validation";
+import {normalizePhone,parseCSV} from "@/lib/sarvam/recipient-validation";
 import {textValue} from "@/lib/report-fields";
 import {CampaignProgress,type ProgressCustomer,type CallOutcomeCounts,type PerformanceDay} from "../../campaign-progress";
 export default async function ProgressPage({params}:{params:Promise<{id:string}>}){
@@ -27,13 +27,15 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
  const customers=new Map<string,ProgressCustomer>();
  const outcomeCounts:CallOutcomeCounts={answered:0,failed:0,busy:0,no_answer:0,other:0,cancelled:0};
  const daily=new Map<string,PerformanceDay>();
- let cohortVerified=false;
+ let cohortVerified=false,columns:string[]=[],rows:string[][]=[],recordError="No locked recipient file is available for this campaign." ;
  if(batch&&batch.object_path===dealer+"/"+id+"/"+batch.csv_sha256+".csv"){
   try{const {data,error}=await supabase.storage.from("frontvox-campaign-cohorts").download(batch.object_path);if(error||!data||data.size>5*1024*1024)throw Error();
-   const index=verifiedRecipientIndex(await data.text(),batch);
+   const csv=await data.text();const index=verifiedRecipientIndex(csv,batch);
+   if(index.size!==batch.eligible_records)throw Error("Recipient identity verification failed");
+   const parsed=parseCSV(csv);columns=parsed[0]??[];rows=parsed.slice(1);recordError="";
    for(const [phone,detail] of index)customers.set(phone,{phone,name:detail.customer_name,vehicle:detail.vehicle_model,registration:detail.registration_number,attempts:0,connected:false,ended:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null});
    cohortVerified=index.size===batch.eligible_records;
-  }catch{/* No fabricated recipient information. */}
+  }catch{columns=[];rows=[];recordError="Unable to verify the locked recipient file.";}
  }
  for(let offset=0;;offset+=250){
   const {data,error}=await supabase.from("voice_call_records").select("id,dialed_number,status,started_at,ended_at,duration_seconds,output_variables,transcript").eq("dealership_id",dealer).eq("sarvam_campaign_id",launch.sarvam_campaign_id).order("started_at",{ascending:false,nullsFirst:false}).order("id").range(offset,offset+249);
@@ -59,5 +61,5 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
   }
   if((data??[]).length<250)break;
  }
- return <CampaignProgress id={id} name={campaign.name} dealership={dealerResult.data?.name??"Assigned dealership"} agent={agentSnapshot.find(a=>a.id===config?.agent_label)?.name??config?.agent_label??"Not configured"} version={config?.agent_version_label??""} caller={config?.outgoing_number_label??""} schedule={config?.schedule??null} status={status} outcomeCounts={outcomeCounts} daily={[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day))} customers={[...customers.values()]} total={batch?.eligible_records??null} cohortVerified={cohortVerified} transitionTimes={campaignTransitionTimes(lifecycle)} canPause={campaign.status==="APPROVED"&&status==="Active"} canCancel={campaign.status==="APPROVED"&&["Active","Hold","Pending"].includes(status)} canResume={campaign.status==="APPROVED"&&status==="Hold"&&launch.state==="cohort_completed"&&launch.provider_status==="paused"&&process.env.ENABLE_LIVE_CALLS==="true"}/>;
+ return <CampaignProgress columns={columns} rows={rows} phoneColumn={batch?.phone_column??""} recordError={recordError} id={id} name={campaign.name} dealership={dealerResult.data?.name??"Assigned dealership"} agent={agentSnapshot.find(a=>a.id===config?.agent_label)?.name??config?.agent_label??"Not configured"} version={config?.agent_version_label??""} caller={config?.outgoing_number_label??""} schedule={config?.schedule??null} status={status} outcomeCounts={outcomeCounts} daily={[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day))} customers={[...customers.values()]} total={batch?.eligible_records??null} cohortVerified={cohortVerified} transitionTimes={campaignTransitionTimes(lifecycle)} canPause={campaign.status==="APPROVED"&&status==="Active"} canCancel={campaign.status==="APPROVED"&&["Active","Hold","Pending"].includes(status)} canResume={campaign.status==="APPROVED"&&status==="Hold"&&launch.state==="cohort_completed"&&launch.provider_status==="paused"&&process.env.ENABLE_LIVE_CALLS==="true"}/>;
 }
