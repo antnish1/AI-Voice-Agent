@@ -9,10 +9,10 @@ type Campaign={historical_read_only:boolean;dealership_id:string;id:string;name:
 
 import {CampaignList} from "./campaign-list";
 import type {CampaignRow} from "./campaign-list";
-export default async function Campaigns({searchParams}:{searchParams?:Promise<Filters>}={}){
+export default async function Campaigns({searchParams}:{searchParams:Promise<Filters>}){
  const {supabase,membership,user,memberships}=await requireMembership();if(!membership)return null;
  const itUser=isItSuperUser(user.id,user.email??"",memberships.some(m=>m.role==="super_admin")?"super_admin":"");
- const params=await (searchParams??Promise.resolve({} as Filters));
+ const params=await searchParams;
  const dealerOptions:{id:string;name:string}[]=[];
  if(itUser){for(let offset=0;;offset+=500){const {data,error}=await supabase.from("dealerships").select("id,name").order("id").range(offset,offset+499);if(error)throw Error("Could not load dealerships.");dealerOptions.push(...(data??[]));if((data??[]).length<500)break;}dealerOptions.sort((a,b)=>a.name.localeCompare(b.name));}
  const dealerNames=new Map(dealerOptions.map(d=>[d.id,d.name]));
