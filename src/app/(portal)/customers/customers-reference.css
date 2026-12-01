@@ -658,3 +658,41 @@
   width:44px!important;height:44px!important;flex-basis:44px!important;
  }
 }
+
+
+/* Original GitHub customer artwork: the five artwork slots are intentionally
+   independent. White paper backgrounds are composited away on white cards. */
+.crm-app .customers-reference .customers-ref-header .customers-heading-icon.customers-reference-heading-art{
+ width:76px!important;height:76px!important;flex:0 0 76px!important;
+ background:transparent!important;background-image:none!important;
+ box-shadow:none!important;border:0!important;border-radius:0!important;
+ display:grid!important;place-items:center!important;overflow:visible!important;
+}
+.crm-app .customers-reference .customers-original-heading-robot{
+ display:block;width:76px;height:76px;flex:none;
+ background-image:url("/assets/artwork/customers-reference-original.jpeg");
+ background-repeat:no-repeat;background-size:345% auto;background-position:center 5%;
+ mix-blend-mode:multiply;
+ -webkit-mask-image:radial-gradient(ellipse 65% 66% at 50% 48%,#000 72%,transparent 100%);
+ mask-image:radial-gradient(ellipse 65% 66% at 50% 48%,#000 72%,transparent 100%);
+}
+.crm-app .customers-reference .customers-stats .customers-stat .customers-stat-icon{
+ width:54px!important;height:54px!important;flex:0 0 54px!important;
+ background:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;display:grid!important;place-items:center!important;
+}
+.crm-app .customers-reference .customers-stat-icon .customers-ref-robot-crop{
+ width:54px!important;height:54px!important;
+ mix-blend-mode:multiply;
+ -webkit-mask-image:radial-gradient(ellipse 67% 67% at 50% 50%,#000 74%,transparent 100%);
+ mask-image:radial-gradient(ellipse 67% 67% at 50% 50%,#000 74%,transparent 100%);
+}
+.crm-app .customers-reference .customers-stat-icon .customers-ref-robot-crop img{
+ filter:none!important;
+}
+@media(max-width:760px){
+ .crm-app .customers-reference .customers-ref-header .customers-heading-icon.customers-reference-heading-art,
+ .crm-app .customers-reference .customers-original-heading-robot{width:58px!important;height:58px!important;flex-basis:58px!important}
+ .crm-app .customers-reference .customers-stats .customers-stat .customers-stat-icon,
+ .crm-app .customers-reference .customers-stat-icon .customers-ref-robot-crop{width:43px!important;height:43px!important;flex-basis:43px!important}
+}
