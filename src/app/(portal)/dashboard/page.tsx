@@ -1,6 +1,6 @@
 import {isItSuperUser} from "@/lib/it-access";
 import {EmptyState} from "@/components/empty-state";
-import Link from "next/link";
+import {LoadingLink as Link} from "@/components/loading-link";
 import {CampaignPeriodFilter} from "@/components/motion/campaign-period-filter";
 import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh";
 import {campaignDisplayStatus,campaignTransitionTimes,type CampaignSchedule} from "@/lib/campaign-display-status";
@@ -37,7 +37,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
   if(invalid)return q.gte("started_at","9999-01-01T00:00:00Z");
   if(!lower&&!upper)return q;
   const bounds=(column:string)=>[lower?column+".gte."+lower:"",upper?column+".lt."+upper:""].filter(Boolean);
-  return q.or(["and("+bounds("started_at").join(",")+")","and(started_at.is.null,"+bounds("ended_at").join(",")+")","and(started_at.is.null,ended_at.is.null,"+bounds("last_synced_at").join(",")+")"].join(","));
+  return q.or(["and("+bounds("started_at").join(",")+")","and(started_at.is.null,"+bounds("attempted_at").join(",")+")","and(started_at.is.null,attempted_at.is.null,"+bounds("ended_at").join(",")+")","and(started_at.is.null,attempted_at.is.null,ended_at.is.null,"+bounds("last_synced_at").join(",")+")"].join(","));
  };
  const chartPeriod=["all","today","mtd","custom"].includes(params.chartPeriod??"")?params.chartPeriod!:"all";
  const chartCustomValid=valid(params.chartFrom)&&valid(params.chartTo)&&params.chartFrom<=params.chartTo&&params.chartTo<=today;

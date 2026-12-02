@@ -14,13 +14,13 @@ import "./campaign-review.css";
 
 export type CampaignCallRecord={
  id:string;phone:string;name:string;registration:string;model:string;service:string;
- status:string;category:string;reportingDate:string|null;reportingSource:"started"|"ended"|"synced"|null;
+ status:string;category:string;reportingDate:string|null;reportingSource:"started"|"attempted"|"ended"|"synced"|null;
  duration:number|null;summary:string;nextAction:string;transcript:unknown;appointment:boolean;
 };
 type Props={campaign:{id:string;name:string};batch:{eligible_records:number}|null;
  columns:string[];rows:string[][];recordError:string;calls:CampaignCallRecord[];filter:string};
 const label=(call:CampaignCallRecord)=>{
- if(call.status==="answered")return call.category||"Outcome Pending";
+ if(call.status==="answered")return call.category||"Outcome Unclassified";
  return ({no_answer:"No Answer",not_answered:"No Answer",cancelled:"Cancelled",canceled:"Cancelled",busy:"Busy",failed:"Failed"} as Record<string,string>)[call.status]??call.status.replace(/_/g," ").replace(/\b\w/g,v=>v.toUpperCase());
 };
 const matchesFilter=(call:CampaignCallRecord,filter:string)=>{
@@ -39,7 +39,7 @@ const stamp=(value:string|null,source:CampaignCallRecord["reportingSource"])=>{
  const d=new Date(value);
  return {
   date:d.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"}),
-  time:source==="started"?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):source==="synced"?"Sync date; start unknown":"End date; start unknown",
+  time:source==="started"||source==="attempted"?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):source==="synced"?"Sync date; start unknown":"End date; start unknown",
  };
 };
 export function CampaignCallRecords({campaign,batch,columns,rows,recordError,calls,filter}:Props){

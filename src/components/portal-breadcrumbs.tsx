@@ -1,5 +1,6 @@
 "use client";
-import Link from "next/link";
+import {LoadingLink as Link} from "@/components/loading-link";
+import {useTransition} from "react";
 import {usePathname,useRouter} from "next/navigation";
 
 const routeLabels:Record<string,string>={
@@ -11,6 +12,7 @@ const routeLabels:Record<string,string>={
 };
 export function PortalBreadcrumbs(){
  const pathname=usePathname(),router=useRouter();
+ const [returning,startReturn]=useTransition();
  const segments=pathname.split("/").filter(Boolean);
  const parts=segments.map((segment,i)=>{
   const href="/"+segments.slice(0,i+1).join("/");
@@ -18,7 +20,7 @@ export function PortalBreadcrumbs(){
  });
  const crumbs=pathname==="/dashboard"?[{href:"/dashboard",label:"Dashboard"},{href:"/dashboard",label:"Operations Dashboard"}]:[{href:"/dashboard",label:"Dashboard"},...parts];
  return <nav className="portal-breadcrumbs" aria-label="Breadcrumb">
-  <button type="button" className="portal-crumb-back" onClick={()=>{if(window.history.length>1)router.back();else router.push("/dashboard");}} aria-label="Go back" title="Go back">‹</button>
+  <button type="button" className="portal-crumb-back" disabled={returning} aria-busy={returning} onClick={()=>startReturn(()=>{if(window.history.length>1)router.back();else router.push("/dashboard");})} aria-label="Go back" title="Go back">{returning?"Returning…":"‹"}</button>
   <span className="portal-crumb-compass" aria-hidden="true">◉</span>
   <ol>{crumbs.map((crumb,i)=><li key={i}>
    {i>0&&<span className="portal-crumb-chevron" aria-hidden="true">›</span>}

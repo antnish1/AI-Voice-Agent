@@ -1,3 +1,4 @@
+import {attemptTimestamp} from "@/lib/sarvam/attempt-timestamp";
 import {analyticsTranscript,preferTranscript} from "@/lib/sarvam/transcript";
 import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
@@ -73,7 +74,7 @@ export async function POST(request:Request){
     const byAttempt=await admin.from("voice_call_records").select("id,sarvam_campaign_id,agent_id,sarvam_interaction_id,output_variables").eq("dealership_id",dealer).eq("sarvam_attempt_id",str(a.attempt_id)).maybeSingle();
     if(byAttempt.error||byAttempt.data&&(byAttempt.data.sarvam_campaign_id!==value||byAttempt.data.agent_id!==agent||interaction&&byAttempt.data.sarvam_interaction_id&&byAttempt.data.sarvam_interaction_id!==interaction)||existing.data&&byAttempt.data&&existing.data.id!==byAttempt.data.id)throw Error("Attempt identity conflict");
     const prior=existing.data??byAttempt.data;
-    const fields={dealership_id:dealer,sarvam_campaign_id:value,sarvam_attempt_id:str(a.attempt_id),agent_id:agent,...(interaction?{sarvam_interaction_id:interaction}:{}),...(str(a.user_contact)?{dialed_number:str(a.user_contact)}:{}),...(record.status!=="other"||!prior?{status:record.status}:{}),...(record.duration_seconds!==null?{duration_seconds:record.duration_seconds}:{}),...(record.started_at?{started_at:record.started_at}:{}),...(record.ended_at?{ended_at:record.ended_at}:{}),last_synced_at:record.last_synced_at};
+    const fields={dealership_id:dealer,sarvam_campaign_id:value,sarvam_attempt_id:str(a.attempt_id),agent_id:agent,...(interaction?{sarvam_interaction_id:interaction}:{}),...(str(a.user_contact)?{dialed_number:str(a.user_contact)}:{}),...(record.status!=="other"||!prior?{status:record.status}:{}),...(record.duration_seconds!==null?{duration_seconds:record.duration_seconds}:{}),...(record.started_at?{started_at:record.started_at}:{}),...(record.ended_at?{ended_at:record.ended_at}:{}),last_synced_at:record.last_synced_at,...(attemptTimestamp(a.attempted_at)?{attempted_at:attemptTimestamp(a.attempted_at)}:{})};
     const {error}=prior?await admin.from("voice_call_records").update(fields).eq("id",prior.id).eq("dealership_id",dealer):await admin.from("voice_call_records").insert(fields);if(error)throw Error("Save failed");if(prior)updated++;else inserted++;
    }
    saved++;

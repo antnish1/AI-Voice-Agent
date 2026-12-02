@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import {LoadingLink as Link} from "@/components/loading-link";
 import {usePathname} from "next/navigation";
 import {WorkspaceAdvanced} from "@/components/workspace-advanced";
 import {useState,useEffect,Suspense} from "react";

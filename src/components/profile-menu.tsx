@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import {LoadingLink as Link} from "@/components/loading-link";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {useRouter} from "next/navigation";
 import {createBrowserSupabase} from "@/lib/supabase/browser";
@@ -96,7 +96,7 @@ export function ProfileMenu({userId,email,role,dealershipName,initialName,initia
    {detailsExpanded&&<div id="portal-profile-expanded-details" className="portal-profile-expanded"><dl className="portal-profile-facts"><div><dt>Email</dt><dd title={email}>{email}</dd></div><div><dt>Role</dt><dd>{role.replaceAll("_"," ")}</dd></div><div><dt>Status</dt><dd>Active</dd></div></dl>{canManageAccount&&<button type="button" className="portal-profile-edit-details" onClick={()=>{setEditName(displayName);setError("");setEditOpen(true);}}>Edit profile name <span aria-hidden="true">→</span></button>}</div>}
    {message&&<p role="status" className="portal-profile-success">{message}</p>}
    {error&&!passwordOpen&&!editOpen&&<p role="alert" className="portal-profile-error">{error}</p>}
-   <div className="portal-profile-actions">{canManageAccount&&<><button role="menuitem" type="button" onClick={()=>{setError("");setPassword("");setConfirm("");setPasswordOpen(true);}}>Reset Password <span>→</span></button><Link role="menuitem" href="/settings" onClick={()=>setOpen(false)}>Account Settings <span>→</span></Link></>}<div className="portal-profile-appearance" aria-label="Appearance preferences">
+   <div className="portal-profile-actions">{canManageAccount&&<><button role="menuitem" type="button" onClick={()=>{setError("");setPassword("");setConfirm("");setPasswordOpen(true);}}>Reset Password <span>→</span></button><Link role="menuitem" href="/settings" >Account Settings <span>→</span></Link></>}<div className="portal-profile-appearance" aria-label="Appearance preferences">
     <div className="portal-profile-appearance-group portal-profile-theme-row"><span className="portal-profile-appearance-label" style={{fontWeight:400}}>Theme</span><ThemeSwitcher/></div>
     <div className="portal-profile-appearance-group">
      <span className="portal-profile-appearance-label" style={{fontWeight:400}}>Appearance &amp; Layout</span>
@@ -106,7 +106,7 @@ export function ProfileMenu({userId,email,role,dealershipName,initialName,initia
      </div>
     </div>
 
-   </div><form onSubmit={e=>{e.preventDefault();void handleLogout();}}><button role="menuitem" type="submit" className="portal-logout" disabled={signingOut||busy} aria-busy={signingOut}>Logout <span aria-hidden="true">↗</span></button></form></div>
+   </div><form onSubmit={e=>{e.preventDefault();void handleLogout();}}><button role="menuitem" type="submit" className="portal-logout" disabled={signingOut||busy} aria-busy={signingOut}>{signingOut?"Signing Out…":"Logout"} <span aria-hidden="true">↗</span></button></form></div>
   </div>}
   {canManageAccount&&(passwordOpen||editOpen)&&<div className="portal-account-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget){setPasswordOpen(false);setEditOpen(false);}}}><section className="portal-account-modal" role="dialog" aria-modal="true" aria-label={passwordOpen?"Reset password":"Edit profile"}>
    <div className="portal-account-modal-head"><h2>{passwordOpen?"Reset Password":"Edit user details"}</h2><button type="button" aria-label="Close" onClick={()=>{setPasswordOpen(false);setEditOpen(false);setError("");}}>×</button></div>

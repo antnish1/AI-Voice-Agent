@@ -11,7 +11,7 @@ export default async function CallLogs({searchParams}:{searchParams:Promise<{q?:
  const itUser=isItSuperUser(user.id,user.email??"",memberships.some(m=>m.role==="super_admin")?"super_admin":"");
  const rows:Record<string,unknown>[]=[];
  for(let offset=0;;offset+=250){
-  let query=supabase.from("voice_call_records").select("id,dealership_id,customer_id,sarvam_attempt_id,sarvam_interaction_id,sarvam_campaign_id,agent_id,dialed_number,status,duration_seconds,started_at,ended_at,last_synced_at,transcript,output_variables");
+  let query=supabase.from("voice_call_records").select("id,dealership_id,customer_id,sarvam_attempt_id,sarvam_interaction_id,sarvam_campaign_id,agent_id,dialed_number,status,duration_seconds,started_at,attempted_at,ended_at,last_synced_at,transcript,output_variables");
   if(!itUser)query=query.eq("dealership_id",membership.dealership_id);
   const {data,error}=await query.order("started_at",{ascending:false,nullsFirst:false}).order("id").range(offset,offset+249);
   if(error)throw new Error("Unable to load verified call records.");

@@ -1,4 +1,4 @@
-import {reconcileMissingCampaignCustomers} from "@/lib/sarvam/customer-reconciliation";
+import {reportCallCategory} from "@/lib/report-fields";
 import {requireMembership,canPrepare} from "@/lib/auth";
 import type {CustomerRow} from "./customers-directory";
 import {isItSuperUser} from "@/lib/it-access";
@@ -18,13 +18,13 @@ export async function loadCustomers(params:{q?:string;page?:string;campaign?:str
  const dealerships=(dealerRows??[]).filter(d=>it||d.id===id);
  const dealerFilter=it&&dealerships.some(d=>d.id===params.dealer)?params.dealer!:"all";
  const dealerNames=new Map(dealerships.map(d=>[d.id,d.name]));
- if(!exportAll&&canPrepare(membership.role)){const selected=dealerships.filter(d=>dealerFilter==="all"||d.id===dealerFilter);for(let i=0;i<selected.length;i+=4)await Promise.all(selected.slice(i,i+4).map(d=>reconcileMissingCampaignCustomers(supabase,d.id)));}
  const readAll=async <T,>(make:()=>any):Promise<T[]>=>{const result:T[]=[];for(let offset=0;;offset+=500){const {data,error}=await make().range(offset,offset+499);if(error)throw Error("Unable to load customer records.");result.push(...(data??[]));if((data??[]).length<500)return result;}};
  const [campaigns,links]=await Promise.all([readAll<{id:string;name:string;dealership_id:string}>(()=>scope(supabase.from("campaigns").select("id,name,dealership_id")).order("id")),readAll<{campaign_id:string;sarvam_campaign_id:string;dealership_id:string}>(()=>scope(supabase.from("voice_campaign_links").select("campaign_id,sarvam_campaign_id,dealership_id")).order("campaign_id").order("sarvam_campaign_id"))]);
  const campaignFilter=campaigns.some(c=>c.id===params.campaign)?params.campaign!:"all";
  const campaignNames=new Map(campaigns.map(c=>[c.id,c.name]));
  const linkNames=new Map(links.map(l=>[l.dealership_id+"|"+l.sarvam_campaign_id,campaignNames.get(l.campaign_id)??l.sarvam_campaign_id]));
  const makeQuery=()=>{let q=scope(supabase.from("customers").select("id,name,mobile,consent_status,do_not_call,created_at,dealership_id"));if(query)q=q.or(`name.ilike.%${query}%,mobile.ilike.%${query}%`);return q.order("created_at",{ascending:false}).order("id");};
+ const [calls,active,total,callbacks]=await Promise.all([readAll<{customer_id:string|null;started_at:string|null;status:string;sarvam_campaign_id:string|null;dealership_id:string}>(()=>scope(supabase.from("voice_call_records").select("customer_id,started_at,status,sarvam_campaign_id,dealership_id")).not("customer_id","is",null).order("id")),scope(supabase.from("customers").select("id",{head:true,count:"exact"})).eq("consent_status","verified").eq("do_not_call",false),scope(supabase.from("customers").select("id",{head:true,count:"exact"})),readAll<{customer_id:string|null}>(()=>scope(supabase.from("crm_callbacks").select("customer_id")).in("status",["pending","requested","scheduled"]).not("customer_id","is",null).order("id"))]);
  const simplePage=!exportAll&&campaignFilter==="all"&&(summary==="all"||summary==="active");
  const customerQuery=()=>summary==="active"?makeQuery().eq("consent_status","verified").eq("do_not_call",false):makeQuery();
  let countQuery=scope(supabase.from("customers").select("id",{count:"exact",head:true}));if(query)countQuery=countQuery.or(`name.ilike.%${query}%,mobile.ilike.%${query}%`);if(summary==="active")countQuery=countQuery.eq("consent_status","verified").eq("do_not_call",false);
@@ -48,10 +48,10 @@ export async function loadCustomers(params:{q?:string;page?:string;campaign?:str
  // pagination, so card clicks show real matches across all customer pages.
  let summaryIds:Set<string>|null=null;
  if(summary==="contacted"){
-  const answered=await readAll<{customer_id:string|null}>(()=>scope(supabase.from("voice_call_records").select("customer_id")).eq("status","answered").not("customer_id","is",null).order("id"));
+  const answered=calls.filter(c=>c.status==="answered");
   summaryIds=new Set(answered.map(x=>x.customer_id).filter((id):id is string=>!!id));
  }else if(summary==="followup"){
-  const pendingCallbacks=await readAll<{customer_id:string|null}>(()=>scope(supabase.from("crm_callbacks").select("customer_id")).in("status",["pending","requested","scheduled"]).not("customer_id","is",null).order("id"));
+  const pendingCallbacks=callbacks;
   summaryIds=new Set(pendingCallbacks.map(x=>x.customer_id).filter((id):id is string=>!!id));
  }
  const matched=campaignMatched.filter(c=>summary==="active"?c.consent_status==="verified"&&!c.do_not_call:summaryIds?summaryIds.has(c.id):true);
@@ -68,7 +68,6 @@ export async function loadCustomers(params:{q?:string;page?:string;campaign?:str
   detailCalls.data.push(...chunkCalls);
   detailCallbacks.data.push(...chunkCallbacks);
  }
- const [calls,active,total,callbacks]=await Promise.all([readAll<{customer_id:string|null;started_at:string|null;status:string;sarvam_campaign_id:string|null;dealership_id:string}>(()=>scope(supabase.from("voice_call_records").select("customer_id,started_at,status,sarvam_campaign_id,dealership_id")).not("customer_id","is",null).order("id")),scope(supabase.from("customers").select("id",{head:true,count:"exact"})).eq("consent_status","verified").eq("do_not_call",false),scope(supabase.from("customers").select("id",{head:true,count:"exact"})),readAll<{customer_id:string|null}>(()=>scope(supabase.from("crm_callbacks").select("customer_id")).in("status",["pending","requested","scheduled"]).not("customer_id","is",null).order("id"))]);
  const latest=new Map<string,typeof calls[number]>();for(const call of calls){if(!call.customer_id)continue;const old=latest.get(call.customer_id);if(!old||(call.started_at??"")>(old.started_at??""))latest.set(call.customer_id,call);}
  const metrics={total:total.error?null:total.count??0,active:active.error?null:active.count??0,contacted:new Set(calls.filter(c=>c.status==="answered").map(c=>c.customer_id)).size,followup:new Set(callbacks.map(c=>c.customer_id)).size};
  const staffRemarks:{customer_id:string;dealership_id:string;body:string;created_at:string}[]=[];let staffRemarksAvailable=true;
@@ -84,7 +83,7 @@ export async function loadCustomers(params:{q?:string;page?:string;campaign?:str
   const ownCalls=callsByCustomer.get(c.dealership_id+"|"+c.id)??[];
   const contactStatus:"Contacted"|"Not Connected"|"Not Attempted"=ownCalls.some(x=>x.status==="answered")?"Contacted":ownCalls.length?"Not Connected":"Not Attempted";
   return {...c,contactStatus,staffRemarksAvailable,staffRemarks:staffRemarks.filter(x=>x.customer_id===c.id&&x.dealership_id===c.dealership_id).slice(0,10).map(x=>({body:x.body,createdAt:x.created_at})),source:sourceById.get(c.id)??(latest.has(c.id)?"Sarvam":"Unknown"),lastContacted:ownCalls.filter(x=>x.status==="answered").map(x=>x.started_at??"").sort().at(-1)??null,campaign:campaignFilter!=="all"?campaignNames.get(campaignFilter)??null:linkNames.get(c.dealership_id+"|"+(latest.get(c.id)?.sarvam_campaign_id??""))??latest.get(c.id)?.sarvam_campaign_id??null,
-   dealership:dealerNames.get(c.dealership_id)??null,vehicleModel:pick("vehicle_model","Model","Vehicle Model"),registration:pick("registration_number","Reg. Number","Registration Number"),lastService:pick("last_service_date","Last ServiceDate"),serviceDue:pick("next_service_due_date","Service DueDate"),serviceType:pick("service_type","Service Type"),mileage:pick("last_reported_mileage","Last Reported Mileage"),warranty:pick("warranty_active"),address:pick("customer_address"),remarks:scalar(lastFields.customer_remarks)||scalar(lastFields.call_summary)||null,lastOutcome:scalar(lastFields.call_disposition)||last?.status||null,attempts:ownCalls.length,followup:callback?.requested_at??null,followupStatus:callback?.status??null,
+   dealership:dealerNames.get(c.dealership_id)??null,vehicleModel:pick("vehicle_model","Model","Vehicle Model"),registration:pick("registration_number","Reg. Number","Registration Number"),lastService:pick("last_service_date","Last ServiceDate"),serviceDue:pick("next_service_due_date","Service DueDate"),serviceType:pick("service_type","Service Type"),mileage:pick("last_reported_mileage","Last Reported Mileage"),warranty:pick("warranty_active"),address:pick("customer_address"),remarks:scalar(lastFields.customer_remarks)||scalar(lastFields.call_summary)||null,lastOutcome:last?reportCallCategory(last):null,attempts:ownCalls.length,followup:callback?.requested_at??null,followupStatus:callback?.status??null,
    callHistory:history.slice(0,10).map(x=>({date:x.started_at,status:x.status,duration:x.duration_seconds,outcome:scalar((x.output_variables as Record<string,unknown>|null)?.call_disposition)||null}))};
  });
  return {metrics,customers:records,count,page,pageSize:PAGE_SIZE,query,status,period,summary,dealershipId:id,canManage:canPrepare(membership.role),campaigns,dealerships,campaignFilter,dealerFilter,it};

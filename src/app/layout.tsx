@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import {DropdownDismiss} from "@/components/dropdown-dismiss";
 import {ThemeController} from "@/components/theme-preference";
 import "./globals.css";
+import "./action-feedback.css";
 import "./motion.css";
 import "./sidebar-compact.css";
 import "./sidebar-tooltips.css";
