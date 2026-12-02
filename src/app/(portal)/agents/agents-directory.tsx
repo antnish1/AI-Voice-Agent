@@ -100,7 +100,7 @@ function agentPortraitArtwork(name:string):{name:string;fallback:string}{
  return {name:"agents-support",fallback:"support"};
 }
 const agentPortraits:Record<string,string> = {
-  "Conversatio-95f7d6e8-61a2": "/assets/artwork/kajal.png",
+  "Conversatio-95f7d6e8-61a2": "/assets/artwork/kajal-updated.png",
   "Kajal-Backu-b3654b77-9e77": "/assets/artwork/agent-portrait-1.png",
   "Kajal-Isola-91d0ebec-bb21": "/assets/artwork/agent-portrait-2.png",
   "Kajal-Minim-13cf3465-0d13": "/assets/artwork/agent-portrait-3.png",
@@ -113,9 +113,12 @@ function AgentCard({agent,onDetails}:{agent:Agent;onDetails:(a:Agent)=>void}){
  const artwork=agentPortraitArtwork(agent.name);
  const customPortrait=agentPortraits[agent.id];
  return <article className={"agent-preview-card"+(inUse?" agent-current-card":"")}>
-  <div className="agent-card-status"><span className={"agent-provider-badge "+(agent.provider?.deployed?"agent-provider-deployed":/fail|error/i.test(agent.provider?.status??"")?"agent-provider-failed":"agent-provider-draft")}>● {agent.provider?.status??agent.status} · {agent.provider?.deployed?"Deployed":"Not deployed"}</span>{agent.recommended&&<span className="agent-ribbon">★ Recommended</span>}</div>
-  {inUse&&<span className="agent-current-inline">✓ Currently Used</span>}<div className="agent-card-content"><div className={"agent-card-portrait tone-"+agent.tone}>{customPortrait?<Image src={customPortrait} alt="" width={120} height={120} sizes="120px" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:<ArtworkImage key={agent.id} name={artwork.name} fallback={<AgentArtwork kind={artwork.fallback}/>}/>}</div><div className="agent-card-copy"><div className="agent-card-title-row"><h3>{agent.name}</h3><span className="agent-version">{agent.version}</span></div><p>{agent.description}</p></div></div>
+  <div className={"agent-card-portrait tone-"+agent.tone}>{inUse&&<span className="agent-current-inline agent-portrait-current">✓ Currently Used</span>}{customPortrait?<Image src={customPortrait} alt="" width={480} height={640} sizes="(max-width: 600px) 40vw, 240px"/>:<ArtworkImage key={agent.id} name={artwork.name} fallback={<AgentArtwork kind={artwork.fallback}/>}/>}</div>
+  <div className="agent-card-body">
+   <div className="agent-card-status"><span className={"agent-provider-badge "+(agent.provider?.deployed?"agent-provider-deployed":/fail|error/i.test(agent.provider?.status??"")?"agent-provider-failed":"agent-provider-draft")}>● {agent.provider?.status??agent.status} · {agent.provider?.deployed?"Deployed":"Not deployed"}</span>{agent.recommended&&<span className="agent-ribbon">★ Recommended</span>}</div>
+   <div className="agent-card-copy"><div className="agent-card-title-row"><h3>{agent.name}</h3><span className="agent-version">{agent.version}</span></div><p>{agent.description}</p></div>
   <div className="agent-card-actions"><button type="button" className="agent-sample-disabled" disabled title="Sample playback requires Sarvam integration"><span className="agent-sample-icon"><Icon name="play" size={11}/></span> Play Sample</button><button type="button" className="agent-detail-button" onClick={()=>onDetails(agent)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>View Details</button><button type="button" className="agent-use-disabled" disabled title={"Use a verified saved dealership configuration to create a campaign"}><Icon name="play" size={14}/>Use Agent</button></div>
+  </div>
  </article>;
 }
 function EmptyAgentArtwork(){
@@ -146,12 +149,11 @@ export function AgentsDirectory({provider,profiles,loadError,headerAction}:{prov
  const clear=()=>{setSearch("");setVersion("all");};
  return <div className="agent-directory">
   <section className="agent-dealership-banner" aria-label="AI Voice Agent for Your Dealership">
-   <div className="agent-banner-portrait"><Image src="/assets/artwork/kajal.png" alt="" width={180} height={180} unoptimized /></div>
+   <div className="agent-banner-portrait"><Image src="/assets/artwork/kajal-updated.png" alt="" width={180} height={180} unoptimized /></div>
    <div className="agent-banner-copy"><h2>AI Voice Agent for Your <span>Dealership</span></h2><p>Automate customer calls, service reminders and follow-ups with an intelligent, conversational AI agent.</p></div>
    <svg className="agent-banner-call" viewBox="0 0 250 90" aria-hidden="true"><defs><linearGradient id="agent-banner-red" x2="0" y2="1"><stop stopColor="#ff7885"/><stop offset="1" stopColor="#c91135"/></linearGradient></defs>{[7,14,28,42,65,38,23,12,6].map((h,i)=><rect key={i} x={8+i*9} y={45-h/2} width="4" height={h} rx="2" fill="#ef6379" opacity={.45+i%3*.18}/>)}<circle cx="125" cy="45" r="33" fill="#fff" stroke="#f1dce1" strokeWidth="2"/><circle cx="125" cy="45" r="28" fill="url(#agent-banner-red)"/><path d="M113 29l8 8-5 5q5 10 15 15l5-5 8 8-5 5q-4 4-15-3-16-10-21-23-2-5 10-10z" fill="#fff" transform="translate(5 1) scale(.96)"/>{[6,12,23,38,65,42,28,14,7].map((h,i)=><rect key={i} x={166+i*9} y={45-h/2} width="4" height={h} rx="2" fill="#ef6379" opacity={.45+i%3*.18}/>)}</svg>
   </section>
   {loadError&&<p role="alert">Saved agent configurations could not be loaded.</p>}
-  {!provider.live&&<p role="status">{provider.message}</p>}
   <section className="agent-directory-panel" aria-label="Agent directory">
   <div className="agent-page-controls"><label className="agent-list-search"><Icon name="search"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search agents..." aria-label="Search agents"/></label>
    <select value={version} onChange={e=>setVersion(e.target.value)} aria-label="Filter version"><option value="all">All Versions</option>{Array.from(new Set(agents.map(a=>a.version))).map(x=><option key={x}>{x}</option>)}</select>
