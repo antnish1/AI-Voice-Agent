@@ -210,7 +210,7 @@ export function UserManagement(){
      <p>Selected: {selectedAccount.name||"Dealership User"} ({selectedAccount.id})</p>
      <label className="it-removal-confirm">Type {lifecyclePhrases[lifecycleAction]} to confirm<input autoComplete="off" value={lifecycleConfirm} onChange={e=>setLifecycleConfirm(e.target.value)} disabled={pending}/></label>
      <button type="button" className="it-removal-submit" disabled={pending||lifecycleConfirm!==lifecyclePhrases[lifecycleAction]||(lifecycleAction==="delete-user"&&(!dependencies||dependencies.length>0))} onClick={()=>changeAccount(selectedAccount)}>{pending?"Processing…":lifecycleAction==="delete-user"?"Delete identity":lifecycleAction==="archive-user"?"Archive user":lifecycleAction==="archive-release-email"?"Archive and release email":lifecycleAction==="enable-login"?"Enable login":"Disable login"}</button>
-     <div className="it-removal-dependencies"><button type="button" disabled={pending} onClick={()=>inspectDependencies(selectedAccount)}>Resolve Dependencies</button>
+     <div className="it-removal-dependencies"><button type="button" disabled={pending} aria-busy={pending} onClick={()=>inspectDependencies(selectedAccount)}>{pending?"Checking Dependencies…":"Resolve Dependencies"}</button>
       {dependencies!==null&&(dependencies.length?<><p>Protected records found. Permanent deletion is blocked. Retain this account or resolve these records through their authorized workflows.</p><ul>{dependencies.map((dep,i)=><li key={i}>{dep.label}{dep.count===null?"":": "+dep.count} — {dep.reason}</li>)}</ul></>:<p>No protected dependencies found. The server will recheck before deletion.</p>)}
      </div>
 
