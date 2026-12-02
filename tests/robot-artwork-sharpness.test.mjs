@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const user=readFileSync("src/app/(portal)/users/unified-directory.css","utf8");
 const agent=readFileSync("src/app/(portal)/agents/agents-directory.css","utf8");
-test("latest scoped artwork rules set headers to 80px and KPI robots to 64px",()=>{
- assert.match(user,/\.it-user-title \.user-reference-robot\{[\s\S]*?width:80px!important/);
- assert.match(user,/\.it-user-stats article>\.user-reference-robot\{[\s\S]*?width:64px!important/);
+test("Users header matches Reports at 56px, Agents header stays 80px, and KPI robots stay 64px",()=>{
+ assert.match(user,/\.it-user-heading \.it-user-title \.user-reference-robot\{\s*width:56px!important/);
+ assert.match(user,/\.it-user-stats \.it-user-summary>\.user-reference-robot\{[\s\S]*?width:64px!important/);
  assert.match(agent,/\.agent-hero-icon \.reference-robot-summary-icon\{[\s\S]*?width:80px!important/);
  assert.match(agent,/\.agent-stat-icon \.reference-robot-summary-icon\{[\s\S]*?width:64px!important/);
 });
