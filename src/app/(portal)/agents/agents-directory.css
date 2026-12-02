@@ -960,3 +960,11 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
 :root[data-theme="dark"] .crm-app .agent-banner-copy h2 span{color:#ff7885}
 :root[data-theme="dark"] .crm-app .agent-banner-copy p{color:#b8c5d8}
 @media(max-width:760px){.crm-app .agent-directory > .agent-dealership-banner{grid-template-columns:85px minmax(0,1fr);min-height:112px;gap:10px;padding:0 10px 0 4px}.crm-app .agent-banner-portrait{height:112px}.crm-app .agent-banner-call{display:none}.crm-app .agent-banner-copy h2{font-size:19px}.crm-app .agent-banner-copy p{font-size:12px}}
+
+/* Keep the test action in the existing filter toolbar; no redundant page heading. */
+.crm-app .agent-directory .agent-page-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.crm-app .agent-directory .agent-page-controls .agent-directory-test-action{flex:0 0 auto;display:flex;align-items:center;margin:0}
+@media(max-width:760px){.crm-app .agent-directory .agent-page-controls .agent-directory-test-action{margin-left:auto}}
+
+/* Remove the portrait frame without changing the banner or agent card artwork. */
+:root .crm-app .agent-directory .agent-banner-portrait,:root .crm-app .agent-directory .agent-banner-portrait img{border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important}
