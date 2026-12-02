@@ -58,7 +58,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
  const pages=Math.max(1,Math.ceil(filtered.length/15)),current=Math.min(page,pages),offset=(current-1)*15;
  return <section className="crm-panel review-panel">
   <div className="panel-title review-record-head">
-   <h2><ReviewArtwork kind="excel"/>Uploaded Excel Records</h2>
+   <h2><ReviewArtwork kind="excel"/>Call Records</h2>
    <div className="review-search"><input type="search" placeholder="Search customer records…" aria-label="Search customer call records" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></div>
    <div className="cp-excel-download-group"><span>Your Uploaded Excel</span>
     <button type="button" className="review-download-records" disabled={!canDownload} onClick={downloadRecords} title="Download uploaded customer Excel" aria-label="Download uploaded customer Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
