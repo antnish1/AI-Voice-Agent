@@ -748,6 +748,6 @@
 .crm-app .customers-reference .customers-stat-icon .customers-ref-robot-crop img{position:static!important;width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important;transform:none!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
 
 /* Compact customer identity and vehicle columns; retain readable left-aligned identity text. */
-:root .crm-app .customers-reference .customers-list-panel .customers-records-table th:first-child{text-align:center!important}
+:root .crm-app .customers-reference .customers-list-panel table.customers-records-table > thead > tr > th:first-child{text-align:center!important;vertical-align:middle!important}
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table tr > :is(th,td):is(:first-child,:nth-child(2)){padding-inline:6px!important}
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table td:first-child .customers-name-cell{justify-content:center!important;width:fit-content;max-width:100%;margin-inline:auto!important}
