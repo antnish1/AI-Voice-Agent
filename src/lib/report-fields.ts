@@ -45,4 +45,4 @@ export function reportCallCategory(call:Record<string,unknown>):string{
  return "Outcome Unclassified";
 }
 
-export function reportCategoryColor(status:string,label:string):string{if(status!=="answered")return "";if(/confirmed/i.test(label))return "#087b55";if(/hang-up|incomplete|unclassified/i.test(label))return "#64748b";if(/callback|tentative|requested/i.test(label))return "#315ca8";if(/escalation|complaint|opt-out|not interested/i.test(label))return "#b33a3a";return "#C88719";}
+export function reportCategoryColor(status:string,label:string):string{if(status!=="answered")return "";if(/confirmed/i.test(label))return "#087b55";if(/hang-up/i.test(label))return "#BE185D";if(/incomplete/i.test(label))return "#B45309";if(/unclassified/i.test(label))return "#0E7490";if(/callback|tentative|requested/i.test(label))return "#315ca8";if(/escalation|complaint|opt-out|not interested/i.test(label))return "#b33a3a";return "#C88719";}
