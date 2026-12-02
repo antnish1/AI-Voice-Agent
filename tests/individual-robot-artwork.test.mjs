@@ -13,12 +13,18 @@ test("Users and Agents render uploaded full-resolution image assets directly, wi
   assert.match(source,/unoptimized style=\{\{objectFit:"contain"\}\}/);
   assert.doesNotMatch(source,/<svg|<image|robots-reference\.webp|\bpos\[/);
   for(const kind of kinds){
-   const filename=`public/assets/artwork/${prefix}-${kind}.webp`;
-   assert.ok(source.includes(`/assets/artwork/${prefix}-${kind}.webp`),`missing mapping ${kind}`);
+   const isAgentHero=prefix==="agents"&&kind==="hero";
+   const asset=isAgentHero?"agents-conversation-robot.jpeg":`${prefix}-${kind}.webp`;
+   const filename=`public/assets/artwork/${asset}`;
+   assert.ok(source.includes(`/assets/artwork/${asset}`),`missing mapping ${kind}`);
    assert.ok(statSync(filename).size>=15000,`asset should be individually high-resolution: ${filename}`);
    const header=readFileSync(filename).subarray(0,12);
-   assert.equal(header.toString("ascii",0,4),"RIFF");
-   assert.equal(header.toString("ascii",8,12),"WEBP");
+   if(isAgentHero){
+    assert.equal(header.subarray(0,3).toString("hex"),"ffd8ff");
+   }else{
+    assert.equal(header.toString("ascii",0,4),"RIFF");
+    assert.equal(header.toString("ascii",8,12),"WEBP");
+   }
   }
  }
 });
