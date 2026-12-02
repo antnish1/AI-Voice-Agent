@@ -1,7 +1,6 @@
 import "server-only";
 import {requireProviderConfig,sarvamGet} from "./outbound-provider";
 export type ProviderAgent={id:string;name:string;version:number;status:string;channel:string;deployed:boolean};
-const lastVerified=[{"id":"Conversatio-95f7d6e8-61a2","name":"Kajal","version":57,"status":"draft","channel":"v2v","deployed":false},{"id":"Kajal-Backu-b3654b77-9e77","name":"Kajal Backup Before CRM Simplification 27 Nov 2026","version":1,"status":"draft","channel":"v2v","deployed":false},{"id":"Kajal-Isola-91d0ebec-bb21","name":"Kajal Isolated Test","version":1,"status":"draft","channel":"v2v","deployed":false},{"id":"Kajal-Minim-13cf3465-0d13","name":"Kajal Minimal Test","version":1,"status":"draft","channel":"v2v","deployed":false},{"id":"Kajal---Neh-d2a156f6-d548","name":"Kajal – Neha Readiness Test","version":23,"status":"draft","channel":"v2v","deployed":false},{"id":"INSUREIT-Re-d369ce6e-1bcd","name":"Frontier TATA Motor Renewal Assistant","version":17,"status":"draft","channel":"v2v","deployed":false}];
 function parse(raw:unknown):ProviderAgent{
  if(!raw||typeof raw!=="object")throw Error("Invalid agent");
  const x=raw as Record<string,unknown>;
@@ -19,14 +18,15 @@ export async function loadProviderAgents():Promise<{agents:ProviderAgent[];live:
      const page=await sarvamGet(root+"/"+resource+"?limit=100&offset="+offset);
      if(!Array.isArray(page.items))throw Error("Unexpected list");
      agents.push(...page.items.map(parse));
-     const total=typeof page.total==="number"?page.total:undefined;
+     const pagination=page.pagination&&typeof page.pagination==="object"?page.pagination as Record<string,unknown>:undefined;
+     const total=typeof page.total==="number"?page.total:typeof pagination?.total==="number"?pagination.total:undefined;
      if((total!==undefined&&agents.length>=total)||page.items.length<100){
       if(total!==undefined&&agents.length<total)throw Error("Incomplete list");
       return {agents:Array.from(new Map(agents.map(a=>[a.id,a])).values()),live:true,message:"Live Sarvam workspace"};
      }
     }
-   }catch{/* Try the alternate authoring resource; never treat errors as an empty directory. */}
+   }catch(error){console.warn("Sarvam agent directory request failed",{resource,reason:error instanceof Error?error.name:"Unknown",status:error instanceof Error&&"status" in error?error.status:undefined});}
   }
- }catch{/* Missing provider config. */}
- return {agents:lastVerified,live:false,message:"Live Sarvam directory unavailable. Showing last verified workspace snapshot (27 Nov 2026); refresh to retry."};
+ }catch{console.warn("Sarvam agent directory configuration unavailable");}
+ return {agents:[],live:false,message:"Live Sarvam directory unavailable. Refresh to retry; no stale agent versions are displayed."};
 }
