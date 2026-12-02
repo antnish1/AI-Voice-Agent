@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import {LoadingLink as Link} from "@/components/loading-link";
 import {usePathname} from "next/navigation";
 import {useEffect,useState,useRef} from "react";
 import {AnimatePresence,motion} from "motion/react";
@@ -78,7 +78,7 @@ export function TopMenuNavigation({items,pendingApprovals,isItAdmin}:{items:Item
        onFocusCapture={()=>setOpen(item.url)}>
       <Link href={item.url} className="frontier-top-nav-link" aria-current={isCurrent?"page":undefined}
         aria-expanded={open===item.url} aria-haspopup="true" aria-controls="frontier-top-mega-panel"
-        onClick={close}>
+       >
        {isCurrent&&<motion.span className="premium-top-nav-indicator" layoutId="premium-top-nav-indicator" transition={{duration:reduce?0:.22}} aria-hidden="true"/>}<SidebarIcon name={item.icon} size={17}/><span>{item.name}</span>
        {item.url==="/approvals"&&pendingApprovals>0&&<span className="frontier-top-approval-badge">{pendingApprovals>99?"99+":pendingApprovals}</span>}
       </Link>
@@ -102,11 +102,11 @@ export function TopMenuNavigation({items,pendingApprovals,isItAdmin}:{items:Item
      onMouseEnter={()=>setOpen(active.url)}>
      <header className="frontier-mega-head">
       <div><small>FRONTIER VOICE CRM</small><h2>{active.name}</h2><p>{menu.intro}</p></div>
-      <Link href={active.url} onClick={close} className="frontier-mega-explore">Explore {active.name} <span aria-hidden="true">↗</span></Link>
+      <Link href={active.url} className="frontier-mega-explore">Explore {active.name} <span aria-hidden="true">↗</span></Link>
      </header>
      <div className="frontier-mega-body">
       <section aria-label="Main destinations"><h3>QUICK ACCESS</h3>
-       <div className="frontier-mega-links">{featured.map(item=><Link className="frontier-mega-link" href={item.href} key={item.href} onClick={close}>
+       <div className="frontier-mega-links">{featured.map(item=><Link className="frontier-mega-link" href={item.href} key={item.href}>
         <span className="frontier-mega-link-icon"><SidebarIcon name={item.icon} size={20}/></span>
         <span className="frontier-mega-link-text"><strong>{item.label}{item.href==="/approvals"&&pendingApprovals>0&&<span className="frontier-top-approval-badge">{pendingApprovals>99?"99+":pendingApprovals}</span>}</strong><small>{item.description}</small></span>
         <span className="frontier-mega-arrow" aria-hidden="true">→</span>
@@ -114,7 +114,7 @@ export function TopMenuNavigation({items,pendingApprovals,isItAdmin}:{items:Item
       </section>
       {selected.length>0&&<section className="frontier-mega-secondary" aria-label="Related destinations">
        <h3>RELATED TOOLS</h3>
-       {selected.map(item=><Link className="frontier-mega-link" href={item.href} key={item.href} onClick={close}>
+       {selected.map(item=><Link className="frontier-mega-link" href={item.href} key={item.href}>
         <span className="frontier-mega-link-icon"><SidebarIcon name={item.icon} size={20}/></span>
         <span className="frontier-mega-link-text"><strong>{item.label}</strong><small>{item.description}</small></span>
         <span className="frontier-mega-arrow" aria-hidden="true">→</span>
