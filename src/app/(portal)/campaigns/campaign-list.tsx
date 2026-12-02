@@ -1,6 +1,6 @@
 "use client";
 import {recordedCampaignProgress,CAMPAIGN_PROGRESS_REFRESH_MS} from "@/lib/campaign-progress";
-import {useMemo,useState,useEffect,useRef,useTransition} from "react";
+import {useMemo,useState,useEffect,useRef} from "react";
 import {flushSync} from "react-dom";
 import {useRouter,useSearchParams} from "next/navigation";
 import Link from "next/link";
@@ -38,11 +38,10 @@ function normalizeDate(input?:string){return input&&/^\d{4}-\d{2}-\d{2}$/.test(i
 
 export function CampaignList({rows,dealerOptions,itUser,permitted,initialDealershipId,initial,transitionTimes}:{rows:CampaignRow[];dealerOptions:{id:string;name:string}[];itUser:boolean;permitted:boolean;initialDealershipId:string;initial:Filters;transitionTimes:number[]}){
  const router=useRouter(),params=useSearchParams(),url=params.toString();
- const [,startNavigation]=useTransition();
  const [opening,setOpening]=useState<string|null>(null),navigationLock=useRef(false);
  useEffect(()=>{const reset=()=>{navigationLock.current=false;setOpening(null);};window.addEventListener("pageshow",reset);return()=>window.removeEventListener("pageshow",reset);},[]);
  useEffect(()=>{if(!opening)return;const timer=window.setTimeout(()=>{navigationLock.current=false;setOpening(null);},30000);return()=>window.clearTimeout(timer);},[opening]);
- function openCampaign(e:React.MouseEvent<HTMLAnchorElement>,id:string){if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(navigationLock.current)return;navigationLock.current=true;const href=e.currentTarget.getAttribute("href");flushSync(()=>setOpening(id));if(href)startNavigation(()=>router.push(href));else{navigationLock.current=false;setOpening(null);}}
+ function openCampaign(e:React.MouseEvent<HTMLAnchorElement>,id:string){if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(navigationLock.current)return;navigationLock.current=true;const href=e.currentTarget.getAttribute("href");flushSync(()=>setOpening(id));if(href)window.location.assign(href);else{navigationLock.current=false;setOpening(null);}}
  const [wizardOpen,setWizardOpen]=useState(permitted&&initial.create==="1");
  const hasRunning=rows.some(r=>["Active","Hold","Pending"].includes(r.status));
  useEffect(()=>{if(!hasRunning||wizardOpen||opening)return;const refresh=()=>{if(document.visibilityState==="visible"&&!navigationLock.current)router.refresh();};const timer=window.setInterval(refresh,CAMPAIGN_PROGRESS_REFRESH_MS);window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{window.clearInterval(timer);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh);};},[router,hasRunning,wizardOpen,opening]);
