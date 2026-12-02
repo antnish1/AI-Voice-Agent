@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {useEffect,useState} from "react";
+import {useEffect,useState,useRef} from "react";
 import {AnimatePresence,motion} from "motion/react";
 import {SidebarIcon,type SidebarIconName} from "@/components/sidebar-icons";
 import {usePremiumMotion} from "@/components/motion/motion-preference";
@@ -57,6 +57,8 @@ const menus:Record<string,Menu>={
 export function TopMenuNavigation({items,pendingApprovals,isItAdmin}:{items:Item[];pendingApprovals:number;isItAdmin:boolean}){
  const pathname=usePathname();
  const [open,setOpen]=useState<string|null>(null);
+ const root=useRef<HTMLElement>(null);
+ useEffect(()=>{if(!open)return;const outside=(event:PointerEvent)=>{if(root.current&&!event.composedPath().includes(root.current))setOpen(null);};const escape=(event:KeyboardEvent)=>{if(event.key==="Escape")setOpen(null);};document.addEventListener("pointerdown",outside,true);document.addEventListener("keydown",escape);return()=>{document.removeEventListener("pointerdown",outside,true);document.removeEventListener("keydown",escape);};},[open]);
  const reduce=!usePremiumMotion();
  useEffect(()=>setOpen(null),[pathname]);
  const active=items.find(x=>x.url===open);
@@ -65,7 +67,7 @@ export function TopMenuNavigation({items,pendingApprovals,isItAdmin}:{items:Item
  const selected=isItAdmin?secondary:secondary.filter(x=>x.href!=="/users");
  const featured=isItAdmin?(menu?.featured??[]):(menu?.featured??[]).filter(x=>x.href!=="/approvals");
  const close=()=>setOpen(null);
- return <nav className="frontier-top-navigation frontier-mega-navigation" aria-label="Main navigation"
+ return <nav ref={root} className="frontier-top-navigation frontier-mega-navigation" aria-label="Main navigation"
   onMouseLeave={close}
   onKeyDown={e=>{if(e.key==="Escape"){close();(e.target as HTMLElement).blur();}}}>
   <div className="frontier-top-navigation-scroll">
