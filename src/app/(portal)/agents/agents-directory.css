@@ -851,3 +851,30 @@ dialog.configured-agent-dialog::backdrop{background:#183f5b65;backdrop-filter:bl
  .crm-app .agent-directory .agent-stats-grid .agent-stat-card .agent-stat-icon:has(.reference-robot-summary-icon),
  .crm-app .agent-directory .agent-stat-icon .reference-robot-summary-icon{width:43px!important;height:43px!important;flex-basis:43px!important}
 }
+
+
+/* Larger clean reference artwork, preserve 4-card desktop summary layout. */
+.crm-app .agent-directory .agent-page-hero .agent-hero-icon:has(.reference-robot-summary-icon){
+ width:82px!important;height:82px!important;flex:0 0 82px!important;background:transparent!important;
+ background-image:none!important;box-shadow:none!important;border:0!important;padding:0!important;
+}
+.crm-app .agent-directory .agent-hero-icon .reference-robot-summary-icon{
+ width:80px!important;height:80px!important;max-width:100%;overflow:hidden!important;
+ mix-blend-mode:normal!important;mask-image:none!important;-webkit-mask-image:none!important;
+ filter:none!important;image-rendering:auto!important;
+}
+.crm-app .agent-directory .agent-stats-grid .agent-stat-card .agent-stat-icon:has(.reference-robot-summary-icon){
+ width:64px!important;height:64px!important;flex:0 0 64px!important;min-width:64px!important;
+ padding:0!important;border:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;
+}
+.crm-app .agent-directory .agent-stat-icon .reference-robot-summary-icon{
+ width:64px!important;height:64px!important;max-width:100%;overflow:hidden!important;
+ mix-blend-mode:normal!important;mask-image:none!important;-webkit-mask-image:none!important;
+ filter:none!important;image-rendering:auto!important;
+}
+@media(max-width:760px){
+ .crm-app .agent-directory .agent-page-hero .agent-hero-icon:has(.reference-robot-summary-icon){width:62px!important;height:62px!important;flex-basis:62px!important}
+ .crm-app .agent-directory .agent-hero-icon .reference-robot-summary-icon{width:60px!important;height:60px!important;flex-basis:60px!important}
+ .crm-app .agent-directory .agent-stats-grid .agent-stat-card .agent-stat-icon:has(.reference-robot-summary-icon){width:52px!important;height:52px!important;min-width:52px!important;flex-basis:52px!important}
+ .crm-app .agent-directory .agent-stat-icon .reference-robot-summary-icon{width:52px!important;height:52px!important;flex-basis:52px!important}
+}
