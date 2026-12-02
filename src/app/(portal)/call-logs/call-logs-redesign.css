@@ -678,3 +678,18 @@
 :root .crm-app .calllogs-reference .calllogs-robot-other{background-image:url("/assets/robot-icons/telephone.png")!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
 :root .crm-app .calllogs-reference .calllogs-robot-cancelled{background-image:url("/assets/robot-icons/blocked.png")!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
 :root .crm-app .calllogs-reference .calllogs-heading-left .calllogs-main-icon .calllogs-robot-sprite,:root .crm-app .calllogs-reference .calllogs-stats>.calllogs-stat .calllogs-stat-icon .calllogs-robot-sprite{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
+
+/* The legacy .calllogs-main-icon>span rule positions and rotates a phone
+   decoration. The original workstation artwork is already upright. */
+:root .crm-app .calllogs-reference .calllogs-ref-heading .calllogs-heading-left .calllogs-main-icon{
+ position:relative;display:grid!important;place-items:center!important;
+ align-self:center;overflow:visible!important;box-sizing:border-box;
+}
+:root .crm-app .calllogs-reference .calllogs-ref-heading .calllogs-heading-left .calllogs-main-icon>.calllogs-robot-header{
+ position:static!important;inset:auto!important;transform:none!important;rotate:none!important;
+ margin:0!important;align-self:center;justify-self:center;
+ background-position:center!important;background-size:contain!important;
+}
+:root .crm-app .calllogs-reference .calllogs-ref-heading .calllogs-heading-left{
+ align-items:center;gap:12px;padding-inline-start:8px;box-sizing:border-box;
+}
