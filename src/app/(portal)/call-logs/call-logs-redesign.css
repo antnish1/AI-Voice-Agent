@@ -516,3 +516,22 @@
 .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td:nth-child(10){
  width:75px;min-width:75px;
 }
+
+/* Reports-style Call Overview; all three series are call counts, not percentages. */
+.crm-app .calllogs-chart-plot.calllogs-reference-plot{display:grid;grid-template-columns:30px minmax(0,1fr);height:176px;gap:3px;margin-top:12px;position:relative}
+.crm-app .calllogs-count-axis{display:flex;flex-direction:column;justify-content:space-between;padding:3px 3px 22px 0;text-align:right;font-size:10px;line-height:1;color:var(--muted,#64748b);font-variant-numeric:tabular-nums}
+.crm-app .calllogs-reference-body{position:relative;min-width:0;min-height:0}
+.crm-app .calllogs-reference-grid{position:absolute;inset:8px 0 26px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.crm-app .calllogs-reference-grid span{border-top:1px solid #e9edf5;width:100%}
+.crm-app .calllogs-reference-scroll{position:absolute;inset:0;display:flex;align-items:stretch;gap:12px;overflow-x:auto;overflow-y:hidden;padding:8px 6px 6px}
+.crm-app .calllogs-reference-day{display:flex;flex:1 0 94px;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.crm-app .calllogs-reference-bars{height:calc(100% - 20px);display:flex;align-items:flex-end;justify-content:center;gap:4px;width:100%;box-sizing:border-box}
+.crm-app .calllogs-reference-bar{position:relative;flex:0 1 29px;width:29px;border-radius:5px 5px 0 0;transform-origin:bottom}
+.crm-app .calllogs-reference-bar.total{background:linear-gradient(180deg,#42a4ff,#1873d7)}
+.crm-app .calllogs-reference-bar.answered{background:linear-gradient(180deg,#19d3ab,#00a581)}
+.crm-app .calllogs-reference-bar.failed{background:linear-gradient(180deg,#fb7892,#dc305b)}
+.crm-app .calllogs-reference-bar>span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:10px;line-height:1.2;color:inherit;font-weight:700;white-space:nowrap;padding-bottom:2px}
+.crm-app .calllogs-reference-day small{height:20px;flex:0 0 20px;display:grid;place-items:center;font-size:10px;color:var(--muted,#64748b);white-space:nowrap}
+.crm-app .calllogs-reference-plot .calllogs-chart-empty{grid-column:1/-1;align-self:center;text-align:center}
+.crm-app .calllogs-legend i.total{background:#1873d7}.crm-app .calllogs-legend i.answered{background:#00a581}.crm-app .calllogs-legend i.failed{background:#dc305b}
+:root[data-theme="dark"] .crm-app .calllogs-reference-grid span{border-color:#3a4c64}
