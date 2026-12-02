@@ -101,7 +101,6 @@ function CampaignCallDetails({call,onClose}:{call:CampaignCallRecord;onClose:()=
   <section className="ccm-summary"><h3><span className="ccm-icon violet"><DetailIcon kind="summary"/></span>Call Summary</h3><p>{call.summary||"Not available"}</p></section>
   <section className="ccm-action"><h3><span className="ccm-icon blue"><DetailIcon kind="action"/></span>Next Action</h3><p>{call.nextAction||"Not available"}</p></section>
   <section className="ccm-recording"><h3><span className="ccm-icon green"><DetailIcon kind="play"/></span>Call Recording</h3><div className="ccm-recording-body"><CallRecordingPlayer key={call.id} callId={call.id} duration={call.duration}/></div></section>
-  <section className="ccm-transcript"><TranscriptViewer key={call.id} callId={call.id} turns={call.transcript} recipient={call.name||"Customer"}/></section>
-  <footer className="ccm-footer"><button type="button" className="btn-outline" onClick={onClose}>Close</button></footer>
- </div></dialog>;
+  <section className="ccm-transcript"><TranscriptViewer key={call.id} callId={call.id} turns={call.transcript} recipient={call.name||"Customer"} chatStyle/></section>
+ </div><footer className="ccm-footer"><button type="button" className="btn-outline" onClick={onClose}>× &nbsp; Close</button></footer></dialog>;
 }
