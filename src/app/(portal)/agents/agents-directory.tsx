@@ -151,7 +151,6 @@ export function AgentsDirectory({provider,profiles,loadError,headerAction}:{prov
    <svg className="agent-banner-call" viewBox="0 0 250 90" aria-hidden="true"><defs><linearGradient id="agent-banner-red" x2="0" y2="1"><stop stopColor="#ff7885"/><stop offset="1" stopColor="#c91135"/></linearGradient></defs>{[7,14,28,42,65,38,23,12,6].map((h,i)=><rect key={i} x={8+i*9} y={45-h/2} width="4" height={h} rx="2" fill="#ef6379" opacity={.45+i%3*.18}/>)}<circle cx="125" cy="45" r="33" fill="#fff" stroke="#f1dce1" strokeWidth="2"/><circle cx="125" cy="45" r="28" fill="url(#agent-banner-red)"/><path d="M113 29l8 8-5 5q5 10 15 15l5-5 8 8-5 5q-4 4-15-3-16-10-21-23-2-5 10-10z" fill="#fff" transform="translate(5 1) scale(.96)"/>{[6,12,23,38,65,42,28,14,7].map((h,i)=><rect key={i} x={166+i*9} y={45-h/2} width="4" height={h} rx="2" fill="#ef6379" opacity={.45+i%3*.18}/>)}</svg>
   </section>
   {loadError&&<p role="alert">Saved agent configurations could not be loaded.</p>}
-  {!provider.live&&<p role="status">{provider.message}</p>}
   <section className="agent-directory-panel" aria-label="Agent directory">
   <div className="agent-page-controls"><label className="agent-list-search"><Icon name="search"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search agents..." aria-label="Search agents"/></label>
    <select value={version} onChange={e=>setVersion(e.target.value)} aria-label="Filter version"><option value="all">All Versions</option>{Array.from(new Set(agents.map(a=>a.version))).map(x=><option key={x}>{x}</option>)}</select>
