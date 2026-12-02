@@ -135,7 +135,7 @@ export function UserManagement(){
      <button type="button" className="it-dealer-modal-close" aria-label="Close dealership action" disabled={pending} onClick={()=>dealerActionDialog.current?.close()}>×</button>
     </header>
     <form className="it-dealer-disable-form" onSubmit={saveDealerAction}>
-     <div className="it-dealer-disable-name"><span>Dealership</span><strong title={dealerTarget.name}>{dealerTarget.name}</strong></div>
+     <div className="it-dealer-disable-name"><span>DEALERSHIP NAME</span><strong title={dealerTarget.name}>{dealerTarget.name}</strong></div>
      <div className={"it-dealer-disable-warning"+(dealerMode==="delete"?" it-dealer-delete-warning":"")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>{dealerMode==="delete"?<div><strong>This action cannot be undone.</strong><p>Permanently delete this unused dealership. Linked records prevent deletion.</p></div>:<p>{dealerMode==="enable"?"Allow new records and user assignments to this dealership.":"Disable this unused dealership. Linked users, records or documents prevent disabling."}</p>}</div>
      <label htmlFor="it-dealership-confirm">Type <strong>{dealerMode==="delete"?"DELETE DEALERSHIP":dealerMode==="enable"?"ENABLE DEALERSHIP":"DISABLE DEALERSHIP"}</strong> to confirm.
       <input id="it-dealership-confirm" placeholder={dealerMode==="delete"?"DELETE DEALERSHIP":dealerMode==="enable"?"ENABLE DEALERSHIP":"DISABLE DEALERSHIP"} autoComplete="off" spellCheck={false} value={dealerConfirm} onChange={e=>setDealerConfirm(e.target.value)}/>
