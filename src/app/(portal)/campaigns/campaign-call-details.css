@@ -75,3 +75,13 @@
 .campaign-call-modal .ccm-icon svg,.campaign-call-modal .ccm-avatar svg{width:17px;height:17px}
 .campaign-call-modal .ccm-metrics>div>div{min-width:0}
 @media(max-width:680px){.crm-app .campaign-call-modal{max-height:90dvh}.campaign-call-modal .ccm-content{padding:10px;gap:8px}}
+
+/* Customer reports retain all 23 report fields within the shared dialog. */
+.campaign-call-modal .ccm-report-fields{border:1px solid var(--ccm-border,#e2e7ef);border-radius:12px;overflow:hidden}
+.campaign-call-modal .ccm-report-fields h3{margin:0;padding:9px 12px;font-size:14px;background:var(--ccm-soft,#f8f9fc);color:inherit}
+.campaign-call-modal .ccm-report-fields dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:10px}
+.campaign-call-modal .ccm-report-fields dt{font-size:11px;color:var(--ccm-muted,#58677b);margin-bottom:4px}
+.campaign-call-modal .ccm-report-fields dd{margin:0;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.campaign-call-modal .ccm-report-media-status{padding:8px 10px;margin:0}
+@media(max-width:680px){.campaign-call-modal .ccm-report-fields dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.campaign-call-modal .ccm-report-fields dl{grid-template-columns:1fr}}
