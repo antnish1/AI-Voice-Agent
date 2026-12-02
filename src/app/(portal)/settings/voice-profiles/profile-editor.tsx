@@ -25,6 +25,7 @@ function CopyButton({value,label}:{value:string;label:string}) {
 }
 export function ProfileEditor({profile:p,onDismiss,onSaved}:{profile:VoiceProfile|null;onDismiss?:()=>void;onSaved?:()=>void}) {
  const router=useRouter();
+ const [returning,startReturn]=useTransition();
  const [busy,start]=useTransition(),[message,setMessage]=useState("");
  const initial={agent:p?.agent_id??"",version:p?String(p.app_version):"",connection:p?.connection_id??"",caller:p?.caller_number??"",active:p?.active??false};
  const [saved,setSaved]=useState(initial);
@@ -58,7 +59,7 @@ export function ProfileEditor({profile:p,onDismiss,onSaved}:{profile:VoiceProfil
     <label className="vdp-field vdp-caller"><span className="vdp-label"><FieldIcon kind="phone"/> Connected Caller Number</span><span className="vdp-control"><input name="callerNumber" readOnly={!editing} type="tel" required value={caller} placeholder="Enter connected caller number" autoComplete="off" onChange={e=>setCaller(e.target.value)}/><CopyButton value={caller} label="caller number"/></span></label>
     <div className="vdp-checkbox-info"><label className="vdp-check"><input type="checkbox" name="active" value="yes" checked={active} disabled={!editing} onChange={e=>setActive(e.target.checked)}/><span>Use these defaults for all dealerships</span></label></div>
     {message&&<p className={message.startsWith("Saved.")?"vdp-success":"vdp-error"} role="status">{message}</p>}
-    <div className="vdp-footer"><button type="button" className="vdp-cancel" disabled={busy} onClick={()=>onDismiss?onDismiss():editing?cancelEdit():router.push("/campaigns")}>{onDismiss?"Cancel":editing?"Cancel Edit":"Cancel"}</button><button type="submit" className="vdp-save" disabled={busy||!editing||!changed}><FieldIcon kind="save"/><span>{busy?"Saving…":"Save Draft Profile"}</span></button></div>
+    <div className="vdp-footer"><button type="button" className="vdp-cancel" disabled={busy||returning} aria-busy={returning} onClick={()=>onDismiss?onDismiss():editing?cancelEdit():startReturn(()=>router.push("/campaigns"))}>{returning?"Returning…":onDismiss?"Cancel":editing?"Cancel Edit":"Cancel"}</button><button type="submit" className="vdp-save" disabled={busy||!editing||!changed}><FieldIcon kind="save"/><span>{busy?"Saving…":"Save Draft Profile"}</span></button></div>
    </form>
   </div>
  </section>;
