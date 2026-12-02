@@ -3,6 +3,7 @@ import {EmptyState} from "@/components/empty-state";
 import {UserRobotArtwork} from "./user-robot-artwork";
 import {useCallback,useEffect,useRef,useState,useTransition,useId} from "react";
 import {createBrowserSupabase} from "@/lib/supabase/browser";
+import "./user-detail-compact.css";
 
 type ManagementIconName="building"|"users"|"active"|"shield"|"phone"|"mail"|"id"|"user"|"briefcase"|"plus"|"userPlus"|"key";
 function ManagementIcon({name,className=""}:{name:ManagementIconName;className?:string}){
@@ -66,9 +67,11 @@ export function UserManagement(){
  const [lifecycleAction,setLifecycleAction]=useState<LifecycleAction>("disable-login");
  const [lifecycleConfirm,setLifecycleConfirm]=useState("");
  const [dependencies,setDependencies]=useState<Dependency[]|null>(null);
- const selectLifecycle=(action:LifecycleAction)=>{setLifecycleAction(action);setLifecycleConfirm("");setResetError("");};
- const openReset=(account:Account,mode:"password"|"edit"|"lifecycle"="password",action:LifecycleAction="disable-login")=>{setAccountMode(mode);setEdit({name:account.name,mobile:account.mobile??"",employeeId:account.employeeId??"",post:account.post??""});clearResetFields();setLifecycleAction(action);setLifecycleConfirm("");setDependencies(null);setSelectedAccount(account);setResetPassword("");setResetError("");setResetNotice("");resetDialogRef.current?.showModal();};
- const clearReset=()=>{clearResetFields();setLifecycleConfirm("");setDependencies(null);setSelectedAccount(null);setResetPassword("");setResetError("");setResetNotice("");};
+ const [lifecycleExpanded,setLifecycleExpanded]=useState(false);
+ const [removalExpanded,setRemovalExpanded]=useState(false);
+ const selectLifecycle=(action:LifecycleAction)=>{setLifecycleAction(action);setLifecycleConfirm("");setResetError("");setLifecycleExpanded(true);};
+ const openReset=(account:Account,mode:"password"|"edit"|"lifecycle"="password",action:LifecycleAction="disable-login")=>{setAccountMode(mode);setEdit({name:account.name,mobile:account.mobile??"",employeeId:account.employeeId??"",post:account.post??""});clearResetFields();setLifecycleAction(action);setLifecycleConfirm("");setLifecycleExpanded(mode==="lifecycle"&&action!=="archive-user"&&action!=="archive-release-email");setRemovalExpanded(mode==="lifecycle"&&(action==="delete-user"||action==="disable-login"||action==="enable-login"));setDependencies(null);setSelectedAccount(account);setResetPassword("");setResetError("");setResetNotice("");resetDialogRef.current?.showModal();};
+ const clearReset=()=>{clearResetFields();setLifecycleExpanded(false);setRemovalExpanded(false);setLifecycleConfirm("");setDependencies(null);setSelectedAccount(null);setResetPassword("");setResetError("");setResetNotice("");};
  const [dealerTarget,setDealerTarget]=useState<Dealer|null>(null),[dealerMode,setDealerMode]=useState<"edit"|"disable"|"enable"|"delete">("edit"),[dealerConfirm,setDealerConfirm]=useState(""),[dealerError,setDealerError]=useState("");
  const dealerActionDialog=useRef<HTMLDialogElement>(null);
  const openDealerAction=(d:Dealer,mode:typeof dealerMode)=>{setDealerTarget(d);setDealerMode(mode);setDealerConfirm("");setDealerError("");dealerActionDialog.current?.showModal();};
@@ -161,10 +164,16 @@ export function UserManagement(){
   </dialog>
   <dialog ref={resetDialogRef} className="it-dealer-dialog it-reset-dialog" aria-labelledby="reset-account-title" onClose={clearReset} onCancel={e=>{if(pending)e.preventDefault();}}>
    {selectedAccount&&<section className="it-user-card">
-    <div className="it-user-table-head"><div><h2 id="reset-account-title">{selectedAccount.name||"Dealership User"}</h2><p className="it-reset-subtitle">Dealership User / {selectedAccount.post||"Viewer"}</p></div><button type="button" disabled={pending} onClick={()=>resetDialogRef.current?.close()}>Close ×</button></div>
-    <dl className="it-reset-details">
-     {([["User ID",selectedAccount.id],["Dealership",selectedAccount.dealership],["Login Method","Email"],["Auth Login",selectedAccount.email],["Employee ID",selectedAccount.employeeId||"—"],["Auth Status",selectedAccount.activated?"Confirmed":"Unconfirmed"],["Mobile",selectedAccount.mobile||"—"],["System Permission","Dealership Viewer"],["Role / Post",selectedAccount.post||"—"],["Account Status",accountStatus(selectedAccount)],["Original Login Email",selectedAccount.originalEmail||"—"]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-    </dl>
+    <div className="it-user-table-head it-compact-user-head"><div className="it-compact-user-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></div><div className="it-compact-user-identity"><h2 id="reset-account-title">{selectedAccount.name||"Dealership User"}</h2><p className="it-reset-subtitle">Dealership User / {selectedAccount.post||"Viewer"}</p></div><span className="it-compact-account-status">{accountStatus(selectedAccount)}</span><button className="it-compact-close-icon" type="button" disabled={pending} aria-label="Close user details" title="Close" onClick={()=>resetDialogRef.current?.close()}>×</button></div>
+    <div className="it-compact-modal-body">
+     <h3 className="it-compact-section-heading">Account Information</h3>
+     <dl className="it-reset-details it-compact-info-grid">
+      {([["Dealership",selectedAccount.dealership],["Login Email",selectedAccount.email],["System Permission","Dealership Viewer"],["Login Method","Email"],["Auth Status",selectedAccount.activated?"Confirmed":"Unconfirmed"],["Account Status",accountStatus(selectedAccount)],["Employee ID",selectedAccount.employeeId||"—"],["Mobile",selectedAccount.mobile||"—"],["Role / Post",selectedAccount.post||"—"]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+     </dl>
+     <details className="it-compact-technical"><summary><span>Technical Details</span><small>User ID and original login email</small></summary><dl>
+       <div><dt>User ID</dt><dd>{selectedAccount.id}<button type="button" className="it-compact-copy" aria-label="Copy User ID" title="Copy User ID" onClick={async()=>{try{await navigator.clipboard.writeText(selectedAccount.id);setResetNotice("User ID copied.");}catch{setResetError("Unable to copy User ID.");}}}>Copy</button></dd></div>
+       <div><dt>Original Login Email</dt><dd>{selectedAccount.originalEmail||"—"}</dd></div>
+     </dl></details>
     {!selectedAccount.activated&&<div className="it-reset-warning"><strong>Identity warnings</strong><p>Email unconfirmed</p></div>}
     {accountMode==="edit"&&<form className="it-user-form it-edit-form" onSubmit={saveEdit}>
      <h3>Edit User Details</h3><label>Full Name<input required maxLength={100} minLength={2} value={edit.name} onChange={e=>setEdit(v=>({...v,name:e.target.value}))}/></label>
@@ -181,13 +190,22 @@ export function UserManagement(){
       <div className="it-reset-confirm-row"><label>Type RESET to confirm<input autoComplete="off" value={resetConfirm} onChange={e=>setResetConfirm(e.target.value)} disabled={pending}/></label><button type="submit" disabled={pending||resetConfirm!=="RESET"}>{pending?"Issuing…":"Issue temporary password"}</button></div>
      </form>}
     </section>}
-    {accountMode==="lifecycle"&&<div className="it-account-removal">
-     <div className="it-account-archive"><strong>Archive user / Retire identity (recommended)</strong><p>Disable login and retain the original user identity, dealership membership and business history.</p><button type="button" disabled={pending||selectedAccount.accountState==="archived"} onClick={()=>selectLifecycle("archive-user")}>Archive user</button></div>
-     <div className="it-account-archive"><strong>Archive account &amp; release login email</strong><p>Release the original email for a new user while retaining the old identity and linked records. The retired account stays disabled.</p><button type="button" disabled={pending||Boolean(selectedAccount.originalEmail)} onClick={()=>selectLifecycle("archive-release-email")}>Release email for a new user</button></div>
-     <h3>Account removal</h3><p>Choose whether to revoke login only or request permanent deletion for {selectedAccount.name||"this user"}.</p>
-     <label className="it-removal-radio"><input type="radio" name="account-removal" checked={lifecycleAction==="disable-login"} onChange={()=>selectLifecycle("disable-login")} disabled={pending}/> Login access only — prevent sign-in, preserve profile and business history</label>
-     <label className="it-removal-radio"><input type="radio" name="account-removal" checked={lifecycleAction==="delete-user"} onChange={()=>selectLifecycle("delete-user")} disabled={pending}/> Complete identity — permanently delete only if protected-record checks pass</label>
-     {selectedAccount.accountState&&selectedAccount.accountState!=="active"&&!selectedAccount.originalEmail&&<button className="it-account-restore" type="button" disabled={pending} onClick={()=>selectLifecycle("enable-login")}>Enable login</button>}
+    {accountMode==="lifecycle"&&<div className="it-account-removal it-compact-account-management">
+     <h3 className="it-compact-section-heading">Account Management</h3>
+     <div className="it-compact-action-list">
+      <div className="it-compact-action-row"><span className="it-compact-action-icon" aria-hidden="true">▣</span><div><strong>Archive User</strong><span className="it-compact-recommended">Recommended</span><p>Disable login and preserve user identity and business history.</p></div><button type="button" disabled={pending||selectedAccount.accountState==="archived"} onClick={()=>{selectLifecycle("archive-user");setRemovalExpanded(false);}}>Archive</button></div>
+      <div className="it-compact-action-row"><span className="it-compact-action-icon" aria-hidden="true">✉</span><div><strong>Archive &amp; Release Email</strong><p>Release the login email for reuse while retaining the retired account.</p></div><button type="button" disabled={pending||Boolean(selectedAccount.originalEmail)} onClick={()=>{selectLifecycle("archive-release-email");setRemovalExpanded(false);}}>Release email</button></div>
+     </div>
+     <div className="it-compact-removal-section">
+      <button type="button" className="it-compact-removal-toggle" aria-expanded={removalExpanded} onClick={()=>setRemovalExpanded(v=>!v)}><span>Account Removal</span><small>Disable login or permanently delete identity</small><span aria-hidden="true">{removalExpanded?"⌃":"⌄"}</span></button>
+      {removalExpanded&&<div className="it-compact-removal-options">
+       <label className="it-removal-radio"><input type="radio" name="account-removal" checked={lifecycleAction==="disable-login"} onChange={()=>selectLifecycle("disable-login")} disabled={pending}/> Login access only — prevent sign-in, preserve profile and business history</label>
+       <label className="it-removal-radio"><input type="radio" name="account-removal" checked={lifecycleAction==="delete-user"} onChange={()=>selectLifecycle("delete-user")} disabled={pending}/> Complete identity — permanently delete only if protected-record checks pass</label>
+       {selectedAccount.accountState&&selectedAccount.accountState!=="active"&&!selectedAccount.originalEmail&&<button className="it-account-restore" type="button" disabled={pending} onClick={()=>selectLifecycle("enable-login")}>Enable login</button>}
+      </div>}
+     </div>
+     {lifecycleExpanded&&<div className="it-compact-lifecycle-confirm">
+      <h4>Confirm {lifecycleAction==="archive-user"?"archive user":lifecycleAction==="archive-release-email"?"archive & release email":lifecycleAction==="delete-user"?"permanent deletion":lifecycleAction==="enable-login"?"enable login":"disable login"}</h4>
      <p className="it-removal-warning">{lifecycleAction==="delete-user"?"Permanent deletion removes the Auth identity and membership. Protected records must be resolved first.":lifecycleAction==="archive-release-email"?"The original email is released and the retired identity remains disabled. This cannot be undone using the same login email.":"Disabling login or archiving preserves the Auth row and business history."}</p>
      <p>Selected: {selectedAccount.name||"Dealership User"} ({selectedAccount.id})</p>
      <label className="it-removal-confirm">Type {lifecyclePhrases[lifecycleAction]} to confirm<input autoComplete="off" value={lifecycleConfirm} onChange={e=>setLifecycleConfirm(e.target.value)} disabled={pending}/></label>
@@ -195,10 +213,14 @@ export function UserManagement(){
      <div className="it-removal-dependencies"><button type="button" disabled={pending} onClick={()=>inspectDependencies(selectedAccount)}>Resolve Dependencies</button>
       {dependencies!==null&&(dependencies.length?<><p>Protected records found. Permanent deletion is blocked. Retain this account or resolve these records through their authorized workflows.</p><ul>{dependencies.map((dep,i)=><li key={i}>{dep.label}{dep.count===null?"":": "+dep.count} — {dep.reason}</li>)}</ul></>:<p>No protected dependencies found. The server will recheck before deletion.</p>)}
      </div>
+
+     </div>}
     </div>}
     {resetError&&<p role="alert" className="it-user-error">{resetError}</p>}
     {resetNotice&&<p role="status" className="it-user-success">{resetNotice}</p>}
     {resetPassword&&<div className="it-user-temporary" role="status"><strong>New password — visible once</strong><div className="it-reset-secret"><code>{resetPassword}</code><button type="button" className="btn-outline small" onClick={async()=>{try{await navigator.clipboard.writeText(resetPassword);setResetNotice("Password copied.");}catch{setResetError("Could not copy. Select the password manually.");}}}>Copy</button></div><p>Share privately. Closing this popup clears the displayed password.</p></div>}
+    </div>
+    <div className="it-compact-modal-footer"><button type="button" disabled={pending} onClick={()=>resetDialogRef.current?.close()}>Close</button></div>
    </section>}
   </dialog>
   <div className="it-user-creation-grid it-user-single">
