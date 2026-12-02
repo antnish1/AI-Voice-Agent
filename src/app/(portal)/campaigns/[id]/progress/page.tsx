@@ -42,7 +42,7 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
   }catch{columns=[];rows=[];recordError="Unable to verify the locked recipient file.";}
  }
  for(let offset=0;;offset+=250){
-  const {data,error}=await supabase.from("voice_call_records").select("id,dialed_number,status,started_at,ended_at,last_synced_at,duration_seconds,output_variables,transcript").eq("dealership_id",dealer).eq("sarvam_campaign_id",launch.sarvam_campaign_id).order("started_at",{ascending:false,nullsFirst:false}).order("id").range(offset,offset+249);
+  const {data,error}=await supabase.from("voice_call_records").select("id,dialed_number,status,started_at,attempted_at,ended_at,last_synced_at,duration_seconds,output_variables,transcript").eq("dealership_id",dealer).eq("sarvam_campaign_id",launch.sarvam_campaign_id).order("started_at",{ascending:false,nullsFirst:false}).order("id").range(offset,offset+249);
   if(error)throw Error("Unable to load verified campaign calls.");
   for(const call of data??[]){
    // Count every stored provider call, not just each customer’s latest disposition.
