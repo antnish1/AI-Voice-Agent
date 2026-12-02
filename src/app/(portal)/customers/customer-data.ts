@@ -1,3 +1,4 @@
+import {callReportingDate} from "@/lib/call-reporting";
 import {reportCallCategory} from "@/lib/report-fields";
 import {requireMembership,canPrepare} from "@/lib/auth";
 import type {CustomerRow} from "./customers-directory";
@@ -63,7 +64,7 @@ export async function loadCustomers(params:{q?:string;page?:string;campaign?:str
  const detailCalls: {data:any[]}={data:[]},detailCallbacks:{data:any[]}={data:[]};
  for(let offset=0;offset<customerIds.length;offset+=100){
   const chunk=customerIds.slice(offset,offset+100);
-  const [history,chunkCalls,chunkCallbacks]=await Promise.all([readAll<any>(()=>scope(supabase.from("customer_import_rows").select("customer_id,source_data,customer_import_batches(filename)")).in("customer_id",chunk).order("id")),readAll<any>(()=>scope(supabase.from("voice_call_records").select("customer_id,started_at,status,output_variables,duration_seconds,sarvam_campaign_id,dealership_id")).in("customer_id",chunk).order("started_at",{ascending:false,nullsFirst:false}).order("id")),readAll<any>(()=>scope(supabase.from("crm_callbacks").select("customer_id,requested_at,status,notes")).in("customer_id",chunk).in("status",["pending","requested","scheduled"]).order("requested_at",{ascending:true,nullsFirst:false}).order("id"))]);
+  const [history,chunkCalls,chunkCallbacks]=await Promise.all([readAll<any>(()=>scope(supabase.from("customer_import_rows").select("customer_id,source_data,customer_import_batches(filename)")).in("customer_id",chunk).order("id")),readAll<any>(()=>scope(supabase.from("voice_call_records").select("customer_id,started_at,attempted_at,ended_at,last_synced_at,status,output_variables,duration_seconds,sarvam_campaign_id,dealership_id")).in("customer_id",chunk).order("started_at",{ascending:false,nullsFirst:false}).order("id")),readAll<any>(()=>scope(supabase.from("crm_callbacks").select("customer_id,requested_at,status,notes")).in("customer_id",chunk).in("status",["pending","requested","scheduled"]).order("requested_at",{ascending:true,nullsFirst:false}).order("id"))]);
   for(const row of history){if(!row.customer_id||sourceById.has(row.customer_id))continue;const source=row.source_data;if(source&&typeof source==="object")importedFields.set(row.customer_id,source);sourceById.set(row.customer_id,source?.entry_type==="Manual"?"Manual":source?.entry_type==="Campaign"?"Campaign":"CSV Upload");}
   detailCalls.data.push(...chunkCalls);
   detailCallbacks.data.push(...chunkCallbacks);
@@ -75,7 +76,7 @@ export async function loadCustomers(params:{q?:string;page?:string;campaign?:str
  const scalar=(v:unknown)=>typeof v==="string"?v.trim().slice(0,2000):typeof v==="number"||typeof v==="boolean"?String(v):"";
  const callsByCustomer=new Map<string,typeof calls>();for(const call of calls){if(!call.customer_id)continue;const key=call.dealership_id+"|"+call.customer_id;const list=callsByCustomer.get(key)??[];list.push(call);callsByCustomer.set(key,list);}
  const records=customers.map(c=>{
-  const history=(detailCalls.data??[]).filter(x=>x.customer_id===c.id);
+  const history=(detailCalls.data??[]).filter(x=>x.customer_id===c.id&&x.dealership_id===c.dealership_id).sort((a,b)=>(callReportingDate(b).date??"").localeCompare(callReportingDate(a).date??""));
   const callback=(detailCallbacks.data??[]).find(x=>x.customer_id===c.id);
   const imported=importedFields.get(c.id)??{};
   const pick=(...keys:string[])=>{for(const row of history){const fields=(row.output_variables??{}) as Record<string,unknown>;for(const key of keys){const value=scalar(fields[key]);if(value)return value;}}for(const key of keys){const value=scalar(imported[key]);if(value)return value;}return null;};
@@ -83,8 +84,8 @@ export async function loadCustomers(params:{q?:string;page?:string;campaign?:str
   const ownCalls=callsByCustomer.get(c.dealership_id+"|"+c.id)??[];
   const contactStatus:"Contacted"|"Not Connected"|"Not Attempted"=ownCalls.some(x=>x.status==="answered")?"Contacted":ownCalls.length?"Not Connected":"Not Attempted";
   return {...c,contactStatus,staffRemarksAvailable,staffRemarks:staffRemarks.filter(x=>x.customer_id===c.id&&x.dealership_id===c.dealership_id).slice(0,10).map(x=>({body:x.body,createdAt:x.created_at})),source:sourceById.get(c.id)??(latest.has(c.id)?"Sarvam":"Unknown"),lastContacted:ownCalls.filter(x=>x.status==="answered").map(x=>x.started_at??"").sort().at(-1)??null,campaign:campaignFilter!=="all"?campaignNames.get(campaignFilter)??null:linkNames.get(c.dealership_id+"|"+(latest.get(c.id)?.sarvam_campaign_id??""))??latest.get(c.id)?.sarvam_campaign_id??null,
-   dealership:dealerNames.get(c.dealership_id)??null,vehicleModel:pick("vehicle_model","Model","Vehicle Model"),registration:pick("registration_number","Reg. Number","Registration Number"),lastService:pick("last_service_date","Last ServiceDate"),serviceDue:pick("next_service_due_date","Service DueDate"),serviceType:pick("service_type","Service Type","service_category"),mileage:pick("last_reported_mileage","Last Reported Mileage"),warranty:pick("warranty_active"),address:pick("customer_address"),remarks:scalar(lastFields.customer_remarks)||scalar(lastFields.call_summary)||null,lastOutcome:last?reportCallCategory(last):null,attempts:ownCalls.length,followup:callback?.requested_at??null,followupStatus:callback?.status??null,
-   callHistory:history.slice(0,10).map(x=>({date:x.started_at,status:x.status,duration:x.duration_seconds,outcome:scalar((x.output_variables as Record<string,unknown>|null)?.call_disposition)||null}))};
+   dealership:dealerNames.get(c.dealership_id)??null,vehicleModel:pick("vehicle_model","Model","Vehicle Model"),registration:pick("registration_number","Reg. Number","Registration Number"),lastService:pick("last_service_date","Last ServiceDate"),serviceDue:pick("next_service_due_date","Service DueDate"),serviceType:pick("service_type","Service Type","service_category"),mileage:pick("last_reported_mileage","Last Reported Mileage"),warranty:pick("warranty_active"),address:pick("customer_address"),remarks:scalar(lastFields.customer_remarks)||scalar(lastFields.call_summary)||null,lastCallStatus:last?.status??null,lastOutcome:last?reportCallCategory(last):null,attempts:ownCalls.length,followup:callback?.requested_at??null,followupStatus:callback?.status??null,
+   callHistory:history.slice(0,10).map(x=>({date:callReportingDate(x).date,status:x.status,duration:x.duration_seconds,outcome:scalar((x.output_variables as Record<string,unknown>|null)?.call_disposition)||null}))};
  });
  return {metrics,customers:records,count,page,pageSize:PAGE_SIZE,query,status,period,summary,dealershipId:id,canManage:canPrepare(membership.role),campaigns,dealerships,campaignFilter,dealerFilter,it};
 }

@@ -9,7 +9,9 @@ export const maxDuration=60;
 const headers={"Cache-Control":"private, no-store"};
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers});
 const str=(v:unknown)=>typeof v==="string"?v:"";
-const iso=(v:unknown)=>{const s=str(v);if(!s)return null;const d=new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(s)?s:s+"Z");return Number.isFinite(d.getTime())?d.toISOString():null;};
+const iso=attemptTimestamp;
+const providerAttemptId=(a:Record<string,unknown>)=>str(a.attempt_id)||str(a.job_id);
+const providerInteractionId=(a:Record<string,unknown>)=>str(a.interaction_id)==="NO_INTERACTION_ID"?"":str(a.interaction_id);
 const statusOf=(v:unknown)=>({connected:"answered",busy:"busy",no_answer:"no_answer",failed:"failed"} as Record<string,string>)[str(v).toLowerCase()]??"other";
 const object=(v:unknown)=>v&&typeof v==="object"&&!Array.isArray(v)?v as Record<string,unknown>:null;
 async function list(agent:string,kind:"attempts"|"interactions",field:string,value:string,start:string,end:string,offset=0){
@@ -17,7 +19,7 @@ async function list(agent:string,kind:"attempts"|"interactions",field:string,val
  const params=new URLSearchParams({start_datetime:start,end_datetime:end,filter_conditions:JSON.stringify([{field,operator:"equals",value}]),limit:"50",offset:String(offset),...(kind==="interactions"?{include_transcript:"true"}:{})});
  const result=await sarvamGet("/api/analytics/v1/"+org+"/"+workspace+"/"+encodeURIComponent(agent)+"/"+kind+"?"+params);
  if(!Array.isArray(result.items))throw Error("Invalid analytics response");
- return {items:result.items.map(object).filter((x):x is Record<string,unknown>=>!!x),more:typeof result.next_page_uri==="string"&&!!result.next_page_uri};
+ return {items:result.items.map(object).filter((x):x is Record<string,unknown>=>!!x),more:typeof result.next_page_uri==="string"&&!!result.next_page_uri||object(result.pagination)?.more===true};
 }
 export async function POST(request:Request){
  let ctx;try{ctx=await requireItSuperUser();}catch{return reply({error:"Not authorized"},403);}
@@ -43,10 +45,10 @@ export async function POST(request:Request){
   const page=await list(agent,phase,field,value,start,end,offset);
   let saved=0,inserted=0,updated=0;
   for(const a of page.items){
-   if(str(a[field])!==value)continue;
+   if((field==="attempt_id"?providerAttemptId(a):str(a[field]))!==value)continue;
    if(phase==="interactions"){
     if(kind==="test"&&str(a.campaign_id))continue;
-    const interaction=str(a.interaction_id);
+    const interaction=providerInteractionId(a);
     if(!interaction)continue;
     const transcript=analyticsTranscript(a);
     const output=object(a.output_agent_variables)??object(a.agent_variables);
@@ -62,19 +64,19 @@ export async function POST(request:Request){
     }
     saved++;updated++;continue;
    }
-   if(!str(a.attempt_id))continue;
+   if(!providerAttemptId(a))continue;
    if(kind==="test"&&str(a.campaign_id))continue;
-   const interaction=str(a.interaction_id);
+   const interaction=providerInteractionId(a);
    const record={status:statusOf(a.connectivity_status),duration_seconds:typeof a.duration_in_seconds==="number"&&Number.isFinite(a.duration_in_seconds)?Math.max(0,Math.round(a.duration_in_seconds)):null,started_at:iso(a.start_datetime),ended_at:iso(a.end_datetime),last_synced_at:new Date().toISOString()};
    if(kind==="test"){
     const prior=await admin.from("voice_test_call_results").select("interaction_id,status").eq("request_id",requestId).maybeSingle();if(prior.error||prior.data?.interaction_id&&interaction&&prior.data.interaction_id!==interaction)throw Error("Test identity conflict");
     const {error}=await admin.from("voice_test_call_results").upsert({request_id:requestId,status:record.status==="other"&&prior.data?prior.data.status:record.status,...(interaction?{interaction_id:interaction}:{}),...(record.duration_seconds!==null?{duration_seconds:record.duration_seconds}:{}),...(record.started_at?{started_at:record.started_at}:{}),...(record.ended_at?{ended_at:record.ended_at}:{}),last_synced_at:record.last_synced_at},{onConflict:"request_id"});if(error)throw Error("Save failed");
    }else{
     const existing=interaction?await admin.from("voice_call_records").select("id,sarvam_campaign_id,agent_id,sarvam_attempt_id,output_variables").eq("dealership_id",dealer).eq("sarvam_interaction_id",interaction).maybeSingle():{data:null,error:null};if(existing.error)throw Error("Duplicate lookup failed");if(existing.data&&(existing.data.sarvam_campaign_id!==value||existing.data.agent_id!==agent))throw Error("Interaction scope conflict");
-    const byAttempt=await admin.from("voice_call_records").select("id,sarvam_campaign_id,agent_id,sarvam_interaction_id,output_variables").eq("dealership_id",dealer).eq("sarvam_attempt_id",str(a.attempt_id)).maybeSingle();
+    const byAttempt=await admin.from("voice_call_records").select("id,sarvam_campaign_id,agent_id,sarvam_interaction_id,output_variables").eq("dealership_id",dealer).eq("sarvam_attempt_id",providerAttemptId(a)).maybeSingle();
     if(byAttempt.error||byAttempt.data&&(byAttempt.data.sarvam_campaign_id!==value||byAttempt.data.agent_id!==agent||interaction&&byAttempt.data.sarvam_interaction_id&&byAttempt.data.sarvam_interaction_id!==interaction)||existing.data&&byAttempt.data&&existing.data.id!==byAttempt.data.id)throw Error("Attempt identity conflict");
     const prior=existing.data??byAttempt.data;
-    const fields={dealership_id:dealer,sarvam_campaign_id:value,sarvam_attempt_id:str(a.attempt_id),agent_id:agent,...(interaction?{sarvam_interaction_id:interaction}:{}),...(str(a.user_contact)?{dialed_number:str(a.user_contact)}:{}),...(record.status!=="other"||!prior?{status:record.status}:{}),...(record.duration_seconds!==null?{duration_seconds:record.duration_seconds}:{}),...(record.started_at?{started_at:record.started_at}:{}),...(record.ended_at?{ended_at:record.ended_at}:{}),last_synced_at:record.last_synced_at,...(attemptTimestamp(a.attempted_at)?{attempted_at:attemptTimestamp(a.attempted_at)}:{})};
+    const fields={dealership_id:dealer,sarvam_campaign_id:value,sarvam_attempt_id:providerAttemptId(a),agent_id:agent,...(interaction?{sarvam_interaction_id:interaction}:{}),...(str(a.user_contact)?{dialed_number:str(a.user_contact)}:{}),...(record.status!=="other"||!prior?{status:record.status}:{}),...(record.duration_seconds!==null?{duration_seconds:record.duration_seconds}:{}),...(record.started_at?{started_at:record.started_at}:{}),...(record.ended_at?{ended_at:record.ended_at}:{}),last_synced_at:record.last_synced_at,...(attemptTimestamp(a.attempted_at)?{attempted_at:attemptTimestamp(a.attempted_at)}:{})};
     const {error}=prior?await admin.from("voice_call_records").update(fields).eq("id",prior.id).eq("dealership_id",dealer):await admin.from("voice_call_records").insert(fields);if(error)throw Error("Save failed");if(prior)updated++;else inserted++;
    }
    saved++;

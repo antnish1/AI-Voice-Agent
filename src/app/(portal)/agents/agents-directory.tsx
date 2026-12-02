@@ -164,7 +164,7 @@ export function AgentsDirectory({provider,profiles,loadError,headerAction}:{prov
   {filtered.length>0?
    <div className="agent-card-grid">{filtered.map(a=><AgentCard agent={a} key={a.id} onDetails={setSelected}/>)}</div>:
    <section className="agent-empty-panel" aria-label={agents.length===0?"No AI voice agents yet":"No matching AI voice agents"}>
-    <EmptyState kind="agents" title={agents.length===0?"No agents yet":"No matching agents"} description={loadError?"Saved configurations could not be loaded.": "No agents match your current search or version filters."} action={agents.length>0?<button type="button" onClick={clear}>Clear filters</button>:undefined}/></section>}
+    <EmptyState kind="agents" title={!provider.live&&agents.length===0?"Sarvam connection unavailable":agents.length===0?"No agents yet":"No matching agents"} description={!provider.live&&agents.length===0?provider.message:loadError?"Saved configurations could not be loaded.": "No agents match your current search or version filters."} action={agents.length>0?<button type="button" onClick={clear}>Clear filters</button>:undefined}/></section>}
   </section>
   {selected?.profiles&&<ConfiguredAgentDetails key={selected.id} agent={selected} onClose={()=>setSelected(null)}/>}
 
