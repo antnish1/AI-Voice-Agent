@@ -392,3 +392,8 @@
 .crm-app .reports-ref .reports-service-table .reports-customer-mobile{display:block;font-size:10.5px;line-height:1.35;color:var(--muted,#64748b);font-variant-numeric:tabular-nums;white-space:nowrap}
 .crm-app .reports-ref .reports-service-table:has(.reports-nowrap-cell){min-width:1080px}
 :root[data-theme="dark"] .crm-app .reports-ref .reports-service-table .reports-customer-mobile{color:#b8c7d9}
+
+/* Keep customer identity and registration adjacent in the shared reports table. */
+.crm-app .reports-ref .reports-service-table :is(th,td):first-child{width:145px;max-width:150px;padding-right:6px;text-align:left}
+.crm-app .reports-ref .reports-service-table :is(th,td):nth-child(2){width:115px;max-width:120px;padding-left:6px;text-align:left}
+.crm-app .reports-ref .reports-service-table .reports-customer-identity{max-width:145px}
