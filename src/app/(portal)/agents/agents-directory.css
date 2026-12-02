@@ -923,3 +923,12 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
  dialog.configured-agent-dialog .configured-agent-provider-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  dialog.configured-agent-dialog .configured-agent-columns{grid-template-columns:1fr!important}
 }
+
+/* Connected directory: one surface for filters, records and empty state. */
+.crm-app .agent-directory > .agent-directory-panel{display:flex;flex:1 0 auto;flex-direction:column;min-width:0;width:100%;box-sizing:border-box;background:#fff;border:1px solid #e1e5ed;border-radius:14px;}
+.crm-app .agent-directory-panel > .agent-page-controls{margin:0;padding:8px;border:0;border-bottom:1px solid #e1e5ed;border-radius:14px 14px 0 0;background:transparent;box-shadow:none;}
+.crm-app .agent-directory-panel > .agent-card-grid{box-sizing:border-box;flex:0 0 auto;align-content:start;grid-auto-rows:auto;padding:10px;margin:0;min-width:0;}
+.crm-app .agent-directory-panel > .agent-empty-panel{margin:0;border:0;box-shadow:none;background:transparent;min-height:260px;}
+:root[data-theme="dark"] .crm-app .agent-directory > .agent-directory-panel{background:#242a3e;border-color:#414360;}
+:root[data-theme="dark"] .crm-app .agent-directory-panel > .agent-page-controls{background:transparent;border-color:#414360;}
+:root[data-theme="dark"] .crm-app .agent-directory-panel > .agent-empty-panel{background:transparent;}
