@@ -461,3 +461,14 @@
  box-shadow:none;
  mix-blend-mode:normal;
 }
+
+/* Native links retain keyboard navigation and allow opening records in a new tab. */
+.crm-app .ref-dashboard.dashboard-reference .dashboard-clickable-campaign{position:relative;cursor:pointer}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-clickable-campaign td{position:static}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-campaign-row-link{color:inherit;text-decoration:none;display:block}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-campaign-row-link::after{content:"";position:absolute;inset:0;z-index:1}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-activity-link{color:inherit;text-decoration:none;cursor:pointer}
+.crm-app .ref-dashboard.dashboard-reference :is(.dashboard-clickable-campaign:hover,.dashboard-clickable-campaign:focus-within,.dashboard-activity-link:hover,.dashboard-activity-link:focus-visible){background:#edf3fa!important}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-campaign-row-link:focus-visible::after,.crm-app .ref-dashboard.dashboard-reference .dashboard-activity-link:focus-visible{outline:2px solid #3978c0;outline-offset:-2px}
+.crm-app .ref-dashboard.dashboard-reference :is(.dashboard-clickable-campaign,.dashboard-activity-link) .campaign-status-badge{cursor:pointer}
+:root[data-theme="dark"] .crm-app .ref-dashboard.dashboard-reference :is(.dashboard-clickable-campaign:hover,.dashboard-clickable-campaign:focus-within,.dashboard-activity-link:hover,.dashboard-activity-link:focus-visible){background:#263b56!important}
