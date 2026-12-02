@@ -259,3 +259,25 @@ dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:
  .crm-app .it-user-page .it-user-title .user-reference-robot{width:50px!important;height:50px!important}
  .crm-app .it-user-page .it-user-stats article>.user-reference-robot{width:44px!important;height:44px!important;min-width:44px!important;flex-basis:44px!important}
 }
+
+
+/* Full-size, clean robot artwork in User Management; prevent image blending and masking. */
+.crm-app .it-user-page .it-user-title .calllogs-main-icon:has(.user-reference-robot){
+ width:82px!important;height:82px!important;min-width:82px!important;flex:0 0 82px!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;
+}
+.crm-app .it-user-page .it-user-title .user-reference-robot{
+ width:80px!important;height:80px!important;max-width:100%;display:block!important;
+ mix-blend-mode:normal!important;mask-image:none!important;-webkit-mask-image:none!important;
+ filter:none!important;image-rendering:auto!important;
+}
+.crm-app .it-user-page .it-user-stats article>.user-reference-robot{
+ width:64px!important;height:64px!important;min-width:64px!important;flex:0 0 64px!important;
+ mix-blend-mode:normal!important;mask-image:none!important;-webkit-mask-image:none!important;
+ filter:none!important;image-rendering:auto!important;box-shadow:none!important;
+}
+@media(max-width:650px){
+ .crm-app .it-user-page .it-user-title .calllogs-main-icon:has(.user-reference-robot){width:62px!important;height:62px!important;min-width:62px!important;flex-basis:62px!important}
+ .crm-app .it-user-page .it-user-title .user-reference-robot{width:60px!important;height:60px!important}
+ .crm-app .it-user-page .it-user-stats article>.user-reference-robot{width:52px!important;height:52px!important;min-width:52px!important;flex-basis:52px!important}
+}
