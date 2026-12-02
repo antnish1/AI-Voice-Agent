@@ -344,3 +344,18 @@ dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:
  .crm-app dialog.it-dealer-action-dialog .it-user-form>label:nth-child(5){grid-column:auto}
  .crm-app dialog.it-dealer-action-dialog .it-dealer-disable-name strong{white-space:normal;overflow-wrap:anywhere}
 }
+
+/* User Management header only: enlarge the existing illustration and add descriptive copy. */
+.crm-app .it-user-page .it-user-heading .it-user-title .calllogs-main-icon:has(.user-reference-robot){
+ width:98px!important;height:98px!important;min-width:98px!important;flex:0 0 98px!important;
+}
+.crm-app .it-user-page .it-user-heading .it-user-title .user-reference-robot{
+ width:96px!important;height:96px!important;min-width:0!important;max-width:100%!important;max-height:100%!important;
+}
+.crm-app .it-user-page .it-user-heading .it-user-header-copy{min-width:0}
+.crm-app .it-user-page .it-user-heading .it-user-header-subtitle{margin:5px 0 0;font-size:12px;line-height:1.45;color:#64748b}
+:root[data-theme="dark"] .crm-app .it-user-page .it-user-heading .it-user-header-subtitle{color:#b8c7d9}
+@media(max-width:650px){
+ .crm-app .it-user-page .it-user-heading .it-user-title .calllogs-main-icon:has(.user-reference-robot){width:74px!important;height:74px!important;min-width:74px!important;flex-basis:74px!important}
+ .crm-app .it-user-page .it-user-heading .it-user-title .user-reference-robot{width:72px!important;height:72px!important}
+}
