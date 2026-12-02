@@ -100,7 +100,7 @@ function agentPortraitArtwork(name:string):{name:string;fallback:string}{
  return {name:"agents-support",fallback:"support"};
 }
 const agentPortraits:Record<string,string> = {
-  "Conversatio-95f7d6e8-61a2": "/assets/artwork/kajal-updated.png",
+  "Conversatio-95f7d6e8-61a2": "/assets/artwork/kjl.png",
   "Kajal-Backu-b3654b77-9e77": "/assets/artwork/agent-portrait-1.png",
   "Kajal-Isola-91d0ebec-bb21": "/assets/artwork/agent-portrait-2.png",
   "Kajal-Minim-13cf3465-0d13": "/assets/artwork/agent-portrait-3.png",
