@@ -1055,3 +1055,22 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
 :root[data-theme="dark"] .crm-app .agent-directory-panel .agent-preview-card .agent-card-actions>:is(.agent-sample-disabled,.agent-use-disabled){background:#303b52!important;border-color:#4a5872!important;color:#aebed5!important}
 @media(prefers-reduced-motion:no-preference){@media(hover:hover) and (pointer:fine){:root .crm-app .agent-directory-panel .agent-preview-card:hover .agent-portrait-wave i{animation:agentWaveMotion .9s ease-in-out 2;transform-origin:center}:root .crm-app .agent-directory-panel .agent-preview-card:hover .agent-portrait-wave i:nth-child(2n){animation-delay:-.25s}}}
 @media(max-width:700px){:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-title-row h3{font-size:13px!important}:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-actions>button{font-size:11px!important}:root .crm-app .agent-directory-panel .agent-preview-card .agent-portrait-wave{width:27px;height:27px;left:4px}}
+
+/* Premium card motion: finite decorative animation, no simulated call activity. */
+@keyframes agentPremiumGlow{0%,100%{box-shadow:0 3px 9px #173d7026}50%{box-shadow:0 4px 15px #377fcb50}}
+@keyframes agentPremiumWaveEnter{0%{opacity:0;scale:.85}100%{opacity:1;scale:1}}
+@media(prefers-reduced-motion:no-preference){
+ :root .crm-app .agent-directory-panel .agent-portrait-wave{animation:agentPremiumWaveEnter .4s .2s ease-out both}
+ :root .crm-app .agent-directory-panel .agent-portrait-wave i{animation:agentWaveMotion .85s ease-in-out 3;transform-origin:center}
+ :root .crm-app .agent-directory-panel .agent-portrait-wave i:nth-child(2n){animation-delay:-.25s}
+ :root .crm-app .agent-directory-panel .agent-portrait-wave i:nth-child(3){animation-delay:-.4s}
+ :root .crm-app .agent-directory-panel .agent-detail-chevron{transition:transform .2s ease}
+ :root .crm-app .agent-directory-panel .agent-version{transition:background-color .2s ease,color .2s ease}
+ @media(hover:hover) and (pointer:fine){
+  :root .crm-app .agent-directory-panel .agent-preview-card:hover .agent-portrait-wave i{animation-name:agentPremiumHoverWave}
+  :root .crm-app .agent-directory-panel .agent-detail-button:not(:disabled):hover{animation:agentPremiumGlow .8s ease-in-out 1}
+  :root .crm-app .agent-directory-panel .agent-detail-button:not(:disabled):hover .agent-detail-chevron{transform:translateX(3px)}
+  :root .crm-app .agent-directory-panel .agent-preview-card:hover .agent-version{background:#d2e5ff!important;color:#0b408d!important}
+ }
+}
+@keyframes agentPremiumHoverWave{0%,100%{transform:scaleY(.72);opacity:.65}50%{transform:scaleY(1.08);opacity:1}}
