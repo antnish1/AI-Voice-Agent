@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import {DropdownDismiss} from "@/components/dropdown-dismiss";
 import {ThemeController} from "@/components/theme-preference";
 import "./globals.css";
 import "./motion.css";
@@ -20,4 +21,4 @@ import "./summary-card-borders.css";
 import "./record-actions.css";
 import "./premium-motion.css";
 export const metadata: Metadata = { title: "Frontier Voice CRM", description: "AI-powered dealership voice CRM by Frontier Group", icons: { icon: "/autoreach-logo.png?v=79e52e1", shortcut: "/autoreach-logo.png?v=79e52e1", apple: "/autoreach-logo.png?v=79e52e1" } };
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="en"><body><ThemeController/>{children}</body></html>; }
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="en"><body><ThemeController/><DropdownDismiss/>{children}</body></html>; }
