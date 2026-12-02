@@ -33,10 +33,12 @@ const matchesFilter=(call:CampaignCallRecord,filter:string)=>{
  }
 };
 const stamp=(value:string|null,source:CampaignCallRecord["reportingSource"])=>{
- if(!value||!Number.isFinite(Date.parse(value)))return "—";
+ if(!value||!Number.isFinite(Date.parse(value)))return {date:"—",time:""};
  const d=new Date(value);
- return d.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"})+
- " · "+(source==="started"?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):source==="synced"?"Sync date; start unknown":"End date; start unknown");
+ return {
+  date:d.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"}),
+  time:source==="started"?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):source==="synced"?"Sync date; start unknown":"End date; start unknown",
+ };
 };
 export function CampaignCallRecords({campaign,batch,columns,rows,recordError,calls,filter}:Props){
  const [query,setQuery]=useState(""),[page,setPage]=useState(1),[selected,setSelected]=useState<CampaignCallRecord|null>(null),[exportError,setExportError]=useState("");
@@ -68,7 +70,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
   <div className="tablewrap review-table" tabIndex={0} role="region" aria-label="Campaign call records, scroll horizontally to see all columns">
    <table className="crm-table"><thead><tr><th>Sr. No.</th><th>Call Date &amp; Time</th><th>Customer Details</th><th>Reg. No.</th><th>Model</th><th>Service Type</th><th>Call Status</th><th>Duration</th><th>Call Summary</th><th>Actions</th></tr></thead>
     <tbody>{filtered.slice(offset,offset+15).map((call,i)=><tr key={call.id}>
-     <td>{offset+i+1}</td><td><span className="cp-call-record-date">{stamp(call.reportingDate,call.reportingSource)}</span></td>
+     <td>{offset+i+1}</td><td><span className="cp-call-record-date">{(()=>{const {date,time}=stamp(call.reportingDate,call.reportingSource);return <><strong>{date}</strong>{time&&<small>{time}</small>}</>;})()}</span></td>
      <td><div className="cp-call-record-customer"><strong>{call.name||"—"}</strong><small>{call.phone||"—"}</small></div></td>
      <td>{call.registration||"—"}</td><td>{call.model||"—"}</td><td>{call.service||"—"}</td>
      <td><span className="cp-call-record-badge" style={{background:reportCategoryColor(call.status,call.category)||callStatusBadgeColor(call.status)}}>{label(call)}</span></td>
@@ -82,7 +84,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
   {selected&&<div className="cp-call-detail-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null);}}>
    <section role="dialog" aria-modal="true" aria-labelledby="cp-call-detail-title" className="crm-panel cp-call-detail-dialog">
     <div className="cp-call-detail-header"><h2 id="cp-call-detail-title">Call Details</h2><button type="button" aria-label="Close call details" onClick={()=>setSelected(null)}>×</button></div>
-    <dl className="cp-call-detail-fields">{[["Customer",selected.name],["Phone",selected.phone],["Date & Time",stamp(selected.reportingDate,selected.reportingSource)],["Registration",selected.registration],["Model",selected.model],["Service Type",selected.service],["Status",label(selected)],["Duration",selected.duration===null?"—":selected.duration+"s"]].map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value||"—"}</dd></div>)}</dl>
+    <dl className="cp-call-detail-fields">{[["Customer",selected.name],["Phone",selected.phone],["Date & Time",(()=>{const {date,time}=stamp(selected.reportingDate,selected.reportingSource);return time?date+" · "+time:date;})()],["Registration",selected.registration],["Model",selected.model],["Service Type",selected.service],["Status",label(selected)],["Duration",selected.duration===null?"—":selected.duration+"s"]].map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value||"—"}</dd></div>)}</dl>
     <h3>Call Summary</h3><p>{selected.summary||"Not available"}</p>
     <h3>Next Action</h3><p>{selected.nextAction||"Not available"}</p>
     <h3>Call Recording</h3><CallRecordingPlayer key={selected.id} callId={selected.id} duration={selected.duration}/>
