@@ -696,3 +696,39 @@
  .crm-app .customers-reference .customers-stats .customers-stat .customers-stat-icon,
  .crm-app .customers-reference .customers-stat-icon .customers-ref-robot-crop{width:43px!important;height:43px!important;flex-basis:43px!important}
 }
+
+
+/* Customers list only: bring the Vehicle column closer to Customer.
+   Explicit first/second column sizing prevents unused horizontal space
+   while keeping the remaining columns and horizontal scrolling intact. */
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table{
+ table-layout:fixed;
+ min-width:1250px;
+}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table tr > :is(th,td):first-child{
+ width:215px!important;
+ min-width:215px!important;
+ max-width:215px!important;
+ box-sizing:border-box;
+}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table tr > :is(th,td):nth-child(2){
+ width:190px!important;
+ min-width:190px!important;
+ max-width:190px!important;
+ box-sizing:border-box;
+}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table td:first-child .customers-name-cell{
+ gap:7px;
+ width:100%;
+}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table td:first-child .customer-cell-stack,
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table td:nth-child(2) .customer-cell-stack{
+ min-width:0;
+ max-width:100%;
+ overflow-wrap:anywhere;
+}
+/* Match the Grid View's coloured avatar circles with clear white initials. */
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table .customers-list-avatar{
+ color:#fff!important;
+ font-weight:600;
+}

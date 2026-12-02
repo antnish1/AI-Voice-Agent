@@ -878,3 +878,57 @@ dialog.configured-agent-dialog::backdrop{background:#183f5b65;backdrop-filter:bl
  .crm-app .agent-directory .agent-stats-grid .agent-stat-card .agent-stat-icon:has(.reference-robot-summary-icon){width:52px!important;height:52px!important;min-width:52px!important;flex-basis:52px!important}
  .crm-app .agent-directory .agent-stat-icon .reference-robot-summary-icon{width:52px!important;height:52px!important;flex-basis:52px!important}
 }
+
+/* Compact Agent Details popup; footer Close, Escape/backdrop and copy behavior remain unchanged. */
+dialog.configured-agent-dialog{width:min(580px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px)!important;border-radius:16px!important}
+dialog.configured-agent-dialog .configured-agent-panel{padding:16px 18px 13px!important}
+dialog.configured-agent-dialog .configured-agent-header{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;margin-bottom:10px!important;padding-right:0!important}
+dialog.configured-agent-dialog .configured-agent-avatar{width:48px!important;height:48px!important;flex:0 0 48px!important}
+dialog.configured-agent-dialog .configured-agent-avatar>span{width:12px!important;height:12px!important;border-width:2px!important}
+dialog.configured-agent-dialog .configured-agent-heading{flex:1 1 0;min-width:0;overflow:hidden}
+dialog.configured-agent-dialog .configured-agent-header h2{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;min-width:0!important;margin:0 0 3px!important;font-size:15px!important;line-height:1.3!important;letter-spacing:0!important}
+dialog.configured-agent-dialog .configured-agent-header h2 .configured-agent-name{display:block;flex:0 1 auto;min-width:0;max-width:100%;padding:0!important;border:0!important;border-radius:0!important;color:inherit!important;background:transparent!important;font-size:15px!important;font-weight:700!important;letter-spacing:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog.configured-agent-dialog .configured-agent-header h2 .configured-agent-version{flex:0 0 auto;display:inline-flex;align-items:center;font-size:11px!important;font-weight:650!important;padding:2px 6px!important;border-radius:999px!important;letter-spacing:0!important}
+dialog.configured-agent-dialog .configured-agent-header p{display:flex;align-items:center;gap:4px!important;margin:0!important;font-size:11px!important;line-height:1.3!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog.configured-agent-dialog .configured-agent-header p svg{width:14px!important;height:14px!important;flex:0 0 14px}
+dialog.configured-agent-dialog .configured-agent-copy-all{flex:0 0 auto;min-height:34px!important;max-width:105px;padding:6px 10px!important;border-radius:9px!important;gap:5px!important;font-size:11px!important;line-height:1.2!important}
+dialog.configured-agent-dialog .configured-agent-copy-all svg{width:15px!important;height:15px!important}
+dialog.configured-agent-dialog .configured-agent-summary{display:block!important;margin:0 0 9px!important}
+dialog.configured-agent-dialog .configured-agent-summary>div{display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:7px!important;min-height:35px!important;min-width:0!important;padding:7px 10px!important;border-radius:8px!important;font-size:11px!important}
+dialog.configured-agent-dialog .configured-agent-summary>div svg{width:17px!important;height:17px!important;flex:0 0 17px!important}
+dialog.configured-agent-dialog .configured-agent-summary>div span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog.configured-agent-dialog .configured-agent-provider-grid{gap:7px!important;padding:7px!important;border-radius:12px!important}
+dialog.configured-agent-dialog .configured-agent-provider-grid>.configured-agent-field{min-height:53px!important;padding:7px 9px!important;gap:6px!important;border-radius:9px!important}
+dialog.configured-agent-dialog .configured-agent-field-card{border-radius:12px!important;padding:0 9px!important}
+dialog.configured-agent-dialog .configured-agent-group{margin-bottom:9px!important}
+dialog.configured-agent-dialog .configured-agent-group h3{font-size:12px!important;margin:6px 0!important}
+dialog.configured-agent-dialog .configured-agent-columns{gap:7px!important}
+dialog.configured-agent-dialog .configured-agent-columns .configured-agent-field{min-height:55px!important;padding:7px 0!important;gap:7px!important}
+dialog.configured-agent-dialog .configured-agent-field-icon{width:31px!important;height:31px!important;flex:0 0 31px!important}
+dialog.configured-agent-dialog .configured-agent-field-icon svg{width:16px!important;height:16px!important}
+dialog.configured-agent-dialog .configured-agent-field-text{gap:2px!important}
+dialog.configured-agent-dialog .configured-agent-field-text>span{font-size:10px!important}
+dialog.configured-agent-dialog .configured-agent-field-text strong{font-size:11px!important;line-height:1.3!important}
+dialog.configured-agent-dialog .configured-agent-copy{width:28px!important;height:30px!important;flex:0 0 28px!important}
+dialog.configured-agent-dialog .configured-agent-copy svg{width:16px!important;height:16px!important}
+dialog.configured-agent-dialog .configured-agent-footer{margin-top:10px!important;gap:8px!important}
+dialog.configured-agent-dialog .configured-agent-footer .configured-agent-primary{min-height:34px!important;min-width:82px!important;padding:6px 10px!important;border-radius:9px!important;font-size:11px!important}
+dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!important}
+@media(max-width:540px){
+ dialog.configured-agent-dialog .configured-agent-panel{padding:13px 12px 11px!important}
+ dialog.configured-agent-dialog .configured-agent-header{gap:7px!important}
+ dialog.configured-agent-dialog .configured-agent-avatar{width:40px!important;height:40px!important;flex-basis:40px!important}
+ dialog.configured-agent-dialog .configured-agent-copy-all{min-height:32px!important;max-width:90px;padding:6px 7px!important;font-size:10px!important}
+ dialog.configured-agent-dialog .configured-agent-header h2,dialog.configured-agent-dialog .configured-agent-header h2 .configured-agent-name{font-size:14px!important}
+ dialog.configured-agent-dialog .configured-agent-provider-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ dialog.configured-agent-dialog .configured-agent-columns{grid-template-columns:1fr!important}
+}
+
+/* Connected directory: one surface for filters, records and empty state. */
+.crm-app .agent-directory > .agent-directory-panel{display:flex;flex:1 0 auto;flex-direction:column;min-width:0;width:100%;box-sizing:border-box;background:#fff;border:1px solid #e1e5ed;border-radius:14px;}
+.crm-app .agent-directory-panel > .agent-page-controls{margin:0;padding:8px;border:0;border-bottom:1px solid #e1e5ed;border-radius:14px 14px 0 0;background:transparent;box-shadow:none;}
+.crm-app .agent-directory-panel > .agent-card-grid{box-sizing:border-box;flex:0 0 auto;align-content:start;grid-auto-rows:auto;padding:10px;margin:0;min-width:0;}
+.crm-app .agent-directory-panel > .agent-empty-panel{margin:0;border:0;box-shadow:none;background:transparent;min-height:260px;}
+:root[data-theme="dark"] .crm-app .agent-directory > .agent-directory-panel{background:#242a3e;border-color:#414360;}
+:root[data-theme="dark"] .crm-app .agent-directory-panel > .agent-page-controls{background:transparent;border-color:#414360;}
+:root[data-theme="dark"] .crm-app .agent-directory-panel > .agent-empty-panel{background:transparent;}

@@ -10,9 +10,15 @@ test("latest scoped artwork rules set headers to 80px and KPI robots to 64px",()
  assert.match(agent,/\.agent-stat-icon \.reference-robot-summary-icon\{[\s\S]*?width:64px!important/);
 });
 test("both pages reset masking and blending in final overrides",()=>{
- for(const css of [user,agent]){
-  assert.match(css.slice(-3200),/mix-blend-mode:normal!important/);
-  assert.match(css.slice(-3200),/mask-image:none!important/);
-  assert.match(css.slice(-3200),/filter:none!important/);
+ // Check the scoped artwork override itself, not the final N characters: unrelated
+ // modal CSS may be appended later without changing robot artwork rendering.
+ const userOverrides=user.slice(user.lastIndexOf("/* Full-size, clean robot artwork"));
+ const agentMarker="/* Larger clean reference artwork";
+ const agentStart=agent.lastIndexOf(agentMarker);
+ const agentOverrides=agent.slice(agentStart,agent.indexOf("/* Compact Agent Details popup",agentStart)>agentStart?agent.indexOf("/* Compact Agent Details popup",agentStart):undefined);
+ for(const css of [userOverrides,agentOverrides]){
+  assert.match(css,/mix-blend-mode:normal!important/);
+  assert.match(css,/mask-image:none!important/);
+  assert.match(css,/filter:none!important/);
  }
 });

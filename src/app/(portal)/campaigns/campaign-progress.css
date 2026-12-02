@@ -337,3 +337,64 @@
 .crm-app .cp-page footer.cp-footer a.cp-action.cp-back{cursor:pointer;pointer-events:auto;position:relative;touch-action:manipulation}
 .crm-app .cp-page footer.cp-footer a.cp-action.cp-back:hover{background:#fff1f1!important;border-color:#e9a9a9!important}
 .crm-app .cp-page footer.cp-footer a.cp-action.cp-back:active{background:#fee2e2!important}
+
+
+/* Progress only: the verified uploaded Excel download is an icon-only control.
+   The review/new-campaign download button retains its own design. */
+:root .crm-app .cp-page .campaign-review .review-record-head .cp-excel-download-group button.review-download-records{
+ display:inline-grid!important;
+ place-items:center!important;
+ width:40px!important;
+ min-width:40px!important;
+ max-width:40px!important;
+ height:40px!important;
+ min-height:40px!important;
+ max-height:40px!important;
+ padding:0!important;
+ margin-left:0!important;
+ border:1px solid transparent!important;
+ border-radius:12px!important;
+ background:transparent!important;
+ background-image:none!important;
+ box-shadow:none!important;
+ color:#354a63!important;
+ transition:background-color .18s ease,color .18s ease!important;
+}
+:root .crm-app .cp-page .campaign-review .review-record-head .cp-excel-download-group button.review-download-records:not(:disabled):hover,
+:root .crm-app .cp-page .campaign-review .review-record-head .cp-excel-download-group button.review-download-records:not(:disabled):focus-visible{
+ background:#eef1f5!important;
+ background-image:none!important;
+ border-color:transparent!important;
+ color:#203b5c!important;
+ box-shadow:none!important;
+}
+:root .crm-app .cp-page .campaign-review .review-record-head .cp-excel-download-group button.review-download-records:disabled{
+ opacity:.48;
+ cursor:not-allowed;
+}
+:root[data-theme="dark"] .crm-app .cp-page .campaign-review .review-record-head .cp-excel-download-group button.review-download-records{
+ color:#c6d7e8!important;
+ background:transparent!important;
+}
+:root[data-theme="dark"] .crm-app .cp-page .campaign-review .review-record-head .cp-excel-download-group button.review-download-records:not(:disabled):is(:hover,:focus-visible){
+ background:#33465d!important;
+ color:#f2f6fc!important;
+}
+@media(prefers-reduced-motion:reduce){
+ :root .crm-app .cp-page .campaign-review .review-record-head .cp-excel-download-group button.review-download-records{
+  transition:none!important;
+ }
+}
+
+/* Campaign Progress Call Records: date first, time or source fallback second. */
+.crm-app .cp-page .review-table .cp-call-record-date{
+ display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;
+ min-width:96px;max-width:185px;white-space:normal;line-height:1.3;
+}
+.crm-app .cp-page .review-table .cp-call-record-date strong{
+ font-size:12px;font-weight:600;color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.crm-app .cp-page .review-table .cp-call-record-date small{
+ font-size:11px;font-weight:400;line-height:1.35;color:#64748b;font-variant-numeric:tabular-nums;
+}
+:root[data-theme="dark"] .crm-app .cp-page .review-table .cp-call-record-date small{color:#a6b7cd}

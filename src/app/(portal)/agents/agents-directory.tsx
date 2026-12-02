@@ -59,9 +59,8 @@ function ConfiguredAgentDetails({agent,onClose}:{agent:Agent;onClose:()=>void}){
  return <dialog ref={dialog} className="configured-agent-dialog" aria-labelledby="configured-agent-title" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
   <section className="configured-agent-panel">
    <div className="configured-agent-wave top" aria-hidden="true"><i/><i/><i/></div><div className="configured-agent-wave bottom" aria-hidden="true"><i/><i/><i/></div>
-   <button type="button" className="configured-agent-x" aria-label="Close agent details" onClick={onClose}><DetailGlyph name="close"/></button>
-   <header className="configured-agent-header"><div className="configured-agent-avatar"><Portrait kind={agent.portrait}/>{agent.status==="Active"&&<span title="Active saved configuration"/>}</div><div><h2 id="configured-agent-title">{agent.name} <span>{agent.version}</span></h2><p><Icon name="sound" size={28}/> Sarvam workspace agent</p></div></header>
-   <div className="configured-agent-summary"><div><DetailGlyph name="headset"/><span>{agent.description}</span></div><button type="button" className="configured-agent-primary" onClick={()=>void copy(all,"all")}><DetailGlyph name={copied==="all"?"check":"copy"}/>{copied==="all"?"Copied":"Copy All"}</button></div>
+   <header className="configured-agent-header"><div className="configured-agent-avatar"><Portrait kind={agent.portrait}/>{agent.status==="Active"&&<span title="Active saved configuration"/>}</div><div className="configured-agent-heading"><h2 id="configured-agent-title" title={agent.name}><span className="configured-agent-name">{agent.name}</span><span className="configured-agent-version">{agent.version}</span></h2><p><Icon name="sound" size={18}/> Sarvam workspace agent</p></div><button type="button" className="configured-agent-primary configured-agent-copy-all" onClick={()=>void copy(all,"all")}><DetailGlyph name={copied==="all"?"check":"copy"}/>{copied==="all"?"Copied":"Copy All"}</button></header>
+   <div className="configured-agent-summary"><div><DetailGlyph name="headset"/><span title={agent.description}>{agent.description}</span></div></div>
    <div className="configured-agent-field-card configured-agent-provider-grid">{providerFields.slice(1).map(f=><div className="configured-agent-field" key={f.label}><div className="configured-agent-field-text"><span>{f.label}</span><strong>{f.value}</strong></div><button type="button" className="configured-agent-copy" aria-label={"Copy "+f.label} onClick={()=>void copy(f.value,f.label)}><DetailGlyph name={copied===f.label?"check":"copy"}/></button></div>)}</div>
    {!profiles.length&&<p>No saved calling configuration.</p>}
    {grouped.map((group,i)=><div className="configured-agent-group" key={JSON.stringify([group[0].agent_id,group[0].connection_id,group[0].caller_number])}>{grouped.length>1&&<h3>Calling configuration {i+1}</h3>}<div className="configured-agent-columns">{[fields(group[0]).slice(0,2),fields(group[0]).slice(2)].map((column,j)=><div className="configured-agent-field-card" key={j}>{column.map(f=>{const key=i+":"+f.label;return <div className="configured-agent-field" key={f.label}><span className="configured-agent-field-icon"><DetailGlyph name={f.icon}/></span><div className="configured-agent-field-text"><span>{f.label}</span><strong>{f.value}</strong></div><button type="button" className="configured-agent-copy" aria-label={"Copy "+f.label} title={"Copy "+f.label} onClick={()=>void copy(f.value,key)}><DetailGlyph name={copied===key?"check":"copy"}/></button></div>})}</div>)}</div></div>)}
@@ -130,34 +129,27 @@ export function AgentsDirectory({provider,profiles,loadError,headerAction}:{prov
   return {id:p.id,name:p.name,version:"v"+p.version,category:p.channel,status:p.deployed?"Active":"Inactive",recommended:false,description:"Sarvam agent · "+p.id,portrait:"woman",tone:"blue",profiles:list,provider:p};
  }),[profiles,provider]);
  const agents=actual;
- const [search,setSearch]=useState(""),[kpiFilter,setKpiFilter]=useState<"all"|"total"|"active"|"inactive"|"recommended">("all"),[category,setCategory]=useState("all"),[version,setVersion]=useState("all"),[selected,setSelected]=useState<Agent|null>(null);
+ const [search,setSearch]=useState(""),[version,setVersion]=useState("all"),[selected,setSelected]=useState<Agent|null>(null);
  const filtered=useMemo(()=>agents.filter(a=>{
-  const matchesKpi=kpiFilter==="all"||((kpiFilter==="total"||(kpiFilter==="active"&&a.profiles?.some(p=>p.active))||(kpiFilter==="inactive"&&a.provider?.status.toLowerCase()==="draft")||(kpiFilter==="recommended"&&a.provider?.deployed)));
-  return matchesKpi&&(a.name+" "+a.description+" "+a.version+" "+(a.profiles?.map(p=>p.name+" "+p.agent_id+" "+p.caller_number).join(" ")??"")).toLowerCase().includes(search.trim().toLowerCase())&&(category==="all"||a.category===category)&&(version==="all"||a.version===version);
- }),[agents,search,kpiFilter,category,version]);
- const clear=()=>{setSearch("");setKpiFilter("all");setCategory("all");setVersion("all");};
- const selectKpi=(filter:"total"|"active"|"inactive"|"recommended")=>setKpiFilter(current=>current===filter?"all":filter);
+  return (a.name+" "+a.description+" "+a.version+" "+(a.profiles?.map(p=>p.name+" "+p.agent_id+" "+p.caller_number).join(" ")??"")).toLowerCase().includes(search.trim().toLowerCase())&&(version==="all"||a.version===version);
+ }),[agents,search,version]);
+ const clear=()=>{setSearch("");setVersion("all");};
  return <div className="agent-directory">
   <div className="agent-page-hero"><div className="agent-hero-heading"><div className="agent-hero-icon"><ReferenceAgentRobot kind="hero"/></div><div><h1>AI Voice Agents</h1><p className="agent-hero-subtitle">Create, manage and deploy intelligent voice agents for customer interactions.</p></div></div>
    {headerAction}
   </div>
   {loadError&&<p role="alert">Saved agent configurations could not be loaded.</p>}
   {provider.live&&<p role="status">{provider.message}</p>}
-  <div className="agent-stats-grid">{[
-   {label:"Total Agents",filter:"total" as const,number:loadError?"—":String(actual.length),note:"Sarvam workspace agents",icon:"users",tone:"blue"},
-   {label:"CRM Configured",filter:"active" as const,number:loadError?"—":String(actual.filter(a=>a.profiles?.some(p=>p.active)).length),note:"Active saved configuration",icon:"check",tone:"green"},
-   {label:"Draft Agents",filter:"inactive" as const,number:loadError?"—":String(actual.filter(a=>a.provider?.status.toLowerCase()==="draft").length),note:"Sarvam draft status",icon:"pause",tone:"purple"},
-   {label:"Deployed Agents",filter:"recommended" as const,number:loadError?"—":String(actual.filter(a=>a.provider?.deployed).length),note:"Sarvam deployment status",icon:"star",tone:"orange"}
-  ].map(m=><button type="button" className={"agent-stat-card agent-tone-"+m.tone+" unified-summary-card"+((kpiFilter===m.filter||(kpiFilter==="all"&&m.filter==="total"))?" agent-stat-selected unified-summary-selected":"")} key={m.label} aria-pressed={kpiFilter===m.filter||(kpiFilter==="all"&&m.filter==="total")} aria-label={"Show "+m.label.toLowerCase()+" ("+m.number+")"} onClick={()=>selectKpi(m.filter)}><span className="agent-stat-icon"><ReferenceAgentRobot kind={m.filter==="total"?"total":m.filter==="active"?"configured":m.filter==="inactive"?"draft":"deployed"}/></span><div><span>{m.label}</span><strong>{m.number}</strong><small>{m.note}</small></div>{(kpiFilter===m.filter||(kpiFilter==="all"&&m.filter==="total"))&&<span className="unified-summary-check" aria-hidden="true">✓</span>}</button>)}</div>
+  <section className="agent-directory-panel" aria-label="Agent directory">
   <div className="agent-page-controls"><label className="agent-list-search"><Icon name="search"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search agents..." aria-label="Search agents"/></label>
-   <select value={category} onChange={e=>setCategory(e.target.value)} aria-label="Filter channel type"><option value="all">All Channel Types</option>{Array.from(new Set(agents.map(a=>a.category))).map(x=><option key={x}>{x}</option>)}</select>
    <select value={version} onChange={e=>setVersion(e.target.value)} aria-label="Filter version"><option value="all">All Versions</option>{Array.from(new Set(agents.map(a=>a.version))).map(x=><option key={x}>{x}</option>)}</select>
   </div>
 
   {filtered.length>0?
    <div className="agent-card-grid">{filtered.map(a=><AgentCard agent={a} key={a.id} onDetails={setSelected}/>)}</div>:
    <section className="agent-empty-panel" aria-label={agents.length===0?"No AI voice agents yet":"No matching AI voice agents"}>
-    <EmptyState kind="agents" title={agents.length===0?"No agents yet":"No matching agents"} description={loadError?"Saved configurations could not be loaded.": "No agents match your current search, category or version filters."} action={agents.length>0?<button type="button" onClick={clear}>Clear filters</button>:undefined}/></section>}
+    <EmptyState kind="agents" title={agents.length===0?"No agents yet":"No matching agents"} description={loadError?"Saved configurations could not be loaded.": "No agents match your current search or version filters."} action={agents.length>0?<button type="button" onClick={clear}>Clear filters</button>:undefined}/></section>}
+  </section>
   {selected?.profiles&&<ConfiguredAgentDetails key={selected.id} agent={selected} onClose={()=>setSelected(null)}/>}
 
  </div>;
