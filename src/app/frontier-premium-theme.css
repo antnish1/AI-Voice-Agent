@@ -19,7 +19,7 @@
 .crm-app :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--frontier-red)}
 :root:not([data-theme="dark"]) .crm-app :is(.fc-campaign-hero:before,.vdp-page:before,.agent-hero-banner,.approvals-hero,.settings-ref-hero,.appointments-hero-banner,.cb-hero-banner,.pd-hero,.pd-hero-banner,.docs-hero){background:linear-gradient(115deg,#fff 15%,#FFF1F2 100%)!important}
 :root:not([data-theme="dark"]) .crm-app :is(.fc-campaign-hero:after,.vdp-visual:before,.vdp-visual:after,.agent-hero-banner:before,.appointments-hero-banner:before,.cb-hero-banner:before,.approvals-hero:after){border-color:#F3C7CA;background-color:transparent}
-:root:not([data-theme="dark"]) .crm-app :is(.fc-hero-copy h1:after,.ref-chart-footer i,.ref-chart-bar){background:var(--frontier-red)!important;background-image:none!important}
+:root:not([data-theme="dark"]) .crm-app .fc-hero-copy h1:after{background:var(--frontier-red)!important;background-image:none!important}
 :root:not([data-theme="dark"]) .crm-app :is(.ref-chart-grid span){border-color:#E0E2E6}
 :root:not([data-theme="dark"]) .crm-app :is(.ref-dashboard-heading h1,.ref-panel-header h2,.ref-kpi-value,.ref-campaign-table td strong,.ref-activity-item strong,.vdp-heading h1,.vdp-card-title h2,.vdp-label){color:var(--frontier-charcoal)}
 :root:not([data-theme="dark"]) .crm-app :is(.ref-heading-icon,.agent-hero-icon,.customers-heading-icon,.reports-ref-heading-icon,.appointments-hero-icon,.cb-heading-icon,.pd-hero-icon,.docs-hero-icon,.vdp-brand-icon,.approvals-hero-shield){background:var(--frontier-red)!important;background-image:none!important;color:#fff!important;box-shadow:0 3px 10px #D7192020}
@@ -42,7 +42,8 @@
 :root:not([data-theme="dark"]) .crm-app :is(.campaign-modal-header,.campaign-modal-footer,.campaign-modal-scroll,.call-details-dialog,.review-schedule-dialog,.vdp-import,.vdp-info,.frontier-help-card){background:#fff;border-color:#E0E2E6;color:var(--frontier-charcoal)}
 :root[data-theme="dark"] .crm-app .frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-row.selected,:root[data-theme="dark"] .crm-app .frontier-reference-sidebar .frontier-motion-active-nav{background:#49252D!important;border-color:#8A4149!important}
 :root[data-theme="dark"] .crm-app .frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link.active,:root[data-theme="dark"] .crm-app .frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link.active .nav-icon{color:#FDA4AF!important}
-:root[data-theme="dark"] .crm-app .ref-dashboard .ref-chart-bar,:root[data-theme="dark"] .crm-app .ref-dashboard .ref-chart-footer i{background:#F87171!important}
+/* Campaign performance bars use their component-defined pastel colors in both themes. */
+.crm-app .ref-dashboard.dashboard-reference .ref-chart-footer i{background:#F7C5C9!important}
 /* Semantic campaign/call badges, consent states, warning and success colors remain untouched. */
 /* Sign-in: preserve the supplied background artwork, but align controls and text. */
 .fv-login :is(button[type=submit],.fv-login-submit),.login-card button[type=submit]{background:var(--frontier-red)!important;background-image:none!important;color:#fff!important}

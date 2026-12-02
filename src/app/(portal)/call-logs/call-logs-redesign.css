@@ -696,3 +696,18 @@
  border-bottom:1px solid #e5e7eb;
 }
 :root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td:not(.calllogs-empty-row){border-bottom-color:#354b63}
+
+/* The legacy .calllogs-main-icon>span rule positions and rotates a phone
+   decoration. The original workstation artwork is already upright. */
+:root .crm-app .calllogs-reference .calllogs-ref-heading .calllogs-heading-left .calllogs-main-icon{
+ position:relative;display:grid!important;place-items:center!important;
+ align-self:center;overflow:visible!important;box-sizing:border-box;
+}
+:root .crm-app .calllogs-reference .calllogs-ref-heading .calllogs-heading-left .calllogs-main-icon>.calllogs-robot-header{
+ position:static!important;inset:auto!important;transform:none!important;rotate:none!important;
+ margin:0!important;align-self:center;justify-self:center;
+ background-position:center!important;background-size:contain!important;
+}
+:root .crm-app .calllogs-reference .calllogs-ref-heading .calllogs-heading-left{
+ align-items:center;gap:12px;padding-inline-start:8px;box-sizing:border-box;
+}

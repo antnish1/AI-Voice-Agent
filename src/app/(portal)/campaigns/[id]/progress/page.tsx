@@ -1,5 +1,6 @@
 import {hasTerminalCallOutcome,callReportingDate} from "@/lib/call-reporting";
 import {notFound,redirect} from "next/navigation";
+import {createClient} from "@supabase/supabase-js";
 import {requireCampaignDetail} from "@/lib/campaign-detail-access";
 import {campaignDisplayStatus,campaignTransitionTimes} from "@/lib/campaign-display-status";
 import {agentSnapshot} from "@/lib/sarvam/voice-discovery-snapshot";
@@ -27,17 +28,23 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
  const customers=new Map<string,ProgressCustomer>();
  const campaignCalls:CampaignCallRecord[]=[];
  const uploadedByPhone=new Map<string,string[]>();
+ const serviceByPhone=new Map<string,string>();
  const outcomeCounts:CallOutcomeCounts={answered:0,failed:0,busy:0,no_answer:0,other:0,cancelled:0};
  const daily=new Map<string,PerformanceDay>();
  let cohortVerified=false,columns:string[]=[],rows:string[][]=[],recordError="No locked recipient file is available for this campaign." ;
  if(batch&&batch.object_path===dealer+"/"+id+"/"+batch.csv_sha256+".csv"){
-  try{const {data,error}=await supabase.storage.from("frontvox-campaign-cohorts").download(batch.object_path);if(error||!data||data.size>5*1024*1024)throw Error();
+  try{
+   // Campaign membership and batch scope were checked above. Keep the cohort bucket private.
+   const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
+   if(!url||!key)throw Error("Recipient storage unavailable");
+   const storageReader=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+   const {data,error}=await storageReader.storage.from("frontvox-campaign-cohorts").download(batch.object_path);if(error||!data||data.size>5*1024*1024)throw Error();
    const csv=await data.text();const index=verifiedRecipientIndex(csv,batch);
    if(index.size!==batch.eligible_records)throw Error("Recipient identity verification failed");
    const parsed=parseCSV(csv);columns=parsed[0]??[];rows=parsed.slice(1);recordError="";
    const uploadedPhoneIndex=columns.indexOf(batch.phone_column);
    if(uploadedPhoneIndex>=0)for(const row of rows){const phone=normalizePhone(row[uploadedPhoneIndex]??"");if(phone&&!uploadedByPhone.has(phone))uploadedByPhone.set(phone,row);}
-   for(const [phone,detail] of index)customers.set(phone,{phone,name:detail.customer_name,vehicle:detail.vehicle_model,registration:detail.registration_number,attempts:0,connected:false,ended:false,busyCall:false,noAnswerCall:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null});
+   for(const [phone,detail] of index){serviceByPhone.set(phone,detail.service_type);customers.set(phone,{phone,name:detail.customer_name,vehicle:detail.vehicle_model,registration:detail.registration_number,attempts:0,connected:false,ended:false,busyCall:false,noAnswerCall:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null});}
    cohortVerified=index.size===batch.eligible_records;
   }catch{columns=[];rows=[];recordError="Unable to verify the locked recipient file.";}
  }
@@ -71,7 +78,7 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
     name:textValue(output.customer_name)||customer?.name||uploaded("customer_name","name"),
     registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number)||customer?.registration||uploaded("vehicle_registration_number","registration_number"),
     model:textValue(output.vehicle_model)||customer?.vehicle||uploaded("vehicle_model"),
-    service:textValue(output.service_type)||textValue(output.service_category)||uploaded("service_type"),
+    service:textValue(output.service_type)||textValue(output.service_category)||(phone?serviceByPhone.get(phone):undefined)||uploaded("service_type"),
     status:providerStatus||"other",
     category:bucket==="answered"?reportCallCategory(call):"",
     reportingDate:reported.date,
