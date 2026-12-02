@@ -227,7 +227,7 @@ dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:
 /* User Management reference robots: only header + four KPI artwork, no changes to controls. */
 .crm-app .it-user-page .it-user-title .calllogs-main-icon:has(.user-reference-robot){width:55px!important;height:55px!important;min-width:55px!important;display:grid!important;place-items:center!important;background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;padding:0!important;overflow:visible!important}
 .crm-app .it-user-page .it-user-title .user-reference-robot{display:block!important;width:55px!important;height:55px!important;max-width:100%;background:transparent!important;filter:none!important}
-.crm-app .it-user-page .it-user-stats article>.user-reference-robot{display:block!important;width:52px!important;height:52px!important;min-width:52px!important;flex:0 0 52px!important;padding:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;filter:none!important;overflow:hidden!important}
+.crm-app .it-user-page .it-user-stats .it-user-summary>.user-reference-robot{display:block!important;width:52px!important;height:52px!important;min-width:52px!important;flex:0 0 52px!important;padding:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;filter:none!important;overflow:hidden!important}
 @media(max-width:650px){.crm-app .it-user-page .it-user-title .calllogs-main-icon:has(.user-reference-robot){width:46px!important;height:46px!important;min-width:46px!important}.crm-app .it-user-page .it-user-title .user-reference-robot{width:46px!important;height:46px!important}}
 
 
@@ -245,7 +245,7 @@ dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:
  -webkit-mask-image:radial-gradient(ellipse 68% 68% at center,#000 74%,transparent 100%);
  mask-image:radial-gradient(ellipse 68% 68% at center,#000 74%,transparent 100%);
 }
-.crm-app .it-user-page .it-user-stats article>.user-reference-robot{
+.crm-app .it-user-page .it-user-stats .it-user-summary>.user-reference-robot{
  display:block!important;width:58px!important;height:58px!important;
  min-width:58px!important;flex:0 0 58px!important;
  padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;
@@ -257,7 +257,7 @@ dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:
 @media(max-width:650px){
  .crm-app .it-user-page .it-user-title .calllogs-main-icon:has(.user-reference-robot){width:52px!important;height:52px!important;min-width:52px!important}
  .crm-app .it-user-page .it-user-title .user-reference-robot{width:50px!important;height:50px!important}
- .crm-app .it-user-page .it-user-stats article>.user-reference-robot{width:44px!important;height:44px!important;min-width:44px!important;flex-basis:44px!important}
+ .crm-app .it-user-page .it-user-stats .it-user-summary>.user-reference-robot{width:44px!important;height:44px!important;min-width:44px!important;flex-basis:44px!important}
 }
 
 
@@ -271,7 +271,7 @@ dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:
  mix-blend-mode:normal!important;mask-image:none!important;-webkit-mask-image:none!important;
  filter:none!important;image-rendering:auto!important;
 }
-.crm-app .it-user-page .it-user-stats article>.user-reference-robot{
+.crm-app .it-user-page .it-user-stats .it-user-summary>.user-reference-robot{
  width:64px!important;height:64px!important;min-width:64px!important;flex:0 0 64px!important;
  mix-blend-mode:normal!important;mask-image:none!important;-webkit-mask-image:none!important;
  filter:none!important;image-rendering:auto!important;box-shadow:none!important;
@@ -279,7 +279,7 @@ dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:
 @media(max-width:650px){
  .crm-app .it-user-page .it-user-title .calllogs-main-icon:has(.user-reference-robot){width:62px!important;height:62px!important;min-width:62px!important;flex-basis:62px!important}
  .crm-app .it-user-page .it-user-title .user-reference-robot{width:60px!important;height:60px!important}
- .crm-app .it-user-page .it-user-stats article>.user-reference-robot{width:52px!important;height:52px!important;min-width:52px!important;flex-basis:52px!important}
+ .crm-app .it-user-page .it-user-stats .it-user-summary>.user-reference-robot{width:52px!important;height:52px!important;min-width:52px!important;flex-basis:52px!important}
 }
 
 /* Dealership action popups only: compact edit/disable/delete; all validations unchanged. */
@@ -347,15 +347,27 @@ dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:
 
 /* User Management header only: enlarge the existing illustration and add descriptive copy. */
 .crm-app .it-user-page .it-user-heading .it-user-title .calllogs-main-icon:has(.user-reference-robot){
- width:98px!important;height:98px!important;min-width:98px!important;flex:0 0 98px!important;
+ width:58px!important;height:58px!important;min-width:58px!important;flex:0 0 58px!important;
 }
 .crm-app .it-user-page .it-user-heading .it-user-title .user-reference-robot{
- width:96px!important;height:96px!important;min-width:0!important;max-width:100%!important;max-height:100%!important;
+ width:56px!important;height:56px!important;min-width:0!important;max-width:100%!important;max-height:100%!important;
 }
 .crm-app .it-user-page .it-user-heading .it-user-header-copy{min-width:0}
 .crm-app .it-user-page .it-user-heading .it-user-header-subtitle{margin:5px 0 0;font-size:12px;line-height:1.45;color:#64748b}
 :root[data-theme="dark"] .crm-app .it-user-page .it-user-heading .it-user-header-subtitle{color:#b8c7d9}
-@media(max-width:650px){
- .crm-app .it-user-page .it-user-heading .it-user-title .calllogs-main-icon:has(.user-reference-robot){width:74px!important;height:74px!important;min-width:74px!important;flex-basis:74px!important}
- .crm-app .it-user-page .it-user-heading .it-user-title .user-reference-robot{width:72px!important;height:72px!important}
+@media(max-width:680px){
+ .crm-app .it-user-page .it-user-heading .it-user-title .calllogs-main-icon:has(.user-reference-robot){width:46px!important;height:46px!important;min-width:46px!important;flex-basis:46px!important}
+ .crm-app .it-user-page .it-user-heading .it-user-title .user-reference-robot{width:44px!important;height:44px!important}
 }
+
+/* Match Reports header geometry and retain the existing KPI card structure. */
+.crm-app .it-user-page .it-user-heading .it-user-title{flex:1 1 auto;min-width:0;gap:12px;align-items:center}
+.crm-app .it-user-page .it-user-heading .it-user-header-copy{flex:1 1 auto;min-width:0}
+.crm-app .it-user-page .it-user-heading .it-user-header-subtitle{white-space:nowrap}
+.crm-app .it-user-page .it-user-heading .it-create-dealer{flex-shrink:0}
+@media(max-width:900px){.crm-app .it-user-page .it-user-heading .it-user-header-subtitle{white-space:normal;overflow-wrap:anywhere}}
+:root .crm-app .it-user-page .it-user-stats>.it-user-summary{font-family:inherit;text-align:left;cursor:pointer;appearance:none;box-sizing:border-box}
+:root .crm-app .it-user-page .it-user-stats>.it-user-summary[aria-pressed=true]{--kpi-top-line:#d71920!important;--kpi-stroke-width:2px;border-color:#d71920!important;box-shadow:inset 0 0 0 1px #d71920!important}
+:root .crm-app .it-user-page .it-user-stats>.it-user-summary[aria-pressed=true]>:is(span,strong){color:#d71920!important}
+:root[data-theme="dark"] .crm-app .it-user-page .it-user-stats>.it-user-summary[aria-pressed=true]{--kpi-top-line:#fb7185!important;border-color:#fb7185!important;box-shadow:inset 0 0 0 1px #fb7185!important}
+:root[data-theme="dark"] .crm-app .it-user-page .it-user-stats>.it-user-summary[aria-pressed=true]>:is(span,strong){color:#fb7185!important}
