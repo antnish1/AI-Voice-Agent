@@ -35,10 +35,12 @@ const matchesFilter=(call:CampaignCallRecord,filter:string)=>{
  }
 };
 const stamp=(value:string|null,source:CampaignCallRecord["reportingSource"])=>{
- if(!value||!Number.isFinite(Date.parse(value)))return "—";
+ if(!value||!Number.isFinite(Date.parse(value)))return {date:"—",time:""};
  const d=new Date(value);
- return d.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"})+
- " · "+(source==="started"?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):source==="synced"?"Sync date; start unknown":"End date; start unknown");
+ return {
+  date:d.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"}),
+  time:source==="started"?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):source==="synced"?"Sync date; start unknown":"End date; start unknown",
+ };
 };
 export function CampaignCallRecords({campaign,batch,columns,rows,recordError,calls,filter}:Props){
  const [query,setQuery]=useState(""),[page,setPage]=useState(1),[selected,setSelected]=useState<CampaignCallRecord|null>(null),[exportError,setExportError]=useState("");
@@ -70,7 +72,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
   <div className="tablewrap review-table" tabIndex={0} role="region" aria-label="Campaign call records, scroll horizontally to see all columns">
    <table className="crm-table"><thead><tr><th>Sr. No.</th><th>Call Date &amp; Time</th><th>Customer Details</th><th>Reg. No.</th><th>Model</th><th>Service Type</th><th>Call Status</th><th>Duration</th><th>Call Summary</th><th>Actions</th></tr></thead>
     <tbody>{filtered.slice(offset,offset+15).map((call,i)=><tr key={call.id}>
-     <td>{offset+i+1}</td><td><span className="cp-call-record-date">{stamp(call.reportingDate,call.reportingSource)}</span></td>
+     <td>{offset+i+1}</td><td><span className="cp-call-record-date">{(()=>{const {date,time}=stamp(call.reportingDate,call.reportingSource);return <><strong>{date}</strong>{time&&<small>{time}</small>}</>;})()}</span></td>
      <td><div className="cp-call-record-customer"><strong>{call.name||"—"}</strong><small>{call.phone||"—"}</small></div></td>
      <td>{call.registration||"—"}</td><td>{call.model||"—"}</td><td>{call.service||"—"}</td>
      <td><span className="cp-call-record-badge" style={{background:reportCategoryColor(call.status,call.category)||callStatusBadgeColor(call.status)}}>{label(call)}</span></td>
@@ -97,7 +99,7 @@ function CampaignCallDetails({call,onClose}:{call:CampaignCallRecord;onClose:()=
  <div className="ccm-content">
   <header className="ccm-header"><span className="ccm-icon rose"><DetailIcon kind="phone"/></span><h2 id="cp-call-detail-title">Call Details</h2><button type="button" className="ccm-close" aria-label="Close call details" onClick={onClose}>×</button></header>
   <div className="ccm-identity"><div className="ccm-person"><span className="ccm-avatar"><DetailIcon kind="user"/></span><div><strong>{call.name||"—"}</strong><small>Customer</small></div></div><div className="ccm-phone"><DetailIcon kind="phone"/><strong>{call.phone||"—"}</strong></div><div className="ccm-vehicle"><DetailIcon kind="car"/><div><strong>{call.registration||"—"}</strong><small>{call.model||"—"}</small></div></div></div>
-  <dl className="ccm-metrics">{[{name:"Date & Time (IST)",value:stamp(call.reportingDate,call.reportingSource),icon:"calendar",tone:"blue"},{name:"Service Type",value:call.service||"—",icon:"service",tone:"violet"},{name:"Duration",value:call.duration===null?"—":call.duration+"s",icon:"clock",tone:"green"},{name:"Status",value:label(call),icon:"status",tone:"amber"}].map(f=><div key={f.name}><span className={"ccm-icon "+f.tone}><DetailIcon kind={f.icon}/></span><div><dt>{f.name}</dt><dd>{f.icon==="status"?<span className="ccm-status" style={{background:statusColor}}>{f.value}</span>:f.value}</dd></div></div>)}</dl>
+  <dl className="ccm-metrics">{[{name:"Date & Time (IST)",value:(()=>{const {date,time}=stamp(call.reportingDate,call.reportingSource);return time?date+" · "+time:date;})(),icon:"calendar",tone:"blue"},{name:"Service Type",value:call.service||"—",icon:"service",tone:"violet"},{name:"Duration",value:call.duration===null?"—":call.duration+"s",icon:"clock",tone:"green"},{name:"Status",value:label(call),icon:"status",tone:"amber"}].map(f=><div key={f.name}><span className={"ccm-icon "+f.tone}><DetailIcon kind={f.icon}/></span><div><dt>{f.name}</dt><dd>{f.icon==="status"?<span className="ccm-status" style={{background:statusColor}}>{f.value}</span>:f.value}</dd></div></div>)}</dl>
   <section className="ccm-summary"><h3><span className="ccm-icon violet"><DetailIcon kind="summary"/></span>Call Summary</h3><p>{call.summary||"Not available"}</p></section>
   <section className="ccm-action"><h3><span className="ccm-icon blue"><DetailIcon kind="action"/></span>Next Action</h3><p>{call.nextAction||"Not available"}</p></section>
   <section className="ccm-recording"><h3><span className="ccm-icon green"><DetailIcon kind="play"/></span>Call Recording</h3><div className="ccm-recording-body"><CallRecordingPlayer key={call.id} callId={call.id} duration={call.duration}/></div></section>
