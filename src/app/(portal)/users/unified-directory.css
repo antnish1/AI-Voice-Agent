@@ -281,3 +281,66 @@ dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:
  .crm-app .it-user-page .it-user-title .user-reference-robot{width:60px!important;height:60px!important}
  .crm-app .it-user-page .it-user-stats article>.user-reference-robot{width:52px!important;height:52px!important;min-width:52px!important;flex-basis:52px!important}
 }
+
+/* Dealership action popups only: compact edit/disable/delete; all validations unchanged. */
+.crm-app dialog.it-dealer-action-dialog{--dealer-tone:#2563eb;--dealer-tint:#e8f0ff;width:min(520px,calc(100vw - 24px));max-width:520px;max-height:calc(100dvh - 24px);padding:0;overflow-y:auto;border:0;border-radius:15px;background:#fff;color:#192c43;box-shadow:0 20px 54px #142b4250}
+.crm-app dialog.it-dealer-action-dialog.it-dealer-disable-dialog{--dealer-tone:#b77913;--dealer-tint:#fff2d7;width:min(440px,calc(100vw - 24px));max-width:440px}
+.crm-app dialog.it-dealer-action-dialog.it-dealer-delete-dialog{--dealer-tone:#c62828;--dealer-tint:#fdebed}
+.crm-app dialog.it-dealer-action-dialog.it-dealer-enable-dialog{--dealer-tone:#087f69;--dealer-tint:#def8ed}
+.crm-app dialog.it-dealer-action-dialog::backdrop{background:#192b3d80}
+.crm-app dialog.it-dealer-action-dialog :is(.it-dealer-edit-panel,.it-dealer-disable-panel){padding:18px!important;margin:0!important}
+.crm-app dialog.it-dealer-action-dialog :is(.it-dealer-edit-heading,.it-dealer-disable-heading){display:flex;align-items:center;gap:10px;min-width:0;margin:0 0 13px!important;padding:0!important}
+.crm-app dialog.it-dealer-action-dialog :is(.it-dealer-edit-icon,.it-dealer-disable-icon){display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:var(--dealer-tint);color:var(--dealer-tone)}
+.crm-app dialog.it-dealer-action-dialog :is(.it-dealer-edit-icon,.it-dealer-disable-icon) svg{width:19px;height:19px}
+.crm-app dialog.it-dealer-action-dialog :is(.it-dealer-edit-heading-copy,.it-dealer-disable-heading>div){flex:1;min-width:0}
+.crm-app dialog.it-dealer-action-dialog :is(.it-dealer-edit-heading h2,.it-dealer-disable-heading h2){margin:0 0 2px!important;color:#192c43;font-size:17px!important;font-weight:730;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.crm-app dialog.it-dealer-action-dialog :is(.it-dealer-edit-heading p,.it-dealer-disable-heading p){margin:0!important;font-size:11.5px!important;line-height:1.35;color:#67788a}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-modal-close{margin-left:auto;flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:8px;background:#f2f5f8;color:#516175;font-size:19px;line-height:1;cursor:pointer}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-modal-close:not(:disabled):hover{background:#e6edf5;color:#1e3149}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-modal-close:disabled{opacity:.5;cursor:not-allowed}
+.crm-app dialog.it-dealer-action-dialog .it-user-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px 10px!important;margin:0!important;padding:0!important}
+.crm-app dialog.it-dealer-action-dialog .it-user-form>label{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important;margin:0!important;font-size:11px!important;font-weight:650!important;color:#33465c}
+.crm-app dialog.it-dealer-action-dialog .it-user-form>label:nth-child(5){grid-column:1/-1}
+.crm-app dialog.it-dealer-action-dialog .it-user-form>label input{box-sizing:border-box!important;width:100%!important;min-width:0!important;height:36px!important;min-height:36px!important;padding:7px 10px!important;margin:0!important;border:1px solid #d5dfe9!important;border-radius:8px!important;box-shadow:none!important;background:#fff!important;color:#172d45!important;font-size:12px!important;font-weight:450!important;line-height:1.2!important}
+.crm-app dialog.it-dealer-action-dialog .it-user-form>label input:focus-visible{outline:2px solid var(--dealer-tone)!important;outline-offset:1px!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-action-buttons{display:grid!important;grid-column:1/-1!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:5px 0 0!important;padding:0!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-action-buttons button{width:100%!important;height:36px!important;min-height:36px!important;margin:0!important;padding:7px 10px!important;border-radius:8px!important;font-size:12px!important;font-weight:700!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-action-buttons button[type="submit"]:not(:disabled){background:var(--dealer-tone)!important;border:1px solid var(--dealer-tone)!important;color:#fff!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-action-buttons .btn-outline{background:#fff!important;border:1px solid #d5dfe9!important;color:#243a54!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-form{display:flex;flex-direction:column;gap:0!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-name{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:10px 11px!important;margin:0 0 11px!important;border-radius:9px!important;background:#f5f7fa!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-name>span{font-size:11px!important;color:#64748b!important;white-space:nowrap}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-name strong{min-width:0;font-size:12px!important;font-weight:700!important;color:#213b55!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:right}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-warning{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px!important;padding:9px 10px!important;border-radius:9px;background:var(--dealer-tint);color:var(--dealer-tone)}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-warning svg{width:17px!important;height:17px!important;flex:0 0 17px;margin:0!important;color:var(--dealer-tone)!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-warning :is(strong,p){color:#654b23;font-size:11px!important;line-height:1.45!important;margin:0!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-warning strong{display:block;font-weight:700!important;margin-bottom:3px!important}
+.crm-app dialog.it-dealer-action-dialog.it-dealer-delete-dialog .it-dealer-disable-warning :is(strong,p){color:#a52e35}
+.crm-app dialog.it-dealer-action-dialog.it-dealer-enable-dialog .it-dealer-disable-warning :is(strong,p){color:#176e57}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-form>label{gap:5px!important;font-size:11.5px!important;font-weight:550!important;color:#2b4056!important;margin:0 0 13px!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-form>label strong{font-weight:750!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-form input{width:100%!important;height:36px!important;min-height:36px!important;margin:0!important;padding:7px 11px!important;border:1px solid #d5dfe9!important;border-radius:8px!important;background:#fff!important;color:#1b2f44!important;font-size:12px!important;line-height:1.2!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-form input:focus-visible{outline:2px solid var(--dealer-tone)!important;outline-offset:1px!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:0!important;padding:10px 0 0!important;border-top:1px solid #e4eaf0!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-actions button{height:36px!important;min-height:36px!important;width:100%!important;padding:7px 9px!important;border-radius:8px!important;font-size:12px!important;font-weight:700!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-actions button[type="submit"]:not(:disabled){background:var(--dealer-tone)!important;border-color:var(--dealer-tone)!important;color:#fff!important}
+.crm-app dialog.it-dealer-action-dialog .it-dealer-disable-actions button[type="submit"]:disabled{background:#eff1f4!important;border-color:#eff1f4!important;color:#929aa7!important}
+.crm-app dialog.it-dealer-action-dialog button:focus-visible{outline:2px solid var(--dealer-tone);outline-offset:2px}
+:root[data-theme="dark"] .crm-app dialog.it-dealer-action-dialog{background:#182a3e;color:#e7f2fd}
+:root[data-theme="dark"] .crm-app dialog.it-dealer-action-dialog :is(.it-dealer-edit-heading h2,.it-dealer-disable-heading h2){color:#e7f2fd}
+:root[data-theme="dark"] .crm-app dialog.it-dealer-action-dialog :is(.it-dealer-edit-heading p,.it-dealer-disable-heading p){color:#b0c3d8}
+:root[data-theme="dark"] .crm-app dialog.it-dealer-action-dialog .it-dealer-disable-name{background:#26384d!important}
+:root[data-theme="dark"] .crm-app dialog.it-dealer-action-dialog .it-dealer-disable-name strong{color:#f0f6ff!important}
+:root[data-theme="dark"] .crm-app dialog.it-dealer-action-dialog .it-dealer-disable-name>span{color:#bdcadd!important}
+:root[data-theme="dark"] .crm-app dialog.it-dealer-action-dialog .it-user-form>label{color:#d2e0ee}
+:root[data-theme="dark"] .crm-app dialog.it-dealer-action-dialog :is(.it-user-form>label input,.it-dealer-disable-form input){background:#22364b!important;color:#edf5ff!important;border-color:#486179!important}
+:root[data-theme="dark"] .crm-app dialog.it-dealer-action-dialog .it-dealer-disable-warning{background:#34303a}
+:root[data-theme="dark"] .crm-app dialog.it-dealer-action-dialog .it-dealer-disable-warning :is(strong,p){color:#f2d5a5}
+:root[data-theme="dark"] .crm-app dialog.it-dealer-action-dialog.it-dealer-delete-dialog .it-dealer-disable-warning :is(strong,p){color:#ffb2b7}
+:root[data-theme="dark"] .crm-app dialog.it-dealer-action-dialog.it-dealer-enable-dialog .it-dealer-disable-warning :is(strong,p){color:#a7eed5}
+@media(max-width:520px){
+ .crm-app dialog.it-dealer-action-dialog :is(.it-dealer-edit-panel,.it-dealer-disable-panel){padding:14px!important}
+ .crm-app dialog.it-dealer-action-dialog .it-user-form{grid-template-columns:1fr!important}
+ .crm-app dialog.it-dealer-action-dialog .it-user-form>label:nth-child(5){grid-column:auto}
+ .crm-app dialog.it-dealer-action-dialog .it-dealer-disable-name strong{white-space:normal;overflow-wrap:anywhere}
+}
