@@ -100,12 +100,22 @@ function agentPortraitArtwork(name:string):{name:string;fallback:string}{
  if(/feedback|survey/.test(label))return {name:"agents-feedback",fallback:"woman"};
  return {name:"agents-support",fallback:"support"};
 }
+const agentPortraits:Record<string,string> = {
+  "Conversatio-95f7d6e8-61a2": "/assets/artwork/kajal.png",
+  "Kajal-Backu-b3654b77-9e77": "/assets/artwork/agent-portrait-1.png",
+  "Kajal-Isola-91d0ebec-bb21": "/assets/artwork/agent-portrait-2.png",
+  "Kajal-Minim-13cf3465-0d13": "/assets/artwork/agent-portrait-3.png",
+  "Kajal---Neh-d2a156f6-d548": "/assets/artwork/agent-portrait-4.png",
+  "INSUREIT-Re-d369ce6e-1bcd": "/assets/artwork/agent-portrait-5.png",
+  "Kajal---Neh-cbdefe69-fa37": "/assets/artwork/agent-portrait-6.png"
+};
 function AgentCard({agent,onDetails}:{agent:Agent;onDetails:(a:Agent)=>void}){
  const inUse=!!agent.profiles?.some(p=>p.active);
  const artwork=agentPortraitArtwork(agent.name);
+ const customPortrait=agentPortraits[agent.id];
  return <article className={"agent-preview-card"+(inUse?" agent-current-card":"")}>
   <div className="agent-card-status"><span className={"agent-provider-badge "+(agent.provider?.deployed?"agent-provider-deployed":/fail|error/i.test(agent.provider?.status??"")?"agent-provider-failed":"agent-provider-draft")}>● {agent.provider?.status??agent.status} · {agent.provider?.deployed?"Deployed":"Not deployed"}</span>{agent.recommended&&<span className="agent-ribbon">★ Recommended</span>}</div>
-  {inUse&&<span className="agent-current-inline">✓ Currently Used</span>}<div className="agent-card-content"><div className={"agent-card-portrait tone-"+agent.tone}>{agent.id==="Conversatio-95f7d6e8-61a2"?<Image src="/assets/artwork/kajal.png" alt="" width={120} height={120} unoptimized style={{width:"100%",height:"100%",objectFit:"contain"}}/>:<ArtworkImage key={agent.id} name={artwork.name} fallback={<AgentArtwork kind={artwork.fallback}/>}/>}</div><div className="agent-card-copy"><div className="agent-card-title-row"><h3>{agent.name}</h3><span className="agent-version">{agent.version}</span></div><p>{agent.description}</p></div></div>
+  {inUse&&<span className="agent-current-inline">✓ Currently Used</span>}<div className="agent-card-content"><div className={"agent-card-portrait tone-"+agent.tone}>{customPortrait?<Image src={customPortrait} alt="" width={120} height={120} sizes="120px" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:<ArtworkImage key={agent.id} name={artwork.name} fallback={<AgentArtwork kind={artwork.fallback}/>}/>}</div><div className="agent-card-copy"><div className="agent-card-title-row"><h3>{agent.name}</h3><span className="agent-version">{agent.version}</span></div><p>{agent.description}</p></div></div>
   <div className="agent-card-actions"><button type="button" className="agent-sample-disabled" disabled title="Sample playback requires Sarvam integration"><span className="agent-sample-icon"><Icon name="play" size={11}/></span> Play Sample</button><button type="button" className="agent-detail-button" onClick={()=>onDetails(agent)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>View Details</button><button type="button" className="agent-use-disabled" disabled title={"Use a verified saved dealership configuration to create a campaign"}><Icon name="play" size={14}/>Use Agent</button></div>
  </article>;
 }
