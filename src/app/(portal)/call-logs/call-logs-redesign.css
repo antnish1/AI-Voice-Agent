@@ -33,7 +33,7 @@
 .crm-app .calllogs-chart-card{background:#fff;border:1px solid #e3e7ef;border-radius:13px;box-shadow:0 3px 8px #1e366411;padding:11px 14px;min-width:0}
 .crm-app .calllogs-panel-title h2{font-size:12px;font-weight:600;color:#152c53;display:flex;align-items:center;gap:8px}
 .crm-app .calllogs-chart-card:not(.calllogs-distribution) .calllogs-panel-title h2:before{content:"▂▆█";font-size:16px;letter-spacing:-2px;color:#e82343}
-.crm-app .calllogs-distribution .calllogs-panel-title h2:before{content:"◕";font-size:21px;line-height:.8;color:#2565ee}
+.crm-app .calllogs-distribution .calllogs-panel-title h2 svg{color:#df172a;flex-shrink:0}
 .crm-app .calllogs-legend span{color:#3c5170;font-size:10px}
 .crm-app .calllogs-chart-plot{height:158px;margin-top:14px}
 .crm-app .calllogs-plot-grid span{border-top-color:#e9edf5}
