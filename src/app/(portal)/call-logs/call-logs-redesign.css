@@ -678,3 +678,21 @@
 :root .crm-app .calllogs-reference .calllogs-robot-other{background-image:url("/assets/robot-icons/telephone.png")!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
 :root .crm-app .calllogs-reference .calllogs-robot-cancelled{background-image:url("/assets/robot-icons/blocked.png")!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
 :root .crm-app .calllogs-reference .calllogs-heading-left .calllogs-main-icon .calllogs-robot-sprite,:root .crm-app .calllogs-reference .calllogs-stats>.calllogs-stat .calllogs-stat-icon .calllogs-robot-sprite{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
+
+/* Keep every record cell aligned with its own column heading at all zoom levels. */
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td){
+ text-align:center!important;vertical-align:middle!important;box-sizing:border-box;
+}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td .calllogs-customer{
+ align-items:center;justify-content:center;text-align:center;margin-inline:auto;
+}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td .calllogs-two-line{
+ width:100%;max-width:360px;margin-inline:auto;text-align:center;overflow-wrap:anywhere;
+}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td .calllogs-view-icon{
+ margin-inline:auto;vertical-align:middle;
+}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td:not(.calllogs-empty-row){
+ border-bottom:1px solid #e5e7eb;
+}
+:root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td:not(.calllogs-empty-row){border-bottom-color:#354b63}
