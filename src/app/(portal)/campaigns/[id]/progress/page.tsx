@@ -7,6 +7,7 @@ import {verifiedRecipientIndex} from "@/lib/sarvam/call-recipient-details";
 import {normalizePhone,parseCSV} from "@/lib/sarvam/recipient-validation";
 import {textValue,reportCallCategory} from "@/lib/report-fields";
 import {CampaignProgress,type ProgressCustomer,type CallOutcomeCounts,type PerformanceDay} from "../../campaign-progress";
+import type {CampaignCallRecord} from "../../campaign-call-records";
 export default async function ProgressPage({params}:{params:Promise<{id:string}>}){
  const {id}=await params;if(!/^[a-f0-9-]{36}$/i.test(id))notFound();
  const {supabase,campaign,readOnly}=await requireCampaignDetail(id);
@@ -24,6 +25,8 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
  const status=campaignDisplayStatus(campaign.status,launch?.provider_status,lifecycle);
  if(!launch?.sarvam_campaign_id||!["Active","Hold","Ended","Cancelled","Pending"].includes(status))redirect("/campaigns/"+id+"/outbound");
  const customers=new Map<string,ProgressCustomer>();
+ const campaignCalls:CampaignCallRecord[]=[];
+ const uploadedByPhone=new Map<string,string[]>();
  const outcomeCounts:CallOutcomeCounts={answered:0,failed:0,busy:0,no_answer:0,other:0,cancelled:0};
  const daily=new Map<string,PerformanceDay>();
  let cohortVerified=false,columns:string[]=[],rows:string[][]=[],recordError="No locked recipient file is available for this campaign." ;
@@ -32,6 +35,8 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
    const csv=await data.text();const index=verifiedRecipientIndex(csv,batch);
    if(index.size!==batch.eligible_records)throw Error("Recipient identity verification failed");
    const parsed=parseCSV(csv);columns=parsed[0]??[];rows=parsed.slice(1);recordError="";
+   const uploadedPhoneIndex=columns.indexOf(batch.phone_column);
+   if(uploadedPhoneIndex>=0)for(const row of rows){const phone=normalizePhone(row[uploadedPhoneIndex]??"");if(phone&&!uploadedByPhone.has(phone))uploadedByPhone.set(phone,row);}
    for(const [phone,detail] of index)customers.set(phone,{phone,name:detail.customer_name,vehicle:detail.vehicle_model,registration:detail.registration_number,attempts:0,connected:false,ended:false,busyCall:false,noAnswerCall:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null});
    cohortVerified=index.size===batch.eligible_records;
   }catch{columns=[];rows=[];recordError="Unable to verify the locked recipient file.";}
@@ -53,12 +58,36 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
     if(textValue(output.appointment_requested).toLowerCase()==="true")entry.appointments++;
     daily.set(day,entry);
    }
-   const phone=normalizePhone(call.dialed_number??"");if(!phone)continue;
+   // Preserve every call attempt separately for the Call Logs-style records table.
+   // Customer summaries above remain unchanged.
+   const phone=normalizePhone(call.dialed_number??"");
+   const customer=phone?customers.get(phone):undefined;
+   const cohort=phone?uploadedByPhone.get(phone):undefined;
+   const uploaded=(...names:string[])=>{const idx=columns.findIndex(h=>names.includes(h.trim().toLowerCase()));return idx>=0?cohort?.[idx]??"":"";};
+   const reported=callReportingDate(call);
+   campaignCalls.push({
+    id:call.id,
+    phone:call.dialed_number??phone??"",
+    name:textValue(output.customer_name)||customer?.name||uploaded("customer_name","name"),
+    registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number)||customer?.registration||uploaded("vehicle_registration_number","registration_number"),
+    model:textValue(output.vehicle_model)||customer?.vehicle||uploaded("vehicle_model"),
+    service:textValue(output.service_type)||textValue(output.service_category)||uploaded("service_type"),
+    status:providerStatus||"other",
+    category:bucket==="answered"?reportCallCategory(call):"",
+    reportingDate:reported.date,
+    reportingSource:reported.source,
+    duration:call.duration_seconds??null,
+    summary:textValue(output.call_summary),
+    nextAction:textValue(output.next_sales_followup_action),
+    transcript:call.transcript??null,
+    appointment:textValue(output.appointment_requested).toLowerCase()==="true"
+   });
+   if(!phone)continue;
    const row:ProgressCustomer=customers.get(phone)??{phone,name:textValue(output.customer_name),vehicle:textValue(output.vehicle_model),registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number),attempts:0,connected:false,ended:false,busyCall:false,noAnswerCall:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null};
    if(row.attempts===0){row.last=call.started_at??call.ended_at??null;row.duration=call.duration_seconds??null;row.outcome=textValue(output.call_disposition);row.callCategory=reportCallCategory(call);row.rawStatus=bucket;row.followup=textValue(output.next_sales_followup_action);row.summary=textValue(output.call_summary);row.transcript=call.transcript??null;}
    row.attempts++;row.connected ||= bucket==="answered";row.ended ||= hasTerminalCallOutcome(call);row.busyCall ||= bucket==="busy";row.noAnswerCall ||= bucket==="no_answer";customers.set(phone,row);
   }
   if((data??[]).length<250)break;
  }
- return <CampaignProgress columns={columns} rows={rows} phoneColumn={batch?.phone_column??""} recordError={recordError} id={id} name={campaign.name} dealership={dealerResult.data?.name??"Assigned dealership"} agent={agentSnapshot.find(a=>a.id===config?.agent_label)?.name??config?.agent_label??"Not configured"} version={config?.agent_version_label??""} caller={config?.outgoing_number_label??""} schedule={config?.schedule??null} status={status} readOnly={readOnly} outcomeCounts={outcomeCounts} daily={[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day))} customers={[...customers.values()]} total={batch?.eligible_records??null} cohortVerified={cohortVerified} transitionTimes={campaignTransitionTimes(lifecycle)} canPause={!readOnly&&campaign.status==="APPROVED"&&status==="Active"} canCancel={!readOnly&&campaign.status==="APPROVED"&&["Active","Hold","Pending"].includes(status)} canResume={!readOnly&&campaign.status==="APPROVED"&&status==="Hold"&&launch.state==="cohort_completed"&&launch.provider_status==="paused"&&process.env.ENABLE_LIVE_CALLS==="true"}/>;
+ return <CampaignProgress calls={campaignCalls} columns={columns} rows={rows} phoneColumn={batch?.phone_column??""} recordError={recordError} id={id} name={campaign.name} dealership={dealerResult.data?.name??"Assigned dealership"} agent={agentSnapshot.find(a=>a.id===config?.agent_label)?.name??config?.agent_label??"Not configured"} version={config?.agent_version_label??""} caller={config?.outgoing_number_label??""} schedule={config?.schedule??null} status={status} readOnly={readOnly} outcomeCounts={outcomeCounts} daily={[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day))} customers={[...customers.values()]} total={batch?.eligible_records??null} cohortVerified={cohortVerified} transitionTimes={campaignTransitionTimes(lifecycle)} canPause={!readOnly&&campaign.status==="APPROVED"&&status==="Active"} canCancel={!readOnly&&campaign.status==="APPROVED"&&["Active","Hold","Pending"].includes(status)} canResume={!readOnly&&campaign.status==="APPROVED"&&status==="Hold"&&launch.state==="cohort_completed"&&launch.provider_status==="paused"&&process.env.ENABLE_LIVE_CALLS==="true"}/>;
 }

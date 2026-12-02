@@ -263,3 +263,72 @@
   text-align:center;
  }
 }
+
+
+/* Campaign Progress: retain existing Uploaded Excel Records panel/table layout.
+   Only columns/rows now represent verified campaign call attempts. */
+.crm-app .cp-page .cp-excel-download-group{
+ display:inline-flex;align-items:center;gap:9px;margin-left:auto;
+ white-space:nowrap;font-size:12px;font-weight:600;color:#203957;
+}
+.crm-app .cp-page .review-record-head .cp-excel-download-group .review-download-records{
+ margin-left:0!important;align-self:center;
+}
+.crm-app .cp-page .review-table .cp-call-record-customer{
+ display:flex;flex-direction:column;gap:4px;min-width:130px;
+}
+.crm-app .cp-page .review-table .cp-call-record-customer small{
+ font-size:10px;color:#64748b;font-weight:400;
+}
+.crm-app .cp-page .review-table .cp-call-record-date{
+ display:inline-block;max-width:160px;white-space:normal;
+ font-size:11px;line-height:1.5;
+}
+.crm-app .cp-page .review-table .cp-call-record-badge{
+ display:inline-block;padding:5px 9px;color:#fff;
+ border-radius:7px;font-weight:600;font-size:11px;white-space:nowrap;
+}
+.crm-app .cp-page .review-table .cp-call-record-summary{
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+ line-clamp:2;overflow:hidden;white-space:normal;
+ min-width:160px;max-width:250px;line-height:1.4;
+}
+.crm-app .cp-page .review-table .cp-call-record-detail{
+ display:grid;place-items:center;min-height:30px;min-width:32px;padding:6px;
+ background:#eaf0f9;color:#153454;border:0;border-radius:8px;
+}
+.crm-app .cp-page .review-table .cp-call-record-detail:hover{background:#d6e4f5}
+.crm-app .cp-page .cp-call-detail-overlay{
+ position:fixed;inset:0;z-index:1001;display:grid;place-items:center;
+ padding:20px;background:rgba(16,34,57,.60);
+}
+.crm-app .cp-page .cp-call-detail-dialog{
+ width:min(720px,100%);max-height:87dvh;overflow:auto;
+ padding:19px;border-radius:14px;background:var(--surface,#fff);
+}
+.crm-app .cp-page .cp-call-detail-header{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.crm-app .cp-page .cp-call-detail-header h2{margin:0;font-size:19px}
+.crm-app .cp-page .cp-call-detail-header button{
+ padding:4px 10px;font-size:24px;background:transparent;color:inherit;
+}
+.crm-app .cp-page .cp-call-detail-fields{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;margin:16px 0;
+}
+.crm-app .cp-page .cp-call-detail-fields>div{
+ display:grid;gap:3px;padding:9px;border:1px solid #e1e7ef;border-radius:8px;
+ min-width:0;overflow-wrap:anywhere;
+}
+.crm-app .cp-page .cp-call-detail-fields dt{font-size:11px;color:#64748b}
+.crm-app .cp-page .cp-call-detail-fields dd{font-size:13px;margin:0}
+.crm-app .cp-page .cp-call-detail-dialog h3{font-size:14px;margin:16px 0 7px}
+.crm-app .cp-page .cp-call-detail-dialog p{white-space:pre-wrap;overflow-wrap:anywhere}
+:root[data-theme="dark"] .crm-app .cp-page .cp-excel-download-group{color:#e6edf8}
+:root[data-theme="dark"] .crm-app .cp-page .cp-call-detail-dialog{background:#182a42}
+:root[data-theme="dark"] .crm-app .cp-page .cp-call-detail-fields>div{border-color:#43536c}
+@media(max-width:600px){
+ .crm-app .cp-page .cp-excel-download-group{margin-left:auto}
+ .crm-app .cp-page .cp-call-detail-fields{grid-template-columns:1fr}
+}
