@@ -139,7 +139,7 @@ export function AgentsDirectory({provider,profiles,loadError,headerAction}:{prov
    {headerAction}
   </div>
   {loadError&&<p role="alert">Saved agent configurations could not be loaded.</p>}
-  {provider.live&&<p role="status">{provider.message}</p>}
+  {!provider.live&&<p role="status">{provider.message}</p>}
   <section className="agent-directory-panel" aria-label="Agent directory">
   <div className="agent-page-controls"><label className="agent-list-search"><Icon name="search"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search agents..." aria-label="Search agents"/></label>
    <select value={version} onChange={e=>setVersion(e.target.value)} aria-label="Filter version"><option value="all">All Versions</option>{Array.from(new Set(agents.map(a=>a.version))).map(x=><option key={x}>{x}</option>)}</select>
