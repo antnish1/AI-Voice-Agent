@@ -992,3 +992,32 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
 :root .crm-app .agent-directory-panel .agent-preview-card>.agent-card-portrait .agent-portrait-current{position:absolute!important;top:5px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:2;margin:0!important;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:4px 8px;border-radius:999px;background:#07865d!important;color:#fff!important;font-size:10px;font-weight:650;line-height:1.2}
 :root .crm-app .agent-directory-panel .agent-current-card>.agent-card-portrait{padding-top:28px!important;box-sizing:border-box}
 :root .crm-app .agent-directory-panel .agent-current-card>.agent-card-portrait :is(img,.original-artwork,svg){min-height:0}
+
+/* Agents-only motion: lightweight, decorative, and independent of call state. */
+@keyframes agentDirectoryReveal{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
+@keyframes agentWaveMotion{0%,100%{transform:scaleY(.72);opacity:.55}50%{transform:scaleY(1.08);opacity:1}}
+@keyframes agentPhoneHalo{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.11);opacity:.4}}
+@media(prefers-reduced-motion:no-preference){
+ :root .crm-app .agent-directory>.agent-dealership-banner{animation:agentDirectoryReveal .45s ease-out both}
+ :root .crm-app .agent-directory .agent-banner-copy{animation:agentDirectoryReveal .5s .08s ease-out both}
+ :root .crm-app .agent-directory .agent-banner-call rect{transform-box:fill-box;transform-origin:center;animation:agentWaveMotion 1.6s ease-in-out 3}
+ :root .crm-app .agent-directory .agent-banner-call rect:nth-of-type(3n+1){animation-delay:-.4s}
+ :root .crm-app .agent-directory .agent-banner-call rect:nth-of-type(3n+2){animation-delay:-.8s}
+ :root .crm-app .agent-directory .agent-banner-call circle:first-of-type{transform-box:fill-box;transform-origin:center;animation:agentPhoneHalo 1.6s ease-in-out 3}
+ :root .crm-app .agent-directory-panel .agent-card-grid>.agent-preview-card{animation:agentDirectoryReveal .35s ease-out both;transition:translate .2s ease,box-shadow .2s ease,border-color .2s ease}
+ :root .crm-app .agent-directory-panel .agent-card-grid>.agent-preview-card:nth-child(3n+2){animation-delay:.055s}
+ :root .crm-app .agent-directory-panel .agent-card-grid>.agent-preview-card:nth-child(3n+3){animation-delay:.11s}
+ :root .crm-app .agent-directory-panel .agent-preview-card>.agent-card-portrait img{transition:scale .32s ease}
+ :root .crm-app .agent-directory-panel .agent-card-actions>button:not(:disabled),:root .crm-app .agent-directory-test-action button:not(:disabled){transition:translate .16s ease,filter .16s ease,box-shadow .16s ease}
+ :root .crm-app .agent-directory-panel .agent-card-actions>button:not(:disabled):active,:root .crm-app .agent-directory-test-action button:not(:disabled):active{translate:0 1px;filter:brightness(.94)}
+ @media(hover:hover) and (pointer:fine){
+  :root .crm-app .agent-directory-panel .agent-card-grid>.agent-preview-card:hover{translate:0 -3px;box-shadow:0 9px 22px #182e4d1c!important}
+  :root .crm-app .agent-directory-panel .agent-preview-card:hover>.agent-card-portrait img{scale:1.035}
+  :root .crm-app .agent-directory-panel .agent-card-actions>button:not(:disabled):hover,:root .crm-app .agent-directory-test-action button:not(:disabled):hover{filter:brightness(1.09);box-shadow:0 3px 10px #142b4926!important}
+  :root .crm-app .agent-directory:hover .agent-banner-call rect{animation-iteration-count:3}
+ }
+}
+:root .crm-app .agent-directory-panel .agent-card-grid>.agent-preview-card:focus-within{outline:2px solid #6685b0;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+ :root .crm-app .agent-directory :is(.agent-dealership-banner,.agent-banner-copy,.agent-banner-call rect,.agent-banner-call circle,.agent-preview-card,.agent-card-portrait img,.agent-card-actions button,.agent-directory-test-action button){animation:none!important;transition:none!important;translate:none!important;scale:none!important}
+}
