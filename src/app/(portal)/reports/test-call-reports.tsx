@@ -7,7 +7,7 @@ import {useState,useRef} from "react";
 import {useRouter} from "next/navigation";
 export type TestCallReport={id:string;phone_last4:string|null;agent_id:string|null;agent_version:number|null;connection_id:string|null;caller_number:string|null;status:string;created_at:string;sarvam_attempt_id:string|null;outcome:string|null;duration_seconds:number|null;started_at:string|null;has_transcript:boolean};
 const time=(v:string|null)=>v?new Date(v).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}):"—";
-const outcomeLabel=(v:string|null)=>v==="answered"?"Outcome Pending":v?v.replaceAll("_"," "):"Not synchronized";
+const outcomeLabel=(v:string|null)=>v==="answered"?"Outcome Unclassified":v?v.replaceAll("_"," "):"Not synchronized";
 const mask=(v:string|null)=>v?"•••• "+v.slice(-4):"—";
 export function TestCallReports({records,loadError,query,period}:{records:TestCallReport[];loadError:boolean;query:string;period:string}){
  const [selected,setSelected]=useState<TestCallReport|null>(null),[page,setPage]=useState(1),[transcript,setTranscript]=useState<TranscriptTurn[]>([]),[message,setMessage]=useState("");
