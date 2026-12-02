@@ -18,7 +18,7 @@ export type CampaignCallRecord={
 type Props={campaign:{id:string;name:string};batch:{eligible_records:number}|null;
  columns:string[];rows:string[][];recordError:string;calls:CampaignCallRecord[];filter:string};
 const label=(call:CampaignCallRecord)=>{
- if(call.status==="answered")return call.category||"Outcome Pending";
+ if(call.status==="answered")return call.category||"Outcome Unclassified";
  return ({no_answer:"No Answer",not_answered:"No Answer",cancelled:"Cancelled",canceled:"Cancelled",busy:"Busy",failed:"Failed"} as Record<string,string>)[call.status]??call.status.replace(/_/g," ").replace(/\b\w/g,v=>v.toUpperCase());
 };
 const matchesFilter=(call:CampaignCallRecord,filter:string)=>{
