@@ -19,3 +19,11 @@ test("Reports selected theme cannot reintroduce a continuous red top border",()=
  assert.match(css,/--kpi-top-line:#d71920!important/);
  assert.match(css,/--kpi-top-line:#fb7185!important/);
 });
+
+test("interactive summary cards no longer render selection checkmarks",()=>{
+ for(const path of ["campaigns/campaign-list.tsx","customers/customers-directory.tsx","call-logs/call-logs-directory.tsx","reports/reports-directory.tsx"]){
+  const ui=readFileSync(new URL("../src/app/(portal)/"+path,import.meta.url),"utf8");
+  assert.doesNotMatch(ui,/unified-summary-check|calllogs-stat-selected-check|reports-card-selected-check/,path);
+  assert.match(ui,/aria-pressed=/,path);
+ }
+});
