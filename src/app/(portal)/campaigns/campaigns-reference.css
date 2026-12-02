@@ -614,3 +614,11 @@
     transform:none!important;
   }
 }
+
+/* Immediate, row-specific navigation feedback without changing the action palette. */
+.crm-app .fc-campaign-page .fc-row-actions a.fc-review-start{min-width:140px;gap:6px;cursor:pointer;touch-action:manipulation}
+.crm-app .fc-campaign-page .fc-row-actions a.fc-review-start[aria-busy="true"]{cursor:progress;white-space:normal;text-align:center;line-height:1.15;opacity:1!important}
+.crm-app .fc-campaign-page .fc-row-actions a.fc-review-start[aria-disabled="true"]:not([aria-busy="true"]){cursor:not-allowed}
+.fc-action-spinner{display:inline-block;width:12px;height:12px;flex:0 0 12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:fc-action-rotate .7s linear infinite}
+@keyframes fc-action-rotate{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.fc-action-spinner{animation:none}}
