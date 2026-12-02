@@ -165,7 +165,8 @@ test("account lifecycle operations are IT-only, explicit, and fail closed on mis
  assert.match(migration,/confrelid='public\.memberships'::regclass/);
  assert.match(migration,/storage\.objects/);
  assert.match(migration,/internal\.staff_invitation_requests/);
- assert.match(ui,/Archive user \/ Retire identity/);
+ assert.match(ui,/Archive User/);
+  assert.match(ui,/Archive &amp; Release Email/);
  assert.match(ui,/archive-release-email/);
  assert.match(ui,/Resolve Dependencies/);
  assert.match(ui,/lifecycleConfirm!==lifecyclePhrases\[lifecycleAction\]/);
