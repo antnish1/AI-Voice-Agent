@@ -1,17 +1,6 @@
 "use client";
 
 import "./premium-view-button.css";
-/** Call Logs-only colours for descriptive outcomes; do not change chart or shared palettes. */
-function callLogsBadgeBackground(status:string,category:string):string{
- if(status==="answered"){
-  if(/^complete conversation$/i.test(category.trim()))return "#087F8C";
-  if(/^incomplete conversation$/i.test(category.trim()))return "#087F8C";
-  if(/^outcome unclassified$/i.test(category.trim()))return "#7563C8";
-  if(/^customer requested hang[ -]?up$/i.test(category.trim()))return "#C46B32";
- }
- return reportCategoryColor(status,category)||callStatusBadgeColor(status);
-}
-
 import {reportCategoryColor} from "@/lib/report-fields";
 import {callStatusBadgeColor} from "@/lib/call-status-badge";
 import {TranscriptViewer} from "@/components/transcript-viewer";
@@ -22,6 +11,17 @@ import {useEffect,useRef,useState} from "react";
 import "./call-details-dialog.css";
 import "./call-logs-redesign.css";
 import {CallRecordingPlayer} from "@/components/call-recording-player";
+
+/** Call Logs-only colours for descriptive outcomes; do not change chart or shared palettes. */
+function callLogsBadgeBackground(status:string,category:string):string{
+ if(status==="answered"){
+  if(/^complete conversation$/i.test(category.trim()))return "#087F8C";
+  if(/^incomplete conversation$/i.test(category.trim()))return "#087F8C";
+  if(/^outcome unclassified$/i.test(category.trim()))return "#7563C8";
+  if(/^customer requested hang[ -]?up$/i.test(category.trim()))return "#C46B32";
+ }
+ return reportCategoryColor(status,category)||callStatusBadgeColor(status);
+}
 
 type IconName="headphones"|"eye"|"phone"|"answered"|"failed"|"missed"|"other"|"clock"|"download"|"calendar"|"chevron"|"search"|"filter"|"play"|"info"|"refresh";
 function Icon({name,size=18}:{name:IconName;size?:number}){
