@@ -30,13 +30,19 @@ export function reportCallCategory(call:Record<string,unknown>):string{
  const disposition=textValue(v.call_disposition).trim().toUpperCase();
  const legacy:Record<string,string>={IDENTITY_NOT_VERIFIED:"Identity Not Verified",CALLBACK_REQUESTED:"Callback Requested",APPOINTMENT_REQUESTED:"Appointment Requested",SERVICE_POSTPONED:"Service Postponed",SERVICE_ALREADY_DONE:"Service Already Done",CUSTOMER_UNAVAILABLE:"Customer Unavailable",VOICEMAIL_NO_ANSWER:"Voicemail / No Answer"};
  if(legacy[disposition])return legacy[disposition];
- if(disposition)return disposition.replace(/_/g," ").toLowerCase().replace(/\b\w/g,m=>m.toUpperCase());
+ if(disposition&&!["NONE","NULL","UNKNOWN","OUTCOME_PENDING","OUTCOME PENDING","N/A"].includes(disposition))return disposition.replace(/_/g," ").toLowerCase().replace(/\b\w/g,m=>m.toUpperCase());
  if(textValue(v.complaint_reported).toLowerCase()==="true")return "Complaint Reported";
  if(textValue(v.do_not_call).toLowerCase()==="true")return "Opt-out";
- if(textValue(v.callback_preferred_datetime).trim()||textValue(v.callback_required).toLowerCase()==="true")return "Callback Requested";
+ if(!["","none","null","n/a","unknown","undefined","-"].includes(textValue(v.callback_preferred_datetime).trim().toLowerCase())||textValue(v.callback_required).toLowerCase()==="true")return "Callback Requested";
  if(textValue(v.appointment_requested).toLowerCase()==="true")return "Appointment Requested";
  if(["pickup_drop_requested","pickup_drop_required","pickup_required"].some(k=>textValue(v[k]).toLowerCase()==="true"))return "Pickup Requested";
- return "Outcome Pending";
+ const summary=textValue(v.call_summary).trim(),remarks=textValue(v.customer_remarks).trim();
+ const evidence=summary+" "+remarks;
+ if(/\b(?:requested|asked|told)\b.{0,90}\b(?:hang up|hangup|end the call|disconnect)\b/i.test(evidence))return "Customer Requested Hang-up";
+ if(textValue(v.advisor_followup_required).toLowerCase()==="true")return "Escalation Required";
+ const seconds=Number(call.duration_seconds);
+ if(call.ended_at&&Number.isFinite(seconds)&&seconds>0&&seconds<=10&&!summary&&!remarks)return "Incomplete Conversation";
+ return "Outcome Unclassified";
 }
 
-export function reportCategoryColor(status:string,label:string):string{if(status!=="answered")return "";if(/confirmed/i.test(label))return "#087b55";if(/callback|tentative|requested/i.test(label))return "#315ca8";if(/escalation|complaint|opt-out|not interested/i.test(label))return "#b33a3a";return "#C88719";}
+export function reportCategoryColor(status:string,label:string):string{if(status!=="answered")return "";if(/confirmed/i.test(label))return "#087b55";if(/hang-up|incomplete|unclassified/i.test(label))return "#64748b";if(/callback|tentative|requested/i.test(label))return "#315ca8";if(/escalation|complaint|opt-out|not interested/i.test(label))return "#b33a3a";return "#C88719";}
