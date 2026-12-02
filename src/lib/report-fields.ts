@@ -39,4 +39,4 @@ export function reportCallCategory(call:Record<string,unknown>):string{
  return "Outcome Pending";
 }
 
-export function reportCategoryColor(status:string,label:string):string{if(status!=="answered")return "";if(/confirmed/i.test(label))return "#087b55";if(/callback|tentative|requested/i.test(label))return "#315ca8";if(/escalation|complaint|opt-out|not interested/i.test(label))return "#b33a3a";return "#596579";}
+export function reportCategoryColor(status:string,label:string):string{if(status!=="answered")return "";if(/confirmed/i.test(label))return "#087b55";if(/callback|tentative|requested/i.test(label))return "#315ca8";if(/escalation|complaint|opt-out|not interested/i.test(label))return "#b33a3a";return "#C88719";}
