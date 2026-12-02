@@ -25,9 +25,9 @@ function CustomerReferenceArtwork({index,fallback}:{index:number;fallback:ReactN
  const [failed,setFailed]=useState(false);
  if(failed)return <>{fallback}</>;
  return <span className="customers-ref-robot-crop" aria-hidden="true">
-  <img src="/assets/artwork/customers-reference-robots.webp"
+  <img src={"/assets/robot-icons/"+(["contacts","contacts","audience","phone-call","task-schedule"][index]??"contacts")+".png"}
    alt="" draggable={false} onError={()=>setFailed(true)}
-   style={{transform:`translateX(-${index*20}%)`}}/>
+   style={{objectFit:"contain"}}/>
  </span>;
 }
 
