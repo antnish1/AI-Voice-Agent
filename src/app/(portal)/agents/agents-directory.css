@@ -942,3 +942,21 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
 .crm-app .agent-directory-panel > .agent-page-controls{margin:0!important;padding:4px!important}
 .crm-app .agent-directory-panel > .agent-card-grid{margin:0!important;padding:5px!important}
 @media(max-width:760px){.crm-app .frontier-motion-route > .agent-directory{padding:4px!important}.crm-app .agent-directory .agent-page-hero{padding:6px!important}}
+
+/* White dealership hero, independent of the directory header and card controls. */
+.crm-app .agent-directory > .agent-dealership-banner{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:clamp(110px,19%,240px) minmax(0,1fr) clamp(130px,22%,300px);align-items:center;min-height:146px;margin:0 0 8px;padding:0 18px 0 8px;border:1px solid #e5e8ef;border-radius:13px;background:#fff;box-sizing:border-box;gap:16px}
+.crm-app .agent-dealership-banner::before,.crm-app .agent-dealership-banner::after{content:"";position:absolute;z-index:-1;pointer-events:none;bottom:-54px;right:-5%;width:70%;height:95px;border-radius:50% 55% 0 0;background:#f2f4fa;transform:rotate(-5deg)}
+.crm-app .agent-dealership-banner::after{right:30%;bottom:-69px;width:80%;background:#f7f8fb;transform:rotate(5deg)}
+.crm-app .agent-banner-portrait{height:146px;align-self:end;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.crm-app .agent-banner-portrait img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.crm-app .agent-banner-copy{min-width:0;padding:14px 0}
+.crm-app .agent-banner-copy h2{margin:0 0 7px;font-size:clamp(20px,2.15vw,32px);line-height:1.2;font-weight:750;letter-spacing:-.45px;color:#172b49}
+.crm-app .agent-banner-copy h2 span{color:#c81032}
+.crm-app .agent-banner-copy p{margin:0;max-width:680px;font-size:clamp(12px,1.05vw,15px);line-height:1.5;color:#52637a}
+.crm-app .agent-banner-call{display:block;width:100%;max-width:250px;height:auto;justify-self:center}
+:root[data-theme="dark"] .crm-app .agent-directory > .agent-dealership-banner{background:#242a3e;border-color:#414360}
+:root[data-theme="dark"] .crm-app .agent-dealership-banner::before,:root[data-theme="dark"] .crm-app .agent-dealership-banner::after{background:#2e354c}
+:root[data-theme="dark"] .crm-app .agent-banner-copy h2{color:#f3f5fa}
+:root[data-theme="dark"] .crm-app .agent-banner-copy h2 span{color:#ff7885}
+:root[data-theme="dark"] .crm-app .agent-banner-copy p{color:#b8c5d8}
+@media(max-width:760px){.crm-app .agent-directory > .agent-dealership-banner{grid-template-columns:85px minmax(0,1fr);min-height:112px;gap:10px;padding:0 10px 0 4px}.crm-app .agent-banner-portrait{height:112px}.crm-app .agent-banner-call{display:none}.crm-app .agent-banner-copy h2{font-size:19px}.crm-app .agent-banner-copy p{font-size:12px}}
