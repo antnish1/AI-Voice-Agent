@@ -1,6 +1,6 @@
 import {isItSuperUser} from "@/lib/it-access";
 import {EmptyState} from "@/components/empty-state";
-import Link from "next/link";
+import {LoadingLink as Link} from "@/components/loading-link";
 import {CampaignPeriodFilter} from "@/components/motion/campaign-period-filter";
 import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh";
 import {campaignDisplayStatus,campaignTransitionTimes,type CampaignSchedule} from "@/lib/campaign-display-status";
