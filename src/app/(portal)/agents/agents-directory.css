@@ -933,13 +933,12 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
 :root[data-theme="dark"] .crm-app .agent-directory-panel > .agent-page-controls{background:transparent;border-color:#414360;}
 :root[data-theme="dark"] .crm-app .agent-directory-panel > .agent-empty-panel{background:transparent;}
 
-/* Agents route only: edge-to-edge page, with no forced blank space below records.
-   Retain internal card and input padding for legibility and usable controls. */
-.crm-app .ref-main:has(.frontier-motion-route > .agent-directory),
-.crm-app .ref-main:has(.frontier-motion-route > .agent-directory) > .frontier-motion-route,
-.crm-app .frontier-motion-route > .agent-directory{margin:0!important;padding:0!important;min-height:0!important;width:100%;max-width:none;box-sizing:border-box}
-.crm-app .frontier-motion-route > .agent-directory{flex:0 0 auto!important;gap:0}
-.crm-app .agent-directory .agent-page-hero{margin:0!important;padding:0!important;min-height:0!important}
+/* Agents route only: halve the previous outer and directory spacing.
+   Keep the existing card padding and grid gaps, and avoid forced empty panel height. */
+.crm-app .ref-main:has(.frontier-motion-route > .agent-directory){padding:calc(var(--compact-edge,8px) / 2) calc(var(--compact-edge,8px) / 2) 6px!important}
+.crm-app .frontier-motion-route > .agent-directory{margin:0!important;padding:6px!important;min-height:0!important;width:100%;max-width:none;box-sizing:border-box;flex:0 0 auto!important}
+.crm-app .agent-directory .agent-page-hero{margin-bottom:4px!important;padding:6px 8px!important;min-height:0!important}
 .crm-app .agent-directory > .agent-directory-panel{margin:0!important;padding:0!important;flex:0 0 auto!important;min-height:0!important}
-.crm-app .agent-directory-panel > .agent-page-controls,
-.crm-app .agent-directory-panel > .agent-card-grid{margin:0!important;padding:0!important}
+.crm-app .agent-directory-panel > .agent-page-controls{margin:0!important;padding:4px!important}
+.crm-app .agent-directory-panel > .agent-card-grid{margin:0!important;padding:5px!important}
+@media(max-width:760px){.crm-app .frontier-motion-route > .agent-directory{padding:4px!important}.crm-app .agent-directory .agent-page-hero{padding:6px!important}}
