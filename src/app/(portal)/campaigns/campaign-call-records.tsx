@@ -1,5 +1,7 @@
 "use client";
-import {useState} from "react";
+import {useState,useEffect,useRef} from "react";
+import type {ReactNode} from "react";
+import "./campaign-call-details.css";
 import {EmptyState} from "@/components/empty-state";
 import {Pagination} from "@/components/pagination";
 import {CallRecordingPlayer} from "@/components/call-recording-player";
@@ -79,16 +81,27 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
    </table>
   </div>
   <div className="review-pagination"><span>{filtered.length} matching call records</span><Pagination label="Campaign call record pages" page={current} pages={pages} onChange={setPage}/></div>
-  {selected&&<div className="cp-call-detail-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null);}}>
-   <section role="dialog" aria-modal="true" aria-labelledby="cp-call-detail-title" className="crm-panel cp-call-detail-dialog">
-    <div className="cp-call-detail-header"><h2 id="cp-call-detail-title">Call Details</h2><button type="button" aria-label="Close call details" onClick={()=>setSelected(null)}>×</button></div>
-    <dl className="cp-call-detail-fields">{[["Customer",selected.name],["Phone",selected.phone],["Date & Time",stamp(selected.reportingDate,selected.reportingSource)],["Registration",selected.registration],["Model",selected.model],["Service Type",selected.service],["Status",label(selected)],["Duration",selected.duration===null?"—":selected.duration+"s"]].map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value||"—"}</dd></div>)}</dl>
-    <h3>Call Summary</h3><p>{selected.summary||"Not available"}</p>
-    <h3>Next Action</h3><p>{selected.nextAction||"Not available"}</p>
-    <h3>Call Recording</h3><CallRecordingPlayer key={selected.id} callId={selected.id} duration={selected.duration}/>
-    <TranscriptViewer key={selected.id} callId={selected.id} turns={selected.transcript} recipient={selected.name||"Customer"}/>
-    <button type="button" className="btn-outline" onClick={()=>setSelected(null)}>Close</button>
-   </section>
-  </div>}
+  {selected&&<CampaignCallDetails key={selected.id} call={selected} onClose={()=>setSelected(null)}/>}
  </section>;
+}
+
+function DetailIcon({kind}:{kind:string}){
+ const shapes:Record<string,ReactNode>={phone:<path d="M5 3h4l2 5-3 2c2 3 4 6 6 6l2-3 5 2v4c0 2-2 4-4 4C9 21 3 15 3 7c0-2 0-4 2-4z"/>,user:<><circle cx="12" cy="8" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></>,car:<><path d="m5 10 2-6h10l2 6M3 10h18v8H3zM5 18v3m14-3v3M6 14h2m8 0h2"/></>,calendar:<><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></>,service:<><circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M19 5l-3 3m-8 8-3 3"/></>,clock:<><circle cx="12" cy="13" r="8"/><path d="M12 9v5l3 2M9 2h6"/></>,status:<path d="M5 20v-6m7 6V9m7 11V4"/>,summary:<><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8m-8 4h8m-8 4h5"/></>,action:<><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 6-7"/></>,play:<><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></>};
+ return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[kind]}</svg>;
+}
+function CampaignCallDetails({call,onClose}:{call:CampaignCallRecord;onClose:()=>void}){
+ const dialog=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{const node=dialog.current;node?.showModal();return()=>{if(node?.open)node.close();};},[]);
+ const statusColor=reportCategoryColor(call.status,call.category)||callStatusBadgeColor(call.status);
+ return <dialog ref={dialog} className="campaign-call-modal" aria-labelledby="cp-call-detail-title" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose();}}}>
+ <div className="ccm-content">
+  <header className="ccm-header"><span className="ccm-icon rose"><DetailIcon kind="phone"/></span><h2 id="cp-call-detail-title">Call Details</h2><button type="button" className="ccm-close" aria-label="Close call details" onClick={onClose}>×</button></header>
+  <div className="ccm-identity"><div className="ccm-person"><span className="ccm-avatar"><DetailIcon kind="user"/></span><div><strong>{call.name||"—"}</strong><small>Customer</small></div></div><div className="ccm-phone"><DetailIcon kind="phone"/><strong>{call.phone||"—"}</strong></div><div className="ccm-vehicle"><DetailIcon kind="car"/><div><strong>{call.registration||"—"}</strong><small>{call.model||"—"}</small></div></div></div>
+  <dl className="ccm-metrics">{[{name:"Date & Time (IST)",value:stamp(call.reportingDate,call.reportingSource),icon:"calendar",tone:"blue"},{name:"Service Type",value:call.service||"—",icon:"service",tone:"violet"},{name:"Duration",value:call.duration===null?"—":call.duration+"s",icon:"clock",tone:"green"},{name:"Status",value:label(call),icon:"status",tone:"amber"}].map(f=><div key={f.name}><span className={"ccm-icon "+f.tone}><DetailIcon kind={f.icon}/></span><div><dt>{f.name}</dt><dd>{f.icon==="status"?<span className="ccm-status" style={{background:statusColor}}>{f.value}</span>:f.value}</dd></div></div>)}</dl>
+  <section className="ccm-summary"><h3><span className="ccm-icon violet"><DetailIcon kind="summary"/></span>Call Summary</h3><p>{call.summary||"Not available"}</p></section>
+  <section className="ccm-action"><h3><span className="ccm-icon blue"><DetailIcon kind="action"/></span>Next Action</h3><p>{call.nextAction||"Not available"}</p></section>
+  <section className="ccm-recording"><h3><span className="ccm-icon green"><DetailIcon kind="play"/></span>Call Recording</h3><div className="ccm-recording-body"><CallRecordingPlayer key={call.id} callId={call.id} duration={call.duration}/></div></section>
+  <section className="ccm-transcript"><TranscriptViewer key={call.id} callId={call.id} turns={call.transcript} recipient={call.name||"Customer"}/></section>
+  <footer className="ccm-footer"><button type="button" className="btn-outline" onClick={onClose}>Close</button></footer>
+ </div></dialog>;
 }
