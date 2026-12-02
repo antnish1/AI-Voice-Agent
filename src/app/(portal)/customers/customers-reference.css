@@ -741,3 +741,8 @@
  font-weight:700;
  line-height:1;
 }
+
+/* Original transparent robot artwork: preserve icon boxes and use uncropped PNGs. */
+.crm-app .customers-reference .customers-original-heading-robot{background-image:url("/assets/robot-icons/contacts.png")!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
+.crm-app .customers-reference .customers-stat-icon .customers-ref-robot-crop{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
+.crm-app .customers-reference .customers-stat-icon .customers-ref-robot-crop img{position:static!important;width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important;transform:none!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
