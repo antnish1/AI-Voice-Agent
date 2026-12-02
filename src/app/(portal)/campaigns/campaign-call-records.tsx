@@ -12,7 +12,7 @@ import "./campaign-review.css";
 
 export type CampaignCallRecord={
  id:string;phone:string;name:string;registration:string;model:string;service:string;
- status:string;category:string;reportingDate:string|null;reportingSource:"started"|"ended"|"synced"|null;
+ status:string;category:string;reportingDate:string|null;reportingSource:"started"|"attempted"|"ended"|"synced"|null;
  duration:number|null;summary:string;nextAction:string;transcript:unknown;appointment:boolean;
 };
 type Props={campaign:{id:string;name:string};batch:{eligible_records:number}|null;
@@ -36,7 +36,7 @@ const stamp=(value:string|null,source:CampaignCallRecord["reportingSource"])=>{
  if(!value||!Number.isFinite(Date.parse(value)))return "—";
  const d=new Date(value);
  return d.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"})+
- " · "+(source==="started"?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):source==="synced"?"Sync date; start unknown":"End date; start unknown");
+ " · "+((source==="started"||source==="attempted")?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):source==="synced"?"Sync date; start unknown":"End date; start unknown");
 };
 export function CampaignCallRecords({campaign,batch,columns,rows,recordError,calls,filter}:Props){
  const [query,setQuery]=useState(""),[page,setPage]=useState(1),[selected,setSelected]=useState<CampaignCallRecord|null>(null),[exportError,setExportError]=useState("");
