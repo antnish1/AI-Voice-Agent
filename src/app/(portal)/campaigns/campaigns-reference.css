@@ -271,8 +271,8 @@
 }
 
 /* Eight-column dealership directory only; retain the expanded IT table. */
-.crm-app .fc-campaign-page .fc-full-campaign-table.fc-dealer-campaign-table{min-width:880px;width:100%;table-layout:auto!important}
-.crm-app .fc-campaign-page .fc-dealer-campaign-table th:first-child{width:14%}
+.crm-app .fc-campaign-page .fc-full-campaign-table.fc-dealer-campaign-table{min-width:980px;width:100%;table-layout:auto!important}
+.crm-app .fc-campaign-page .fc-dealer-campaign-table th:first-child{width:11%}
 .crm-app .fc-campaign-page .fc-dealer-campaign-table th:last-child{width:1%;white-space:nowrap}
 :root .crm-app .fc-campaign-page .fc-dealer-campaign-table button.fc-dealership-view{background:#142D4E!important;background-image:none!important;color:#fff!important;border-color:#142D4E!important;min-width:64px;min-height:34px}
 :root .crm-app .fc-campaign-page .fc-dealer-campaign-table button.fc-dealership-view:is(:hover,:focus-visible):not(:disabled){background:#1E436F!important;border-color:#1E436F!important;color:#fff!important}
@@ -381,7 +381,7 @@
 /* Compact campaign column in both dealership and IT campaign lists. */
 .crm-app .fc-campaign-page .fc-full-campaign-table:not(.fc-dealer-campaign-table) th:first-child{width:9%}
 .crm-app .fc-campaign-page .fc-full-campaign-table tr>td:first-child{overflow-wrap:anywhere}
-.crm-app .fc-campaign-page .fc-dealer-campaign-table th:nth-child(2){width:9%}
+.crm-app .fc-campaign-page .fc-dealer-campaign-table th:nth-child(3){width:9%}
 
 
 /* Compact Campaign Details popup: only the native campaign "View" dialog.
@@ -630,3 +630,6 @@
 /* Compact centered campaign column, without changing the remaining table layout. */
 .crm-app .fc-campaign-page .fc-full-campaign-table tr>:first-child{text-align:center!important;padding-inline:6px!important}
 .crm-app .fc-campaign-page .fc-full-campaign-table:not(.fc-dealer-campaign-table) tr>:first-child{min-width:120px;max-width:165px;white-space:normal!important;overflow-wrap:anywhere}
+
+/* Dealership campaign list: read-only agent name/version beside the centered campaign column. */
+.crm-app .fc-campaign-page .fc-dealer-campaign-table tr>:nth-child(2){text-align:center!important;width:10%;min-width:100px;max-width:165px;white-space:normal;overflow-wrap:anywhere;padding-inline:6px}
