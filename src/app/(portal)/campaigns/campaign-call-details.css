@@ -8,14 +8,14 @@
 .campaign-call-modal .ccm-close:hover{background:#8794a51a}
 .campaign-call-modal .ccm-icon,.campaign-call-modal .ccm-avatar{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px}
 .campaign-call-modal .rose{background:#fce6e9;color:#bf263c}.campaign-call-modal .blue{background:#e4f2fc;color:#176ca6}.campaign-call-modal .violet{background:#eee8fc;color:#6948bd}.campaign-call-modal .green{background:#dff4ec;color:#087c65}.campaign-call-modal .amber{background:#fff0df;color:#a35a15}
-.campaign-call-modal .ccm-identity{display:grid;grid-template-columns:1.05fr .95fr 1.15fr;gap:8px;align-items:center;border:1px solid var(--ccm-border,#e2e7ef);border-radius:12px;background:var(--ccm-soft,#f8f9fc);padding:8px}
+.campaign-call-modal .ccm-identity{display:grid;grid-template-columns:1.05fr .95fr 1.15fr;gap:8px;align-items:center;border:1px solid var(--ccm-border,#e2e7ef);border-radius:12px;background:var(--ccm-surface,#fff);padding:8px}
 .campaign-call-modal .ccm-identity>div{display:flex;gap:10px;align-items:center;min-width:0}
 .campaign-call-modal .ccm-identity strong{display:block;font-size:14px;overflow-wrap:anywhere}
 .campaign-call-modal .ccm-identity small{display:block;color:var(--ccm-muted,#58677b);font-size:12px;margin-top:3px;overflow-wrap:anywhere}
 .campaign-call-modal .ccm-avatar{width:34px;height:34px;border-radius:50%;background:#dceafa;color:#285a94}
 .campaign-call-modal .ccm-phone{border-left:1px solid var(--ccm-border,#e2e7ef);padding-left:12px}
 .campaign-call-modal .ccm-phone>svg,.campaign-call-modal .ccm-vehicle>svg{color:#c83e4d;flex:none}
-.campaign-call-modal .ccm-vehicle{background:var(--ccm-vehicle,#fce9ec);border-radius:9px;padding:7px}
+.campaign-call-modal .ccm-vehicle{background:var(--ccm-surface,#fff);border-radius:9px;padding:7px}
 .campaign-call-modal .ccm-metrics{margin:0;display:grid;grid-template-columns:1.4fr 1fr .8fr 1.25fr;gap:6px}
 .campaign-call-modal .ccm-metrics>div{display:flex;align-items:center;gap:6px;padding:7px;border:1px solid var(--ccm-border,#e2e7ef);border-radius:11px;min-width:0}
 .campaign-call-modal .ccm-metrics dt{font-size:11px;color:var(--ccm-muted,#58677b);margin-bottom:4px}
