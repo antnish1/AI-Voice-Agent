@@ -1,6 +1,7 @@
 import {isItSuperUser} from "@/lib/it-access";
 import {EmptyState} from "@/components/empty-state";
 import {LoadingLink as Link} from "@/components/loading-link";
+import RecordLink from "next/link";
 import {CampaignPeriodFilter} from "@/components/motion/campaign-period-filter";
 import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh";
 import {campaignDisplayStatus,campaignTransitionTimes,type CampaignSchedule} from "@/lib/campaign-display-status";
@@ -10,7 +11,7 @@ import {requireMembership,canCreateCampaign} from "@/lib/auth";
 import "./dashboard-crisp.css";
 
 type Campaign={historical_read_only?:boolean;dealership_id:string;id:string;name:string;status:string;created_at:string};
-type ImportBatch={id:string;filename:string;imported_rows:number;rejected_rows:number;created_at:string};
+type ImportBatch={id:string;dealership_id:string;filename:string;imported_rows:number;rejected_rows:number;created_at:string};
 const localDate=(date:string|Date)=>new Date(date).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"});
 const formatted=(date:string)=>new Date(date).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Kolkata"});
 export default async function Dashboard({searchParams}:{searchParams:Promise<{days?:string;period?:string;from?:string;to?:string;chartPeriod?:string;chartFrom?:string;chartTo?:string}>}){
@@ -71,7 +72,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
   scoped((itUser?supabase.from("campaigns").select("id",{count:"exact",head:true}):supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",id)).eq("status","APPROVED")),
   scoped((itUser?supabase.from("campaigns").select("id,name,status,created_at,dealership_id,historical_read_only"):supabase.from("campaigns").select("id,name,status,created_at,dealership_id,historical_read_only").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(12),
   fetchPeriod(),
-  scoped((itUser?supabase.from("customer_import_batches").select("id,filename,imported_rows,rejected_rows,created_at"):supabase.from("customer_import_batches").select("id,filename,imported_rows,rejected_rows,created_at").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(12),
+  scoped((itUser?supabase.from("customer_import_batches").select("id,dealership_id,filename,imported_rows,rejected_rows,created_at"):supabase.from("customer_import_batches").select("id,dealership_id,filename,imported_rows,rejected_rows,created_at").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(12),
   callScoped((itUser?supabase.from("voice_call_records").select("id",{count:"exact",head:true}):supabase.from("voice_call_records").select("id",{count:"exact",head:true}).eq("dealership_id",id))),
   callScoped((itUser?supabase.from("voice_call_records").select("id",{count:"exact",head:true}):supabase.from("voice_call_records").select("id",{count:"exact",head:true}).eq("dealership_id",id)).eq("status","answered")),
   loadLifecycleRows()
@@ -113,6 +114,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
  const now=Date.now();
  const lifecycle=(c:Campaign)=>{const l=lifecycleRows.launches.get(c.id),s=lifecycleRows.configs.get(c.id);return {schedule:s?.dealership_id===c.dealership_id?s.schedule:undefined,launched:l?.dealership_id===c.dealership_id&&!!l.sarvam_campaign_id&&["cohort_submitted","cohort_completed"].includes(l.state),launchState:l?.dealership_id===c.dealership_id?l.state:undefined,historical:c.historical_read_only,now};};
  const display=(c:Campaign)=>{const l=lifecycleRows.launches.get(c.id);return campaignDisplayStatus(c.status,l?.dealership_id===c.dealership_id?l.provider_status:undefined,lifecycle(c));};
+ const campaignHref=(c:Campaign)=>c.historical_read_only?"/reports":"/campaigns/"+c.id+(display(c)==="Active"?"/progress":"/outbound");
  const countStatus=(status:string)=>lifecycleRows.campaigns.filter(c=>display(c)===status).length;
  const imports=(recentImports.data??[]) as ImportBatch[];
  const records=periodCampaigns.data??[];
@@ -127,7 +129,14 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
   let count=0;for(let j=i*bucketSize;j<Math.min(days,(i+1)*bucketSize);j++)count+=counts.get(shift(first,j))??0;
   return {key,label:key===end?label(key):label(key)+" – "+label(end),count};
  });
- const activity=[...activityCampaigns.map(c=>({key:"c-"+c.id,title:"Campaign · "+display(c),detail:c.name,at:c.created_at,icon:"◫",tone:"campaign-"+display(c).toLowerCase()})),...imports.map(x=>({key:"i-"+x.id,title:"Customer list imported",detail:x.filename+" · "+x.imported_rows+" new",at:x.created_at,icon:"⇧",tone:"blue"}))].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,12);
+ const importHref=(x:ImportBatch)=>{
+  const campaignId=/^campaign-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.csv$/i.exec(x.filename)?.[1];
+  const query=new URLSearchParams();
+  if(itUser)query.set("dealer",x.dealership_id);
+  if(campaignId)query.set("campaign",campaignId);
+  return "/customers"+(query.size?"?"+query.toString():"");
+ };
+ const activity=[...activityCampaigns.map(c=>({key:"c-"+c.id,href:campaignHref(c),title:"Campaign · "+display(c),detail:c.name,at:c.created_at,icon:"◫",tone:"campaign-"+display(c).toLowerCase()})),...imports.map(x=>({key:"i-"+x.id,href:importHref(x),title:"Customer list imported",detail:x.filename+" · "+x.imported_rows+" new",at:x.created_at,icon:"⇧",tone:"blue"}))].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,12);
  const hour=Number(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hour12:false,timeZone:"Asia/Kolkata"}).format(new Date()));
  const greeting=hour<12?"Good Morning":hour<17?"Good Afternoon":"Good Evening";
  const metrics=[{name:"Total Customers",value:String(customerCount.count??0),note:itUser?"All dealerships":"Dealership records",icon:"♙",tone:"blue"},
@@ -149,12 +158,12 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{da
    {(periodCampaigns.data??[]).length===0&&<p className="ref-chart-empty">No campaigns created in this period. Charts will update with real data.</p>}
   </section>
   <section className="ref-dashboard-panel ref-recent-campaigns"><div className="ref-panel-header"><h2><span className="ref-heading-icon dashboard-heading-art" aria-hidden="true"><img src="/assets/artwork/campaigns-megaphone.webp" alt="" width={26} height={26}/></span> Recent <span className="dashboard-title-accent">Campaigns</span></h2><Link href="/campaigns">View All</Link></div>
-   <div className="tablewrap"><table className="ref-campaign-table"><thead><tr><th>Campaign Name</th><th>Dealership Name</th><th>Agent</th><th>Type</th><th>Contacts</th><th>Status</th><th>Calls</th><th title="Answered calls divided by recorded call attempts">Answer Rate</th></tr></thead><tbody>{recent.length?recent.map(c=><tr key={c.id}><td><strong>{c.name}</strong><small>{formatted(c.created_at)}</small></td><td>{dealerNames.get(c.dealership_id)??"Dealership unavailable"}</td><td>{recentDetails.get(c.id)?.agent??"—"}</td><td>{recentDetails.get(c.id)?.type??"—"}</td><td>{recentDetails.get(c.id)?.contacts??"—"}</td><td><span className={"ref-campaign-status campaign-status-badge campaign-status-"+display(c).toLowerCase()}>{display(c)}</span></td><td>{recentDetails.get(c.id)?.calls??"—"}</td><td>{recentDetails.get(c.id)?.answerRate??"—"}</td></tr>):<tr><td colSpan={8} className="ref-table-empty"><EmptyState compact kind="campaigns" title="No campaigns yet" description="Campaigns will appear here once created."/></td></tr>}</tbody></table></div>
+   <div className="tablewrap"><table className="ref-campaign-table"><thead><tr><th>Campaign Name</th><th>Dealership Name</th><th>Agent</th><th>Type</th><th>Contacts</th><th>Status</th><th>Calls</th><th title="Answered calls divided by recorded call attempts">Answer Rate</th></tr></thead><tbody>{recent.length?recent.map(c=><tr key={c.id} className="dashboard-clickable-campaign"><td><RecordLink href={campaignHref(c)} prefetch={false} className="dashboard-campaign-row-link" aria-label={"Open campaign "+c.name}><strong>{c.name}</strong><small>{formatted(c.created_at)}</small></RecordLink></td><td>{dealerNames.get(c.dealership_id)??"Dealership unavailable"}</td><td>{recentDetails.get(c.id)?.agent??"—"}</td><td>{recentDetails.get(c.id)?.type??"—"}</td><td>{recentDetails.get(c.id)?.contacts??"—"}</td><td><span className={"ref-campaign-status campaign-status-badge campaign-status-"+display(c).toLowerCase()}>{display(c)}</span></td><td>{recentDetails.get(c.id)?.calls??"—"}</td><td>{recentDetails.get(c.id)?.answerRate??"—"}</td></tr>):<tr><td colSpan={8} className="ref-table-empty"><EmptyState compact kind="campaigns" title="No campaigns yet" description="Campaigns will appear here once created."/></td></tr>}</tbody></table></div>
    {Array.from(recentDetails.values()).some(x=>x.unavailable)&&<p role="status">Some campaign metrics are unavailable. Refresh to try again.</p>}
   </section>
  </div>
  <div className="ref-dashboard-right">
-  <section className="ref-dashboard-panel ref-activity"><div className="ref-panel-header"><h2><span className="ref-heading-icon dashboard-heading-art" aria-hidden="true"><img src="/assets/artwork/average-call-duration-stopwatch.webp" alt="" width={26} height={26}/></span> Recent Activity</h2><Link href="/campaigns">View All</Link></div><div className="ref-activity-list">{activity.length?activity.map(item=><div className="ref-activity-item" key={item.key}><span className={"ref-activity-icon tone-"+item.tone+(item.tone.startsWith("campaign-")?" campaign-status-"+item.tone.slice(9):"")}>{item.icon}</span><div className={item.tone.startsWith("campaign-")?"dashboard-activity-campaign-name":undefined}>{item.tone.startsWith("campaign-")?<><strong>{item.detail}</strong><span className={"ref-campaign-status campaign-status-badge campaign-status-"+item.tone.slice(9)+" dashboard-activity-status"}>{item.title.replace("Campaign · ","")}</span></>:<><strong>{item.title}</strong><p>{item.detail}</p></>}</div><time dateTime={item.at}>{formatted(item.at)}</time></div>):<EmptyState compact kind="activity" title="No recent activity" description="Campaign and import activity will appear here."/>}</div></section>
+  <section className="ref-dashboard-panel ref-activity"><div className="ref-panel-header"><h2><span className="ref-heading-icon dashboard-heading-art" aria-hidden="true"><img src="/assets/artwork/average-call-duration-stopwatch.webp" alt="" width={26} height={26}/></span> Recent Activity</h2><Link href="/campaigns">View All</Link></div><div className="ref-activity-list">{activity.length?activity.map(item=><RecordLink href={item.href} prefetch={false} className="ref-activity-item dashboard-activity-link" key={item.key}><span className={"ref-activity-icon tone-"+item.tone+(item.tone.startsWith("campaign-")?" campaign-status-"+item.tone.slice(9):"")}>{item.icon}</span><div className={item.tone.startsWith("campaign-")?"dashboard-activity-campaign-name":undefined}>{item.tone.startsWith("campaign-")?<><strong>{item.detail}</strong><span className={"ref-campaign-status campaign-status-badge campaign-status-"+item.tone.slice(9)+" dashboard-activity-status"}>{item.title.replace("Campaign · ","")}</span></>:<><strong>{item.title}</strong><p>{item.detail}</p></>}</div><time dateTime={item.at}>{formatted(item.at)}</time></RecordLink>):<EmptyState compact kind="activity" title="No recent activity" description="Campaign and import activity will appear here."/>}</div></section>
  </div>
  </div>
  </div>;
