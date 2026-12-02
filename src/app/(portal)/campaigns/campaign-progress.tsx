@@ -1,6 +1,6 @@
 "use client";
 import {recordedCampaignProgress,CAMPAIGN_PROGRESS_REFRESH_MS} from "@/lib/campaign-progress";
-import {useState,useMemo,useEffect,useRef,useCallback,useTransition} from "react";
+import {useState,useEffect,useRef,useCallback,useTransition} from "react";
 import Link from "next/link";
 import {RobotSummaryIcon} from "@/components/robot-summary-icon";
 import {useRouter} from "next/navigation";
