@@ -4,6 +4,7 @@ import {useMemo,useState,useEffect,useRef} from "react";
 import {flushSync} from "react-dom";
 import {useRouter,useSearchParams} from "next/navigation";
 import Link from "next/link";
+import {LoadingLink} from "@/components/loading-link";
 import {EmptyState} from "@/components/empty-state";
 import {campaignStatuses,normalizeCampaignStatusFilter,type CampaignDisplayStatus} from "@/lib/campaign-display-status";
 
@@ -70,7 +71,7 @@ export function CampaignList({rows,dealerOptions,itUser,permitted,initialDealers
   <header className="fc-campaign-hero">
    <div className="fc-hero-copy"><h1><CampaignArtwork kind="hero" className="fc-campaign-hero-art"/> <span>Campaigns</span></h1></div>
    <HeaderWave/>
-   <div className="fc-hero-actions">{itUser&&<CampaignStatusRefresh/>}{itUser&&<Link href="/settings/voice-profiles" className="fc-voice-button"><CampaignIcon kind="voice"/> Voice Agent Defaults</Link>}{permitted&&<button type="button" onClick={()=>setWizardOpen(true)} className="fc-primary-button"><span>＋</span> New Campaign</button>}</div>
+   <div className="fc-hero-actions">{itUser&&<CampaignStatusRefresh/>}{itUser&&<LoadingLink href="/settings/voice-profiles" className="fc-voice-button"><CampaignIcon kind="voice"/> Voice Agent Defaults</LoadingLink>}{permitted&&<button type="button" onClick={()=>setWizardOpen(true)} className="fc-primary-button"><span>＋</span> New Campaign</button>}</div>
   </header>
   <CampaignLifecycleRefresh times={transitionTimes}/><div className="fc-campaign-stats">{([{kind:"all",label:"Total Campaigns",status:""},{kind:"draft",label:"Active",status:"Active"},{kind:"pending",label:"Pending",status:"Pending"},{kind:"hold",label:"Hold",status:"Hold"},{kind:"ended",label:"Ended",status:"Ended"},{kind:"reject",label:"Needs Review",status:"Needs Review"},{kind:"cancelled",label:"Cancelled",status:"Cancelled"}] as const).map(c=><CountsCard key={c.label} kind={c.kind} label={c.label} value={c.status?statusCounts.get(c.status)??0:total} selected={selectedStatus===c.status} onClick={()=>update({status:c.status,view:""})}/>)}</div>
   <section className="fc-campaign-list" aria-label="All campaigns">
