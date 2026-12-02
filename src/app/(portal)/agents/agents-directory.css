@@ -965,3 +965,6 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
 .crm-app .agent-directory .agent-page-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .crm-app .agent-directory .agent-page-controls .agent-directory-test-action{flex:0 0 auto;display:flex;align-items:center;margin:0}
 @media(max-width:760px){.crm-app .agent-directory .agent-page-controls .agent-directory-test-action{margin-left:auto}}
+
+/* Remove the portrait frame without changing the banner or agent card artwork. */
+:root .crm-app .agent-directory .agent-banner-portrait,:root .crm-app .agent-directory .agent-banner-portrait img{border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important}
