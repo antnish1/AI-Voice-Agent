@@ -23,6 +23,16 @@ async function archive(name){
  }
  console.log(name+': '+[...files.keys()].join(', '));return files;
 }
+// Copy the approved original transparent PNGs byte-for-byte; do not crop or encode.
+const robotSource=await archive('robot_icons_transparent.zip');
+const robotTarget=join(process.cwd(),'public','assets','robot-icons');
+await mkdir(robotTarget,{recursive:true});
+const robotNames=["active-agent","analytics","audience","blocked","calendar","call-pending","campaign","checklist","contacts","failed-document","failed-task","favorite","growth","idle-agent","incoming-call","laptop","missed-call","modules","outgoing-call","paused","phone-call","scheduled-task","security","success","task-schedule","team","telephone","users","voice-active","voice-agent","voice-laptop","voice-workstation","welcome-team"];
+for(const name of robotNames){
+ const data=robotSource.get(name+'.png');
+ if(!data||!data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||data[25]!==6)throw Error('Missing or non-RGBA robot PNG: '+name);
+ await writeFile(join(robotTarget,name+'.png'),data);
+}
 const source=await archive('frontier-voice-crm-assets.zip');
 const agentSource=await archive('frontier_voice_crm_agents_3d_assets (1).zip');
 const reports=await archive('reports-assets.zip');
