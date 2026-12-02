@@ -1,4 +1,5 @@
 "use client";
+import {LoadingLink} from "@/components/loading-link";
 import {useState,useTransition,useEffect,useRef} from "react";
 import {createPortal} from "react-dom";
 import "./campaign-popup-white.css";
@@ -120,7 +121,7 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
     </div>
     <div className="fc-success-actions">
      <button type="button" className="fc-success-cancel" onClick={dismiss}>Cancel</button>
-     <button type="button" className="fc-success-view" onClick={()=>{onClose(false);if(canOpenOutbound)router.push("/campaigns/"+existingDraft+"/outbound");else{router.replace("/campaigns?view="+encodeURIComponent(existingDraft));router.refresh();}}}>View Campaign <span aria-hidden="true">→</span></button>
+     <LoadingLink className="fc-success-view" loadingLabel="Opening Campaign…" href={"/campaigns/"+existingDraft+"/outbound"}>View Campaign <span aria-hidden="true">→</span></LoadingLink>
     </div>
    </section>
   </div>,modalHost);
