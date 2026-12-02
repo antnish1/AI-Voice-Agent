@@ -3,7 +3,7 @@ import {useState,useTransition,useEffect,useRef} from "react";
 import {createPortal} from "react-dom";
 import "./campaign-popup-white.css";
 import {useRouter} from "next/navigation";
-import {createSimpleCampaign} from "./actions";
+
 import {OperationProgress} from "@/components/motion/operation-progress";
 import {excelToRows,makeRecipientTemplate,rowsToCsv} from "@/lib/campaign-excel";
 
@@ -82,18 +82,12 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
   if(!consentCertified){setError("Confirm consent and DNC screening before creating the campaign.");return;}
   if(!preview.eligible){setError("No eligible consented recipients. Check the Excel file.");return;}
   setError("");
-  submissionLock.current=true;setStage(existingDraft?"Screening and uploading recipients":"Creating campaign ID");
+  submissionLock.current=true;setStage("Validating and securely uploading recipients");
   startTransition(async()=>{
    try{
-   let id=existingDraft;
-   if(!id){
-    const created=await createSimpleCampaign(dealershipId,preview.filename,preview.total,"",year+"-"+month+"-01");
-    if(!created.id){setError(created.error??"Could not create campaign.");return;}
-    id=created.id;setExistingDraft(id);setReference(created.reference??"");
-   }
-   setStage("Screening and uploading recipients");
    const form=new FormData();
-   form.set("campaignId",id);form.set("file",new File([preview.csv],"recipients.csv",{type:"text/csv"}));
+   form.set("createCampaign","yes");form.set("dealershipId",dealershipId);form.set("filename",preview.filename);form.set("period",year+"-"+month+"-01");
+   form.set("file",new File([preview.csv],"recipients.csv",{type:"text/csv"}));
    form.set("cohortName","Service Reminders");form.set("phoneColumn",preview.simple?"phone_number":"Mobile");
    if(preview.simple)form.set("serviceTemplate","yes");
    form.set("consentColumn","consent");form.set("dncColumn","do_not_call");
@@ -102,9 +96,9 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
     const response=await fetch("/api/sarvam/recipients",{method:"POST",body:form,cache:"no-store"});
     const data=await response.json();
     if(data.screening)setScreening(data.screening);
-    if(!response.ok||!data.ok){setError((data.error??"Could not stage recipient file.")+" The draft was retained; retrying will not create another draft.");return;}
-    setSuccess(true);
-   }catch{setError("Upload failed. Your draft was retained; retry to securely stage the same file.");}
+    if(!response.ok||!data.ok||!data.id){setError(data.error??"Could not create campaign from recipient file.");return;}
+    setExistingDraft(data.id);setReference(data.reference??"");setSuccess(true);
+   }catch{setError("Upload could not be confirmed. Check the campaign list before retrying.");}
    }catch{setError("Campaign request failed. Check the campaign list before retrying if creation may have succeeded.");}finally{submissionLock.current=false;setStage("");}
   });
  }
