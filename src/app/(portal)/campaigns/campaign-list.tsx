@@ -78,7 +78,7 @@ export function CampaignList({rows,dealerOptions,itUser,permitted,initialDealers
  const display=(c:CampaignRow)=>c.status;
  return <div className="fc-campaign-page"><CampaignActionToast/>
   <header className="fc-campaign-hero">
-   <div className="fc-hero-copy"><h1><CampaignArtwork kind="hero" className="fc-campaign-hero-art"/> <span>Campaigns</span></h1></div>
+   <div className="fc-hero-copy"><h1><CampaignArtwork kind="hero" className="fc-campaign-hero-art"/> <span style={{display:"flex",flexDirection:"column",alignItems:"flex-start",gap:5}}>Campaigns<span style={{fontSize:13,fontWeight:400,letterSpacing:"normal",lineHeight:1.4,color:"var(--campaign-subtitle-color, #64748B)"}}>Create, manage and monitor your AI voice campaigns.</span></span></h1></div>
    <HeaderWave/>
    <div className="fc-hero-actions">{itUser&&<CampaignStatusRefresh/>}{itUser&&<LoadingLink href="/settings/voice-profiles" className="fc-voice-button"><CampaignIcon kind="voice"/> Voice Agent Defaults</LoadingLink>}{permitted&&<button type="button" onClick={()=>setWizardOpen(true)} className="fc-primary-button"><span>＋</span> New Campaign</button>}</div>
   </header>
