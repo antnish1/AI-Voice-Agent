@@ -140,3 +140,8 @@
   max-height:none!important;min-height:0!important;
  }
 }
+
+/* Selection is conveyed by the border and aria-pressed, never a check badge. */
+@layer kpi-border-geometry {
+ .crm-app :is(.unified-summary-check,.calllogs-stat-selected-check,.reports-card-selected-check){display:none!important;}
+}

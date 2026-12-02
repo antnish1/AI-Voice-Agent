@@ -34,7 +34,7 @@ function HeaderWave(){
 }
 function CountsCard({kind,label,value,onClick,selected}:{kind:"all"|"draft"|"pending"|"hold"|"reject"|"ended"|"cancelled";label:string;value:number;onClick:()=>void;selected:boolean}){
  const icon=<CampaignArtwork kind={kind==="draft"?"ongoing":kind}/>;
- return <button type="button" onClick={onClick} aria-pressed={selected} className={`fc-count-card fc-count-${kind} unified-summary-card${selected?" unified-summary-selected":""}`}><span className="fc-count-icon">{icon}</span><span className="fc-count-content"><span>{label}</span><strong>{value}</strong></span>{selected&&<span className="unified-summary-check" aria-hidden="true">✓</span>}</button>;
+ return <button type="button" onClick={onClick} aria-pressed={selected} className={`fc-count-card fc-count-${kind} unified-summary-card${selected?" unified-summary-selected":""}`}><span className="fc-count-icon">{icon}</span><span className="fc-count-content"><span>{label}</span><strong>{value}</strong></span></button>;
 }
 function normalizeDate(input?:string){return input&&/^\d{4}-\d{2}-\d{2}$/.test(input)?input:"";}
 
