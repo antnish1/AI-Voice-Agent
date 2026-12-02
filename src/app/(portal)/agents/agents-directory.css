@@ -1021,3 +1021,56 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
 @media(prefers-reduced-motion:reduce){
  :root .crm-app .agent-directory :is(.agent-dealership-banner,.agent-banner-copy,.agent-banner-call rect,.agent-banner-call circle,.agent-preview-card,.agent-card-portrait img,.agent-card-actions button,.agent-directory-test-action button){animation:none!important;transition:none!important;translate:none!important;scale:none!important}
 }
+
+/* Reference-inspired white agent cards; decorative blue accents only. */
+:root .crm-app .agent-directory-panel .agent-card-grid>.agent-preview-card{position:relative;isolation:isolate;border-radius:17px!important;gap:12px;background:#fff!important;border:1px solid #dce4ef!important;box-shadow:0 3px 9px #1939570c!important;padding:10px!important}
+:root .crm-app .agent-directory-panel .agent-card-grid>.agent-current-card{border:2px solid #df1739!important;padding:9px!important}
+:root .crm-app .agent-directory-panel .agent-preview-card>.agent-card-portrait{background:#fff!important;border-radius:13px!important;isolation:isolate}
+:root .crm-app .agent-directory-panel .agent-preview-card>.agent-card-portrait::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(146deg,#a4ccffcc 0%,#dcecffb0 13%,transparent 13.5%),linear-gradient(335deg,#c2deff85 0%,transparent 16%);border-radius:inherit}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-portrait-wave{position:absolute;top:25%;left:7px;z-index:2;display:flex;align-items:center;justify-content:center;gap:2px;width:32px;height:32px;border-radius:50%;background:#fff;color:#0876ed;box-shadow:0 3px 12px #1b65bc26;pointer-events:none}
+:root .crm-app .agent-directory-panel .agent-portrait-wave i{width:3px;height:8px;background:currentColor;border-radius:4px}
+:root .crm-app .agent-directory-panel .agent-portrait-wave i:nth-child(2),:root .crm-app .agent-directory-panel .agent-portrait-wave i:nth-child(4){height:15px}
+:root .crm-app .agent-directory-panel .agent-portrait-wave i:nth-child(3){height:22px}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-body{padding:4px 2px 4px 0!important;gap:9px}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-status{justify-content:flex-end!important}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-title-row{display:flex;justify-content:flex-start!important;align-items:center;gap:5px}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-title-row h3{font-size:14px!important;font-weight:750!important;color:#102b50;line-height:1.35;text-align:left}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-title-row .agent-version{background:#e5efff!important;color:#124b9c!important;font-size:10px!important;font-weight:700!important;border-radius:999px;padding:3px 7px;line-height:1.2;white-space:nowrap}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-meta{display:flex!important;align-items:center;flex-wrap:wrap;gap:5px;font-size:10px!important;text-align:left;color:#43546b;margin-top:6px!important}
+:root .crm-app .agent-directory-panel .agent-card-meta>span{display:inline-flex;align-items:center;gap:4px;min-width:0}
+:root .crm-app .agent-directory-panel .agent-card-meta svg{flex:none}
+:root .crm-app .agent-directory-panel .agent-meta-id{border-left:1px solid #cdd8e6;padding-left:5px}
+:root .crm-app .agent-directory-panel .agent-meta-id>span{overflow-wrap:anywhere;min-width:0}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-actions>button{position:relative;border-radius:10px!important;min-height:35px!important;font-size:12px!important;font-weight:700!important}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-actions>.agent-sample-disabled{background:linear-gradient(#eff6ff,#e3edfc)!important;border:1px solid #c7dbf7!important;color:#53749f!important;opacity:1!important;cursor:not-allowed}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-sample-icon{background:transparent!important;color:inherit!important}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-actions>.agent-detail-button{background:linear-gradient(180deg,#173d70,#0b2549)!important;border:1px solid #244c80!important;color:#fff!important;box-shadow:0 3px 9px #173d7026!important}
+:root .crm-app .agent-directory-panel .agent-detail-chevron{position:absolute;right:12px;font-size:21px;line-height:1;font-weight:400}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-actions>.agent-use-disabled{background:#f5f7fa!important;border:1px solid #dce4ef!important;color:#77879d!important;opacity:1!important;cursor:not-allowed}
+:root[data-theme="dark"] .crm-app .agent-directory-panel .agent-card-grid>.agent-preview-card{background:#242a3e!important;border-color:#414b66!important}
+:root[data-theme="dark"] .crm-app .agent-directory-panel .agent-card-grid>.agent-current-card{border-color:#ff5370!important}
+:root[data-theme="dark"] .crm-app .agent-directory-panel .agent-preview-card>.agent-card-portrait{background:#30384a!important}
+:root[data-theme="dark"] .crm-app .agent-directory-panel .agent-preview-card .agent-card-title-row h3{color:#eef4ff!important}
+:root[data-theme="dark"] .crm-app .agent-directory-panel .agent-preview-card .agent-card-meta{color:#c5d0e3!important}
+:root[data-theme="dark"] .crm-app .agent-directory-panel .agent-preview-card .agent-card-actions>:is(.agent-sample-disabled,.agent-use-disabled){background:#303b52!important;border-color:#4a5872!important;color:#aebed5!important}
+@media(prefers-reduced-motion:no-preference){@media(hover:hover) and (pointer:fine){:root .crm-app .agent-directory-panel .agent-preview-card:hover .agent-portrait-wave i{animation:agentWaveMotion .9s ease-in-out 2;transform-origin:center}:root .crm-app .agent-directory-panel .agent-preview-card:hover .agent-portrait-wave i:nth-child(2n){animation-delay:-.25s}}}
+@media(max-width:700px){:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-title-row h3{font-size:13px!important}:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-actions>button{font-size:11px!important}:root .crm-app .agent-directory-panel .agent-preview-card .agent-portrait-wave{width:27px;height:27px;left:4px}}
+
+/* Premium card motion: finite decorative animation, no simulated call activity. */
+@keyframes agentPremiumGlow{0%,100%{box-shadow:0 3px 9px #173d7026}50%{box-shadow:0 4px 15px #377fcb50}}
+@keyframes agentPremiumWaveEnter{0%{opacity:0;scale:.85}100%{opacity:1;scale:1}}
+@media(prefers-reduced-motion:no-preference){
+ :root .crm-app .agent-directory-panel .agent-portrait-wave{animation:agentPremiumWaveEnter .4s .2s ease-out both}
+ :root .crm-app .agent-directory-panel .agent-portrait-wave i{animation:agentWaveMotion .85s ease-in-out 3;transform-origin:center}
+ :root .crm-app .agent-directory-panel .agent-portrait-wave i:nth-child(2n){animation-delay:-.25s}
+ :root .crm-app .agent-directory-panel .agent-portrait-wave i:nth-child(3){animation-delay:-.4s}
+ :root .crm-app .agent-directory-panel .agent-detail-chevron{transition:transform .2s ease}
+ :root .crm-app .agent-directory-panel .agent-version{transition:background-color .2s ease,color .2s ease}
+ @media(hover:hover) and (pointer:fine){
+  :root .crm-app .agent-directory-panel .agent-preview-card:hover .agent-portrait-wave i{animation-name:agentPremiumHoverWave}
+  :root .crm-app .agent-directory-panel .agent-detail-button:not(:disabled):hover{animation:agentPremiumGlow .8s ease-in-out 1}
+  :root .crm-app .agent-directory-panel .agent-detail-button:not(:disabled):hover .agent-detail-chevron{transform:translateX(3px)}
+  :root .crm-app .agent-directory-panel .agent-preview-card:hover .agent-version{background:#d2e5ff!important;color:#0b408d!important}
+ }
+}
+@keyframes agentPremiumHoverWave{0%,100%{transform:scaleY(.72);opacity:.65}50%{transform:scaleY(1.08);opacity:1}}
