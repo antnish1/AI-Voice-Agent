@@ -1,3 +1,4 @@
+import {attemptTimestamp} from "@/lib/sarvam/attempt-timestamp";
 import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {timingSafeEqual} from "node:crypto";
@@ -41,7 +42,7 @@ export async function GET(request:Request){
      const status=({connected:"answered",busy:"busy",no_answer:"no_answer",failed:"failed"} as Record<string,string>)[str(a.connectivity_status).toLowerCase()];
      const existing=interaction?await admin.from("voice_call_records").select("id,sarvam_campaign_id,agent_id").eq("dealership_id",link.dealership_id).eq("sarvam_interaction_id",interaction).maybeSingle():{data:null,error:null};
      if(existing.error||existing.data&&(existing.data.sarvam_campaign_id!==link.sarvam_campaign_id||existing.data.agent_id!==link.agent_id))throw Error("Interaction scope conflict");
-     const fields={dealership_id:link.dealership_id,sarvam_campaign_id:link.sarvam_campaign_id,agent_id:link.agent_id,sarvam_attempt_id:str(a.attempt_id),...(interaction?{sarvam_interaction_id:interaction}:{}),...(str(a.user_contact)?{dialed_number:str(a.user_contact)}:{}),...(status?{status}:{}),...(typeof a.duration_in_seconds==="number"&&Number.isFinite(a.duration_in_seconds)?{duration_seconds:Math.max(0,Math.min(86400,Math.round(a.duration_in_seconds)))}:{}),...(iso(a.start_datetime)?{started_at:iso(a.start_datetime)}:{}),...(iso(a.end_datetime)?{ended_at:iso(a.end_datetime)}:{}),last_synced_at:new Date().toISOString()};
+     const fields={dealership_id:link.dealership_id,sarvam_campaign_id:link.sarvam_campaign_id,agent_id:link.agent_id,sarvam_attempt_id:str(a.attempt_id),...(interaction?{sarvam_interaction_id:interaction}:{}),...(str(a.user_contact)?{dialed_number:str(a.user_contact)}:{}),...(status?{status}:{}),...(typeof a.duration_in_seconds==="number"&&Number.isFinite(a.duration_in_seconds)?{duration_seconds:Math.max(0,Math.min(86400,Math.round(a.duration_in_seconds)))}:{}),...(iso(a.start_datetime)?{started_at:iso(a.start_datetime)}:{}),...(iso(a.end_datetime)?{ended_at:iso(a.end_datetime)}:{}),last_synced_at:new Date().toISOString(),...(attemptTimestamp(a.attempted_at)?{attempted_at:attemptTimestamp(a.attempted_at)}:{})};
      const result=existing.data?await admin.from("voice_call_records").update(fields).eq("id",existing.data.id).eq("dealership_id",link.dealership_id):await admin.from("voice_call_records").upsert({status:status??"other",...fields},{onConflict:"dealership_id,sarvam_attempt_id"});
      if(result.error)throw Error("Save failed");saved++;
     }
