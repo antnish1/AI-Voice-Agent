@@ -397,3 +397,36 @@
 .crm-app .reports-ref .reports-service-table :is(th,td):first-child{width:130px;max-width:135px;padding-right:6px;text-align:left}
 .crm-app .reports-ref .reports-service-table :is(th,td):nth-child(2){width:125px;max-width:130px;padding-left:9px;text-align:left}
 .crm-app .reports-ref .reports-service-table .reports-customer-identity{max-width:130px}
+
+
+/* Reports: use existing 400px individual source artwork instead of an 80px
+   four-robot sprite scaled beyond its native resolution. Remove the feathered
+   crop mask and multiply blend that soften robot edges. Keep card geometry. */
+:root .crm-app .reports-ref .reports-ref-heading .reports-ref-heading-icon .reports-reference-robot,
+:root .crm-app .reports-ref .reports-ref-kpis .reports-ref-kpi .reports-ref-kpi-icon .reports-reference-robot{
+ background-size:contain!important;
+ background-repeat:no-repeat!important;
+ background-position:center!important;
+ background-color:transparent!important;
+ -webkit-mask-image:none!important;
+ mask-image:none!important;
+ mix-blend-mode:normal!important;
+ filter:none!important;
+ image-rendering:auto;
+}
+:root .crm-app .reports-ref .reports-reference-robot-heading{
+ background-image:url("/assets/artwork/users-header.webp")!important;
+}
+:root .crm-app .reports-ref .reports-reference-robot-all,
+:root .crm-app .reports-ref .reports-reference-robot-overview{
+ background-image:url("/assets/artwork/users-users.webp")!important;
+}
+:root .crm-app .reports-ref .reports-reference-robot-appointment{
+ background-image:url("/assets/artwork/agents-configured.webp")!important;
+}
+:root .crm-app .reports-ref .reports-reference-robot-callback{
+ background-image:url("/assets/artwork/users-active.webp")!important;
+}
+:root .crm-app .reports-ref .reports-reference-robot-pickup{
+ background-image:url("/assets/artwork/users-dealerships.webp")!important;
+}
