@@ -379,7 +379,7 @@
 }
 
 /* Compact campaign column in both dealership and IT campaign lists. */
-.crm-app .fc-campaign-page .fc-full-campaign-table:not(.fc-dealer-campaign-table) th:first-child{width:14%}
+.crm-app .fc-campaign-page .fc-full-campaign-table:not(.fc-dealer-campaign-table) th:first-child{width:9%}
 .crm-app .fc-campaign-page .fc-full-campaign-table tr>td:first-child{overflow-wrap:anywhere}
 .crm-app .fc-campaign-page .fc-dealer-campaign-table th:nth-child(2){width:9%}
 
@@ -626,3 +626,7 @@
 /* Original transparent robot artwork: preserve icon boxes and use uncropped PNGs. */
 :root .crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon .fc-3d-art.fc-robot-art{background-image:none!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
 :root .crm-app .fc-campaign-page .fc-3d-art img{width:100%!important;height:100%!important;object-fit:contain!important;transform:none!important;filter:none!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;}
+
+/* Compact centered campaign column, without changing the remaining table layout. */
+.crm-app .fc-campaign-page .fc-full-campaign-table tr>:first-child{text-align:center!important;padding-inline:6px!important}
+.crm-app .fc-campaign-page .fc-full-campaign-table:not(.fc-dealer-campaign-table) tr>:first-child{min-width:120px;max-width:165px;white-space:normal!important;overflow-wrap:anywhere}
