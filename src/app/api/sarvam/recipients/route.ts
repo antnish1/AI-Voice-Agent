@@ -1,25 +1,36 @@
 import {createClient} from "@supabase/supabase-js";
 import {NextResponse} from "next/server";
-import {requireMembership} from "@/lib/auth";
+import {createValidatedCampaignDraft} from "@/lib/sarvam/create-validated-campaign";
+import {requireMembership,canCreateCampaign} from "@/lib/auth";
 import {isItSuperUser} from "@/lib/it-access";
 import {enrichServiceRecipients} from "@/lib/sarvam/service-recipients";
 import {prepareRecipients,parseCSV,normalizePhone} from "@/lib/sarvam/recipient-validation";
 import {sha256} from "@/lib/sarvam/outbound-provider";
 export const runtime="nodejs";
 export async function POST(request:Request){
+ let cleanup: (()=>Promise<void>)|undefined;
  try{
-  const {supabase,user,membership,memberships}=await requireMembership();
+  const form=await request.formData();
+  const creating=form.get("createCampaign")==="yes";
+  const requestedDealer=String(form.get("dealershipId")??"");
+  const {supabase,user,membership,memberships}=await requireMembership(creating?requestedDealer:undefined);
   if(!membership)return NextResponse.json({error:"Assigned dealership access required."},{status:403});
   const it=isItSuperUser(user.id,user.email??"",memberships.some(m=>m.role==="super_admin")?"super_admin":"");
-  const form=await request.formData();
-  const campaignId=String(form.get("campaignId")??"");
+  let campaignId=String(form.get("campaignId")??"");
+  let campaign:{id:string;dealership_id:string;status:string;created_by:string};
+  if(creating){
+   if(!canCreateCampaign(membership.role)||membership.dealership_id!==requestedDealer)return NextResponse.json({error:"Unauthorized dealership."},{status:403});
+   campaign={id:"",dealership_id:requestedDealer,status:"DRAFT",created_by:user.id};
+  }else{
   if(!/^[0-9a-f-]{36}$/i.test(campaignId))return NextResponse.json({error:"Invalid campaign ID"},{status:400});
   // Keep the authenticated RLS client. Only the verified IT Super User may query drafts across dealerships.
   let campaignQuery=supabase.from("campaigns").select("id,dealership_id,status,created_by").eq("id",campaignId);
   if(!it)campaignQuery=campaignQuery.eq("dealership_id",membership.dealership_id);
-  const {data:campaign,error:campaignError}=await campaignQuery.maybeSingle();
-  if(campaignError||!campaign||(!it&&(campaign.dealership_id!==membership.dealership_id||campaign.created_by!==user.id)))return NextResponse.json({error:"You may upload recipients only to authorized dealership drafts."},{status:403});
-  if(campaign.status!=="DRAFT")return NextResponse.json({error:"This campaign is no longer a draft. Open the existing campaign instead of retrying recipient screening."},{status:409});
+  const {data:existing,error:campaignError}=await campaignQuery.maybeSingle();
+  if(campaignError||!existing||(!it&&(existing.dealership_id!==membership.dealership_id||existing.created_by!==user.id)))return NextResponse.json({error:"You may upload recipients only to authorized dealership drafts."},{status:403});
+  if(existing.status!=="DRAFT")return NextResponse.json({error:"This campaign is no longer a draft. Open the existing campaign instead of retrying recipient screening."},{status:409});
+   campaign=existing;
+  }
   const file=form.get("file");
   if(!(file instanceof File)||file.size>5*1024*1024||!file.size||!/\.csv$/i.test(file.name))
    return NextResponse.json({error:"Upload one CSV file (1 byte–5 MB)."},{status:400});
@@ -57,6 +68,22 @@ export async function POST(request:Request){
   }
   const prepared=prepareRecipients(csv,options);
   const digest=sha256(prepared.csv);
+  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if(!url||!key)return NextResponse.json({error:"Customer synchronization is not configured."},{status:503});
+  const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+  let reference:string|undefined;
+  if(creating){
+   const count=parseCSV(await file.text()).length-1;
+   if(count<1||count>250)return NextResponse.json({error:"Select 1–250 customer records per campaign."},{status:400});
+   const created=await createValidatedCampaignDraft(requestedDealer,String(form.get("filename")??file.name),count,"",String(form.get("period")??""));
+   if(!created.id)return NextResponse.json({error:created.error??"Could not allocate campaign."},{status:400});
+   campaignId=created.id;campaign.id=created.id;reference=created.reference;
+   cleanup=async()=>{
+    const {data,error}=await admin.from("campaigns").delete().eq("id",campaign.id).eq("dealership_id",requestedDealer).eq("created_by",user.id).eq("status","DRAFT").select("id");
+    if(error||!data?.length){console.error("Unfinalized campaign cleanup failed",campaign.id);return;}
+    await admin.storage.from("frontvox-campaign-cohorts").remove([requestedDealer+"/"+campaign.id+"/"+digest+".csv"]);
+   };
+  }
   const objectPath=campaign.dealership_id+"/"+campaign.id+"/"+digest+".csv";
   const {error:storeError}=await supabase.storage.from("frontvox-campaign-cohorts")
    .upload(objectPath,new Blob([prepared.csv],{type:"text/csv"}),{contentType:"text/csv",upsert:false});
@@ -69,14 +96,13 @@ export async function POST(request:Request){
    eligible_records:prepared.eligible,uploaded_by:user.id
   },{onConflict:"campaign_id"});
   if(dbError)return NextResponse.json({error:"Could not lock the staged cohort. Check the campaign and migration."},{status:409});
-  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if(!url||!key)return NextResponse.json({error:"Customer synchronization is not configured."},{status:503});
-  const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+
   const customerRows=prepared.users.map(u=>({mobile:u.user_phone_number,name:u.app_variables.customer_name??"",source_fields:{entry_type:"Campaign",...Object.fromEntries(Object.entries(u.app_variables).filter(([k])=>["customer_name","vehicle_model","registration_number","vehicle_registration_number","service_type","service_due_km","service_category","last_service_date","next_service_due_date","last_reported_mileage","customer_address","warranty_active"].includes(k)).map(([k,v])=>[k==="vehicle_registration_number"?"registration_number":k,v.slice(0,200)]))}}));
   const {error:syncError}=await admin.rpc("sync_verified_campaign_customers",{p_campaign:campaign.id,p_dealership:campaign.dealership_id,p_rows:customerRows});
   if(syncError)return NextResponse.json({error:"Customer synchronization failed. The campaign remains a draft; retry the upload before launching."},{status:503});
   const {data:finalized,error:finalizeError}=await supabase.from("campaigns").update({status:"PENDING"}).eq("id",campaignId).eq("dealership_id",campaign.dealership_id).eq("status","DRAFT").select("id");
   if(finalizeError||!finalized?.length)return NextResponse.json({error:"Recipient file staged but campaign could not be marked pending."},{status:409});
-  return NextResponse.json({ok:true,eligible:prepared.eligible,excluded:prepared.excluded,screening,sha256:digest,staged:true},{headers:{"Cache-Control":"no-store"}});
- }catch(e){return NextResponse.json({error:e instanceof Error&&/recipient|CSV|column|Row|mapping|consent|DNC|phone/i.test(e.message)?e.message:"Recipient staging failed."},{status:400});}
+  cleanup=undefined;
+  return NextResponse.json({ok:true,id:campaign.id,reference,eligible:prepared.eligible,excluded:prepared.excluded,screening,sha256:digest,staged:true},{headers:{"Cache-Control":"no-store"}});
+ }catch(e){return NextResponse.json({error:e instanceof Error&&/recipient|CSV|column|Row|mapping|consent|DNC|phone/i.test(e.message)?e.message:"Recipient staging failed."},{status:400});}finally{if(cleanup)try{await cleanup();}catch{console.error("Unfinalized campaign cleanup failed");}}
 }
