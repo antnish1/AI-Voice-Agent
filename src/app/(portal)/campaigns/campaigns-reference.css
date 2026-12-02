@@ -622,3 +622,7 @@
 .fc-action-spinner{display:inline-block;width:12px;height:12px;flex:0 0 12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:fc-action-rotate .7s linear infinite}
 @keyframes fc-action-rotate{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.fc-action-spinner{animation:none}}
+
+/* Original transparent robot artwork: preserve icon boxes and use uncropped PNGs. */
+:root .crm-app .fc-campaign-page .fc-campaign-stats .fc-count-card .fc-count-icon .fc-3d-art.fc-robot-art{background-image:none!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
+:root .crm-app .fc-campaign-page .fc-3d-art img{width:100%!important;height:100%!important;object-fit:contain!important;transform:none!important;filter:none!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;}
