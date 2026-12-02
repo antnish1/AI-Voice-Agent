@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import {LoadingLink as Link} from "@/components/loading-link";
 import {usePathname,useRouter} from "next/navigation";
 
 const routeLabels:Record<string,string>={
