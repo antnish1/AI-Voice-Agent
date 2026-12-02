@@ -1027,7 +1027,7 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
 :root .crm-app .agent-directory-panel .agent-card-grid>.agent-current-card{border:2px solid #df1739!important;padding:9px!important}
 :root .crm-app .agent-directory-panel .agent-preview-card>.agent-card-portrait{background:#fff!important;border-radius:13px!important;isolation:isolate}
 :root .crm-app .agent-directory-panel .agent-preview-card>.agent-card-portrait::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(146deg,#a4ccffcc 0%,#dcecffb0 13%,transparent 13.5%),linear-gradient(335deg,#c2deff85 0%,transparent 16%);border-radius:inherit}
-:root .crm-app .agent-directory-panel .agent-preview-card .agent-portrait-wave{position:absolute;top:25%;left:7px;z-index:2;display:flex;align-items:center;justify-content:center;gap:2px;width:32px;height:32px;border-radius:50%;background:#fff;color:#0876ed;box-shadow:0 3px 12px #1b65bc26;pointer-events:none}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-portrait-wave{position:absolute;top:7px;left:7px;z-index:2;display:flex;align-items:center;justify-content:center;gap:2px;width:32px;height:32px;border-radius:50%;background:#fff;color:#0876ed;box-shadow:0 3px 12px #1b65bc26;pointer-events:none}
 :root .crm-app .agent-directory-panel .agent-portrait-wave i{width:3px;height:8px;background:currentColor;border-radius:4px}
 :root .crm-app .agent-directory-panel .agent-portrait-wave i:nth-child(2),:root .crm-app .agent-directory-panel .agent-portrait-wave i:nth-child(4){height:15px}
 :root .crm-app .agent-directory-panel .agent-portrait-wave i:nth-child(3){height:22px}
@@ -1054,7 +1054,7 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
 :root[data-theme="dark"] .crm-app .agent-directory-panel .agent-preview-card .agent-card-meta{color:#c5d0e3!important}
 :root[data-theme="dark"] .crm-app .agent-directory-panel .agent-preview-card .agent-card-actions>:is(.agent-sample-disabled,.agent-use-disabled){background:#303b52!important;border-color:#4a5872!important;color:#aebed5!important}
 @media(prefers-reduced-motion:no-preference){@media(hover:hover) and (pointer:fine){:root .crm-app .agent-directory-panel .agent-preview-card:hover .agent-portrait-wave i{animation:agentWaveMotion .9s ease-in-out 2;transform-origin:center}:root .crm-app .agent-directory-panel .agent-preview-card:hover .agent-portrait-wave i:nth-child(2n){animation-delay:-.25s}}}
-@media(max-width:700px){:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-title-row h3{font-size:13px!important}:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-actions>button{font-size:11px!important}:root .crm-app .agent-directory-panel .agent-preview-card .agent-portrait-wave{width:27px;height:27px;left:4px}}
+@media(max-width:700px){:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-title-row h3{font-size:13px!important}:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-actions>button{font-size:11px!important}:root .crm-app .agent-directory-panel .agent-preview-card .agent-portrait-wave{width:27px;height:27px;top:4px;left:4px}}
 
 /* Premium card motion: finite decorative animation, no simulated call activity. */
 @keyframes agentPremiumGlow{0%,100%{box-shadow:0 3px 9px #173d7026}50%{box-shadow:0 4px 15px #377fcb50}}
@@ -1078,3 +1078,6 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
 /* Bring the dealership heading closer to the portrait, without moving the portrait or call artwork. */
 @media(min-width:761px){.crm-app .agent-directory>.agent-dealership-banner .agent-banner-copy{margin-left:-32px;padding-left:0}}
 @media(min-width:761px) and (max-width:1000px){.crm-app .agent-directory>.agent-dealership-banner .agent-banner-copy{margin-left:-12px}}
+
+/* Keep the current-agent label clear of the top-left waveform badge. */
+:root .crm-app .agent-directory-panel .agent-current-card>.agent-card-portrait .agent-portrait-current{left:auto!important;right:5px!important;transform:none!important}
