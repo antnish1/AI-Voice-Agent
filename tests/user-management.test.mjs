@@ -233,3 +233,22 @@ test("dealership lifecycle requires IT authorization and protects linked data",(
  assert.match(sql,/Linked records prevent this operation/);
  assert.match(sql,/revoke all on function public\.frontvox_dealership_lifecycle\(uuid,text\) from public,anon,authenticated/);
 });
+
+test("user summary buttons select the corresponding account list without changing permissions",()=>{
+ const ui=file("../src/app/(portal)/users/user-management.tsx");
+ for(const key of ["dealerships","users","active","permission"]){
+  assert.ok(ui.includes('aria-pressed={summary==="'+key+'"} onClick={()=>selectSummary("'+key+'")}'));
+ }
+ assert.ok(ui.includes('setActiveTable(key==="dealerships"?"dealerships":"users")'));
+ assert.ok(ui.includes('summary!=="active"||isActiveAccount(u)'));
+ assert.ok(ui.includes('summary!=="permission"||isManageableDealershipRole(u.role)'));
+ assert.ok(ui.includes('users.filter(isActiveAccount).length'));
+});
+test("user management header matches Reports responsive artwork dimensions",()=>{
+ const css=file("../src/app/(portal)/users/unified-directory.css");
+ assert.ok(css.includes('width:58px!important;height:58px!important;min-width:58px!important'));
+ assert.ok(css.includes('width:56px!important;height:56px!important;min-width:0!important'));
+ assert.ok(css.includes('width:46px!important;height:46px!important;min-width:46px!important'));
+ assert.ok(css.includes('width:44px!important;height:44px!important'));
+ assert.ok(css.includes('.it-user-header-subtitle{white-space:nowrap}'));
+});
