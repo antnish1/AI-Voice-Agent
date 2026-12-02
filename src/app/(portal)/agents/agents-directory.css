@@ -987,3 +987,8 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
 :root[data-theme="dark"] .crm-app .agent-directory-panel .agent-preview-card>.agent-card-portrait{background:#30384a!important}
 @media(max-width:1200px){:root .crm-app .agent-directory-panel .agent-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){:root .crm-app .agent-directory-panel .agent-card-grid{grid-template-columns:minmax(0,1fr)}:root .crm-app .agent-directory-panel .agent-card-grid>.agent-preview-card{min-height:224px!important;gap:10px;padding:10px!important}:root .crm-app .agent-directory-panel .agent-preview-card>.agent-card-portrait{min-height:200px}}
+
+/* Current agent badge sits at the top of the portrait, above the face. */
+:root .crm-app .agent-directory-panel .agent-preview-card>.agent-card-portrait .agent-portrait-current{position:absolute!important;top:5px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:2;margin:0!important;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:4px 8px;border-radius:999px;background:#07865d!important;color:#fff!important;font-size:10px;font-weight:650;line-height:1.2}
+:root .crm-app .agent-directory-panel .agent-current-card>.agent-card-portrait{padding-top:28px!important;box-sizing:border-box}
+:root .crm-app .agent-directory-panel .agent-current-card>.agent-card-portrait :is(img,.original-artwork,svg){min-height:0}
