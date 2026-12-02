@@ -535,3 +535,33 @@
 .crm-app .calllogs-reference-plot .calllogs-chart-empty{grid-column:1/-1;align-self:center;text-align:center}
 .crm-app .calllogs-legend i.total{background:#1873d7}.crm-app .calllogs-legend i.answered{background:#00a581}.crm-app .calllogs-legend i.failed{background:#dc305b}
 :root[data-theme="dark"] .crm-app .calllogs-reference-grid span{border-color:#3a4c64}
+
+
+/* Call Logs: give descriptive outcome badges sufficient room to show the
+   complete label (including Customer Requested Hang-up) without clipping. */
+:root .crm-app .calllogs-reference .calllogs-records-card table.calllogs-expanded-table{
+ min-width:1510px;
+}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(7){
+ width:245px;
+ min-width:245px;
+ box-sizing:border-box;
+}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table .calllogs-status-highlight{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ box-sizing:border-box;
+ width:max-content;
+ min-width:80px;
+ max-width:100%;
+ padding:6px 11px;
+ border-radius:7px;
+ white-space:normal;
+ overflow-wrap:break-word;
+ word-break:normal;
+ overflow:visible;
+ text-overflow:clip;
+ line-height:1.35;
+ text-align:center;
+}
