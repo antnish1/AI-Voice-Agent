@@ -732,3 +732,12 @@
  color:#fff!important;
  font-weight:600;
 }
+
+/* Apply the same white initials to grid avatars, overriding the mini-avatar teal text. */
+:root .crm-app .customers-reference .customers-list-panel .customer-rich-card .customers-mini-avatar.customers-list-avatar{
+ color:#fff!important;
+ display:grid;
+ place-items:center;
+ font-weight:700;
+ line-height:1;
+}
