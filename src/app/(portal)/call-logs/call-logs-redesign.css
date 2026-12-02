@@ -566,6 +566,108 @@
  text-align:center;
 }
 
+
+/* Compact Call Logs records: remove the inherited fixed 1510px table and
+   generously fixed registration/model widths. Keep full statuses readable. */
+:root .crm-app .calllogs-reference .calllogs-records-card table.calllogs-expanded-table{
+ table-layout:auto!important;
+ width:100%!important;
+ min-width:1240px!important;
+}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td){
+ width:auto!important;
+ max-width:none;
+ padding-inline:6px;
+}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(1){min-width:44px!important;width:44px!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(2){min-width:128px!important;width:128px!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(3){min-width:160px!important;width:160px!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(4){min-width:112px!important;width:112px!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(5){min-width:150px!important;width:150px!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(6){min-width:88px!important;width:88px!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(7){min-width:205px!important;width:205px!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(8){min-width:65px!important;width:65px!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(9){min-width:210px!important;width:auto!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(10){min-width:60px!important;width:60px!important}
+:root .crm-app .calllogs-reference .calllogs-expanded-table .calllogs-status-highlight{
+ width:max-content!important;
+ max-width:100%!important;
+ white-space:normal!important;
+ overflow:visible!important;
+ padding-inline:9px!important;
+}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table .calllogs-two-line{
+ max-width:360px;
+}
+
+/* Reports-style Call Overview: explicit second (percentage) axis. Count
+   bars use left call-count axis, Answer Rate uses right 0–100% axis. */
+.crm-app .calllogs-chart-plot.calllogs-reference-plot{
+ grid-template-columns:30px minmax(0,1fr) 35px;
+ height:176px;
+ overflow:visible;
+}
+.crm-app .calllogs-rate-axis{
+ grid-column:3;
+ grid-row:1;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ padding:3px 0 22px 4px;
+ color:var(--muted,#64748b);
+ font-size:10px;
+ line-height:1;
+ white-space:nowrap;
+ font-variant-numeric:tabular-nums;
+}
+.crm-app .calllogs-reference-body{grid-column:2;grid-row:1}
+.crm-app .calllogs-count-axis{grid-column:1;grid-row:1}
+/* Reserve room above the tallest columns so their numerical labels do not clip. */
+.crm-app .calllogs-reference-scroll{
+ padding:19px 8px 6px;
+ box-sizing:border-box;
+}
+.crm-app .calllogs-reference-bars{
+ box-sizing:border-box;
+ height:calc(100% - 20px);
+ padding-top:7px;
+}
+.crm-app .calllogs-reference-day{flex-basis:112px}
+.crm-app .calllogs-reference-bar{
+ overflow:visible;
+ background:transparent!important;
+ position:relative;
+}
+.crm-app .calllogs-reference-bar::before{
+ content:"";
+ position:absolute;
+ inset:0;
+ border-radius:5px 5px 0 0;
+ transform-origin:bottom;
+ animation:calllogs-bar-rise .45s ease-out both;
+}
+.crm-app .calllogs-reference-bar.total::before{background:linear-gradient(180deg,#42a4ff,#1873d7)}
+.crm-app .calllogs-reference-bar.answered::before{background:linear-gradient(180deg,#19d3ab,#00a581)}
+.crm-app .calllogs-reference-bar.failed::before{background:linear-gradient(180deg,#fb7892,#dc305b)}
+.crm-app .calllogs-reference-bar.answer-rate::before{background:linear-gradient(180deg,#ac79ef,#8048cb)}
+.crm-app .calllogs-reference-bar>span{
+ z-index:1;
+ bottom:100%;
+ line-height:1.2;
+ color:var(--ink,#1e293b);
+}
+.crm-app .calllogs-legend i.answer-rate{background:#9254dc}
+@keyframes calllogs-bar-rise{
+ from{transform:scaleY(0)}
+ to{transform:scaleY(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-app .calllogs-reference-bar::before{
+  animation:none!important;
+  transform:none!important;
+ }
+}
+
 /* Original transparent robot artwork: preserve icon boxes and use uncropped PNGs. */
 :root .crm-app .calllogs-reference .calllogs-robot-header{background-image:url("/assets/robot-icons/voice-workstation.png")!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
 :root .crm-app .calllogs-reference .calllogs-robot-all{background-image:url("/assets/robot-icons/phone-call.png")!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
