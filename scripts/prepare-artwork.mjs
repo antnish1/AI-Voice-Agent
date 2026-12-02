@@ -33,6 +33,15 @@ for(const name of robotNames){
  if(!data||!data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||data[25]!==6)throw Error('Missing or non-RGBA robot PNG: '+name);
  await writeFile(join(robotTarget,name+'.png'),data);
 }
+// Dedicated Reports summary illustrations: retain the original 627px WebP files.
+const reportCrispSource=await archive('reports_crisp_assets.zip');
+const reportCrispTarget=join(process.cwd(),'public','assets','reports-crisp');
+await mkdir(reportCrispTarget,{recursive:true});
+for(const name of ['total-reports','appointments','callbacks','pickup-drop']){
+ const data=reportCrispSource.get(name+'.webp');
+ if(!data||data.toString('ascii',0,4)!=='RIFF'||data.toString('ascii',8,12)!=='WEBP')throw Error('Missing or invalid Reports artwork: '+name);
+ await writeFile(join(reportCrispTarget,name+'.webp'),data);
+}
 const source=await archive('frontier-voice-crm-assets.zip');
 const agentSource=await archive('frontier_voice_crm_agents_3d_assets (1).zip');
 const reports=await archive('reports-assets.zip');
