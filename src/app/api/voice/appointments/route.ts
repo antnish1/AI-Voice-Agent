@@ -52,10 +52,10 @@ export async function GET(request:Request){
   if(target){
    if(!datePattern.test(target))return reply({ok:false,error:"INVALID_DATE"},400);
    const at=new Date(target+"T00:00:00+05:30");
-   const today=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Kolkata"}));
-   const currentDay=new Date(today.getFullYear(),today.getMonth(),today.getDate());
-   const wanted=new Date(target+"T00:00:00");
-   if(!Number.isFinite(at.getTime())||wanted.getTime()<currentDay.getTime()||wanted.getTime()>=currentDay.getTime()+30*86400000)
+   const dateFormat=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"});
+   const istToday=dateFormat.format(new Date());
+   const diff=(Date.parse(target+"T00:00:00Z")-Date.parse(istToday+"T00:00:00Z"))/86400000;
+   if(!Number.isFinite(at.getTime())||dateFormat.format(at)!==target||diff<0||diff>=30)
     return reply({ok:false,error:"DATE_OUT_OF_WINDOW"},400);
    from=at;end=new Date(at.getTime()+86400000);
   }
