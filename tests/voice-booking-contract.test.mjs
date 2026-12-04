@@ -9,7 +9,8 @@ test("bookings require explicit consent evidence before any reservation RPC",()=
  assert.ok(source.indexOf('EXPLICIT_APPROVAL_REQUIRED')<source.indexOf('admin.rpc("frontier_reserve_appointment"'));
 });
 test("voice pickup bookings require full structured collection and return address",()=>{
- for(const key of ["pickup_premise","pickup_locality","pickup_city","pickup_pincode","drop_same_as_pickup_confirmed","drop_premise","drop_locality","drop_city","drop_pincode"]) assert.ok(source.includes(key),key);
+ for(const key of ["pickup_premise","pickup_locality","pickup_city","drop_same_as_pickup_confirmed","drop_premise","drop_locality","drop_city"]) assert.ok(source.includes(key),key);
+ assert.doesNotMatch(source,/pickup_pincode|drop_pincode|postal\\(/);
  assert.match(source,/COMPLETE_PICKUP_ADDRESS_REQUIRED/);
  assert.match(source,/COMPLETE_DROP_ADDRESS_REQUIRED/);
  assert.match(source,/addressFromFields/);
