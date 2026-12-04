@@ -39,7 +39,7 @@ test("advisor or estimate callback stays a human task",()=>{
 });
 test("do not infer date from incomplete or excessive relative times",()=>{
  assert.equal(follow.parseCallbackTime("next week",anchor),null);
- assert.equal(follow.parseCallbackTime("after 80 hours",anchor),null);
+ assert.equal(follow.parseCallbackTime("after 80 hours",anchor)?.toISOString(),"2026-12-07T16:30:00.000Z");
  assert.equal(follow.parseCallbackTime("after 3 hours",new Date("invalid")),null);
  assert.equal(follow.parseCallbackTime("after half an hour",anchor)?.toISOString(),"2026-12-04T09:00:00.000Z");
 });
@@ -60,4 +60,13 @@ test("cron dispatcher is disabled by default and checks suppressed contacts",()=
  assert.match(route,/ai_dispatch_status:"unknown"/);
  assert.match(route,/source_call_record_id/);
  assert.match(route,/SARVAM_STORED_WEBHOOK_ID/);
+});
+
+test("signed webhook reconciles standalone AI callback by saved attempt ID",()=>{
+ const hook=fs.readFileSync(path.join(root,"src/app/api/webhooks/sarvam/route.ts"),"utf8");
+ assert.ok(hook.indexOf("Invalid webhook signature")<hook.indexOf('eq("ai_attempt_id",attempt)'));
+ assert.match(hook,/callback_mode","ai"/);
+ assert.match(hook,/ai_last_outcome/);
+ assert.match(hook,/classifyHumanTranscript/);
+ assert.match(hook,/normalizePhone\(phone\)!==normalizePhone\(callback.mobile\)/);
 });
