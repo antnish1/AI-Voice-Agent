@@ -1,0 +1,62 @@
+"use server";
+import {createHash} from "node:crypto";
+import {revalidatePath} from "next/cache";
+import {createClient as createAdminClient} from "@supabase/supabase-js";
+import {requireMembership} from "@/lib/auth";
+
+type Result={ok?:boolean;error?:string;reference?:string};
+const authorizedRole=(role:string)=>role==="super_admin"||role==="dealership_manager";
+const str=(form:FormData,key:string)=>String(form.get(key)??"").trim();
+const phone=/^[+]?[1-9][0-9]{7,14}$/;
+async function context(dealer:string){
+ const {supabase,user,membership}=await requireMembership(dealer);
+ if(!membership||membership.dealership_id!==dealer||!authorizedRole(membership.role))throw new Error("You do not have booking-management permission.");
+ return {supabase,user,membership};
+}
+function instant(day:string,time:string){
+ if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(day)||!/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(time))throw new Error("Enter a valid date and exact time.");
+ const d=new Date(day+"T"+time+":00+05:30");
+ if(!Number.isFinite(d.getTime())||d.getTime()<Date.now()+120000||d.getTime()>Date.now()+90*86400000)throw new Error("Choose a future slot within 90 days.");
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d);
+ const get=(k:string)=>parts.find(p=>p.type===k)?.value;
+ if(get("year")+"-"+get("month")+"-"+get("day")!==day||get("hour")+":"+get("minute")!==time)throw new Error("Invalid calendar date or time.");
+ return d.toISOString();
+}
+export async function createBookingSlot(form:FormData):Promise<Result>{
+ try{
+  const dealer=str(form,"dealership_id"),date=str(form,"date"),time=str(form,"time"),kind=str(form,"kind");
+  const capacity=Number(str(form,"capacity"));
+  if(!["service","pickup"].includes(kind)||!Number.isInteger(capacity)||capacity<1||capacity>20)return {error:"Select a valid type and capacity (1–20)."};
+  const {supabase}=await context(dealer);
+  const slot=instant(date,time);
+  const {error}=await supabase.from("crm_booking_slots").upsert({dealership_id:dealer,slot_at:slot,kind,capacity,enabled:true},{onConflict:"dealership_id,slot_at,kind"});
+  if(error)return {error:"Could not save the slot; check permission or conflicting reservation capacity."};
+  revalidatePath("/appointments");return {ok:true};
+ }catch(e){return {error:e instanceof Error?e.message:"Unable to create slot."};}
+}
+export async function bookStaffAppointment(form:FormData):Promise<Result>{
+ try{
+  const dealer=str(form,"dealership_id"),name=str(form,"customer_name"),mobile=str(form,"mobile");
+  const date=str(form,"date"),time=str(form,"time"),kind=str(form,"kind"),notes=str(form,"notes");
+  const pickup=str(form,"pickup_address"),drop=str(form,"drop_address");
+  if(name.length<2||name.length>150||!phone.test(mobile)||!["service","pickup"].includes(kind)||notes.length>1800||
+   (kind==="pickup"&&(pickup.length<5||drop.length<5)))return {error:"Enter the customer's name, phone, and complete pickup/drop addresses."};
+  if(form.get("customer_approved")!=="on")return {error:"Customer approval is required before confirmation."};
+  const {user}=await context(dealer);
+  const at=instant(date,time);
+  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if(!url||!key)return {error:"Server booking integration is not configured."};
+  const admin=createAdminClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+  const reqKey=createHash("sha256").update([dealer,mobile,at,kind].join("|")).digest("hex");
+  const {data,error}=await admin.rpc("frontier_reserve_appointment",{
+   p_dealership_id:dealer,p_created_by:user.id,p_customer_name:name,p_mobile:mobile,
+   p_slot_at:at,p_kind:kind,p_pickup_address:pickup||null,p_drop_address:drop||null,
+   p_notes:notes,p_request_key:reqKey,p_source:"staff_console"
+  });
+  if(error)return {error:/SLOT_(UNAVAILABLE|FULL)/.test(error.message)?"No remaining capacity for that exact slot. Add or choose an available slot.":"Unable to confirm: "+error.message.replace(/[^a-zA-Z0-9_ ]/g,"").slice(0,80)};
+  const record=Array.isArray(data)?data[0]:null;
+  if(!record?.booking_reference||record.appointment_status!=="confirmed")return {error:"Booking could not be confirmed."};
+  revalidatePath("/appointments");revalidatePath("/pickup-drop");revalidatePath("/dashboard");
+  return {ok:true,reference:record.booking_reference};
+ }catch(e){return {error:e instanceof Error?e.message:"Unable to save appointment."};}
+}
