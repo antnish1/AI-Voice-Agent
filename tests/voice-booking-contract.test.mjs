@@ -1,0 +1,29 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const source=readFileSync(new URL("../src/app/api/voice/appointments/route.ts",import.meta.url),"utf8");
+test("bookings require explicit consent evidence before any reservation RPC",()=>{
+ assert.match(source,/hasExplicitApproval\(actualApproval\)/);
+ assert.match(source,/EXPLICIT_APPROVAL_REQUIRED/);
+ assert.match(source,/const bool=/);
+ assert.ok(source.indexOf('EXPLICIT_APPROVAL_REQUIRED')<source.indexOf('admin.rpc("frontier_reserve_appointment"'));
+});
+test("voice pickup bookings require full structured collection and return address",()=>{
+ for(const key of ["pickup_premise","pickup_locality","pickup_city","pickup_pincode","drop_same_as_pickup_confirmed","drop_premise","drop_locality","drop_city","drop_pincode"]) assert.ok(source.includes(key),key);
+ assert.match(source,/COMPLETE_PICKUP_ADDRESS_REQUIRED/);
+ assert.match(source,/COMPLETE_DROP_ADDRESS_REQUIRED/);
+ assert.match(source,/addressFromFields/);
+ assert.ok(source.indexOf("COMPLETE_PICKUP_ADDRESS_REQUIRED")<source.indexOf('admin.rpc("frontier_reserve_appointment"'));
+});
+test("no invented booking references and no direct unauthenticated booking",()=>{
+ assert.match(source,/if\(!authorized\(request\)\)/);
+ assert.match(source,/record\.appointment_status!=="confirmed"/);
+ assert.match(source,/booking_reference:record\.booking_reference/);
+ assert.match(source,/booking_request_key|requestKey/);
+});
+test("availability reports exact Indian dates and times",()=>{
+ assert.match(source,/timeZone:"Asia\/Kolkata"/);
+ assert.match(source,/ist_date:istSlot\(s\.slot_at\)\.date/);
+ assert.match(source,/ist_time:istSlot\(s\.slot_at\)\.time/);
+ assert.match(source,/availability_text/);
+});
