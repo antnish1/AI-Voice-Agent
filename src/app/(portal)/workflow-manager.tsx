@@ -6,7 +6,7 @@ import {createWorkflow,updateWorkflow,type WorkflowKind} from "./workflow-action
 export type WorkflowRecord={
  id:string;dealership_id:string;customer_name:string;mobile:string;status:string;
  notes:string;requested_at?:string;appointment_at?:string;priority?:string;purpose?:string;
- pickup_address?:string;drop_address?:string;workshop_confirmed?:boolean;callback_mode?:string;ai_dispatch_status?:string;ai_attempt_id?:string;created_at:string
+ pickup_address?:string;drop_address?:string;workshop_confirmed?:boolean;callback_mode?:string;ai_dispatch_status?:string;ai_attempt_id?:string;ai_last_outcome?:string;ai_retry_count?:number;created_at:string
 };
 const config={
  callbacks:{label:"Callback",description:"Track customer-requested AI callbacks and human advisor follow-ups. AI dialing is separately gated.",date:"Callback date & time",timeField:"requested_at"},
@@ -52,6 +52,8 @@ export function WorkflowManager({kind,records,dealershipId,canManage}:{kind:Work
    <div><strong>Update: {r.customer_name}</strong><small>Changes are recorded in the dealership database.</small></div>
    <label>New status<select name="status" value={nextStatus} onChange={e=>setNextStatus(e.target.value)}>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select></label>
    {kind!=="callbacks"&&<label className="crm-ops-verify"><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)}/> Workshop has confirmed this booking</label>}
+   {kind==="callbacks"&&r.callback_mode==="ai"&&r.ai_dispatch_status==="failed"&&nextStatus==="scheduled"&&
+    <label>Reviewed retry time (IST)<input type="datetime-local" name="retry_at" required/><small>Only one retry after a verified busy/no-answer result, during Mon–Sat 10 AM–6 PM.</small></label>}
    <button type="submit" disabled={busy}>{busy?"Updating…":"Save status"}</button><button type="button" onClick={()=>setSelected(null)}>Cancel</button>
    </form>)}
   <p className="crm-ops-bottom-note">Only genuine dealership callback requests are shown. AI callbacks are distinct from advisor tasks; automatic calling requires explicit server enablement and live consent checks.</p>
