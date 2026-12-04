@@ -1,0 +1,162 @@
+import "server-only";
+import type {SupabaseClient} from "@supabase/supabase-js";
+import {normalizePhone} from "./recipient-validation";
+
+type RecordRow={
+ id:string;dealership_id:string;sarvam_campaign_id:string|null;dialed_number:string|null;
+ transcript:unknown;output_variables:unknown;ended_at:string|null;started_at:string|null;attempted_at:string|null;
+ status:string;human_status?:string;
+};
+type Outcome={processed:boolean;human_status:"unknown"|"human"|"voicemail";outcome:string;callback_created:boolean;actions:string[]};
+type Turn={role?:unknown;en_text?:unknown;indic_text?:unknown};
+const text=(v:unknown,max=1800)=>typeof v==="string"?v.trim().slice(0,max):"";
+const recordObject=(v:unknown):Record<string,unknown>=>v&&typeof v==="object"&&!Array.isArray(v)?v as Record<string,unknown>:{};
+const when=(v:unknown)=>typeof v==="string"&&Number.isFinite(Date.parse(v))?new Date(v):null;
+export function classifyHumanTranscript(transcript:unknown):"unknown"|"human"|"voicemail"{
+ const turns=Array.isArray(transcript)?transcript as Turn[]:[];
+ const customer=turns.filter(x=>x.role==="user").map(x=>text(x.en_text||x.indic_text,500)).join(" ").toLowerCase();
+ if(!customer)return "unknown";
+ if(/(?:when you have finished recording|please leave (?:your|a) message|after the (?:beep|tone)|voicemail|record your message|आप अपना संदेश)/i.test(customer))return "voicemail";
+ return "human";
+}
+function spokenCustomer(transcript:unknown){
+ return Array.isArray(transcript)?(transcript as Turn[]).filter(x=>x.role==="user").map(x=>text(x.en_text||x.indic_text,650)).join(" ").toLowerCase():"";
+}
+function soldVehicle(customer:string){
+ return /\b(?:i (?:have |had )?sold|i sold|i have sell|sold my|sold the car|car was sold|vehicle was sold|maine.*(?:sold|sell)|(?:sold|sell) (?:off|kar di|kar diya)|no longer own)\b|(?:मैंने|मैने).*(?:बेच|सेल)|(?:गाड़ी|गाड़ी).*(?:बेच|बिक)/i.test(customer);
+}
+function explicitOptOut(customer:string){
+ return /\b(?:do not call|don't call|stop calling|never call|no more calls|remove my (?:phone|number)|delete my (?:phone|number)|don't contact me|do not contact me)\b|(?:फोन|कॉल).*(?:मत|नहीं).*(?:करना|करिए|कीजिये)|(?:दोबारा|अब से).*(?:फोन|कॉल).*(?:मत|नहीं)/i.test(customer);
+}
+function callbackRequested(customer:string){
+ return /\b(?:call (?:me|us) (?:back|later)|call back|callback|phone me (?:later|back)|ring me back|arrange.*callback)\b|(?:बाद|आधे घंटे|कल|पांच|पाँच).*(?:कॉल|फोन)|(?:कॉल|फोन).*(?:कर लेना|कर दीजिए|कर देना|बैक)/i.test(customer);
+}
+function quoteRequested(customer:string){
+ return /\b(?:estimate|quotation|quote|price|cost|service charge|charges|kitna kharcha)\b|(?:एस्टीमेट|खर्च|रेट|कितना लगेगा|कोटेशन)/i.test(customer);
+}
+function istParts(date:Date){
+ const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+ const get=(key:string)=>Number(p.find(x=>x.type===key)?.value||"0");
+ return {year:get("year"),month:get("month"),day:get("day")};
+}
+function inIndia(year:number,month:number,day:number,hour:number,minute:number){
+ const d=new Date(Date.UTC(year,month-1,day,hour,minute)-330*60_000);
+ const v=istParts(d);
+ return v.year===year&&v.month===month&&v.day===day?d:null;
+}
+export function parseCallbackTime(preference:unknown,base:Date):Date|null{
+ const s=text(preference,160).toLowerCase();
+ if(!s||!Number.isFinite(base.getTime()))return null;
+ const half=s.match(/\b(?:in\s+)?(half\s+an?\s+hour|30\s+minutes|thirty\s+minutes)\b|आधे घंटे/i);
+ if(half)return new Date(base.getTime()+30*60_000);
+ const iso=s.match(/(20\d{2})-(\d{2})-(\d{2})\s+(\d{1,2}):(\d{2})/);
+ if(iso)return inIndia(+iso[1],+iso[2],+iso[3],+iso[4],+iso[5]);
+ const day=s.match(/(?:\b(?:on\s+the\s+)?(\d{1,2})(?:st|nd|rd|th)?\b|(?:पाँच|पांच)\s*तारीख)/i);
+ const clock=s.match(/\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\b/i);
+ if(!day||!clock)return null;
+ const parts=istParts(base),dd=day[1]?Number(day[1]):5;
+ let hh=Number(clock[1])%12,mm=Number(clock[2]||"0");if(/p/i.test(clock[3]))hh+=12;
+ if(dd<1||dd>31||hh>23||mm>59)return null;
+ let date=inIndia(parts.year,parts.month,dd,hh,mm);
+ if(date&&date.getTime()<base.getTime()-60_000){
+  const nextMonth=new Date(Date.UTC(parts.year,parts.month,1));
+  const next=istParts(nextMonth);
+  date=inIndia(next.year,next.month,dd,hh,mm);
+ }
+ return date;
+}
+const uniqueInsert=async(db:SupabaseClient,table:string,row:Record<string,unknown>)=>{
+ const {error}=await db.from(table).insert(row);
+ if(error&&error.code!=="23505")throw new Error("Could not save verified call follow-through: "+table);
+ return !error;
+};
+export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRow):Promise<Outcome>{
+ const human=classifyHumanTranscript(call.transcript);
+ const outcome:Outcome={processed:false,human_status:human,outcome:"",callback_created:false,actions:[]};
+ if(!call.sarvam_campaign_id||!call.dialed_number||call.status!=="answered")return outcome;
+ const phone=normalizePhone(call.dialed_number);if(!phone)return outcome;
+ const {data:link,error:le}=await db.from("voice_campaign_links").select("campaign_id,dealership_id,agent_id").eq("sarvam_campaign_id",call.sarvam_campaign_id).eq("dealership_id",call.dealership_id).maybeSingle();
+ if(le||!link)throw Error("Verified campaign linkage missing");
+ const {data:campaign,error:ce}=await db.from("campaigns").select("id,created_by").eq("id",link.campaign_id).eq("dealership_id",call.dealership_id).maybeSingle();
+ if(ce||!campaign?.created_by)throw Error("Campaign owner unavailable");
+ const {data:snap,error:se}=await db.from("voice_campaign_input_snapshots").select("payload").eq("campaign_id",campaign.id).eq("dealership_id",call.dealership_id).maybeSingle();
+ if(se)throw Error("Recipient snapshot unavailable");
+ const recipient=Array.isArray(snap?.payload)?(snap.payload as Array<{user_phone_number?:string;app_variables?:Record<string,string>}>).find(x=>normalizePhone(x.user_phone_number||"")===phone):null;
+ const vars=recipient?.app_variables??{};
+ const name=text(vars.customer_name,150)||"Customer";
+ const registration=text(vars.vehicle_registration_number,30).replace(/[^a-zA-Z0-9]/g,"").toUpperCase();
+ const {data:customer,error:customerError}=await db.from("customers").select("id,do_not_call").eq("dealership_id",call.dealership_id).eq("mobile",phone).limit(2);
+ if(customerError)throw Error("Customer lookup unavailable");
+ const customerId=customer?.length===1?customer[0].id:null;
+ const speech=spokenCustomer(call.transcript);
+ const sold=human==="human"&&soldVehicle(speech);
+ const optOut=human==="human"&&explicitOptOut(speech);
+ const wantsCallback=human==="human"&&callbackRequested(speech);
+ const wantsQuote=human==="human"&&quoteRequested(speech);
+ const output=recordObject(call.output_variables);
+ const at=when(call.ended_at)||when(call.started_at)||when(call.attempted_at)||new Date();
+ const callbackAt=wantsCallback?parseCallbackTime(output.callback_preferred_datetime,at):null;
+ const report:Record<string,unknown>={...output};
+ if(human==="voicemail")outcome.outcome="X1";
+ if(sold)outcome.outcome="S2";
+ else if(optOut)outcome.outcome="N1";
+ else if(wantsCallback)outcome.outcome="C1";
+ else if(text(output.management_outcome_code,2))outcome.outcome=text(output.management_outcome_code,2);
+ if(outcome.outcome&&outcome.outcome!==text(output.management_outcome_code,2)){
+  report.provider_management_outcome_code=output.management_outcome_code??"";
+  report.management_outcome_code=outcome.outcome;
+ }
+ const action=(kind:string,details:string,requestedAt:Date|null=null)=>uniqueInsert(db,"crm_voice_actions",{
+  dealership_id:call.dealership_id,call_record_id:call.id,customer_id:customerId,mobile:phone,
+  customer_name:name,registration_number:registration,kind,status:"pending",
+  assigned_to:campaign.created_by,requested_at:requestedAt?.toISOString()||null,details:details.slice(0,1900)
+ });
+ if(sold){
+  if(registration){
+   await uniqueInsert(db,"crm_vehicle_outreach_suppressions",{
+    dealership_id:call.dealership_id,mobile:phone,registration_number:registration,reason:"sold_vehicle",source_call_record_id:call.id
+   });
+   outcome.actions.push("vehicle_suppressed");
+  }
+  await action("sold_vehicle","Customer reported selling vehicle; verify ownership transfer and retire "+(registration||"the previous vehicle")+" from service reminders.");
+ }
+ if(optOut){
+  await uniqueInsert(db,"crm_contact_suppressions",{
+   dealership_id:call.dealership_id,mobile:phone,reason:"explicit_opt_out",source_call_record_id:call.id
+  });
+  if(customerId)await db.from("customers").update({do_not_call:true}).eq("id",customerId).eq("dealership_id",call.dealership_id);
+  await action("do_not_call","Explicitly requested no future calls. Suppress all outbound calling immediately.");
+  outcome.actions.push("explicit_dnc");
+ }
+ if(wantsCallback){
+  if(callbackAt){
+   const {error}=await db.from("crm_callbacks").insert({
+    dealership_id:call.dealership_id,customer_id:customerId,customer_name:name,mobile:phone,
+    requested_at:callbackAt.toISOString(),status:callbackAt.getTime()<Date.now()?"missed":"pending",
+    priority:wantsQuote||callbackAt.getTime()<Date.now()?"high":"medium",
+    notes:("Customer-requested follow-up. "+(wantsQuote?"Advisor estimate requested before booking. ":"")+
+      "Original preference: "+text(output.callback_preferred_datetime,150)+". Source call: "+call.sarvam_interaction_id).slice(0,1900),
+    source:"verified_call_result",created_by:campaign.created_by,source_call_record_id:call.id
+   });
+   if(error&&error.code!=="23505")throw new Error("Could not save verified callback");
+   outcome.callback_created=true;
+   outcome.actions.push("callback_record");
+  }
+  if(!callbackAt||callbackAt.getTime()<Date.now()){
+   await action("callback_review","Customer callback request needs staff attention. "+
+     (callbackAt?"Requested time has already passed. ":"No exact verified datetime. ")+
+     "Preference: "+text(output.callback_preferred_datetime,200),callbackAt);
+   outcome.actions.push("callback_review");
+  }
+ }
+ if(wantsQuote){
+  await action("advisor_quote","Customer asked for a preliminary service estimate before committing to booking. Only quote approved pricing.",callbackAt);
+  outcome.actions.push("advisor_quote");
+ }
+ if((human!=="unknown"&&human!==call.human_status)||report.management_outcome_code!==output.management_outcome_code){
+  const {error:up}=await db.from("voice_call_records").update({human_status:human,output_variables:report}).eq("id",call.id).eq("dealership_id",call.dealership_id);
+  if(up)throw Error("Could not update call outcome");
+ }
+ outcome.processed=true;
+ return outcome;
+}
