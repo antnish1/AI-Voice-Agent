@@ -25,6 +25,7 @@ test("3-hour callback resolves to exactly 17:00 IST from original call",()=>{
  assert.equal(follow.parseCallbackTime("after 3 hours",anchor)?.toISOString(),"2026-12-04T11:30:00.000Z");
  assert.equal(follow.parseCallbackTime("in three hours",anchor)?.toISOString(),"2026-12-04T11:30:00.000Z");
  assert.equal(follow.parseCallbackTime("3 ghante baad",anchor)?.toISOString(),"2026-12-04T11:30:00.000Z");
+ assert.equal(follow.parseCallbackTime("3 hours later",anchor)?.toISOString(),"2026-12-04T11:30:00.000Z");
  assert.equal(follow.parseCallbackTime("तीन घंटे बाद",anchor)?.toISOString(),"2026-12-04T11:30:00.000Z");
 });
 test("callback detector recognizes delayed Hindi and English requests",()=>{
@@ -69,4 +70,16 @@ test("signed webhook reconciles standalone AI callback by saved attempt ID",()=>
  assert.match(hook,/ai_last_outcome/);
  assert.match(hook,/classifyHumanTranscript/);
  assert.match(hook,/normalizePhone\(phone\)!==normalizePhone\(callback.mobile\)/);
+});
+
+test("reviewed retries cannot redial uncertain requests, and overdue calls are not dispatched",()=>{
+ const worker=fs.readFileSync(path.join(root,"src/app/api/cron/ai-callbacks/route.ts"),"utf8");
+ const actions=fs.readFileSync(path.join(root,"src/app/(portal)/workflow-actions.ts"),"utf8");
+ assert.match(worker,/30\*60_000/);
+ assert.match(worker,/Ambiguous original recipient identity/);
+ assert.match(worker,/Committed callback-capable voice profile not configured/);
+ assert.match(actions,/ai_retry_count>=1/);
+ assert.match(actions,/\["busy","no_answer"\]/);
+ assert.match(actions,/ai_dispatch_status="queued"/);
+ assert.match(actions,/aiStatusGuard/);
 });
