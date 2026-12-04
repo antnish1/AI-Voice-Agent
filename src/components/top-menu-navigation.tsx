@@ -2,7 +2,7 @@
 
 import {LoadingLink as Link} from "@/components/loading-link";
 import {usePathname} from "next/navigation";
-import {useEffect,useState,useRef} from "react";
+import {useEffect,useLayoutEffect,useState,useRef} from "react";
 import {AnimatePresence,motion} from "motion/react";
 import {SidebarIcon,type SidebarIconName} from "@/components/sidebar-icons";
 import {usePremiumMotion} from "@/components/motion/motion-preference";
@@ -58,6 +58,25 @@ export function TopMenuNavigation({items,pendingApprovals,isItAdmin}:{items:Item
  const pathname=usePathname();
  const [open,setOpen]=useState<string|null>(null);
  const root=useRef<HTMLElement>(null);
+ const strip=useRef<HTMLDivElement>(null);
+ const panel=useRef<HTMLElement>(null);
+ const entries=useRef(new Map<string,HTMLDivElement>());
+ const [panelLeft,setPanelLeft]=useState(0);
+ useLayoutEffect(()=>{
+  if(!open)return;
+  const nav=root.current,entry=entries.current.get(open),scroll=strip.current,menuPanel=panel.current;
+  if(!nav||!entry||!scroll||!menuPanel)return;
+  const position=()=>{
+   const bounds=nav.getBoundingClientRect(),anchor=entry.getBoundingClientRect();
+   const min=Math.max(7,7-bounds.left);
+   const max=Math.max(min,Math.min(nav.clientWidth,window.innerWidth-bounds.left)-menuPanel.offsetWidth-7);
+   setPanelLeft(Math.max(min,Math.min(anchor.left-bounds.left-nav.clientLeft,max)));
+  };
+  position();
+  const observer=new ResizeObserver(position);observer.observe(nav);observer.observe(menuPanel);observer.observe(entry);
+  scroll.addEventListener("scroll",position,{passive:true});window.addEventListener("resize",position);
+  return()=>{observer.disconnect();scroll.removeEventListener("scroll",position);window.removeEventListener("resize",position);};
+ },[open]);
  useEffect(()=>{if(!open)return;const outside=(event:PointerEvent)=>{if(root.current&&!event.composedPath().includes(root.current))setOpen(null);};const escape=(event:KeyboardEvent)=>{if(event.key==="Escape")setOpen(null);};document.addEventListener("pointerdown",outside,true);document.addEventListener("keydown",escape);return()=>{document.removeEventListener("pointerdown",outside,true);document.removeEventListener("keydown",escape);};},[open]);
  const reduce=!usePremiumMotion();
  useEffect(()=>setOpen(null),[pathname]);
@@ -70,10 +89,10 @@ export function TopMenuNavigation({items,pendingApprovals,isItAdmin}:{items:Item
  return <nav ref={root} className="frontier-top-navigation frontier-mega-navigation" aria-label="Main navigation"
   onMouseLeave={close}
   onKeyDown={e=>{if(e.key==="Escape"){close();(e.target as HTMLElement).blur();}}}>
-  <div className="frontier-top-navigation-scroll">
+  <div ref={strip} className="frontier-top-navigation-scroll">
    {items.map(item=>{
     const isCurrent=pathname===item.url||(item.url==="/campaigns"&&(pathname.startsWith("/campaigns/")||(isItAdmin&&pathname==="/approvals")));
-    return <div className={`frontier-top-nav-entry ${isCurrent?"active":""}`} key={item.url}
+    return <div className={`frontier-top-nav-entry ${isCurrent?"active":""}`} key={item.url} ref={node=>{if(node)entries.current.set(item.url,node);else entries.current.delete(item.url);}}
        onMouseEnter={()=>setOpen(item.url)}
        onFocusCapture={()=>setOpen(item.url)}>
       <Link href={item.url} className="frontier-top-nav-link" aria-current={isCurrent?"page":undefined}
@@ -92,12 +111,12 @@ export function TopMenuNavigation({items,pendingApprovals,isItAdmin}:{items:Item
      </div>;
    })}
   </div>
-  <AnimatePresence mode="wait">
-   {active&&menu&&<motion.section id="frontier-top-mega-panel" key={open}
+  <AnimatePresence mode="sync">
+   {active&&menu&&<motion.section ref={panel} id="frontier-top-mega-panel" key={open} style={{left:panelLeft,right:"auto"}}
      className="frontier-top-mega-panel" aria-label={active.name+" navigation"}
      initial={reduce?false:{opacity:0,y:-8,scale:.985}}
      animate={{opacity:1,y:0,scale:1}}
-     exit={reduce?{opacity:0}:{opacity:0,y:-5,scale:.99}}
+     exit={{opacity:0,transition:{duration:0}}}
      transition={{duration:reduce?0:.18,ease:motionTokens.ease}}
      onMouseEnter={()=>setOpen(active.url)}>
      <header className="frontier-mega-head">
