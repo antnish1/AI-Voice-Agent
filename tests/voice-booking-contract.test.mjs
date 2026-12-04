@@ -10,7 +10,9 @@ test("bookings require explicit consent evidence before any reservation RPC",()=
 });
 test("voice pickup bookings require full structured collection and return address",()=>{
  for(const key of ["pickup_premise","pickup_locality","pickup_city","drop_same_as_pickup_confirmed","drop_premise","drop_locality","drop_city"]) assert.ok(source.includes(key),key);
- assert.doesNotMatch(source,/pickup_pincode|drop_pincode|postal\\(/);
+ assert.equal(source.includes("pickup_pincode"),false);
+ assert.equal(source.includes("drop_pincode"),false);
+ assert.equal(source.includes("const postal="),false);
  assert.match(source,/COMPLETE_PICKUP_ADDRESS_REQUIRED/);
  assert.match(source,/COMPLETE_DROP_ADDRESS_REQUIRED/);
  assert.match(source,/addressFromFields/);
