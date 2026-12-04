@@ -40,7 +40,7 @@ export function reportCallCategory(call:Record<string,unknown>):string{
  const disposition=textValue(v.call_disposition).trim().toUpperCase();
  const legacy:Record<string,string>={IDENTITY_NOT_VERIFIED:"Identity Not Verified",CALLBACK_REQUESTED:"Callback Requested",APPOINTMENT_REQUESTED:"Appointment Requested",SERVICE_POSTPONED:"Service Postponed",SERVICE_ALREADY_DONE:"Service Already Done",CUSTOMER_UNAVAILABLE:"Customer Unavailable",VOICEMAIL_NO_ANSWER:"Voicemail / No Answer"};
  if(legacy[disposition])return legacy[disposition];
- if(disposition&&!["NONE","NULL","UNKNOWN","OUTCOME_PENDING","OUTCOME PENDING","N/A"].includes(disposition))return disposition.replace(/_/g," ").toLowerCase().replace(/\b\w/g,m=>m.toUpperCase());
+ if(disposition&&!["NONE","NULL","UNKNOWN","OUTCOME_PENDING","OUTCOME PENDING","N/A","PICKUP_REQUESTED","PICKUP_DROP_REQUESTED","PICKUP_CONFIRMED","PICKUP_DROP_CONFIRMED"].includes(disposition))return disposition.replace(/_/g," ").toLowerCase().replace(/\b\w/g,m=>m.toUpperCase());
  if(textValue(v.complaint_reported).toLowerCase()==="true")return "Complaint Reported";
  if(textValue(v.do_not_call).toLowerCase()==="true")return "Opt-out";
  if(!["","none","null","n/a","unknown","undefined","-"].includes(textValue(v.callback_preferred_datetime).trim().toLowerCase())||textValue(v.callback_required).toLowerCase()==="true")return "Callback Requested";
