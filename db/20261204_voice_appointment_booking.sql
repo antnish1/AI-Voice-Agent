@@ -52,7 +52,7 @@ begin
   and m.role in ('super_admin','dealership_manager')
  ) then raise exception 'UNAUTHORIZED_BOOKING_ACTOR'; end if;
  if p_kind not in ('service','pickup') or trim(coalesce(p_customer_name,''))='' or
-  trim(coalesce(p_mobile,'')) !~ '^[+]?[1-9][0-9]{7,14} or
+  trim(coalesce(p_mobile,'')) !~ '^[+]?[1-9][0-9]{7,14}$' or
   length(coalesce(p_customer_name,''))>150 or length(coalesce(p_notes,''))>1800 or
   p_slot_at<=now() or p_slot_at>now()+interval '90 days' or
   p_request_key is null or length(p_request_key) not between 12 and 128 or
