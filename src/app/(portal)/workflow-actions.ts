@@ -74,7 +74,7 @@ export async function updateWorkflow(data:FormData):Promise<{error?:string;ok?:b
      if(!["busy","no_answer"].includes(existing.data.ai_last_outcome)||existing.data.ai_retry_count>=1)
       return {error:"Only one verified busy/no-answer attempt may be manually rescheduled."};
      const requested=value(data,"retry_at",50);
-     const retry=new Date(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(requested)?requested+":00+05:30":"invalid");
+     const retry=new Date(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(requested)?requested+":00+05:30":"invalid");
      if(!Number.isFinite(retry.getTime())||retry.getTime()<Date.now()+15*60_000||
         retry.getTime()>Date.now()+7*86400000||!inCallbackCallingWindow(retry))
       return {error:"Choose an IST business-hours retry 15 minutes to seven days from now."};
