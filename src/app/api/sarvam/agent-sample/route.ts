@@ -12,7 +12,7 @@ export async function GET(request:Request){
   if(!data?.length)return NextResponse.json({id:null},{headers});
   const {data:results,error:resultError}=await supabase.from("voice_test_call_results").select("request_id,interaction_id").in("request_id",data.map(x=>x.id)).not("interaction_id","is",null);
   if(resultError)throw Error();
-  const ids=new Set((results??[]).filter(x=>typeof x.interaction_id==="string"&&/^\\d{8}\\/[A-Za-z0-9._:-]{1,180}$/.test(x.interaction_id)).map(x=>x.request_id));
+  const ids=new Set((results??[]).filter(x=>typeof x.interaction_id==="string"&&/^\d{8}\/[A-Za-z0-9._:-]{1,180}$/.test(x.interaction_id)).map(x=>x.request_id));
   return NextResponse.json({id:data.find(x=>ids.has(x.id))?.id??null},{headers});
  }catch{return NextResponse.json({error:"Authorized sample recording unavailable."},{status:403,headers});}
 }
