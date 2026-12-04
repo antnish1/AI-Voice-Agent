@@ -29,7 +29,7 @@ function explicitOptOut(customer:string){
  return /\b(?:do not call|don't call|stop calling|never call|no more calls|remove my (?:phone|number)|delete my (?:phone|number)|don't contact me|do not contact me)\b|(?:फोन|कॉल).*(?:मत|नहीं).*(?:करना|करिए|कीजिये)|(?:दोबारा|अब से).*(?:फोन|कॉल).*(?:मत|नहीं)/i.test(customer);
 }
 function callbackRequested(customer:string){
- return /\b(?:call (?:me|us) (?:back|later)|call back|callback|phone me (?:later|back)|ring me back|arrange.*callback)\b|(?:बाद|आधे घंटे|कल|पांच|पाँच).*(?:कॉल|फोन)|(?:कॉल|फोन).*(?:कर लेना|कर दीजिए|कर देना|बैक)/i.test(customer);
+ return /\b(?:call (?:me|us) (?:back|later)|call back|callback|phone me (?:later|back)|ring me back|arrange.*callback)\b|\b(?:kal|tomorrow)\b.{0,75}\b(?:call|phone|callback)\b|\b(?:advisor|adviser)\b.{0,75}\b(?:call|phone|callback)\b|(?:बाद|आधे घंटे|कल|पांच|पाँच).*(?:कॉल|फोन)|(?:कॉल|फोन).*(?:कर लेना|कर दीजिए|कर देना|बैक)/i.test(customer);
 }
 function quoteRequested(customer:string){
  return /\b(?:estimate|quotation|quote|price|cost|service charge|charges|kitna kharcha)\b|(?:एस्टीमेट|खर्च|रेट|कितना लगेगा|कोटेशन)/i.test(customer);
@@ -53,6 +53,15 @@ export function parseCallbackTime(preference:unknown,base:Date):Date|null{
  if(iso)return inIndia(+iso[1],+iso[2],+iso[3],+iso[4],+iso[5]);
  const day=s.match(/(?:\b(?:on\s+the\s+)?(\d{1,2})(?:st|nd|rd|th)?\b|(?:पाँच|पांच)\s*तारीख)/i);
  const clock=s.match(/\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\b/i);
+ // The agent may extract "tomorrow at 1 PM" rather than an absolute date.
+ // Resolve relative dates against the original interaction's IST date, not server UTC.
+ if(/\b(?:tomorrow|next day|kal)\b|कल/i.test(s)&&clock){
+  const p=istParts(base);
+  const next=istParts(new Date(Date.UTC(p.year,p.month-1,p.day+1,12)));
+  let hour=Number(clock[1])%12;
+  if(/p/i.test(clock[3]))hour+=12;
+  return inIndia(next.year,next.month,next.day,hour,Number(clock[2]||"0"));
+ }
  if(!day||!clock)return null;
  const parts=istParts(base),dd=day[1]?Number(day[1]):5;
  let hh=Number(clock[1])%12,mm=Number(clock[2]||"0");if(/p/i.test(clock[3]))hh+=12;
