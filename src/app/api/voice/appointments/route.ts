@@ -45,14 +45,36 @@ export async function GET(request:Request){
   const {dealership}=configured(),admin=db();
   const url=new URL(request.url),kind=text(url.searchParams.get("kind"))||"service";
   if(!["service","pickup"].includes(kind))return reply({ok:false,error:"Invalid booking type"},400);
-  const from=new Date(),end=new Date(from.getTime()+14*86400000);
-  const {data:slots,error}=await admin.from("crm_booking_slots").select("id,slot_at,kind,capacity").eq("dealership_id",dealership).eq("kind",kind).eq("enabled",true).gte("slot_at",from.toISOString()).lt("slot_at",end.toISOString()).order("slot_at").limit(250);
+  const refreshed=await admin.rpc("frontier_generate_booking_slots",{p_dealership_id:dealership,p_force:false});
+  if(refreshed.error)throw refreshed.error;
+  const target=text(url.searchParams.get("date"));
+  let from=new Date(),end=new Date(from.getTime()+14*86400000);
+  if(target){
+   if(!datePattern.test(target))return reply({ok:false,error:"INVALID_DATE"},400);
+   const at=new Date(target+"T00:00:00+05:30");
+   const today=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Kolkata"}));
+   const currentDay=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+   const wanted=new Date(target+"T00:00:00");
+   if(!Number.isFinite(at.getTime())||wanted.getTime()<currentDay.getTime()||wanted.getTime()>=currentDay.getTime()+30*86400000)
+    return reply({ok:false,error:"DATE_OUT_OF_WINDOW"},400);
+   from=at;end=new Date(at.getTime()+86400000);
+  }
+  const {data:slots,error}=await admin.from("crm_booking_slots").select("id,slot_at,kind,capacity")
+   .eq("dealership_id",dealership).eq("kind",kind).eq("enabled",true)
+   .gte("slot_at",from.toISOString()).lt("slot_at",end.toISOString()).order("slot_at").limit(1000);
   if(error)throw error;
   const ids=(slots??[]).map(s=>s.id);
   const used=ids.length?await admin.from("crm_appointments").select("booking_slot_id").in("booking_slot_id",ids).eq("status","confirmed"):null;
   if(used?.error)throw used.error;
+  const {data:closed,error:closedError}=await admin.from("crm_booking_blackouts").select("day,kind")
+   .eq("dealership_id",dealership).gte("day",from.toISOString().slice(0,10))
+   .lte("day",end.toISOString().slice(0,10));
+  if(closedError)throw closedError;
+  const closedDays=new Set((closed??[]).filter(b=>b.kind==="all"||b.kind===kind).map(b=>b.day));
+  const dayInIndia=(stamp:string)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(stamp));
   const counts=new Map<string,number>();for(const r of used?.data??[])counts.set(r.booking_slot_id,(counts.get(r.booking_slot_id)??0)+1);
-  const open=(slots??[]).filter(s=>(counts.get(s.id)??0)<s.capacity).map(s=>({slot_at:s.slot_at,kind:s.kind,places_left:s.capacity-(counts.get(s.id)??0)}));
+  const open=(slots??[]).filter(s=>!closedDays.has(dayInIndia(s.slot_at))&&(counts.get(s.id)??0)<s.capacity)
+   .map(s=>({slot_at:s.slot_at,kind:s.kind,places_left:s.capacity-(counts.get(s.id)??0)}));
   return reply({ok:true,timezone:"Asia/Kolkata",slots:open});
  }catch{return reply({ok:false,error:"Slot lookup unavailable"},503);}
 }
@@ -69,6 +91,8 @@ export async function POST(request:Request){
   if(input.customer_approved!==true||name.length<2||name.length>150||!phone.test(mobile)||!timestamp||!["service","pickup"].includes(kind)||
    (kind==="pickup"&&(pickupAddress.length<5||dropAddress.length<5||pickupAddress.length>500||dropAddress.length>500)))
    return reply({ok:false,booked:false,error:"CUSTOMER_DETAILS_OR_APPROVAL_REQUIRED",message:"An exact future date, time, customer approval and complete pickup/drop address (if requested) are required."},400);
+  const refreshed=await admin.rpc("frontier_generate_booking_slots",{p_dealership_id:dealership,p_force:false});
+  if(refreshed.error)throw refreshed.error;
   const requestKey=createHash("sha256").update([dealership,mobile,timestamp,kind].join("|")).digest("hex");
   const {data,error}=await admin.rpc("frontier_reserve_appointment",{
    p_dealership_id:dealership,p_created_by:actor,p_customer_name:name,p_mobile:mobile,
@@ -76,7 +100,7 @@ export async function POST(request:Request){
    p_notes:notes,p_request_key:requestKey,p_source:"voice_agent"
   });
   if(error){
-   const reason=(error.message||"").match(/SLOT_UNAVAILABLE|SLOT_FULL|CUSTOMER_ALREADY_BOOKED|BOOKING_REQUEST_CONFLICT|PICKUP_ADDRESS_REQUIRED|INVALID_BOOKING_INPUT/)?.[0]??"BOOKING_UNAVAILABLE";
+   const reason=(error.message||"").match(/SLOT_UNAVAILABLE|SLOT_FULL|DAY_CLOSED|CUSTOMER_ALREADY_BOOKED|BOOKING_REQUEST_CONFLICT|PICKUP_ADDRESS_REQUIRED|INVALID_BOOKING_INPUT/)?.[0]??"BOOKING_UNAVAILABLE";
    return reply({ok:false,booked:false,error:reason,message:"The appointment was not booked. Please offer an available alternative or arrange a team follow-up."},409);
   }
   const record=Array.isArray(data)?data[0]:null;
