@@ -21,3 +21,20 @@ test("workbook has both sheets, filter, frozen headers and literal strings",asyn
  const text=bytes.toString("utf8");for(const token of ["Campaign Summary","Detailed Call Report",'autoFilter ref="A1:AP2"','state="frozen"','TargetMode="External"','t="inlineStr"',"=1+1"])assert.ok(text.includes(token),token);
  assert.ok(!text.includes("<f>"));
 });
+
+test("eight verified imported recipients produce exactly eight rows despite retries or missing calls",()=>{
+ const roster=Array.from({length:8},(_,i)=>({id:"verified-export-recipient:a:"+i,campaignId:"a",date:"",exportFields:fields.detailedFields(undefined,undefined,{customer_name:"Customer "+i,mobile:"+91900000000"+i,registration_number:"TEST"+i})}));
+ const attempt=(i,id,status,date,summary)=>({id,callId:id,campaignId:"a",date,exportFields:fields.detailedFields({dialed_number:"+91900000000"+i,status,output_variables:{call_summary:summary}},undefined,undefined)});
+ const records=[...roster,attempt(0,"first","answered","2026-12-01","Original conversation"),attempt(0,"retry","busy","2026-12-02",""),attempt(1,"second","no_answer","2026-12-02",""),attempt(9,"outside","answered","2026-12-02","Unmatched")];
+ const rows=fields.detailedRows(records,"a","https://example.com");
+ assert.equal(rows.length,8);
+ assert.equal(new Set(rows.map(r=>r[9])).size,8);
+ assert.equal(rows[0][3],"answered");assert.equal(rows[0][4],"2");assert.equal(rows[0][41],"Original conversation");
+ assert.equal(rows[2][3],"Not Called");assert.equal(rows[2][4],"0");assert.equal(rows[2][8],"Customer 2");
+ assert.ok(!rows.some(r=>r[41]==="Unmatched"));
+});
+test("historical attempts consolidate by phone and registration without merging different vehicles",()=>{
+ const call=(id,reg,status)=>({id,callId:id,campaignId:"a",date:id,exportFields:fields.detailedFields({dialed_number:"9876543210",status},undefined,{registration_number:reg})});
+ const rows=fields.detailedRows([call("1","ABC","busy"),call("2","ABC","answered"),call("3","DEF","busy")],"a","https://example.com");
+ assert.equal(rows.length,2);assert.equal(rows[0][4],"2");assert.equal(rows[1][4],"1");
+});
