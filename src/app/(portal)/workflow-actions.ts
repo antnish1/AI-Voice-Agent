@@ -1,6 +1,7 @@
 "use server";
 import {revalidatePath} from "next/cache";
 import {requireMembership,canPrepare} from "@/lib/auth";
+import {inCallbackCallingWindow} from "@/lib/sarvam/ai-callback-policy";
 
 export type WorkflowKind="callbacks"|"appointments"|"pickup-drop";
 const TABLES={callbacks:"crm_callbacks",appointments:"crm_appointments","pickup-drop":"crm_pickup_drop"} as const;
@@ -58,20 +59,38 @@ export async function updateWorkflow(data:FormData):Promise<{error?:string;ok?:b
   const needsVerified=kind!=="callbacks"&&["confirmed","in_progress","completed"].includes(status);
   const verification=data.get("verified")==="true";
   if(needsVerified&&!verification)return {error:"Workshop confirmation is required before marking a request confirmed or completed."};
-  const patch:Record<string,string|boolean>={status};
+  const patch:Record<string,string|boolean|number|null>={status};
+  let aiStatusGuard:string|undefined;
   if(kind!=="callbacks"&&verification)patch.workshop_confirmed=true;
   if(kind==="callbacks"){
-   const existing=await supabase.from("crm_callbacks").select("callback_mode,ai_dispatch_status").eq("id",id).eq("dealership_id",dealerId).maybeSingle();
+   const existing=await supabase.from("crm_callbacks").select("callback_mode,ai_dispatch_status,ai_retry_count,ai_last_outcome").eq("id",id).eq("dealership_id",dealerId).maybeSingle();
    if(existing.error||!existing.data)return {error:"Callback not available."};
    if(existing.data.callback_mode==="ai"){
+    aiStatusGuard=existing.data.ai_dispatch_status;
     if(["claimed","submitted","unknown"].includes(existing.data.ai_dispatch_status) && status!=="completed")
      return {error:"The AI call was already submitted or is unresolved. Reconcile it before changing status."};
     if(status==="cancelled")patch.ai_dispatch_status="cancelled";
-    if(status==="scheduled"&&existing.data.ai_dispatch_status==="failed")
-     return {error:"Retry requires a reviewed dispatch attempt; do not duplicate an uncertain call."};
+    if(status==="scheduled"&&existing.data.ai_dispatch_status==="failed"){
+     if(!["busy","no_answer"].includes(existing.data.ai_last_outcome)||existing.data.ai_retry_count>=1)
+      return {error:"Only one verified busy/no-answer attempt may be manually rescheduled."};
+     const requested=value(data,"retry_at",50);
+     const retry=new Date(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(requested)?requested+":00+05:30":"invalid");
+     if(!Number.isFinite(retry.getTime())||retry.getTime()<Date.now()+15*60_000||
+        retry.getTime()>Date.now()+7*86400000||!inCallbackCallingWindow(retry))
+      return {error:"Choose an IST business-hours retry 15 minutes to seven days from now."};
+     patch.requested_at=retry.toISOString();
+     patch.ai_dispatch_status="queued";
+     patch.ai_attempt_id=null;
+     patch.ai_interaction_id=null;
+     patch.ai_last_outcome="";
+     patch.ai_last_error="";
+     patch.ai_retry_count=existing.data.ai_retry_count+1;
+    }
    }
   }
-  const {data:updated,error}=await supabase.from(TABLES[kind]).update(patch).eq("id",id).eq("dealership_id",dealerId).select("id");
+  const updating=supabase.from(TABLES[kind]).update(patch).eq("id",id).eq("dealership_id",dealerId);
+  const guarded=kind==="callbacks"&&typeof aiStatusGuard==="string"?updating.eq("ai_dispatch_status",aiStatusGuard):updating;
+  const {data:updated,error}=await guarded.select("id");
   if(error||!updated?.length)return {error:"Status could not be updated."};
   revalidatePath(PATHS[kind]);return {ok:true};
  }catch{return {error:"Status update failed."};}
