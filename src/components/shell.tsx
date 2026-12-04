@@ -18,7 +18,7 @@ import {SidebarIcon,type SidebarIconName} from "@/components/sidebar-icons";
 import {useNavigationLayout} from "@/components/navigation-layout-preference";
 import {TopMenuNavigation} from "@/components/top-menu-navigation";
 
-const dealershipHiddenRoutes=new Set(["/callbacks","/pickup-drop","/documents"]);
+const dealershipHiddenRoutes=new Set(["/pickup-drop","/documents"]);
 const navigation:Array<{name:string;url:string;icon:SidebarIconName}>=[
  {name:"Dashboard",url:"/dashboard",icon:"home"},
  {name:"Campaigns",url:"/campaigns",icon:"megaphone"},
@@ -26,6 +26,7 @@ const navigation:Array<{name:string;url:string;icon:SidebarIconName}>=[
  {name:"Customers",url:"/customers",icon:"user-square"},
  {name:"Call Logs",url:"/call-logs",icon:"phone"},
  {name:"Appointments",url:"/appointments",icon:"calendar"},
+ {name:"Callbacks",url:"/callbacks",icon:"callback"},
  {name:"Reports",url:"/reports",icon:"chart"},
  {name:"Settings",url:"/settings",icon:"settings"}
 ];
