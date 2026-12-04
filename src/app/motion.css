@@ -155,3 +155,13 @@
  box-shadow:0 10px 28px rgba(14,36,49,.18);white-space:nowrap;font-size:11px}
 .frontier-chart-tooltip strong{font-size:16px;line-height:1.1;font-variant-numeric:tabular-nums}
 .frontier-chart-tooltip span{color:#bcdfeb;font-size:10px}
+
+/* Shared route loading placeholders follow the resolved portal theme. */
+:root[data-theme="dark"] .frontier-page-skeleton .frontier-skeleton-card{
+ background:var(--dark-surface,#162234);
+ border-color:var(--dark-line,#354b63);
+}
+:root[data-theme="dark"] .frontier-page-skeleton :is(.frontier-skeleton-breadcrumb,.frontier-skeleton-heading,.frontier-skeleton-card i,.frontier-skeleton-card b,.frontier-skeleton-card span,.frontier-skeleton-panels>div){
+ background:linear-gradient(105deg,var(--dark-raised,#1e3045) 14%,var(--dark-line,#354b63) 30%,var(--dark-raised,#1e3045) 47%);
+ background-size:260% 100%;
+}
