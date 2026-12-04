@@ -1,5 +1,6 @@
-import {processVerifiedCallActions} from "@/lib/sarvam/call-actions";
+import {classifyHumanTranscript,processVerifiedCallActions} from "@/lib/sarvam/call-actions";
 import {normalizeTranscript,preferTranscript} from "@/lib/sarvam/transcript";
+import {normalizePhone} from "@/lib/sarvam/recipient-validation";
 import {NextRequest,NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 
@@ -47,6 +48,30 @@ export async function POST(req:NextRequest){
  const output=payload.output_agent_variables&&typeof payload.output_agent_variables==="object"&&!Array.isArray(payload.output_agent_variables)?payload.output_agent_variables:null;
  const common={status,duration_seconds:duration,started_at:iso(payload.start_datetime),ended_at:iso(payload.end_datetime),output_variables:output,last_synced_at:new Date().toISOString()};
  if(!campaign){
+  // A signed standalone outbound AI callback is identified only by its server-saved
+  // Sarvam attempt ID. Webhook metadata cannot supply or override tenant identity.
+  const {data:callback,error:callbackError}=await admin.from("crm_callbacks")
+   .select("id,dealership_id,mobile,ai_attempt_id,ai_dispatch_status")
+   .eq("ai_attempt_id",attempt).eq("callback_mode","ai").maybeSingle();
+  if(callbackError)return fail(503,"Callback attempt lookup unavailable");
+  if(callback){
+   if(agent!=="Conversatio-95f7d6e8-61a2"||!phone||normalizePhone(phone)!==normalizePhone(callback.mobile))
+    return fail(422,"Callback agent or destination mismatch");
+   const human=classifyHumanTranscript(safeTranscript(payload.interaction_transcript));
+   const connected=status==="answered"&&human==="human";
+   const unverifiedAnswer=status==="answered"&&human==="unknown";
+   const update={
+    ai_dispatch_status:connected?"completed":unverifiedAnswer?"unknown":"failed",
+    status:connected?"completed":unverifiedAnswer?"in_progress":"missed",
+    ai_interaction_id:textOf(payload.interaction_id,200)||null,
+    ai_last_outcome:connected?"answered":unverifiedAnswer?"connected_unverified":human==="voicemail"?"voicemail":status
+   };
+   const saved=await admin.from("crm_callbacks").update(update)
+    .eq("id",callback.id).eq("dealership_id",callback.dealership_id)
+    .eq("ai_attempt_id",attempt).in("ai_dispatch_status",["submitted","unknown","claimed"]);
+   if(saved.error)return fail(503,"Could not reconcile AI callback result");
+   return NextResponse.json({ok:true},{headers:{"Cache-Control":"no-store"}});
+  }
   const {data:test,error}=await admin.from("voice_test_call_requests").select("id,agent_id").eq("sarvam_attempt_id",attempt).maybeSingle();
   if(error)return fail(503,"Test attempt lookup unavailable");
   if(!test||test.agent_id!==agent)return fail(422,"Unlinked test attempt");
