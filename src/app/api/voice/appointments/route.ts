@@ -18,7 +18,7 @@ function validAddressPart(part:string,minimum:number,maximum:number){
  return part.length>=minimum&&part.length<=maximum&&/[a-zA-Z\u0900-\u097F0-9]/.test(part);
 }
 function addressFromFields(premise:string,locality:string,city:string,pincode:string){
- if(!validAddressPart(premise,3,150)||!validAddressPart(locality,4,180)||!validAddressPart(city,3,90)||!postal(pincode))return null;
+ if(!validAddressPart(premise,3,150)||!validAddressPart(locality,4,180)||!validAddressPart(city,3,90)||!postal(pincode)||/^(?:sector|locality|area|city|noida)\\b/i.test(premise))return null;
  return [premise,locality,city,pincode].join(", ");
 }
 function istSlot(iso:string){
