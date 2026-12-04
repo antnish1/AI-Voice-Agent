@@ -1,5 +1,6 @@
 import {NextResponse} from "next/server";
 import {requireItSuperUser} from "@/lib/it-access";
+import {loadProviderAgents} from "@/lib/sarvam/agent-directory";
 import {normalizePhone} from "@/lib/sarvam/recipient-validation";
 import {callingEnabled,sha256,sarvamPost,sarvamPath} from "@/lib/sarvam/outbound-provider";
 export const runtime="nodejs";
@@ -16,6 +17,13 @@ export async function POST(request:Request){
   const version=Number(body.appVersion);
   if(!/^[\w.\-]{3,200}$/.test(agent)||!/^[\w.\-]{3,200}$/.test(connection)||!outgoing||!Number.isInteger(version)||version<1)
    return NextResponse.json({error:"Select a valid committed agent version and verified telephony connection."},{status:400});
+  if(body.source==="agent-card"){
+   const directory=await loadProviderAgents();
+   if(!directory.live||!directory.agents.some(a=>a.id===agent&&a.version===version))return NextResponse.json({error:"Live agent version could not be verified. No call placed."},{status:409});
+   const [global,profiles]=await Promise.all([supabase.from("global_voice_defaults").select("agent_id,app_version,connection_id,caller_number,active").eq("singleton",true).maybeSingle(),supabase.from("dealership_voice_profiles").select("agent_id,app_version,connection_id,caller_number,active").eq("agent_id",agent).eq("app_version",version).eq("active",true)]);
+   const matches=(p:{agent_id:string;app_version:number;connection_id:string;caller_number:string;active:boolean})=>p.active&&p.agent_id===agent&&p.app_version===version&&p.connection_id===connection&&normalizePhone(p.caller_number)===outgoing;
+   if(global.error||profiles.error||![...(global.data?[global.data]:[]),...(profiles.data??[])].some(matches))return NextResponse.json({error:"No matching active saved voice configuration. No call placed."},{status:409});
+  }
   const salt=process.env.TEST_CALL_HASH_SALT;
   if(!salt)return NextResponse.json({error:"Test-call audit salt has not been configured."},{status:503});
   const hash=sha256(number+"|"+salt);

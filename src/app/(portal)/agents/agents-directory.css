@@ -1082,6 +1082,20 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
 /* Keep the current-agent label clear of the top-left waveform badge. */
 :root .crm-app .agent-directory-panel .agent-current-card>.agent-card-portrait .agent-portrait-current{left:auto!important;right:5px!important;transform:none!important}
 
+/* Agent workspace: existing visual style, now with real enabled actions. */
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-actions>.agent-use-enabled{background:#edf4ff!important;color:#194879!important;cursor:pointer!important;border-color:#c9d9ee!important}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-actions>.agent-sample-enabled{color:#194879!important;cursor:pointer!important}
+.agent-use-dialog{width:min(520px,calc(100vw - 24px));max-height:85dvh;overflow:auto;border:1px solid #dce4ef;border-radius:16px;padding:0;background:Canvas;color:CanvasText;box-shadow:0 16px 60px #162c4830}.agent-use-dialog::backdrop{background:#13243d66}.agent-use-dialog>section{padding:18px;display:flex;flex-direction:column;gap:12px}.agent-use-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}.agent-use-dialog h2,.agent-use-dialog h3,.agent-use-dialog p{margin:0}.agent-use-summary{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #dce4ef;border-radius:10px;overflow-wrap:anywhere}.agent-use-confirm{display:flex;align-items:flex-start;gap:8px}.agent-use-dialog audio{width:100%}.agent-use-dialog a{text-align:center}.agent-use-dialog hr{width:100%;border:0;border-top:1px solid #dce4ef}
+
+/* Align provider status to the far-right edge of the card body. */
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-status{flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;align-self:stretch!important}
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-card-status .agent-provider-badge{margin-left:auto!important;margin-right:0!important}
+
+/* Preview audio playback status follows the actual player. */
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-preview-message{font-size:11px;line-height:1.4;overflow-wrap:anywhere;margin:0;color:inherit}
+:root .crm-app .agent-directory-panel .agent-preview-playing .agent-card-actions>.agent-sample-enabled{background:#d8e9ff!important;color:#164b90!important}
+@media(prefers-reduced-motion:no-preference){:root .crm-app .agent-directory-panel .agent-preview-playing .agent-portrait-wave i{animation:agentWaveMotion .8s ease-in-out infinite!important}:root .crm-app .agent-directory-panel .agent-preview-playing .agent-portrait-wave i:nth-child(2n){animation-delay:-.3s!important}}
+
 /* Clean navy-and-white agent detail dialog, scoped to the modal only. */
 dialog.configured-agent-dialog{width:min(620px,calc(100vw - 24px))!important;border:1px solid #dbe4ee!important;border-radius:16px!important;background:#fff!important;color:#142d49!important}
 dialog.configured-agent-dialog .configured-agent-panel{background:#fff!important;padding:20px!important;color:#142d49!important}
