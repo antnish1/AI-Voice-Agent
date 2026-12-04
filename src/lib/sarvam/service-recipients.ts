@@ -3,7 +3,7 @@ import {RECIPIENT_TEMPLATE_HEADERS,REQUIRED_FULL_RECIPIENT_HEADERS,LEGACY_RECIPI
 export const SERVICE_INPUT_HEADERS=LEGACY_RECIPIENT_HEADERS;
 const generated=["dealership_brand","vehicle_manufacturer","dealership_location","service_schedule_verified","free_service_eligible","free_service_expiry_date","free_service_terms_verified","warranty_terms_verified","customer_address","service_due_km","warranty_active","time_due_verified","authorized_contact_for_crm","free_expiry_wording_approved","approved_price_range","call_plus_3_date","call_plus_7_date","customer_phone","warranty_expiry_date","dealership_official_phone"];
 const brands=["Volkswagen","Skoda","Škoda","Honda","Kia","MG","Tata","JCB","Hyundai","Mahindra","Toyota","Maruti Suzuki"];
-export function enrichServiceRecipients(rows:string[][],dealerName:string,blocked:Set<string>){
+export function enrichServiceRecipients(rows:string[][],dealerName:string,blocked:Set<string>,soldVehicles:Set<string>=new Set()){
  const input=rows[0]?.map(normalizeRegistrationHeader)??[];
  const hasUserPhone=input.includes("user_phone_number");
  const hasPhone=input.includes("phone_number");
@@ -25,7 +25,8 @@ export function enrichServiceRecipients(rows:string[][],dealerName:string,blocke
   v.phone_number=row[input.indexOf(hasUserPhone?"user_phone_number":"phone_number")]?.trim()??"";
   for(const h of RECIPIENT_BOOLEAN_HEADERS){if(v[h]){const flag=v[h].trim().toUpperCase();if(["TRUE","YES","1"].includes(flag))v[h]="TRUE";else if(["FALSE","NO","0"].includes(flag))v[h]="FALSE";else throw Error("Invalid recipient column "+h+": use TRUE/FALSE, Yes/No or 1/0.");}}
   const number=normalizePhone(v.phone_number);
-  const allowed=!!number&&!blocked.has(number);
+  const reg=String(v.vehicle_registration_number??"").replace(/[^a-zA-Z0-9]/g,"").toUpperCase();
+  const allowed=!!number&&!blocked.has(number)&&!soldVehicles.has(number+"|"+reg);
   if(full&&v.customer_phone&&normalizePhone(v.customer_phone)!==number)throw Error("Customer phone must equal the authorized dial number.");
   const fields:Record<string,string>={...v,customer_phone:number??"",warranty_expiry_date:"",dealership_official_phone:"",dealership_brand:brand,vehicle_manufacturer:manufacturer,dealership_location:location,service_schedule_verified:"FALSE",free_service_eligible:"FALSE",free_service_expiry_date:"",free_service_terms_verified:"FALSE",warranty_terms_verified:"FALSE",customer_address:"",service_due_km:"",warranty_active:"FALSE",time_due_verified:"FALSE",authorized_contact_for_crm:allowed?"TRUE":"FALSE",free_expiry_wording_approved:"FALSE",approved_price_range:"",call_plus_3_date:"",call_plus_7_date:"",consent:allowed?"TRUE":"FALSE",do_not_call:allowed?"FALSE":"TRUE"};
   // Only preserve uploaded verified CRM inputs; dealership identity, consent and date offsets remain server-controlled.
