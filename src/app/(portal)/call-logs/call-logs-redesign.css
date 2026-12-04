@@ -711,3 +711,27 @@
 :root .crm-app .calllogs-reference .calllogs-ref-heading .calllogs-heading-left{
  align-items:center;gap:12px;padding-inline-start:8px;box-sizing:border-box;
 }
+
+/* Dark-mode chart surfaces must match the portal, including route-local styles. */
+:root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-chart-card{
+ background:var(--dark-surface,#162234)!important;
+ background-image:none!important;
+ border-color:var(--dark-line,#354b63);
+ color:var(--dark-text,#dce9fa);
+ box-shadow:0 2px 8px #0003;
+}
+:root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-chart-card :is(.calllogs-panel-title h2,.calllogs-reference-bar>span,.calllogs-donut strong,.calllogs-distribution-legend strong,.calllogs-average-duration strong){
+ color:var(--dark-ink,#eef6ff)!important;
+}
+:root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-chart-card :is(.calllogs-legend span,.calllogs-distribution-legend span,.calllogs-average-duration span){
+ color:var(--dark-text,#dce9fa)!important;
+}
+:root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-chart-card :is(.calllogs-count-axis,.calllogs-rate-axis,.calllogs-reference-day small,.calllogs-chart-axis,.calllogs-donut small,.calllogs-distribution-note){
+ color:var(--dark-muted,#aabbd0)!important;
+}
+:root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-chart-card .calllogs-donut:before{
+ background:var(--dark-surface,#162234)!important;
+}
+:root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-chart-card :is(.calllogs-reference-grid span,.calllogs-plot-grid span,.calllogs-average-duration){
+ border-color:var(--dark-line,#354b63)!important;
+}
