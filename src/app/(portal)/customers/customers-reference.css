@@ -751,3 +751,11 @@
 :root .crm-app .customers-reference .customers-list-panel table.customers-records-table > thead > tr > th:first-child{text-align:center!important;vertical-align:middle!important}
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table tr > :is(th,td):is(:first-child,:nth-child(2)){padding-inline:6px!important}
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table td:first-child .customers-name-cell{justify-content:center!important;width:fit-content;max-width:100%;margin-inline:auto!important}
+
+/* Keep the customer summary numbers and secondary table identifiers legible. */
+:root[data-theme="dark"] .crm-app .customers-reference .customers-stats .customers-stat :is(div>span,strong){
+ color:var(--dark-ink,#edf3ff)!important;
+}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-data-table .customer-cell-stack small{
+ color:var(--dark-muted,#b8c8e0)!important;
+}

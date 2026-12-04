@@ -41,6 +41,20 @@ for(const name of ['total-reports','appointments','callbacks','pickup-drop']){
  const data=reportCrispSource.get(name+'.webp');
  if(!data||data.toString('ascii',0,4)!=='RIFF'||data.toString('ascii',8,12)!=='WEBP')throw Error('Missing or invalid Reports artwork: '+name);
  await writeFile(join(reportCrispTarget,name+'.webp'),data);
+ // Dark-mode variant: remove only edge-connected near-white matte at native resolution.
+ const {data:rgba,info}=await sharp(data).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+ const {width:w,height:h}=info,seen=new Uint8Array(w*h),queue=new Int32Array(w*h);
+ let head=0,tail=0;
+ const push=p=>{
+  if(seen[p])return;
+  const i=p*4,r=rgba[i],g=rgba[i+1],b=rgba[i+2];
+  if(rgba[i+3]>8&&(Math.min(r,g,b)<225||Math.max(r,g,b)-Math.min(r,g,b)>18))return;
+  seen[p]=1;queue[tail++]=p;
+ };
+ for(let x=0;x<w;x++){push(x);push((h-1)*w+x)}
+ for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
+ while(head<tail){const p=queue[head++],x=p%w,y=Math.floor(p/w);rgba[p*4+3]=0;if(x)push(p-1);if(x+1<w)push(p+1);if(y)push(p-w);if(y+1<h)push(p+w)}
+ await sharp(rgba,{raw:{width:w,height:h,channels:4}}).webp({lossless:true,effort:5}).toFile(join(reportCrispTarget,name+'-dark.webp'));
 }
 const source=await archive('frontier-voice-crm-assets.zip');
 const agentSource=await archive('frontier_voice_crm_agents_3d_assets (1).zip');
