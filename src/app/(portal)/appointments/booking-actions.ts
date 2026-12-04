@@ -29,7 +29,7 @@ export async function createBookingSlot(form:FormData):Promise<Result>{
   if(!["service","pickup"].includes(kind)||!Number.isInteger(capacity)||capacity<1||capacity>20)return {error:"Select a valid type and capacity (1–20)."};
   const {supabase}=await context(dealer);
   const slot=instant(date,time);
-  const {error}=await supabase.from("crm_booking_slots").upsert({dealership_id:dealer,slot_at:slot,kind,capacity,enabled:true},{onConflict:"dealership_id,slot_at,kind"});
+  const {error}=await supabase.from("crm_booking_slots").upsert({dealership_id:dealer,slot_at:slot,kind,capacity,enabled:true,slot_source:"manual"},{onConflict:"dealership_id,slot_at,kind"});
   if(error)return {error:"Could not save the slot; check permission or conflicting reservation capacity."};
   revalidatePath("/appointments");return {ok:true};
  }catch(e){return {error:e instanceof Error?e.message:"Unable to create slot."};}
@@ -59,4 +59,65 @@ export async function bookStaffAppointment(form:FormData):Promise<Result>{
   revalidatePath("/appointments");revalidatePath("/pickup-drop");revalidatePath("/dashboard");
   return {ok:true,reference:record.booking_reference};
  }catch(e){return {error:e instanceof Error?e.message:"Unable to save appointment."};}
+}
+
+
+const hhmm=/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
+const ymd=/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+async function regenerate(dealershipId:string){
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!url||!key)throw new Error("Automatic booking refresh is not configured.");
+ const admin=createAdminClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+ const {error}=await admin.rpc("frontier_generate_booking_slots",{p_dealership_id:dealershipId,p_force:true});
+ if(error)throw new Error("Settings saved, but slots could not be refreshed. Please retry.");
+}
+function minutes(time:string){const [h,m]=time.split(":").map(Number);return h*60+m;}
+
+/** One rule per booking type. Admin-controlled, no arbitrary client-created slots. */
+export async function saveBookingSchedule(form:FormData):Promise<Result>{
+ try{
+  const dealer=str(form,"dealership_id"),kind=str(form,"kind"),start=str(form,"start_time"),end=str(form,"end_time");
+  const duration=Number(str(form,"slot_minutes")),capacity=Number(str(form,"capacity"));
+  const enabled=form.get("enabled")==="on";
+  const weekdays=[...new Set(form.getAll("weekday").map(v=>Number(v)))].sort((a,b)=>a-b);
+  if(!["service","pickup"].includes(kind)||!hhmm.test(start)||!hhmm.test(end)||
+   ![15,30,45,60,90,120].includes(duration)||!Number.isInteger(capacity)||capacity<1||capacity>20||
+   weekdays.length<1||weekdays.length>7||weekdays.some(d=>!Number.isInteger(d)||d<0||d>6)||
+   minutes(end)-minutes(start)<duration)
+    return {error:"Check working days, hours, duration and capacity."};
+  const {supabase}=await context(dealer);
+  const {error}=await supabase.from("crm_booking_schedule_rules").upsert({
+   dealership_id:dealer,kind,weekdays,start_time:start,end_time:end,slot_minutes:duration,capacity,enabled,
+   updated_at:new Date().toISOString()
+  },{onConflict:"dealership_id,kind"});
+  if(error)return {error:"Could not save schedule. Check your permissions."};
+  await regenerate(dealer);
+  revalidatePath("/appointments");
+  return {ok:true};
+ }catch(e){return {error:e instanceof Error?e.message:"Unable to save schedule."};}
+}
+export async function blockBookingDay(form:FormData):Promise<Result>{
+ try{
+  const dealer=str(form,"dealership_id"),day=str(form,"day"),kind=str(form,"kind"),reason=str(form,"reason").slice(0,150);
+  if(!ymd.test(day)||Number.isNaN(Date.parse(day+"T12:00:00+05:30"))||!["all","service","pickup"].includes(kind))
+   return {error:"Choose a valid date and booking type."};
+  const {supabase}=await context(dealer);
+  const {error}=await supabase.from("crm_booking_blackouts").upsert({dealership_id:dealer,day,kind,reason},{onConflict:"dealership_id,day,kind"});
+  if(error)return {error:"Unable to block this date."};
+  await regenerate(dealer);
+  revalidatePath("/appointments");
+  return {ok:true};
+ }catch(e){return {error:e instanceof Error?e.message:"Unable to block date."};}
+}
+export async function unblockBookingDay(form:FormData):Promise<Result>{
+ try{
+  const dealer=str(form,"dealership_id"),id=str(form,"id");
+  if(!/^[0-9a-f-]{36}$/i.test(id))return {error:"Invalid date block."};
+  const {supabase}=await context(dealer);
+  const {error,count}=await supabase.from("crm_booking_blackouts").delete({count:"exact"}).eq("dealership_id",dealer).eq("id",id);
+  if(error||count!==1)return {error:"Unable to remove this date block."};
+  await regenerate(dealer);
+  revalidatePath("/appointments");
+  return {ok:true};
+ }catch(e){return {error:e instanceof Error?e.message:"Unable to reopen date."};}
 }
