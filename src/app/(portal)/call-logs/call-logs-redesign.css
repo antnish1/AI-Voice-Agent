@@ -735,3 +735,13 @@
 :root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-chart-card :is(.calllogs-reference-grid span,.calllogs-plot-grid span,.calllogs-average-duration){
  border-color:var(--dark-line,#354b63)!important;
 }
+
+/* Hide the chart scrollbar in both themes without clipping dates or bars.
+   Horizontal scrolling remains available via touch, trackpad and keyboard. */
+.crm-app .calllogs-reference .calllogs-reference-scroll{
+ scrollbar-width:none;
+ -ms-overflow-style:none;
+}
+.crm-app .calllogs-reference .calllogs-reference-scroll::-webkit-scrollbar{
+ display:none;
+}
