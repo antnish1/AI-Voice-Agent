@@ -2,19 +2,24 @@
 
 import {useEffect,useMemo,useState,useTransition,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
-import {bookStaffAppointment,createBookingSlot} from "./booking-actions";
+import {bookStaffAppointment,createBookingSlot,saveBookingSchedule,blockBookingDay,unblockBookingDay} from "./booking-actions";
 import type {WorkflowRecord} from "../workflow-manager";
 
-type Slot={id:string;slot_at:string;kind:string;capacity:number;enabled:boolean;booked:number};
+type Slot={id:string;slot_at:string;kind:string;capacity:number;enabled:boolean;booked:number;slot_source:string};
+type Schedule={dealership_id:string;kind:"service"|"pickup";weekdays:number[];start_time:string;end_time:string;slot_minutes:number;capacity:number;enabled:boolean};
+type Blackout={id:string;day:string;kind:"all"|"service"|"pickup";reason:string};
 type Appointment=WorkflowRecord & {booking_reference?:string|null;booking_source?:string|null;booking_slot_id?:string|null};
 type Tab="bookings"|"availability"|"requests";
-type Modal="booking"|"slot"|"details"|null;
+type Modal="booking"|"slot"|"details"|"schedule"|"block"|null;
 type Kind="service"|"pickup";
 type Result={ok?:boolean;error?:string;reference?:string};
 const zone="Asia/Kolkata";
 const formatter=new Intl.DateTimeFormat("en-GB",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const longDays=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const shortTime=(v:string)=>v.slice(0,5);
+const prettyDays=(days:number[])=>days.length===7?"Every day":days.join(",") === "1,2,3,4,5,6"?"Mon–Sat":days.map(d=>weekdays[d]).join(", ");
 function parts(value:Date|string){
  const p=formatter.formatToParts(new Date(value));
  const field=(type:string)=>p.find(x=>x.type===type)?.value??"";
@@ -56,8 +61,8 @@ function Status({value}:{value:string}){
  return <span className={"aw-status aw-status-"+status}>{status.replaceAll("_"," ")}</span>;
 }
 
-export function BookingConsole({dealershipId,dealershipName,canManage,records,slots,children}:{
- dealershipId:string;dealershipName:string;canManage:boolean;records:Appointment[];slots:Slot[];children?:ReactNode;
+export function BookingConsole({dealershipId,dealershipName,canManage,records,slots,rules,blackouts,children}:{
+ dealershipId:string;dealershipName:string;canManage:boolean;records:Appointment[];slots:Slot[];rules:Schedule[];blackouts:Blackout[];children?:ReactNode;
 }){
  const router=useRouter();
  const [tab,setTab]=useState<Tab>("bookings");
@@ -78,6 +83,12 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,sl
  const [sameReturn,setSameReturn]=useState(false);
  const [approved,setApproved]=useState(false);
  const [selected,setSelected]=useState<Appointment|null>(null);
+ const [scheduleKind,setScheduleKind]=useState<Kind>("service");
+ const [scheduleEnabled,setScheduleEnabled]=useState(false);
+ const [selectedWeekdays,setSelectedWeekdays]=useState<number[]>([1,2,3,4,5,6]);
+ const [blockKind,setBlockKind]=useState<"all"|Kind>("all");
+ const editedRule=rules.find(r=>r.kind===scheduleKind);
+ const selectedBlackouts=blackouts.filter(b=>b.day===chosenDate);
 
  const upcoming=useMemo(()=>slots.filter(s=>s.enabled&&s.booked<s.capacity&&new Date(s.slot_at).getTime()>Date.now()).sort((a,b)=>a.slot_at.localeCompare(b.slot_at)),[slots]);
  const forKind=useMemo(()=>upcoming.filter(s=>s.kind===bookingKind),[upcoming,bookingKind]);
@@ -112,6 +123,25 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,sl
   return ()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",esc);};
  },[modal,working]);
 
+ function openSchedule(kind:Kind){
+  const rule=rules.find(r=>r.kind===kind);
+  setScheduleKind(kind);
+  setScheduleEnabled(rule?.enabled??false);
+  setSelectedWeekdays(rule?.weekdays??(kind==="pickup"?[0,1,2,3,4,5,6]:[1,2,3,4,5,6]));
+  showModal("schedule");
+ }
+ function reopen(id:string){
+  setError("");
+  start(async()=>{
+   const data=new FormData();
+   data.set("dealership_id",dealershipId);
+   data.set("id",id);
+   const result=await unblockBookingDay(data);
+   if(result.error){setToast("Could not reopen date: "+result.error);return;}
+   setToast("Date reopened");
+   router.refresh();
+  });
+ }
  function showModal(mode:Modal){
   setError("");setApproved(false);setPickupAddress("");setSameReturn(false);
   if(mode==="booking"&&!slotId)setSlotId(upcoming[0]?.id??"");
@@ -120,27 +150,27 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,sl
  function openSlotBooking(slot:Slot){
   setBookingKind(slot.kind as Kind);setSlotId(slot.id);setError("");setApproved(false);setPickupAddress("");setSameReturn(false);setModal("booking");
  }
- function submit(form:FormData,action:"booking"|"slot"){
+ function submit(form:FormData,action:"booking"|"slot"|"schedule"|"block"){
   setError("");
   start(async()=>{
-   const result:Result=action==="booking"?await bookStaffAppointment(form):await createBookingSlot(form);
+   const result:Result=action==="booking"?await bookStaffAppointment(form):action==="slot"?await createBookingSlot(form):action==="schedule"?await saveBookingSchedule(form):await blockBookingDay(form);
    if(result.error){setError(result.error);return;}
    setModal(null);
-   setToast(action==="booking"?"Booking confirmed · "+(result.reference??""):"Slot saved");
+   setToast(action==="booking"?"Booking confirmed · "+(result.reference??""):action==="schedule"?"Automatic schedule updated":action==="block"?"Date blocked":"Slot saved");
    router.refresh();
   });
  }
  function copy(value:string){void navigator.clipboard.writeText(value).then(()=>setToast("Reference copied")).catch(()=>setToast("Could not copy reference"));}
  function selectDay(day:string){setChosenDate(day);setMonth(day.slice(0,7));}
  const changingTab=(next:Tab)=>{setTab(next);setError("");};
- const modalTitle=modal==="slot"?"Add availability":modal==="booking"?"New booking":"Appointment details";
+ const modalTitle=modal==="slot"?"Add availability":modal==="booking"?"New booking":modal==="schedule"?(scheduleKind==="pickup"?"Pickup schedule":"Service schedule"):modal==="block"?"Block booking date":"Appointment details";
 
  return <section className="aw" aria-label="Appointments workspace">
   <header className="aw-header">
    <div><div className="aw-eyebrow"><span className="aw-dot"/> {dealershipName} <span className="aw-separator">/</span> IST</div><h1>Appointments</h1><p>Bookings and workshop availability</p></div>
    <div className="aw-header-actions">
     <button type="button" className="aw-button aw-button-quiet" onClick={()=>router.refresh()} title="Refresh appointments"><Icon name="refresh"/> <span>Refresh</span></button>
-    {canManage&&<><button type="button" className="aw-button aw-button-outline" onClick={()=>showModal("slot")}><Icon name="plus"/> Add slot</button><button type="button" className="aw-button aw-button-primary" onClick={()=>showModal("booking")}><Icon name="plus"/> New booking</button></>}
+    {canManage&&<><button type="button" className="aw-button aw-button-outline" onClick={()=>{setTab("availability");openSchedule("service");}}><Icon name="calendar"/> Auto schedule</button><button type="button" className="aw-button aw-button-quiet" onClick={()=>showModal("slot")}><Icon name="plus"/> Add slot</button><button type="button" className="aw-button aw-button-primary" onClick={()=>showModal("booking")}><Icon name="plus"/> New booking</button></>}
    </div>
   </header>
   <div className="aw-stats" aria-label="Appointment summary">
@@ -176,6 +206,17 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,sl
      </tbody></table></div>:<div className="aw-empty"><span className="aw-empty-icon"><Icon name="calendar" size={26}/></span><strong>{records.length?"No matching appointments":"No appointments yet"}</strong><p>{records.length?"Try another search or filter.":"Add availability, then confirm your first booking."}</p>{!records.length&&canManage&&<button type="button" className="aw-button aw-button-outline" onClick={()=>{setTab("availability");showModal("slot");}}><Icon name="plus"/> Add first slot</button>}</div>}
    </>}
 
+   {tab==="availability"&&<div className="aw-schedule-strip">
+    {(["service","pickup"] as Kind[]).map(kind=>{
+     const rule=rules.find(x=>x.kind===kind);
+     return <div className="aw-schedule-card" key={kind}>
+      <span className="aw-schedule-icon"><Icon name={kind==="pickup"?"truck":"car"}/></span>
+      <div className="aw-schedule-info"><div><strong>{kind==="pickup"?"Pickup & drop":"Service visits"}</strong><span className={rule?.enabled?"aw-auto-on":"aw-auto-off"}>{rule?.enabled?"Auto on":"Auto off"}</span></div>
+       <p>{rule?.enabled?prettyDays(rule.weekdays)+" · "+shortTime(rule.start_time)+"–"+shortTime(rule.end_time)+" · "+rule.slot_minutes+" min · "+rule.capacity+" /slot":"Set working days and hours once"}</p></div>
+      {canManage&&<button className="aw-schedule-edit" type="button" onClick={()=>openSchedule(kind)}>{rule?"Edit":"Set up"} <Icon name="arrow" size={14}/></button>}
+     </div>;
+    })}
+   </div>}
    {tab==="availability"&&<div className="aw-availability">
     <div className="aw-calendar">
      <div className="aw-calendar-header"><strong>{monthNames[Number(month.slice(5,7))-1]} {month.slice(0,4)}</strong><div className="aw-calendar-nav"><button type="button" onClick={()=>setMonth(addMonths(month,-1))} aria-label="Previous month"><Icon name="chevron-left"/></button><button type="button" onClick={()=>{setMonth(today.slice(0,7));setChosenDate(today);}}>Today</button><button type="button" onClick={()=>setMonth(addMonths(month,1))} aria-label="Next month"><Icon name="chevron-right"/></button></div></div>
@@ -183,12 +224,13 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,sl
      <div className="aw-calendar-legend"><span className="aw-legend-dot"/> Availability set</div>
     </div>
     <div className="aw-day-panel">
-     <div className="aw-day-header"><div><h2>{humanDate(chosenDate)}</h2><p>{slotsForDay.length} slot{slotsForDay.length===1?"":"s"}</p></div>{canManage&&<button className="aw-button aw-button-outline aw-button-small" type="button" onClick={()=>showModal("slot")}><Icon name="plus"/> Add slot</button>}</div>
+     <div className="aw-day-header"><div><h2>{humanDate(chosenDate)}</h2><p>{slotsForDay.length} slot{slotsForDay.length===1?"":"s"}</p></div>{canManage&&<div className="aw-day-actions"><button className="aw-button aw-button-quiet aw-button-small" type="button" onClick={()=>showModal("block")}>Block date</button><button className="aw-button aw-button-outline aw-button-small" type="button" onClick={()=>showModal("slot")}><Icon name="plus"/> Add slot</button></div>}</div>
+     {selectedBlackouts.length>0&&<div className="aw-blocked-days">{selectedBlackouts.map(b=><span key={b.id} className="aw-blocked-tag">Closed · {b.kind==="all"?"All bookings":b.kind==="pickup"?"Pickup":"Service"}{canManage&&<button type="button" onClick={()=>reopen(b.id)} disabled={working}>Reopen</button>}</span>)}</div>}
      <div className="aw-kind-filters" role="group" aria-label="Filter slot types">{([["all","All"],["service","Self-visit"],["pickup","Pickup"]] as const).map(([type,label])=><button key={type} type="button" className={typeFilter===type?"aw-kind-active":""} aria-pressed={typeFilter===type} onClick={()=>setTypeFilter(type)}>{label}</button>)}</div>
      <div className="aw-slots">
       {slotsForDay.length?slotsForDay.map(s=>{const free=Math.max(0,s.capacity-s.booked);const open=s.enabled&&free>0&&new Date(s.slot_at).getTime()>Date.now();return <div className="aw-slot" key={s.id}>
        <div className="aw-slot-icon"><Icon name={s.kind==="pickup"?"truck":"car"} size={20}/></div>
-       <div className="aw-slot-detail"><strong>{new Date(s.slot_at).toLocaleTimeString("en-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit"})}</strong><span>{s.kind==="pickup"?"Pickup & drop":"Self-visit"}</span><div className="aw-capacity"><span className="aw-capacity-track"><i style={{width:(Math.min(100,100*s.booked/s.capacity))+"%"}}/></span><small>{s.booked}/{s.capacity} booked</small></div></div>
+       <div className="aw-slot-detail"><strong>{new Date(s.slot_at).toLocaleTimeString("en-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit"})}</strong><span>{s.kind==="pickup"?"Pickup & drop":"Self-visit"} · {s.slot_source==="auto"?"Automatic":"Manual"}</span><div className="aw-capacity"><span className="aw-capacity-track"><i style={{width:(Math.min(100,100*s.booked/s.capacity))+"%"}}/></span><small>{s.booked}/{s.capacity} booked</small></div></div>
        <div className="aw-slot-action">{open?<><span className="aw-slot-free">{free} free</span>{canManage&&<button type="button" className="aw-button aw-button-primary aw-button-small" onClick={()=>openSlotBooking(s)}>Book</button>}</>:<span className="aw-slot-full">{!s.enabled?"Disabled":free===0?"Full":"Past"}</span>}</div>
       </div>}):<div className="aw-day-empty"><Icon name="clock" size={27}/><strong>No slots on this date</strong><p>Choose another day or add a slot.</p>{canManage&&<button type="button" className="aw-button aw-button-outline aw-button-small" onClick={()=>showModal("slot")}><Icon name="plus"/> Add slot</button>}</div>}
      </div>
@@ -200,8 +242,32 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,sl
 
   {modal&&<div className="aw-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!working)setModal(null);}}>
    <div className="aw-dialog" role="dialog" aria-modal="true" aria-label={modalTitle}>
-    <div className="aw-dialog-header"><div><span className="aw-dialog-kicker">{modal==="booking"?"RESERVE SLOT":modal==="slot"?"WORKSHOP AVAILABILITY":"BOOKING RECORD"}</span><h2>{modalTitle}</h2></div><button className="aw-icon-button" type="button" aria-label="Close" onClick={()=>setModal(null)} disabled={working}><Icon name="close"/></button></div>
+    <div className="aw-dialog-header"><div><span className="aw-dialog-kicker">{modal==="booking"?"RESERVE SLOT":modal==="slot"?"WORKSHOP AVAILABILITY":modal==="schedule"?"RECURRING AVAILABILITY":modal==="block"?"CLOSE AVAILABILITY":"BOOKING RECORD"}</span><h2>{modalTitle}</h2></div><button className="aw-icon-button" type="button" aria-label="Close" onClick={()=>setModal(null)} disabled={working}><Icon name="close"/></button></div>
     {error&&<div className="aw-error" role="alert">{error}</div>}
+    {modal==="schedule"&&<form className="aw-form" action={fd=>submit(fd,"schedule")} key={scheduleKind}>
+     <input type="hidden" name="dealership_id" value={dealershipId}/>
+     <input type="hidden" name="kind" value={scheduleKind}/>
+     <div className="aw-autonote"><Icon name="calendar" size={18}/> Automatically maintains a rolling <strong>30-day calendar</strong>.</div>
+     <div className="aw-days-heading">Working days</div>
+     <div className="aw-day-picks">
+      {longDays.map((day,index)=><label key={day} className={selectedWeekdays.includes(index)?"aw-day-picked":""}>
+       <input type="checkbox" name="weekday" value={index} checked={selectedWeekdays.includes(index)}
+        onChange={e=>setSelectedWeekdays(old=>e.target.checked?[...old,index].sort((a,b)=>a-b):old.filter(d=>d!==index))}/>
+       {weekdays[index]}
+      </label>)}
+     </div>
+     <div className="aw-form-row"><label>From (IST)<input name="start_time" type="time" defaultValue={shortTime(editedRule?.start_time??(scheduleKind==="pickup"?"08:00":"09:00"))} required/></label><label>To (IST)<input name="end_time" type="time" defaultValue={shortTime(editedRule?.end_time??"18:00")} required/></label></div>
+     <div className="aw-form-row"><label>Slot duration<select name="slot_minutes" defaultValue={editedRule?.slot_minutes??60}>{[15,30,45,60,90,120].map(n=><option key={n} value={n}>{n} minutes</option>)}</select></label><label>Capacity per slot<input type="number" name="capacity" defaultValue={editedRule?.capacity??1} min={1} max={20} required/></label></div>
+     <label className="aw-consent aw-checkline"><input type="checkbox" name="enabled" checked={scheduleEnabled} onChange={e=>setScheduleEnabled(e.target.checked)}/><span>Enable automatic slots for {scheduleKind==="pickup"?"pickup & drop":"service visits"}</span></label>
+     <footer className="aw-dialog-footer"><button type="button" className="aw-button aw-button-quiet" onClick={()=>setModal(null)}>Cancel</button><button className="aw-button aw-button-primary" type="submit" disabled={working||selectedWeekdays.length===0}>{working?"Saving…":"Save schedule"}</button></footer>
+    </form>}
+    {modal==="block"&&<form className="aw-form" action={fd=>submit(fd,"block")}>
+     <input type="hidden" name="dealership_id" value={dealershipId}/>
+     <label>Date<input type="date" name="day" defaultValue={chosenDate} required/></label>
+     <label>Apply to<select name="kind" value={blockKind} onChange={e=>setBlockKind(e.target.value as "all"|Kind)}><option value="all">All bookings</option><option value="service">Service visits</option><option value="pickup">Pickup & drop</option></select></label>
+     <label>Reason <span className="aw-optional">Optional</span><input name="reason" maxLength={150} placeholder="Holiday / fully staffed elsewhere"/></label>
+     <footer className="aw-dialog-footer"><button type="button" className="aw-button aw-button-quiet" onClick={()=>setModal(null)}>Cancel</button><button className="aw-button aw-button-primary" type="submit" disabled={working}>{working?"Blocking…":"Block date"}</button></footer>
+    </form>}
     {modal==="slot"&&<form className="aw-form" action={fd=>submit(fd,"slot")}>
      <input type="hidden" name="dealership_id" value={dealershipId}/>
      <div className="aw-form-row"><label>Date<input type="date" name="date" min={today} defaultValue={chosenDate<today?today:chosenDate} required/></label><label>Time (IST)<input type="time" name="time" defaultValue="08:00" required/></label></div>
