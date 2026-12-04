@@ -24,11 +24,13 @@ export function detailedRows(records:OperationalReport[],campaignId:string,origi
  const reg=(r:OperationalReport)=>fieldsFor(r)[11].replace(/[^a-z0-9]/gi,"").toUpperCase();
  const roster=scoped.filter(r=>!r.callId);
  const calls=scoped.filter(r=>!!r.callId);
+ const authoritative=roster.some(r=>r.id.startsWith("verified-export-recipient:"));
  const groups=new Map<string,OperationalReport[]>();
  const key=(r:OperationalReport)=>phone(r)?phone(r)+"|"+reg(r):r.id;
  for(const r of roster)groups.set(key(r),[...(groups.get(key(r))??[]),r]);
  for(const r of calls){
   let k=key(r);
+  if(authoritative){const matches=[...groups.keys()].filter(x=>x.startsWith(phone(r)+"|"));if(!phone(r)||matches.length!==1)continue;k=matches[0];}
   if(!groups.has(k)&&phone(r)){
    const candidates=[...groups.keys()].filter(x=>x.startsWith(phone(r)+"|")&&(!reg(r)||x===phone(r)+"|"));
    if(candidates.length===1)k=candidates[0];
@@ -40,6 +42,8 @@ export function detailedRows(records:OperationalReport[],campaignId:string,origi
   // Prefer the most recent answered conversation; otherwise use the latest attempt.
   const chosen=attempts.find(r=>fieldsFor(r)[2]==="answered")??attempts[0]??group[0];
   const fields=[...fieldsFor(chosen)];
+  const original=group.find(r=>!r.callId);
+  if(original)for(let j=7;j<25;j++)if(fieldsFor(original)[j])fields[j]=fieldsFor(original)[j];
   // Fill missing original inputs only, never combine outputs from different calls.
   for(const r of group)for(let j=7;j<25;j++)if(!fields[j])fields[j]=fieldsFor(r)[j]??"";
   fields[3]=String(new Set(attempts.map(r=>r.callId)).size);
