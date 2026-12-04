@@ -61,8 +61,8 @@ export async function POST(req:NextRequest){
    const update={
     ai_dispatch_status:connected?"completed":"failed",
     status:connected?"completed":"missed",
-    notes:("AI callback result: "+(connected?"human answered":human==="voicemail"?"voicemail":status)+
-     ". Original callback record retained.").slice(0,1800)
+    ai_interaction_id:textOf(payload.interaction_id,200)||null,
+    ai_last_outcome:connected?"answered":human==="voicemail"?"voicemail":status
    };
    const saved=await admin.from("crm_callbacks").update(update)
     .eq("id",callback.id).eq("dealership_id",callback.dealership_id)
