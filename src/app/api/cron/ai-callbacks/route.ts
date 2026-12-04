@@ -20,9 +20,15 @@ export async function GET(request:Request){
  if(got.length!==want.length||!timingSafeEqual(got,want))return json({error:"Unauthorized"},401);
  if(process.env.ENABLE_AI_CALLBACKS!=="true"||!callingEnabled("campaign"))return json({enabled:false,submitted:0});
  if(!process.env.SARVAM_STORED_WEBHOOK_ID)return json({error:"Signed Sarvam webhook is mandatory"},503);
+ if(!process.env.SARVAM_API_KEY||!process.env.SARVAM_ORG_ID||!process.env.SARVAM_WORKSPACE_ID)return json({error:"Sarvam connection unavailable"},503);
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
  if(!url||!key)return json({error:"Service database unavailable"},503);
  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+ const {data:profile,error:profileError}=await db.from("global_voice_defaults")
+  .select("agent_id,app_version,connection_id,caller_number,active").eq("singleton",true).maybeSingle();
+ // Never claim any queued jobs until a callback-aware committed voice profile is selected.
+ if(profileError||!profile?.active||profile.agent_id!==id||Number(profile.app_version)<73)
+  return json({enabled:false,reason:"Committed callback-capable Kajal profile not configured",submitted:0});
  const now=new Date();
  if(!inCallbackCallingWindow(now))return json({enabled:true,reason:"Outside authorized IST callback hours",submitted:0});
  const {data:due,error}=await db.from("crm_callbacks")
@@ -65,7 +71,9 @@ export async function GET(request:Request){
    const snapshot=await db.from("voice_campaign_input_snapshots").select("payload")
       .eq("dealership_id",job.dealership_id).eq("campaign_id",link.data.campaign_id).maybeSingle();
    if(snapshot.error||!Array.isArray(snapshot.data?.payload)){await fail("Original verified customer context unavailable");continue;}
-   const recipient=snapshot.data.payload.find((x:{user_phone_number?:string})=>normalizePhone(x.user_phone_number??"")===number) as {app_variables?:Record<string,string>}|undefined;
+   const matching=snapshot.data.payload.filter((x:{user_phone_number?:string})=>normalizePhone(x.user_phone_number??"")===number);
+   if(matching.length!==1){await fail("Ambiguous original recipient identity");continue;}
+   const recipient=matching[0] as {app_variables?:Record<string,string>}|undefined;
    const variables=recipient?.app_variables;
    if(!variables||variables.authorized_contact_for_crm!=="TRUE"||normalizePhone(variables.customer_phone)!==number){await fail("Original callback consent not verifiable");continue;}
    const registration=safe(variables.vehicle_registration_number).replace(/[^a-zA-Z0-9]/g,"").toUpperCase();
