@@ -18,9 +18,37 @@ export function detailedFields(call:Row|undefined,recipient:Recipient|undefined,
  return [t(c.started_at)||t(c.attempted_at),t(vars.duration_exact_seconds)||t(c.duration_seconds),t(c.status),t(vars.retry_attempt??c.retry_attempt),t(vars.end_reason??c.end_reason),t(vars.failure_reason??c.failure_reason),"",...INPUT_FIELDS.map(([,k])=>t(input[k])),...OUTPUT_FIELDS.map(([,k])=>t(vars[k]))];
 }
 export function detailedRows(records:OperationalReport[],campaignId:string,origin:string):string[][]{
- return records.filter(r=>r.campaignId===campaignId).map((r,i)=>{
- const fields=[...(r.exportFields??detailedFields(undefined,undefined,undefined))];
- if(r.callId)fields[6]=origin+"/api/reports/recording?id="+encodeURIComponent(r.callId);
- return [String(i+1),...fields];
+ const scoped=records.filter(r=>r.campaignId===campaignId);
+ const fieldsFor=(r:OperationalReport)=>r.exportFields??detailedFields(undefined,undefined,undefined);
+ const phone=(r:OperationalReport)=>fieldsFor(r)[8].replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
+ const reg=(r:OperationalReport)=>fieldsFor(r)[11].replace(/[^a-z0-9]/gi,"").toUpperCase();
+ const roster=scoped.filter(r=>!r.callId);
+ const calls=scoped.filter(r=>!!r.callId);
+ const authoritative=roster.some(r=>r.id.startsWith("verified-export-recipient:"));
+ const groups=new Map<string,OperationalReport[]>();
+ const key=(r:OperationalReport)=>phone(r)?phone(r)+"|"+reg(r):r.id;
+ for(const r of roster)groups.set(key(r),[...(groups.get(key(r))??[]),r]);
+ for(const r of calls){
+  let k=key(r);
+  if(authoritative){const matches=[...groups.keys()].filter(x=>x.startsWith(phone(r)+"|"));if(!phone(r)||matches.length!==1)continue;k=matches[0];}
+  if(!groups.has(k)&&phone(r)){
+   const candidates=[...groups.keys()].filter(x=>x.startsWith(phone(r)+"|")&&(!reg(r)||x===phone(r)+"|"));
+   if(candidates.length===1)k=candidates[0];
+  }
+  groups.set(k,[...(groups.get(k)??[]),r]);
+ }
+ return [...groups.values()].map((group,i)=>{
+  const attempts=group.filter(r=>r.callId).sort((a,b)=>(b.date??"").localeCompare(a.date??"")||String(b.id??"").localeCompare(String(a.id??"")));
+  // Prefer the most recent answered conversation; otherwise use the latest attempt.
+  const chosen=attempts.find(r=>fieldsFor(r)[2]==="answered")??attempts[0]??group[0];
+  const fields=[...fieldsFor(chosen)];
+  const original=group.find(r=>!r.callId);
+  if(original)for(let j=7;j<25;j++)if(fieldsFor(original)[j])fields[j]=fieldsFor(original)[j];
+  // Fill missing original inputs only, never combine outputs from different calls.
+  for(const r of group)for(let j=7;j<25;j++)if(!fields[j])fields[j]=fieldsFor(r)[j]??"";
+  fields[3]=String(new Set(attempts.map(r=>r.callId)).size);
+  if(chosen.callId)fields[6]=origin+"/api/reports/recording?id="+encodeURIComponent(chosen.callId);
+  else fields[2]="Not Called";
+  return [String(i+1),...fields];
  });
 }

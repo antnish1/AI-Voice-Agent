@@ -3,7 +3,7 @@ import {callReportingDate} from "@/lib/call-reporting";
 import {requireMembership} from "@/lib/auth";
 import {isItSuperUser} from "@/lib/it-access";
 import {reportCallCategory,reportValues,phoneKey,type OperationalReport} from "@/lib/report-fields";
-import {loadCallRecipientDetails,callRecipientKey} from "@/lib/sarvam/call-recipient-details";
+import {loadCallRecipientDetails,loadExportRecipientRosters,callRecipientKey} from "@/lib/sarvam/call-recipient-details";
 import type {CampaignSchedule} from "@/lib/campaign-display-status";
 import type {ReportCampaign} from "@/lib/campaign-report-summary";
 import {resolveReportAgentVersions,reportAgentVersionKey} from "@/lib/sarvam/report-agent-versions";
@@ -138,6 +138,10 @@ export default async function Reports(){
  serviceRecords.sort((a,b)=>b.date.localeCompare(a.date));
  // Keep campaign-specific records separate even when the same customer appears in several campaigns.
  const campaignRecords:OperationalReport[]=serviceRecords.filter(r=>!!r.callId);
+ // Keep a separate recipient roster for Excel; do not change call-level report metrics.
+ const verifiedRosters=await loadExportRecipientRosters(supabase,dealerId);
+ const exportRecipientRecords:OperationalReport[]=prospects.filter(p=>!verifiedRosters.has(str(p.campaign_id))).map(p=>({id:"export-prospect:"+str(p.id),campaignId:str(p.campaign_id),date:str(p.created_at),exportFields:detailedFields(undefined,undefined,p),values:[]}));
+ for(const [campaignId,roster] of verifiedRosters)for(const [mobile,recipient] of roster)exportRecipientRecords.push({id:"verified-export-recipient:"+campaignId+":"+mobile,campaignId,date:"",exportFields:detailedFields(undefined,recipient,{mobile}),values:[]});
  for(const prospect of prospects){
   const campaignId=str(prospect.campaign_id),mobile=phoneKey(prospect.mobile);
   if(campaignRecords.some(r=>r.campaignId===campaignId&&phoneKey(r.values[1])===mobile&&(normalize(r.values[2]??"")===normalize(str(prospect.registration_number))||(!str(prospect.registration_number)&&!!r.callId&&prospects.filter(x=>str(x.campaign_id)===campaignId&&phoneKey(x.mobile)===mobile).length===1))))continue;
@@ -165,7 +169,7 @@ export default async function Reports(){
   campaign.appointmentRequests=calls.filter(r=>{if(testAttemptIds.has(str(r.sarvam_attempt_id)))return false;const external=str(r.sarvam_campaign_id);if(!external||(linkMap.get(external)||"historical:"+dealerId+":"+external)!==campaign.id)return false;const v=r.output_variables as Record<string,unknown>|null;return String(v?.appointment_requested??"").toLowerCase()==="true";}).length;
   campaign.lastSyncedAt=lastSyncByCampaign.get(campaign.id)??null;
  }
- return {dealershipId:dealerId,campaigns:listed,serviceRecords:serviceRecords.map(r=>({...r,dealershipId:dealerId})),campaignRecords:campaignRecords.map(r=>({...r,dealershipId:dealerId})),metrics:{customers:customers.count??0,campaigns:campaigns.count??0,imports:imports.count??0,pending:pending.count??0}};
+ return {dealershipId:dealerId,campaigns:listed,serviceRecords:serviceRecords.map(r=>({...r,dealershipId:dealerId})),campaignRecords:campaignRecords.map(r=>({...r,dealershipId:dealerId})),exportRecipientRecords:exportRecipientRecords.map(r=>({...r,dealershipId:dealerId})),metrics:{customers:customers.count??0,campaigns:campaigns.count??0,imports:imports.count??0,pending:pending.count??0}};
  }
  // Keep joins isolated by dealership; never join identical phone numbers across tenants.
  const reports=[];
@@ -174,5 +178,5 @@ export default async function Reports(){
  const campaignRecords=reports.flatMap(r=>r.campaignRecords).sort((a,b)=>b.date.localeCompare(a.date));
  const campaigns=reports.flatMap(r=>r.campaigns).sort((a,b)=>b.created_at.localeCompare(a.created_at));
  const metrics=reports.reduce((a,r)=>({customers:a.customers+r.metrics.customers,campaigns:a.campaigns+r.metrics.campaigns,imports:a.imports+r.metrics.imports,pending:a.pending+r.metrics.pending}),{customers:0,campaigns:0,imports:0,pending:0});
- return <ReportsDirectory testReports={testReports} testLoadError={testLoadError} dealershipView={dealershipView} dealershipOptions={dealershipOptions} dealershipMetrics={reports.map(r=>({dealershipId:r.dealershipId,...r.metrics}))} campaignRecords={campaignRecords} serviceRecords={serviceRecords} metrics={metrics} campaigns={campaigns}/>;
+ return <ReportsDirectory testReports={testReports} testLoadError={testLoadError} dealershipView={dealershipView} dealershipOptions={dealershipOptions} dealershipMetrics={reports.map(r=>({dealershipId:r.dealershipId,...r.metrics}))} campaignRecords={campaignRecords} exportRecipientRecords={reports.flatMap(r=>r.exportRecipientRecords)} serviceRecords={serviceRecords} metrics={metrics} campaigns={campaigns}/>;
 }
