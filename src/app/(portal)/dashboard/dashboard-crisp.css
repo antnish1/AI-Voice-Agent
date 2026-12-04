@@ -480,3 +480,15 @@
 .crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis .ref-kpi-card .ref-kpi-icon .ref-kpi-ended-robot{background-image:url("/assets/robot-icons/checklist.png")!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
 .crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis .ref-kpi-card .ref-kpi-icon .ref-kpi-robot-4{background-image:url("/assets/robot-icons/calendar.png")!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
 .crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis .ref-kpi-card .ref-kpi-icon .ref-kpi-robot-5{background-image:url("/assets/robot-icons/telephone.png")!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important;mix-blend-mode:normal!important;filter:none!important;}
+
+/* Dashboard navigation KPIs use the same dark palette as the shared cards. */
+:root[data-theme="dark"] .crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis>.ref-kpi-card{
+ --unified-kpi-surface:var(--dashboard-card-canvas,#14243a);
+ border-color:var(--dark-line,#354b63);
+}
+:root[data-theme="dark"] .crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis>.ref-kpi-card:hover{
+ --unified-kpi-surface:var(--dark-raised,#1e3045);
+}
+:root[data-theme="dark"] .crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis>.ref-kpi-card :is(.ref-kpi-label,.ref-kpi-value){
+ color:var(--dark-ink,#edf6ff)!important;
+}
