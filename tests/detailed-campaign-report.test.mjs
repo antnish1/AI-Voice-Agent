@@ -6,7 +6,7 @@ const load=async(path,replace=x=>x)=>import("data:text/javascript;base64,"+Buffe
 const fields=await load("src/lib/detailed-campaign-report.ts",s=>s.replace(/import .* from "\.\/report-fields";/,'const textValue=(v)=>["string","number","boolean"].includes(typeof v)?String(v):"";'));
 test("42 columns, original inputs and outputs remain distinct",()=>{
  const row=fields.detailedFields({dialed_number:"000123",status:"answered",output_variables:{last_reported_mileage:999,current_mileage:42,do_not_call:false,call_summary:"=1+1"}},{customer_name:"Example",registration_number:"TEST",vehicle_model:"Demo",service_type:"Paid",exportInputs:{last_reported_mileage:"20"}},undefined);
- const record={campaignId:"a",exportFields:row,callId:"00000000-0000-0000-0000-000000000000"};
+ const record={campaignId:"a",exportFields:row,recordingLinked:true,callId:"00000000-0000-0000-0000-000000000000"};
  const result=fields.detailedRows([record,{...record,campaignId:"b"}],"a","https://example.com");
  assert.equal(fields.DETAIL_HEADERS.length,42);assert.equal(result.length,1);assert.equal(result[0].length,42);
  for(const [header,value] of [["Last Reported KM","20"],["Current KM","42"],["Do Not Call","false"],["Mobile Number","000123"],["Call Summary","=1+1"]])assert.equal(result[0][fields.DETAIL_HEADERS.indexOf(header)],value);
@@ -29,7 +29,7 @@ test("eight verified imported recipients produce exactly eight rows despite retr
  const rows=fields.detailedRows(records,"a","https://example.com");
  assert.equal(rows.length,8);
  assert.equal(new Set(rows.map(r=>r[9])).size,8);
- assert.equal(rows[0][3],"answered");assert.equal(rows[0][4],"2");assert.equal(rows[0][41],"Original conversation");
+ assert.equal(rows[0][3],"Answered");assert.equal(rows[0][4],"2");assert.equal(rows[0][41],"Original conversation");
  assert.equal(rows[2][3],"Not Called");assert.equal(rows[2][4],"0");assert.equal(rows[2][8],"Customer 2");
  assert.ok(!rows.some(r=>r[41]==="Unmatched"));
 });
@@ -37,4 +37,15 @@ test("historical attempts consolidate by phone and registration without merging 
  const call=(id,reg,status)=>({id,callId:id,campaignId:"a",date:id,exportFields:fields.detailedFields({dialed_number:"9876543210",status},undefined,{registration_number:reg})});
  const rows=fields.detailedRows([call("1","ABC","busy"),call("2","ABC","answered"),call("3","DEF","busy")],"a","https://example.com");
  assert.equal(rows.length,2);assert.equal(rows[0][4],"2");assert.equal(rows[1][4],"1");
+});
+
+test("export uses CRM outcome, IST and explicit reporting-date fallback",()=>{
+ const make=(id,status,extra={})=>({id,callId:id,campaignId:"a",date:"2026-12-04T07:01:03Z",dateSource:"synced",exportFields:fields.detailedFields({dialed_number:id,status},undefined,undefined),...extra});
+ const rows=fields.detailedRows([make("111","busy",{recordingLinked:true}),make("222","answered",{callCategory:"Appointment & Pickup",recordingLinked:true}),make("333","answered")],"a","https://example.com");
+ assert.equal(rows[0][3],"Busy");assert.equal(rows[0][7],"");
+ assert.equal(rows[0][1],"04/12/2026 12:31:03 IST (Sync date; call time unknown)");
+ assert.equal(rows[1][3],"Appointment & Pickup");assert.match(rows[1][7],/recording/);
+ assert.equal(rows[2][7],"");
+ assert.equal(fields.exportDateTime("2026-12-02T09:30:20.464+00:00"),"02/12/2026 15:00:20 IST");
+ assert.equal(fields.exportDateTime(""),"");
 });
