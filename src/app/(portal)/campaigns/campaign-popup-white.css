@@ -453,3 +453,39 @@
   display:block;width:18px;height:18px;flex:0 0 18px;
   margin:0;position:static;transform:none;
 }
+
+/* Dialog can be portaled outside .crm-app; use the root theme and dialog class. */
+:root[data-theme="dark"] .campaign-modal.fc-reference-create,
+:root[data-theme="dark"] .campaign-modal.fc-reference-create :is(.fc-reference-create-scroll,.fc-reference-create-footer){
+ background:var(--dark-surface,#162234)!important;
+ color:var(--dark-text,#dce9fa);
+ border-color:var(--dark-line,#354b63)!important;
+}
+:root[data-theme="dark"] .campaign-modal.fc-reference-create :is(.campaign-form-label,.fc-reference-period,.fc-compact-excel-head strong,.fc-compact-upload strong,.fc-reference-consent){
+ color:var(--dark-ink,#edf4fc)!important;
+}
+:root[data-theme="dark"] .campaign-modal.fc-reference-create :is(.fc-period-fields label,.fc-compact-upload small,.fc-reference-create-header p,.fc-reference-eligible-footer){
+ color:var(--dark-muted,#aabbd0)!important;
+}
+:root[data-theme="dark"] .campaign-modal.fc-reference-create .fc-template-text{
+ color:#fda4af!important;
+}
+:root[data-theme="dark"] .campaign-modal.fc-reference-create :is(.campaign-pill-input,.fc-create-close,.fc-reference-footer-buttons .campaign-modal-back){
+ background:var(--dark-raised,#1e3045)!important;
+ color:var(--dark-ink,#edf4fc)!important;
+ border-color:var(--dark-line,#354b63)!important;
+}
+:root[data-theme="dark"] .campaign-modal.fc-reference-create .fc-compact-upload{
+ background:var(--dark-raised,#1e3045)!important;
+ border-color:#637d98!important;
+}
+:root[data-theme="dark"] .campaign-modal.fc-reference-create .fc-compact-upload:hover{
+ background:var(--dark-hover,#284057)!important;
+ border-color:#93c5fd!important;
+}
+:root[data-theme="dark"] .campaign-modal.fc-reference-create .campaign-modal-next:disabled{
+ background:#34465d!important;color:#bac8d9!important;border-color:#34465d!important;
+}
+:root[data-theme="dark"] .campaign-modal.fc-reference-create .fc-reference-consent input{
+ color-scheme:dark;accent-color:#60a5fa;
+}
