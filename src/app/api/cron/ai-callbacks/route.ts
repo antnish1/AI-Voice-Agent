@@ -45,6 +45,8 @@ export async function GET(request:Request){
   if(claim.error||!claim.data)continue;
   const fail=async(reason:string)=>{blocked++;await db.from("crm_callbacks").update({ai_dispatch_status:"failed",ai_last_error:reason,status:"missed"}).eq("id",job.id).eq("ai_dispatch_status","claimed")};
   try{
+   // Never surprise the customer with a delayed next-day call after the requested window.
+   if(Date.now()-new Date(job.requested_at).getTime()>30*60_000){await fail("Requested callback time passed; staff must reschedule with the customer");continue;}
    if(!job.source_call_record_id||!uuid.test(job.source_call_record_id)){await fail("Missing verified source call");continue;}
    const number=normalizePhone(job.mobile);
    if(!number){await fail("Invalid authorized number");continue;}
