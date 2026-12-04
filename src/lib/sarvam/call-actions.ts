@@ -3,7 +3,7 @@ import type {SupabaseClient} from "@supabase/supabase-js";
 import {normalizePhone} from "./recipient-validation";
 
 type RecordRow={
- id:string;dealership_id:string;sarvam_campaign_id:string|null;dialed_number:string|null;
+ id:string;dealership_id:string;sarvam_campaign_id:string|null;sarvam_interaction_id?:string|null;dialed_number:string|null;
  transcript:unknown;output_variables:unknown;ended_at:string|null;started_at:string|null;attempted_at:string|null;
  status:string;human_status?:string;
 };
