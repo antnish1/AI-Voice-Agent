@@ -13,6 +13,15 @@ export function hasPickupRequest(vars:Record<string,unknown>):boolean{
  norm("management_outcome_code")==="A2"||
  ["PICKUP_REQUESTED","PICKUP_DROP_REQUESTED","PICKUP_CONFIRMED","PICKUP_DROP_CONFIRMED"].includes(norm("call_disposition"));
 }
+export function hasAppointmentRequest(vars:Record<string,unknown>):boolean{
+ const norm=(key:string)=>textValue(vars[key]).trim().toUpperCase();
+ const state=norm("appointment_confirmation_status");
+ if(["CANCELLED","CANCELED","DECLINED","NOT_REQUESTED","WITHDRAWN","APPOINTMENT_CANCELLED","APPOINTMENT_DECLINED","APPOINTMENT_NOT_REQUESTED"].includes(state))return false;
+ return norm("appointment_requested")==="TRUE"||
+ ["REQUESTED","CONFIRMED","APPOINTMENT_REQUESTED","APPOINTMENT_CONFIRMED"].includes(state)||
+ ["APPOINTMENT_REQUESTED","APPOINTMENT_CONFIRMED","APPOINTMENT_AND_PICKUP","APPOINTMENT & PICKUP"].includes(norm("call_disposition"))||
+ norm("management_outcome_code")==="A1";
+}
 export function reportValues(input:string[],call:Record<string,unknown>|undefined,prospect:Record<string,unknown>|undefined,ops?:{appointment?:Record<string,unknown>;callback?:Record<string,unknown>;pickup?:Record<string,unknown>},verified?:{registration_number:string;vehicle_model:string;service_type:string}):string[]{
  const p=prospect??{},c=call??{};
  const t=textValue;
@@ -35,7 +44,7 @@ export function reportCallCategory(call:Record<string,unknown>):string{
  if(status!=="answered")return status;
  const v=call.output_variables&&typeof call.output_variables==="object"&&!Array.isArray(call.output_variables)?call.output_variables as Record<string,unknown>:{};
  const code=textValue(v.management_outcome_code).trim().toUpperCase();
- if(hasPickupRequest(v))return "Pickup Requested";
+ if(hasPickupRequest(v))return hasAppointmentRequest(v)?"Appointment & Pickup":"Pickup Requested";
  if(managementLabels[code]&&code!=="A2")return managementLabels[code];
  const disposition=textValue(v.call_disposition).trim().toUpperCase();
  const legacy:Record<string,string>={IDENTITY_NOT_VERIFIED:"Identity Not Verified",CALLBACK_REQUESTED:"Callback Requested",APPOINTMENT_REQUESTED:"Appointment Requested",SERVICE_POSTPONED:"Service Postponed",SERVICE_ALREADY_DONE:"Service Already Done",CUSTOMER_UNAVAILABLE:"Customer Unavailable",VOICEMAIL_NO_ANSWER:"Voicemail / No Answer"};
@@ -55,4 +64,4 @@ export function reportCallCategory(call:Record<string,unknown>):string{
  return "Outcome Unclassified";
 }
 
-export function reportCategoryColor(status:string,label:string):string{if(status!=="answered")return "";if(/confirmed/i.test(label))return "#087b55";if(/hang-up/i.test(label))return "#BE185D";if(/incomplete/i.test(label))return "#B45309";if(/unclassified/i.test(label))return "#0E7490";if(/callback|tentative|requested/i.test(label))return "#315ca8";if(/escalation|complaint|opt-out|not interested/i.test(label))return "#b33a3a";return "#C88719";}
+export function reportCategoryColor(status:string,label:string):string{if(status!=="answered")return "";if(label==="Appointment & Pickup")return "#315ca8";if(/confirmed/i.test(label))return "#087b55";if(/hang-up/i.test(label))return "#BE185D";if(/incomplete/i.test(label))return "#B45309";if(/unclassified/i.test(label))return "#0E7490";if(/callback|tentative|requested/i.test(label))return "#315ca8";if(/escalation|complaint|opt-out|not interested/i.test(label))return "#b33a3a";return "#C88719";}
