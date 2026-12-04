@@ -26,6 +26,7 @@ const navigation:Array<{name:string;url:string;icon:SidebarIconName}>=[
  {name:"Customers",url:"/customers",icon:"user-square"},
  {name:"Call Logs",url:"/call-logs",icon:"phone"},
  {name:"Appointments",url:"/appointments",icon:"calendar"},
+ {name:"Callbacks",url:"/callbacks",icon:"callback"},
  {name:"Reports",url:"/reports",icon:"chart"},
  {name:"Settings",url:"/settings",icon:"settings"}
 ];
