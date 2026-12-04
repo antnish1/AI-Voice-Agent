@@ -32,6 +32,7 @@ export default async function Agents({searchParams}:{searchParams:Promise<{campa
   }
   if(campaigns.length<200)break;
  }
+ const {data:global,error:globalError}=await supabase.from("global_voice_defaults").select("agent_id,app_version,connection_id,caller_number,active").eq("singleton",true).maybeSingle();
  const provider=await providerPromise;
- return <AgentsDirectory provider={provider} profiles={configured} loadError={!!error||!!dealerError} headerAction={<AgentTestCall dealerships={(dealers??[]).map(d=>({id:d.id,name:d.name})).sort((a,b)=>a.name.localeCompare(b.name))} profiles={defaults} campaigns={saved} initialCampaign={saved.find(c=>c.id===requested)?.id} enabled={process.env.ENABLE_TEST_CALLS==="true"} loadError={!!error||!!dealerError||savedError}/>}/>;
+ return <AgentsDirectory provider={provider} profiles={configured} globalProfile={globalError?null:global} testEnabled={process.env.ENABLE_TEST_CALLS==="true"} loadError={!!error||!!dealerError} headerAction={<AgentTestCall dealerships={(dealers??[]).map(d=>({id:d.id,name:d.name})).sort((a,b)=>a.name.localeCompare(b.name))} profiles={defaults} campaigns={saved} initialCampaign={saved.find(c=>c.id===requested)?.id} enabled={process.env.ENABLE_TEST_CALLS==="true"} loadError={!!error||!!dealerError||savedError}/>}/>;
 }
