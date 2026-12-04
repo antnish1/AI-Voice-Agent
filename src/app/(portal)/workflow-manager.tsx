@@ -6,10 +6,10 @@ import {createWorkflow,updateWorkflow,type WorkflowKind} from "./workflow-action
 export type WorkflowRecord={
  id:string;dealership_id:string;customer_name:string;mobile:string;status:string;
  notes:string;requested_at?:string;appointment_at?:string;priority?:string;purpose?:string;
- pickup_address?:string;drop_address?:string;workshop_confirmed?:boolean;created_at:string
+ pickup_address?:string;drop_address?:string;workshop_confirmed?:boolean;callback_mode?:string;ai_dispatch_status?:string;ai_attempt_id?:string;created_at:string
 };
 const config={
- callbacks:{label:"Callback",description:"Record genuine callback requests. No automatic calls are placed.",date:"Callback date & time",timeField:"requested_at"},
+ callbacks:{label:"Callback",description:"Track customer-requested AI callbacks and human advisor follow-ups. AI dialing is separately gated.",date:"Callback date & time",timeField:"requested_at"},
  appointments:{label:"Appointment",description:"Service appointments remain requests until the workshop confirms them.",date:"Appointment date & time",timeField:"appointment_at"},
  "pickup-drop":{label:"Pickup & Drop",description:"Pickup requests require workshop confirmation before becoming bookings.",date:"Requested pickup date & time",timeField:"requested_at"}
 } as const;
@@ -39,12 +39,12 @@ export function WorkflowManager({kind,records,dealershipId,canManage}:{kind:Work
     {kind==="appointments"&&<label>Purpose<input name="purpose" minLength={2} maxLength={200} required defaultValue="Service visit"/></label>}
     {kind==="pickup-drop"&&<><label>Pickup address<input name="pickup_address" minLength={5} maxLength={500} required/></label><label>Drop address<input name="drop_address" minLength={5} maxLength={500} required/></label></>}
     <label className="crm-ops-notes">Notes<textarea name="notes" maxLength={2000} rows={2} placeholder="Only confirmed customer-provided details"/></label>
-    <p className="crm-ops-form-hint">All requests start unconfirmed. No Sarvam calls or workshop bookings are made automatically.</p>
+    <p className="crm-ops-form-hint">Manual entries are human follow-ups; only verified caller-requested AI callbacks can enter the separately enabled dial queue.</p>
     <button disabled={busy} type="submit">{busy?"Saving…":"Save request"}</button>
    </form>}
   <div className="crm-ops-toolbar"><input aria-label="Search records" placeholder="Search customer, phone or address..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All statuses</option>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select><button type="button" onClick={()=>router.refresh()}>Refresh</button></div>
   <div className="tablewrap"><table className="crm-ops-table"><thead><tr><th>Customer</th><th>Due date / time</th><th>Details</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-   {filtered.map(r=><tr key={r.id}><td><strong>{r.customer_name}</strong><small>{r.mobile}</small></td><td>{shownTime(r.appointment_at??r.requested_at)}</td><td>{kind==="callbacks"?r.priority:kind==="appointments"?r.purpose:<><div>{r.pickup_address}</div><small>To: {r.drop_address}</small></>}</td><td><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td><td>{canManage?<button type="button" onClick={()=>{setSelected(selected===r.id?null:r.id);setNextStatus(r.status);setVerified(Boolean(r.workshop_confirmed));}}>Update status</button>:<span>View only</span>}</td></tr>)}
+   {filtered.map(r=><tr key={r.id}><td><strong>{r.customer_name}</strong><small>{r.mobile}</small></td><td>{shownTime(r.appointment_at??r.requested_at)}</td><td>{kind==="callbacks"?<><strong>{r.callback_mode==="ai"?"AI callback":"Human follow-up"}</strong><small>{r.priority} priority{r.callback_mode==="ai"?" · "+(r.ai_dispatch_status??"none"):""}</small></>:kind==="appointments"?r.purpose:<><div>{r.pickup_address}</div><small>To: {r.drop_address}</small></>}</td><td><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td><td>{canManage?<button type="button" onClick={()=>{setSelected(selected===r.id?null:r.id);setNextStatus(r.status);setVerified(Boolean(r.workshop_confirmed));}}>Update status</button>:<span>View only</span>}</td></tr>)}
    {!filtered.length&&<tr><td colSpan={5} className="crm-ops-empty">No {cfg.label.toLowerCase()} records found. Counts are based on actual dealership data.</td></tr>}
    </tbody></table></div>
   {selected&&canManage&&records.filter(r=>r.id===selected).map(r=><form key={r.id} action={setStatus} className="crm-ops-update">
@@ -54,6 +54,6 @@ export function WorkflowManager({kind,records,dealershipId,canManage}:{kind:Work
    {kind!=="callbacks"&&<label className="crm-ops-verify"><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)}/> Workshop has confirmed this booking</label>}
    <button type="submit" disabled={busy}>{busy?"Updating…":"Save status"}</button><button type="button" onClick={()=>setSelected(null)}>Cancel</button>
    </form>)}
-  <p className="crm-ops-bottom-note">Only real requests saved to Supabase are shown. Dealer viewers cannot create or edit records. Sarvam voice follow-up sync remains separate.</p>
+  <p className="crm-ops-bottom-note">Only genuine dealership callback requests are shown. AI callbacks are distinct from advisor tasks; automatic calling requires explicit server enablement and live consent checks.</p>
  </section>;
 }
