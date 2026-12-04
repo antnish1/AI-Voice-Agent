@@ -210,3 +210,6 @@
  .frontier-layout-compact .frontier-layout-options{flex-direction:column;align-items:stretch}
  .frontier-layout-compact .frontier-layout-option{flex:0 0 auto}
 }
+
+/* The shared overlay follows the hovered entry; horizontal bounds are computed from its measured width. */
+.frontier-mega-navigation .frontier-top-mega-panel{right:auto;max-width:calc(100% - 14px);box-sizing:border-box;transform-origin:top left}
