@@ -46,3 +46,28 @@ export async function loadCallRecipientDetails(supabase:SupabaseClient,rows:Row[
  }));
  return result;
 }
+
+/** Read only authenticated dealership-scoped, hash-verified campaign cohorts.
+ * An incomplete or ambiguous roster is not treated as authoritative. */
+export async function loadExportRecipientRosters(supabase:SupabaseClient,dealerId:string):Promise<Map<string,Map<string,Details>>>{
+ const result=new Map<string,Map<string,Details>>();
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!url||!key)return result;
+ const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+ for(let offset=0;;offset+=100){
+  const {data,error}=await supabase.from("campaign_recipient_batches").select("campaign_id,dealership_id,object_path,csv_sha256,phone_column,eligible_records,variable_mapping").eq("dealership_id",dealerId).order("id").range(offset,offset+99);
+  if(error)break;
+  const rows=data??[];
+  for(let i=0;i<rows.length;i+=6)await Promise.all(rows.slice(i,i+6).map(async (b:Batch)=>{
+   if(b.dealership_id!==dealerId||b.object_path!==dealerId+"/"+b.campaign_id+"/"+b.csv_sha256+".csv")return;
+   try{
+    const {data,error}=await admin.storage.from("frontvox-campaign-cohorts").download(b.object_path);
+    if(error||!data||data.size>5*1024*1024)return;
+    const index=verifiedRecipientIndex(await data.text(),b);
+    if(index.size===b.eligible_records)result.set(b.campaign_id,index);
+   }catch{/* Fall back to scoped prospect records, never fabricate recipients. */}
+  }));
+  if(rows.length<100)break;
+ }
+ return result;
+}
