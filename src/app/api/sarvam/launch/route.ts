@@ -93,6 +93,31 @@ export async function POST(request:Request){
    }
    return {...user,app_variables:variables};
   });
+  // Re-check privacy/vehicle suppression at the last possible moment, even
+  // when the cohort was staged before a later explicit opt-out or vehicle sale.
+  const numbers=new Set(cohortUsers.map(u=>normalizePhone(u.user_phone_number)).filter((n):n is string=>!!n));
+  const suppressed=new Set<string>(),sold=new Set<string>();
+  const {data:optOuts,error:optError}=await supabase.from("crm_contact_suppressions")
+   .select("mobile").eq("dealership_id",campaign.dealership_id).in("mobile",[...numbers]);
+  if(optError)return NextResponse.json({error:"Could not verify current no-call requests. No calls started."},{status:503});
+  for(const x of optOuts??[]){const n=normalizePhone(x.mobile);if(n)suppressed.add(n);}
+  const {data:customerSuppressions,error:customerError}=await supabase.from("customers")
+   .select("mobile,do_not_call,consent_status").eq("dealership_id",campaign.dealership_id).in("mobile",[...numbers]);
+  if(customerError)return NextResponse.json({error:"Could not verify customer contact permissions. No calls started."},{status:503});
+  for(const x of customerSuppressions??[]){
+   const n=normalizePhone(x.mobile??"");
+   if(n&&(x.do_not_call||["declined","denied","revoked","withdrawn","opted_out","no","false","rejected"].includes(String(x.consent_status).toLowerCase())))suppressed.add(n);
+  }
+  const {data:soldRows,error:soldError}=await supabase.from("crm_vehicle_outreach_suppressions")
+   .select("mobile,registration_number").eq("dealership_id",campaign.dealership_id).in("mobile",[...numbers]);
+  if(soldError)return NextResponse.json({error:"Could not verify vehicle outreach restrictions. No calls started."},{status:503});
+  for(const x of soldRows??[]){const n=normalizePhone(x.mobile);if(n)sold.add(n+"|"+String(x.registration_number).replace(/[^a-zA-Z0-9]/g,"").toUpperCase());}
+  const privacyIssues=cohortUsers.flatMap((u,i)=>{
+   const n=normalizePhone(u.user_phone_number)??"";
+   const reg=String(u.app_variables.vehicle_registration_number??"").replace(/[^a-zA-Z0-9]/g,"").toUpperCase();
+   return suppressed.has(n)||sold.has(n+"|"+reg)?["Recipient "+(i+1)+": active contact/vehicle suppression."]: [];
+  });
+  if(privacyIssues.length)return NextResponse.json({error:"The uploaded list includes recently opted-out or sold-vehicle records. Restage a screened cohort before launching; no calls initiated.",details:privacyIssues},{status:409});
   if(incompatible.size)return NextResponse.json({error:"Selected agent version does not support these populated fields: "+[...incompatible].sort().join(", ")+". Review the approved mapping or choose a compatible committed version. No remote campaign was created."},{status:400});
   // For Kajal V61/V62 use the exact original IST campaign date and verified inputs.
   // Reject missing or conflicting thresholds before any provider side effect.
