@@ -17,3 +17,12 @@ test("shared route loading skeleton uses dark surfaces and shimmer",()=>{
  assert.match(css,/linear-gradient\(105deg,var\(--dark-raised/);
  for(const selector of [".frontier-skeleton-breadcrumb",".frontier-skeleton-heading",".frontier-skeleton-card i",".frontier-skeleton-card b",".frontier-skeleton-card span",".frontier-skeleton-panels>div"])assert.ok(css.includes(selector),selector);
 });
+
+test("shared navigation and interactive KPI cards use theme-aware surfaces",()=>{
+ const css=readFileSync("src/app/summary-card-borders.css","utf8");
+ assert.ok(css.includes("background:var(--unified-kpi-surface,#fff)!important"));
+ assert.ok(css.includes("--unified-kpi-surface:var(--dark-surface"));
+ const dashboard=readFileSync("src/app/(portal)/dashboard/dashboard-crisp.css","utf8").split("/* Dashboard navigation KPIs")[1];
+ assert.ok(dashboard.includes("--unified-kpi-surface:var(--dashboard-card-canvas"));
+ assert.ok(dashboard.includes(".ref-kpi-label,.ref-kpi-value"));
+});
