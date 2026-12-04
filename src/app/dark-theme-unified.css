@@ -77,3 +77,18 @@
 :root[data-theme="dark"] .crm-app :is(.reports-category-card,.calllogs-category-card)[aria-pressed="true"] :is(strong,div>span){color:#a5f3fc}
 :root[data-theme="dark"] .crm-app :is(.reports-category-card,.calllogs-category-card)[aria-pressed="true"] :is(.reports-ref-kpi-icon,.calllogs-stat-icon){background:#22515b;color:#a5f3fc}
 :root[data-theme="dark"] .crm-app :is(button,a,input,select,textarea):focus-visible{outline-color:var(--dark-accent)}
+
+/* Dark top navigation: every open, hover and keyboard state stays dark. */
+:root[data-theme="dark"] .crm-app .frontier-mega-navigation .frontier-top-nav-entry:not(.active):is(:hover,:focus-within){background:#20354c!important}
+:root[data-theme="dark"] .crm-app .frontier-mega-navigation .frontier-top-nav-link:is(:hover,:focus-visible,[aria-expanded="true"]){background:#243c55!important;color:#edf5ff!important}
+:root[data-theme="dark"] .crm-app .frontier-mega-navigation .frontier-top-nav-entry.active .frontier-top-nav-link{color:#c0f4f7!important}
+:root[data-theme="dark"] .crm-app .frontier-mega-navigation .frontier-top-nav-link svg,:root[data-theme="dark"] .crm-app .frontier-mega-navigation .frontier-top-mega-toggle{color:#a9bed4!important}
+:root[data-theme="dark"] .crm-app .frontier-mega-navigation .frontier-top-mega-toggle:is(:hover,:focus-visible,[aria-expanded="true"]){color:#e0f1ff!important;background:#243c55!important}
+:root[data-theme="dark"] .crm-app .frontier-top-mega-panel{background:var(--dark-surface,#162438)!important;border-color:var(--dark-line,#34465b)!important;box-shadow:0 18px 48px #0005}
+:root[data-theme="dark"] .crm-app .frontier-top-mega-panel :is(.frontier-mega-head,.frontier-mega-secondary){border-color:#354960!important}
+:root[data-theme="dark"] .crm-app .frontier-top-mega-panel :is(.frontier-mega-head p,.frontier-mega-link-text small){color:#aebfd3!important}
+:root[data-theme="dark"] .crm-app .frontier-top-mega-panel :is(.frontier-mega-head small,.frontier-mega-body h3,.frontier-mega-arrow){color:#c4b2fa!important}
+:root[data-theme="dark"] .crm-app .frontier-top-mega-panel .frontier-mega-explore{background:#303853!important;color:#e2d9ff!important}
+:root[data-theme="dark"] .crm-app .frontier-top-mega-panel :is(.frontier-mega-explore,.frontier-mega-link):is(:hover,:focus-visible){background:#293d57!important;color:#f0f6ff!important}
+:root[data-theme="dark"] .crm-app .frontier-top-mega-panel .frontier-mega-link-icon{background:#293a56!important;color:#c4b2fa!important}
+:root[data-theme="dark"] .crm-app .frontier-mega-navigation :is(.frontier-top-nav-link,.frontier-top-mega-toggle,.frontier-mega-explore,.frontier-mega-link):focus-visible{outline:2px solid #a9c8f4!important;outline-offset:2px}
