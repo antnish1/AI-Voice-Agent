@@ -60,6 +60,17 @@ export async function updateWorkflow(data:FormData):Promise<{error?:string;ok?:b
   if(needsVerified&&!verification)return {error:"Workshop confirmation is required before marking a request confirmed or completed."};
   const patch:Record<string,string|boolean>={status};
   if(kind!=="callbacks"&&verification)patch.workshop_confirmed=true;
+  if(kind==="callbacks"){
+   const existing=await supabase.from("crm_callbacks").select("callback_mode,ai_dispatch_status").eq("id",id).eq("dealership_id",dealerId).maybeSingle();
+   if(existing.error||!existing.data)return {error:"Callback not available."};
+   if(existing.data.callback_mode==="ai"){
+    if(["claimed","submitted","unknown"].includes(existing.data.ai_dispatch_status) && status!=="completed")
+     return {error:"The AI call was already submitted or is unresolved. Reconcile it before changing status."};
+    if(status==="cancelled")patch.ai_dispatch_status="cancelled";
+    if(status==="scheduled"&&existing.data.ai_dispatch_status==="failed")
+     return {error:"Retry requires a reviewed dispatch attempt; do not duplicate an uncertain call."};
+   }
+  }
   const {data:updated,error}=await supabase.from(TABLES[kind]).update(patch).eq("id",id).eq("dealership_id",dealerId).select("id");
   if(error||!updated?.length)return {error:"Status could not be updated."};
   revalidatePath(PATHS[kind]);return {ok:true};
