@@ -17,6 +17,13 @@ export function detailedFields(call:Row|undefined,recipient:Recipient|undefined,
  for(const [key,value] of Object.entries(recipient?.exportInputs??{}))if(value!=="")input[key]=value;
  return [t(c.started_at)||t(c.attempted_at),t(vars.duration_exact_seconds)||t(c.duration_seconds),t(c.status),t(vars.retry_attempt??c.retry_attempt),t(vars.end_reason??c.end_reason),t(vars.failure_reason??c.failure_reason),"",...INPUT_FIELDS.map(([,k])=>t(input[k])),...OUTPUT_FIELDS.map(([,k])=>t(vars[k]))];
 }
+export function exportDateTime(value:string):string{
+ if(!value||!Number.isFinite(Date.parse(value)))return "";
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(value));
+ const get=(type:string)=>parts.find(p=>p.type===type)?.value??"";
+ return get("day")+"/"+get("month")+"/"+get("year")+" "+get("hour")+":"+get("minute")+":"+get("second")+" IST";
+}
+const readableStatus=(value:string)=>value.replace(/[_-]+/g," ").replace(/\b\w/g,m=>m.toUpperCase());
 export function detailedRows(records:OperationalReport[],campaignId:string,origin:string):string[][]{
  const scoped=records.filter(r=>r.campaignId===campaignId);
  const fieldsFor=(r:OperationalReport)=>r.exportFields??detailedFields(undefined,undefined,undefined);
@@ -47,8 +54,14 @@ export function detailedRows(records:OperationalReport[],campaignId:string,origi
   // Fill missing original inputs only, never combine outputs from different calls.
   for(const r of group)for(let j=7;j<25;j++)if(!fields[j])fields[j]=fieldsFor(r)[j]??"";
   fields[3]=String(new Set(attempts.map(r=>r.callId)).size);
-  if(chosen.callId)fields[6]=origin+"/api/reports/recording?id="+encodeURIComponent(chosen.callId);
-  else fields[2]="Not Called";
+  if(chosen.callId){
+   const raw=fields[2];
+   const stamp=fields[0]||chosen.date;
+   fields[0]=exportDateTime(stamp);
+   if(fields[0]&&!fieldsFor(chosen)[0])fields[0]+=chosen.dateSource==="synced"?" (Sync date; call time unknown)":chosen.dateSource==="ended"?" (End time; start unknown)":" (Reporting date)";
+   fields[2]=raw==="answered"&&chosen.callCategory&&chosen.callCategory!=="answered"?chosen.callCategory:readableStatus(raw);
+   if(raw==="answered"&&chosen.recordingLinked)fields[6]=origin+"/api/reports/recording?id="+encodeURIComponent(chosen.callId);
+  }else fields[2]="Not Called";
   return [String(i+1),...fields];
  });
 }
