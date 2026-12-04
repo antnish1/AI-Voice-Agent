@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import {useAgentPreview} from "./use-agent-preview";
 import {AgentUseDialog} from "./agent-use-dialog";
 import type {SavedVoice} from "./agent-use-dialog";
 import {ArtworkImage} from "@/components/artwork-image";
@@ -110,16 +111,17 @@ const agentPortraits:Record<string,string> = {
   "INSUREIT-Re-d369ce6e-1bcd": "/assets/artwork/agent-portrait-5.png",
   "Kajal---Neh-cbdefe69-fa37": "/assets/artwork/agent-portrait-6.png"
 };
-function AgentCard({agent,onDetails,onUse,onSample}:{agent:Agent;onDetails:(a:Agent)=>void;onUse:(a:Agent)=>void;onSample:(a:Agent)=>void}){
+function AgentCard({agent,onDetails,onUse,onSample,sampleState}:{agent:Agent;onDetails:(a:Agent)=>void;onUse:(a:Agent)=>void;onSample:(a:Agent)=>void;sampleState:ReturnType<typeof useAgentPreview>["state"]}){
  const inUse=!!agent.profiles?.some(p=>p.active);
  const artwork=agentPortraitArtwork(agent.name);
  const customPortrait=agentPortraits[agent.id];
- return <article className={"agent-preview-card"+(inUse?" agent-current-card":"")}>
+ return <article className={"agent-preview-card"+(inUse?" agent-current-card":"")+(sampleState?.status==="playing"?" agent-preview-playing":"")}>
   <div className={"agent-card-portrait tone-"+agent.tone}>{inUse&&<span className="agent-current-inline agent-portrait-current">✓ Currently Used</span>}{customPortrait?<Image src={customPortrait} alt="" width={480} height={640} sizes="(max-width: 600px) 40vw, 240px"/>:<ArtworkImage key={agent.id} name={artwork.name} fallback={<AgentArtwork kind={artwork.fallback}/>}/>}<span className="agent-portrait-wave" aria-hidden="true"><i/><i/><i/><i/><i/></span></div>
   <div className="agent-card-body">
    <div className="agent-card-status"><span className={"agent-provider-badge "+(agent.provider?.deployed?"agent-provider-deployed":/fail|error/i.test(agent.provider?.status??"")?"agent-provider-failed":"agent-provider-draft")}>● {agent.provider?.status??agent.status} · {agent.provider?.deployed?"Deployed":"Not deployed"}</span>{agent.recommended&&<span className="agent-ribbon">★ Recommended</span>}</div>
    <div className="agent-card-copy"><div className="agent-card-title-row"><h3>{agent.name}</h3><span className="agent-version">{agent.version}</span></div><p className="agent-card-meta"><span className="agent-meta-provider"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="5" y="7" width="14" height="13" rx="4"/><path d="M12 7V3m-3 0h6M2 11v5m20-5v5M9 12h.01M15 12h.01M9 16h6" strokeLinecap="round"/></svg>Sarvam agent</span><span className="agent-meta-id"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m10 13 4-4m-6 7-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 1)" strokeLinecap="round"/></svg><span>{agent.id}</span></span></p></div>
-  <div className="agent-card-actions"><button type="button" className="agent-sample-disabled agent-sample-enabled" onClick={()=>onSample(agent)} title="Find an authorized test recording"><span className="agent-sample-icon"><Icon name="play" size={11}/></span> Play Sample</button><button type="button" className="agent-detail-button" onClick={()=>onDetails(agent)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>View Details<span className="agent-detail-chevron" aria-hidden="true">›</span></button><button type="button" className="agent-use-disabled agent-use-enabled" onClick={()=>onUse(agent)} title="Open agent workspace"><Icon name="play" size={14}/>Use Agent</button></div>
+  <div className="agent-card-actions"><button type="button" className="agent-sample-disabled agent-sample-enabled" onClick={()=>onSample(agent)} title="Generated Sarvam voice-family preview; not an exact live-agent recording" aria-pressed={sampleState?.status==="playing"}><span className="agent-sample-icon"><Icon name={sampleState?.status==="playing"?"pause":"play"} size={11}/></span>{sampleState?.status==="loading"?"Loading… · Cancel":sampleState?.status==="playing"?"Pause Sample":sampleState?.status==="paused"?"Resume Sample":"Play Sample"}</button><button type="button" className="agent-detail-button" onClick={()=>onDetails(agent)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>View Details<span className="agent-detail-chevron" aria-hidden="true">›</span></button><button type="button" className="agent-use-disabled agent-use-enabled" onClick={()=>onUse(agent)} title="Open agent workspace"><Icon name="play" size={14}/>Use Agent</button></div>
+  {sampleState?.message&&<p className="agent-preview-message" role="status">{sampleState.message}</p>}
   </div>
  </article>;
 }
@@ -144,12 +146,13 @@ export function AgentsDirectory({provider,profiles,globalProfile,testEnabled,loa
   return {id:p.id,name:p.name,version:"v"+p.version,category:p.channel,status:p.deployed?"Active":"Inactive",recommended:false,description:"Sarvam agent · "+p.id,portrait:"woman",tone:"blue",profiles:list,provider:p};
  }),[profiles,provider]);
  const agents=actual;
+ const preview=useAgentPreview();
  const [search,setSearch]=useState(""),[version,setVersion]=useState("all"),[selected,setSelected]=useState<Agent|null>(null);
  const [useAgent,setUseAgent]=useState<{agent:Agent;sample:boolean}|null>(null);
  const filtered=useMemo(()=>agents.filter(a=>{
   return (a.name+" "+a.description+" "+a.version+" "+(a.profiles?.map(p=>p.name+" "+p.agent_id+" "+p.caller_number).join(" ")??"")).toLowerCase().includes(search.trim().toLowerCase())&&(version==="all"||a.version===version);
  }),[agents,search,version]);
- const clear=()=>{setSearch("");setVersion("all");};
+ const clear=()=>{preview.stop();setSearch("");setVersion("all");};
  return <div className="agent-directory">
   <section className="agent-dealership-banner" aria-label="AI Voice Agent for Your Dealership">
    <div className="agent-banner-portrait"><Image src="/assets/artwork/kajal-updated.png" alt="" width={180} height={180} unoptimized /></div>
@@ -158,13 +161,13 @@ export function AgentsDirectory({provider,profiles,globalProfile,testEnabled,loa
   </section>
   {loadError&&<p role="alert">Saved agent configurations could not be loaded.</p>}
   <section className="agent-directory-panel" aria-label="Agent directory">
-  <div className="agent-page-controls"><label className="agent-list-search"><Icon name="search"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search agents..." aria-label="Search agents"/></label>
-   <select value={version} onChange={e=>setVersion(e.target.value)} aria-label="Filter version"><option value="all">All Versions</option>{Array.from(new Set(agents.map(a=>a.version))).map(x=><option key={x}>{x}</option>)}</select>
+  <div className="agent-page-controls"><label className="agent-list-search"><Icon name="search"/><input value={search} onChange={e=>{preview.stop();setSearch(e.target.value);}} placeholder="Search agents..." aria-label="Search agents"/></label>
+   <select value={version} onChange={e=>{preview.stop();setVersion(e.target.value);}} aria-label="Filter version"><option value="all">All Versions</option>{Array.from(new Set(agents.map(a=>a.version))).map(x=><option key={x}>{x}</option>)}</select>
    {headerAction&&<div className="agent-directory-test-action">{headerAction}</div>}
   </div>
 
   {filtered.length>0?
-   <div className="agent-card-grid">{filtered.map(a=><AgentCard agent={a} key={a.id} onDetails={setSelected} onUse={agent=>setUseAgent({agent,sample:false})} onSample={agent=>setUseAgent({agent,sample:true})}/>)}</div>:
+   <div className="agent-card-grid">{filtered.map(a=><AgentCard agent={a} key={a.id} onDetails={agent=>{preview.stop();setSelected(agent);}} onUse={agent=>{preview.stop();setUseAgent({agent,sample:false});}} onSample={agent=>void preview.toggle(agent.id,agent.provider?.version??0)} sampleState={preview.state?.id===a.id+":"+(a.provider?.version??0)?preview.state:null}/>)}</div>:
    <section className="agent-empty-panel" aria-label={agents.length===0?"No AI voice agents yet":"No matching AI voice agents"}>
     <EmptyState kind="agents" title={!provider.live&&agents.length===0?"Sarvam connection unavailable":agents.length===0?"No agents yet":"No matching agents"} description={!provider.live&&agents.length===0?provider.message:loadError?"Saved configurations could not be loaded.": "No agents match your current search or version filters."} action={agents.length>0?<button type="button" onClick={clear}>Clear filters</button>:undefined}/></section>}
   </section>
