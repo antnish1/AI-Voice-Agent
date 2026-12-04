@@ -23,7 +23,7 @@ import {reportCampaignSummary,type ReportCampaign as Campaign} from "@/lib/campa
 type Metrics={customers:number;campaigns:number;imports:number;pending:number};
 type Category="all"|"appointment"|"callback"|"pickup";
 const categories:{key:Category;label:string;icon:string;tone:string}[]=[{key:"all",label:"All",icon:"users",tone:"blue"},{key:"appointment",label:"Appointment",icon:"calendar",tone:"green"},{key:"callback",label:"Call Back",icon:"phone",tone:"purple"},{key:"pickup",label:"Pickup & Drop",icon:"truck",tone:"amber"}];
-const matchesCategory=(r:OperationalReport,k:Category)=>k==="all"||(k==="pickup"?r.callCategory==="Pickup Requested":Boolean(r.values[k==="appointment"?7:8]));
+const matchesCategory=(r:OperationalReport,k:Category)=>k==="all"||(k==="pickup"?["Pickup Requested","Appointment & Pickup"].includes(r.callCategory??""):k==="appointment"?r.callCategory==="Appointment & Pickup"||Boolean(r.values[7]):Boolean(r.values[8]));
 type ReportTab="campaign"|"agent"|"customer"|"detailed"|"test";
 function Glyph({name,size=18}:{name:string;size?:number}){
  const paths:Record<string,React.ReactNode>={
