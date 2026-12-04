@@ -379,3 +379,6 @@ dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:
 :root[data-theme="dark"] .crm-app .it-user-page .it-user-stats>button.it-user-summary:is(:hover,:focus,:active,:not(:hover)){
  background:var(--dark-surface,#162234)!important;background-image:none!important;
 }
+
+/* Center the edit dealership close glyph independently of button defaults. */
+.crm-app dialog.it-dealer-action-dialog .it-dealer-edit-heading .it-dealer-modal-close{box-sizing:border-box;padding:0!important;display:grid!important;place-items:center!important}
