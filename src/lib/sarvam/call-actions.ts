@@ -98,9 +98,9 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
  const callbackAt=wantsCallback?parseCallbackTime(output.callback_preferred_datetime,at):null;
  const report:Record<string,unknown>={...output};
  if(human==="voicemail")outcome.outcome="X1";
- if(sold)outcome.outcome="S2";
- else if(optOut)outcome.outcome="N1";
- else if(wantsCallback)outcome.outcome="C1";
+ if(optOut)outcome.outcome="N1";
+ else if(sold)outcome.outcome="S2";
+ else if(wantsCallback&&callbackAt)outcome.outcome="C1";
  else if(text(output.management_outcome_code,2))outcome.outcome=text(output.management_outcome_code,2);
  if(outcome.outcome&&outcome.outcome!==text(output.management_outcome_code,2)){
   report.provider_management_outcome_code=output.management_outcome_code??"";
