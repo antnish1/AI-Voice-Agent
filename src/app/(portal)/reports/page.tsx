@@ -3,7 +3,7 @@ import {callReportingDate} from "@/lib/call-reporting";
 import {requireMembership} from "@/lib/auth";
 import {isItSuperUser} from "@/lib/it-access";
 import {reportCallCategory,reportValues,phoneKey,type OperationalReport} from "@/lib/report-fields";
-import {loadCallRecipientDetails,callRecipientKey} from "@/lib/sarvam/call-recipient-details";
+import {loadCallRecipientDetails,loadExportRecipientRosters,callRecipientKey} from "@/lib/sarvam/call-recipient-details";
 import type {CampaignSchedule} from "@/lib/campaign-display-status";
 import type {ReportCampaign} from "@/lib/campaign-report-summary";
 import {resolveReportAgentVersions,reportAgentVersionKey} from "@/lib/sarvam/report-agent-versions";
@@ -139,7 +139,9 @@ export default async function Reports(){
  // Keep campaign-specific records separate even when the same customer appears in several campaigns.
  const campaignRecords:OperationalReport[]=serviceRecords.filter(r=>!!r.callId);
  // Keep a separate recipient roster for Excel; do not change call-level report metrics.
- const exportRecipientRecords:OperationalReport[]=prospects.map(p=>({id:"export-prospect:"+str(p.id),campaignId:str(p.campaign_id),date:str(p.created_at),exportFields:detailedFields(undefined,undefined,p),values:[]}));
+ const verifiedRosters=await loadExportRecipientRosters(supabase,dealerId);
+ const exportRecipientRecords:OperationalReport[]=prospects.filter(p=>!verifiedRosters.has(str(p.campaign_id))).map(p=>({id:"export-prospect:"+str(p.id),campaignId:str(p.campaign_id),date:str(p.created_at),exportFields:detailedFields(undefined,undefined,p),values:[]}));
+ for(const [campaignId,roster] of verifiedRosters)for(const [mobile,recipient] of roster)exportRecipientRecords.push({id:"verified-export-recipient:"+campaignId+":"+mobile,campaignId,date:"",exportFields:detailedFields(undefined,recipient,{mobile}),values:[]});
  for(const prospect of prospects){
   const campaignId=str(prospect.campaign_id),mobile=phoneKey(prospect.mobile);
   if(campaignRecords.some(r=>r.campaignId===campaignId&&phoneKey(r.values[1])===mobile&&(normalize(r.values[2]??"")===normalize(str(prospect.registration_number))||(!str(prospect.registration_number)&&!!r.callId&&prospects.filter(x=>str(x.campaign_id)===campaignId&&phoneKey(x.mobile)===mobile).length===1))))continue;
