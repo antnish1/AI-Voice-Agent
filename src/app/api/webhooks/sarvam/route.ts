@@ -59,11 +59,12 @@ export async function POST(req:NextRequest){
     return fail(422,"Callback agent or destination mismatch");
    const human=classifyHumanTranscript(safeTranscript(payload.interaction_transcript));
    const connected=status==="answered"&&human==="human";
+   const unverifiedAnswer=status==="answered"&&human==="unknown";
    const update={
-    ai_dispatch_status:connected?"completed":"failed",
-    status:connected?"completed":"missed",
+    ai_dispatch_status:connected?"completed":unverifiedAnswer?"unknown":"failed",
+    status:connected?"completed":unverifiedAnswer?"in_progress":"missed",
     ai_interaction_id:textOf(payload.interaction_id,200)||null,
-    ai_last_outcome:connected?"answered":human==="voicemail"?"voicemail":status
+    ai_last_outcome:connected?"answered":unverifiedAnswer?"connected_unverified":human==="voicemail"?"voicemail":status
    };
    const saved=await admin.from("crm_callbacks").update(update)
     .eq("id",callback.id).eq("dealership_id",callback.dealership_id)
