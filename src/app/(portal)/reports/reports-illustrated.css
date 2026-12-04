@@ -447,3 +447,23 @@
 :root[data-theme="dark"] .crm-app .reports-ref .reports-ref-kpis .reports-ref-kpi .reports-ref-kpi-icon .reports-reference-robot-appointment{background-image:url("/assets/reports-crisp/appointments-dark.webp")!important;background-color:transparent!important}
 :root[data-theme="dark"] .crm-app .reports-ref .reports-ref-kpis .reports-ref-kpi .reports-ref-kpi-icon .reports-reference-robot-callback{background-image:url("/assets/reports-crisp/callbacks-dark.webp")!important;background-color:transparent!important}
 :root[data-theme="dark"] .crm-app .reports-ref .reports-ref-kpis .reports-ref-kpi .reports-ref-kpi-icon .reports-reference-robot-pickup{background-image:url("/assets/reports-crisp/pickup-drop-dark.webp")!important;background-color:transparent!important}
+
+/* Reports tabs: avoid light hover surfaces and preserve readable active state. */
+:root[data-theme="dark"] .crm-app .reports-ref .reports-ref-toolbar .reports-ref-tabs{
+ border-bottom-color:var(--dark-line,#354b63)!important;
+}
+:root[data-theme="dark"] .crm-app .reports-ref .reports-ref-toolbar .reports-ref-tabs button{
+ background:transparent!important;
+ color:var(--dark-text,#dce9fa)!important;
+}
+:root[data-theme="dark"] .crm-app .reports-ref .reports-ref-toolbar .reports-ref-tabs button:not(.active):is(:hover,:focus-visible){
+ background:var(--dark-hover,#284057)!important;
+ color:var(--dark-ink,#edf6ff)!important;
+}
+:root[data-theme="dark"] .crm-app .reports-ref .reports-ref-toolbar .reports-ref-tabs button:is(.active,[aria-current="page"]){
+ background:var(--dark-raised,#1e3045)!important;
+ color:#fda4af!important;
+}
+:root[data-theme="dark"] .crm-app .reports-ref .reports-ref-toolbar .reports-ref-tabs button.active:after{
+ background:#fb7185!important;
+}
