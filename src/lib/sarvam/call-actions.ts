@@ -28,8 +28,13 @@ function soldVehicle(customer:string){
 function explicitOptOut(customer:string){
  return /\b(?:do not call|don't call|stop calling|never call|no more calls|remove my (?:phone|number)|delete my (?:phone|number)|don't contact me|do not contact me)\b|(?:फोन|कॉल).*(?:मत|नहीं).*(?:करना|करिए|कीजिये)|(?:दोबारा|अब से).*(?:फोन|कॉल).*(?:मत|नहीं)/i.test(customer);
 }
-function callbackRequested(customer:string){
- return /\b(?:call (?:me|us) (?:back|later)|call back|callback|phone me (?:later|back)|ring me back|arrange.*callback)\b|\b(?:kal|tomorrow)\b.{0,75}\b(?:call|phone|callback)\b|\b(?:advisor|adviser)\b.{0,75}\b(?:call|phone|callback)\b|(?:बाद|आधे घंटे|कल|पांच|पाँच).*(?:कॉल|फोन)|(?:कॉल|फोन).*(?:कर लेना|कर दीजिए|कर देना|बैक)/i.test(customer);
+export function callbackRequested(customer:string){
+ return /\b(?:call (?:me|us) (?:back|later|after|in)|call back|callback|phone me (?:later|back)|ring me back|arrange.*callback)\b|\b(?:kal|tomorrow)\b.{0,75}\b(?:call|phone|callback)\b|\b(?:advisor|adviser)\b.{0,75}\b(?:call|phone|callback)\b|\b(?:\d+|one|two|three|four|five|six|teen)\s*(?:hours?|hrs?|ghante?|minutes?|mins?)\s*(?:baad|later)?\b|(?:बाद|आधे घंटे|कल|पांच|पाँच|घंटे|घण्टे).*(?:कॉल|फोन)|(?:कॉल|फोन).*(?:कर लेना|कर दीजिए|कर देना|बैक)|(?:\b(?:3|three|teen)\s*ghante?\s*baad\b)/i.test(customer);
+}
+export function callbackMode(speech:string,quoteRequested=false):"ai"|"human"{
+ // Service-advisor and estimate requests are always human tasks, never AI auto-dials.
+ if(quoteRequested||/\b(?:advisor|adviser|manager|service executive|human|person|staff)\b|(?:एडवाइजर|मैनेजर|स्टाफ|कर्मचारी)/i.test(speech))return "human";
+ return "ai";
 }
 function quoteRequested(customer:string){
  return /\b(?:estimate|quotation|quote|price|cost|service charge|charges|kitna kharcha)\b|(?:एस्टीमेट|खर्च|रेट|कितना लगेगा|कोटेशन)/i.test(customer);
@@ -49,6 +54,18 @@ export function parseCallbackTime(preference:unknown,base:Date):Date|null{
  if(!s||!Number.isFinite(base.getTime()))return null;
  const half=s.match(/\b(?:in\s+)?(half\s+an?\s+hour|30\s+minutes|thirty\s+minutes)\b|आधे घंटे/i);
  if(half)return new Date(base.getTime()+30*60_000);
+ // A callback request is anchored to the ORIGINAL call end time, never when a worker later processes it.
+ const words:Record<string,number>={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,teen:3,ek:1,do:2,teenh:3,तीन:3,दो:2,एक:1,चार:4,पांच:5,पाँच:5};
+ const relative=s.match(/\b(?:after|in)\s+(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s*(hours?|hrs?|minutes?|mins?|ghante?|ghante|ghanta)\b|\b(\d{1,2}|one|two|three|four|five|six|teen|ek|do)\s*(hours?|hrs?|minutes?|mins?|ghante?|ghanta)\s*(?:baad|later)\b|(?:([0-9]{1,2}|एक|दो|तीन|चार|पांच|पाँच)\s*(घंटे|घण्टे|मिनट)\s*(?:बाद)?)/i);
+ if(relative){
+  const countToken=relative[1]||relative[3]||relative[5]||"";
+  const quantity=words[countToken]??Number(countToken);
+  const unit=(relative[2]||relative[4]||relative[6]||"").toLowerCase();
+  const minutes=/min|मिनट/.test(unit)?quantity:quantity*60;
+  if(Number.isInteger(quantity)&&quantity>=1&&minutes<=7*24*60)
+   return new Date(base.getTime()+minutes*60_000);
+  return null;
+ }
  const iso=s.match(/(20\d{2})-(\d{2})-(\d{2})\s+(\d{1,2}):(\d{2})/);
  if(iso)return inIndia(+iso[1],+iso[2],+iso[3],+iso[4],+iso[5]);
  const day=s.match(/(?:\b(?:on\s+the\s+)?(\d{1,2})(?:st|nd|rd|th)?\b|(?:पाँच|पांच)\s*तारीख)/i);
@@ -102,6 +119,7 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
  const optOut=human==="human"&&explicitOptOut(speech);
  const wantsCallback=human==="human"&&callbackRequested(speech);
  const wantsQuote=human==="human"&&quoteRequested(speech);
+ const mode=callbackMode(speech,wantsQuote);
  const serviceDispute=human==="human"&&(/\b(?:i already (?:did|had)|already (?:got|had|done)|recently (?:got|had|did)|service done (?:last|recently)|service date is wrong|wrong service (?:due|date)|my service record is wrong)\b|(?:सर्विस|service).*(?:अभी करवा|हाल ही|पहले हो|गलत|नहीं दिख)/i.test(speech));
  const output=recordObject(call.output_variables);
  const at=when(call.ended_at)||when(call.started_at)||when(call.attempted_at)||new Date();
@@ -143,7 +161,8 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
   if(callbackAt){
    const {error}=await db.from("crm_callbacks").insert({
     dealership_id:call.dealership_id,customer_id:customerId,customer_name:name,mobile:phone,
-    requested_at:callbackAt.toISOString(),status:callbackAt.getTime()<Date.now()?"missed":"pending",
+    requested_at:callbackAt.toISOString(),status:callbackAt.getTime()<Date.now()?"missed":"scheduled",
+    callback_mode:mode,ai_dispatch_status:mode==="ai"&&callbackAt.getTime()>Date.now()?"queued":"none",
     priority:wantsQuote||callbackAt.getTime()<Date.now()?"high":"medium",
     notes:("Customer-requested follow-up. "+(wantsQuote?"Advisor estimate requested before booking. ":"")+
       "Original preference: "+text(output.callback_preferred_datetime,150)+". Source call: "+call.sarvam_interaction_id).slice(0,1900),
