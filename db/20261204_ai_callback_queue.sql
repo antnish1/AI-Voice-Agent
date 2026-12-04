@@ -9,6 +9,8 @@ alter table public.crm_callbacks
  add column if not exists ai_attempt_id text,
  add column if not exists ai_claimed_at timestamptz,
  add column if not exists ai_submitted_at timestamptz,
+ add column if not exists ai_interaction_id text,
+ add column if not exists ai_last_outcome text not null default '',
  add column if not exists ai_retry_count integer not null default 0 check(ai_retry_count between 0 and 3),
  add column if not exists ai_last_error text not null default '';
 create index if not exists crm_callbacks_ai_due_idx
