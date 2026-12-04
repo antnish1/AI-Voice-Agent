@@ -638,3 +638,23 @@
 :root .crm-app .fc-campaign-page .fc-campaign-hero-art.fc-3d-art{display:grid!important;place-items:center!important;width:58px!important;height:58px!important;flex:0 0 58px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
 :root .crm-app .fc-campaign-page .fc-campaign-hero-art.fc-3d-art img{display:block!important;width:56px!important;height:56px!important;object-fit:contain!important}
 @media(max-width:680px){:root .crm-app .fc-campaign-page .fc-campaign-hero-art.fc-3d-art{width:46px!important;height:46px!important;flex-basis:46px!important}:root .crm-app .fc-campaign-page .fc-campaign-hero-art.fc-3d-art img{width:44px!important;height:44px!important}}
+
+/* Dark Campaigns directory: retain shared KPI geometry and progress state colours. */
+:root[data-theme="dark"] .crm-app .fc-campaign-page .fc-campaign-stats{
+ background:var(--dark-surface,#162234)!important;
+ background-image:none!important;
+ border-color:var(--dark-line,#354b63)!important;
+ box-shadow:none;
+}
+:root[data-theme="dark"] .crm-app .fc-campaign-page .fc-campaign-stats .fc-count-content :is(span,strong){
+ color:var(--dark-ink,#edf4fc)!important;
+}
+:root[data-theme="dark"] .crm-app .fc-campaign-page{
+ --campaign-subtitle-color:var(--dark-muted,#aabbd0);
+}
+:root[data-theme="dark"] .crm-app .fc-campaign-page .fc-full-campaign-table :is(.fc-progress-count,.fc-progress small,.fc-row-id){
+ color:var(--dark-muted,#aabbd0)!important;
+}
+:root[data-theme="dark"] .crm-app .fc-campaign-page .fc-full-campaign-table .fc-progress .fc-progress-track{
+ background:var(--dark-raised,#30445d)!important;
+}
