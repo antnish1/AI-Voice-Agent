@@ -7,9 +7,9 @@ export const dynamic="force-dynamic";
 const headers={"Cache-Control":"no-store"};
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers});
 const text=(v:unknown)=>typeof v==="string"?v.trim():"";
-const phone=/^\\+?[1-9][0-9]{7,14}$/;
-const datePattern=/^\\d{4}-\\d{2}-\\d{2}$/;
-const timePattern=/^(?:[01]\\d|2[0-3]):[0-5]\\d$/;
+const phone=/^[+]?[1-9][0-9]{7,14}$/;
+const datePattern=/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+const timePattern=/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
 function authorized(request:Request){
  const expected=process.env.VOICE_BOOKING_AGENT_KEY;
  const supplied=request.headers.get("x-agent-booking-key");
