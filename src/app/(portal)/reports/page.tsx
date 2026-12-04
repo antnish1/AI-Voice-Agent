@@ -1,3 +1,4 @@
+import {detailedFields} from "@/lib/detailed-campaign-report";
 import {callReportingDate} from "@/lib/call-reporting";
 import {requireMembership} from "@/lib/auth";
 import {isItSuperUser} from "@/lib/it-access";
@@ -126,7 +127,7 @@ export default async function Reports(){
   const base=match?.[1].values??[];
   const person=byId.get(str(c.customer_id));
   const input=[recipient?.customer_name||str(p?.customer_name)||base[0]||str(person?.name),str(c.dialed_number)||base[1]||"",recipient?.vehicle_model||str(p?.vehicle_model)||base[2]||"",recipient?.registration_number||str(p?.registration_number)||base[3]||"",recipient?.service_type||str(p?.service_type)||base[4]||"",str(p?.service_due)||base[5]||"",str(p?.last_service)||base[6]||"",base[7]||"",base[8]||"",base[9]||"",base[10]||""];
-  return {id:"call:"+str(c.id),callId:str(c.id),callCategory:reportCallCategory(c),agentId:str(c.agent_id),agentName:str(vars.agent_name)||(str(c.agent_id)==="Conversatio-95f7d6e8-61a2"?"Kajal":""),agentVersion:agentVersions.get(reportAgentVersionKey(c))||"",date:callReportingDate(c).date??"",dateSource:callReportingDate(c).source,campaignId:campaign,values:reportValues(input,c,p,operations(str(c.customer_id)),recipient)};
+  return {id:"call:"+str(c.id),callId:str(c.id),callCategory:reportCallCategory(c),agentId:str(c.agent_id),agentName:str(vars.agent_name)||(str(c.agent_id)==="Conversatio-95f7d6e8-61a2"?"Kajal":""),agentVersion:agentVersions.get(reportAgentVersionKey(c))||"",date:callReportingDate(c).date??"",dateSource:callReportingDate(c).source,campaignId:campaign,exportFields:detailedFields(c,recipient,p),values:reportValues(input,c,p,operations(str(c.customer_id)),recipient)};
  });
  for(const [k,row] of inputs)if(!matched.has(k)){
   const phone=phoneKey(row.values[1]);
@@ -142,7 +143,7 @@ export default async function Reports(){
   if(campaignRecords.some(r=>r.campaignId===campaignId&&phoneKey(r.values[1])===mobile&&(normalize(r.values[2]??"")===normalize(str(prospect.registration_number))||(!str(prospect.registration_number)&&!!r.callId&&prospects.filter(x=>str(x.campaign_id)===campaignId&&phoneKey(x.mobile)===mobile).length===1))))continue;
   const person=mobile?unique(people.filter(x=>phoneKey(x.mobile)===mobile)):undefined;
   const input=[str(prospect.customer_name),str(prospect.mobile),str(prospect.vehicle_model),str(prospect.registration_number),str(prospect.service_type),str(prospect.service_due),str(prospect.last_service),"","","",""];
-  campaignRecords.push({id:"campaign-prospect:"+str(prospect.id),campaignId,date:str(prospect.updated_at)||str(prospect.created_at),values:reportValues(input,undefined,prospect,operations(str(person?.id)))});
+  campaignRecords.push({id:"campaign-prospect:"+str(prospect.id),campaignId,date:str(prospect.updated_at)||str(prospect.created_at),exportFields:detailedFields(undefined,undefined,prospect),values:reportValues(input,undefined,prospect,operations(str(person?.id)))});
  }
  // Execution state and sync counts are independent of manager approval.
  const batchByCampaign=new Map(recipientBatches.map(b=>[str(b.campaign_id),b]));

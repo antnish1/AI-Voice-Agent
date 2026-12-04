@@ -171,3 +171,35 @@ export function makeServiceReport(rows:string[][],headers:readonly string[]=SERV
   ["xl/worksheets/sheet1.xml",sheet]
  ]);
 }
+
+/** Separate summary and detailed worksheets, with literal values and permission-checked recording links. */
+export function makeDetailedCampaignWorkbook(summary:string[][],headers:readonly string[],rows:string[][]):Blob{
+ const ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main", rel="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+ const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const col=(i:number)=>{let s="",n=i+1;while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return s;};
+ const clean=(s:string)=>escapeXml(s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,"").slice(0,32767));
+ const sheet=(lines:string[][],detail:boolean)=>{
+  const width=lines[0]?.length??1;
+  const links:string[]=[];const targets:string[]=[];
+  const body=lines.map((line,i)=>'<row r="'+(i+1)+'">'+line.map((v,j)=>{
+   const ref=col(j)+(i+1),style=i===0?(detail?(j<8?1:j<26?2:3):1):4;
+   if(detail&&i>0&&j===7&&/^https?:\/\/[^/]+\/api\/reports\/recording\?id=[a-f0-9-]+$/i.test(v)){targets.push(v);links.push('<hyperlink ref="'+ref+'" r:id="rId'+targets.length+'"/>');}
+   return '<c r="'+ref+'" s="'+style+'" t="inlineStr"><is><t xml:space="preserve">'+clean(v)+'</t></is></c>';
+  }).join("")+'</row>').join("");
+  const cols=Array.from({length:width},(_,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+Math.min(55,Math.max(12,...lines.slice(0,200).map(r=>(r[j]??"").length+2)))+'" customWidth="1"/>').join("");
+  return {xml:xml+'<worksheet xmlns="'+ns+'" xmlns:r="'+rel+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+cols+'</cols><sheetData>'+body+'</sheetData><autoFilter ref="A1:'+col(width-1)+Math.max(1,lines.length)+'"/>'+(links.length?'<hyperlinks>'+links.join("")+'</hyperlinks>':"")+'</worksheet>',targets};
+ };
+ const a=sheet(summary,false),b=sheet([Array.from(headers),...rows],true);
+ const relationship=(id:string,type:string,target:string,external=false)=>'<Relationship Id="'+id+'" Type="'+rel+'/'+type+'" Target="'+escapeXml(target)+'"'+(external?' TargetMode="External"':"")+'/>';
+ const rels=(s:string)=>xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+s+'</Relationships>';
+ const files:Array<[string,string]>=[
+ ["[Content_Types].xml",xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+ ["_rels/.rels",rels(relationship("rId1","officeDocument","xl/workbook.xml"))],
+ ["xl/workbook.xml",xml+'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="Campaign Summary" sheetId="1" r:id="rId1"/><sheet name="Detailed Call Report" sheetId="2" r:id="rId2"/></sheets></workbook>'],
+ ["xl/_rels/workbook.xml.rels",rels(relationship("rId1","worksheet","worksheets/sheet1.xml")+relationship("rId2","worksheet","worksheets/sheet2.xml")+relationship("rId3","styles","styles.xml"))],
+ ["xl/worksheets/sheet1.xml",a.xml],["xl/worksheets/sheet2.xml",b.xml],
+ ["xl/styles.xml",xml+'<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+["FF526174","FF2563A0","FF23835F"].map(c=>'<fill><patternFill patternType="solid"><fgColor rgb="'+c+'"/><bgColor indexed="64"/></patternFill></fill>').join("")+'</fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+[2,3,4].map(i=>'<xf numFmtId="0" fontId="1" fillId="'+i+'" borderId="0" xfId="0" applyFill="1" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>').join("")+'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']
+ ];
+ if(b.targets.length)files.push(["xl/worksheets/_rels/sheet2.xml.rels",rels(b.targets.map((url,i)=>relationship("rId"+(i+1),"hyperlink",url,true)).join(""))]);
+ return templateZip(files);
+}

@@ -4,7 +4,7 @@ import {normalizePhone,parseCSV} from "./recipient-validation";
 import {sha256} from "./outbound-provider";
 import {textValue} from "../report-fields";
 type Row=Record<string,unknown>;
-type Details={customer_name:string;registration_number:string;vehicle_model:string;service_type:string};
+type Details={customer_name:string;registration_number:string;vehicle_model:string;service_type:string;exportInputs?:Record<string,string>};
 type Batch={campaign_id:string;dealership_id:string;object_path:string;csv_sha256:string;phone_column:string;eligible_records:number;variable_mapping:unknown};
 const scopeKey=(dealer:unknown,campaign:unknown)=>JSON.stringify([textValue(dealer),textValue(campaign)]);
 export function callRecipientKey(row:Row){return JSON.stringify([textValue(row.dealership_id),textValue(row.sarvam_campaign_id),normalizePhone(textValue(row.dialed_number))??""]);}
@@ -18,7 +18,7 @@ export function verifiedRecipientIndex(csv:string,batch:Batch):Map<string,Detail
  const pick=(row:string[],aliases:string[])=>{for(const key of aliases){for(const column of [textValue(mapping[key]),key]){const index=headers.indexOf(column);if(index>=0&&row[index].trim())return row[index].trim();}}return "";};
  const result=new Map<string,Details>(),ambiguous=new Set<string>();
  for(const row of rows){const phone=normalizePhone(row[phoneIndex]);if(!phone||ambiguous.has(phone))continue;if(result.has(phone)){result.delete(phone);ambiguous.add(phone);continue;}
- result.set(phone,{customer_name:pick(row,["customer_name","Customer Name"]),registration_number:pick(row,["vehicle_registration_number","registration_number","Reg. No.","Reg. Number","Registration Number"]),vehicle_model:pick(row,["vehicle_model","Model"]),service_type:pick(row,["service_type","Service Type"])});}
+ result.set(phone,{customer_name:pick(row,["customer_name","Customer Name"]),registration_number:pick(row,["vehicle_registration_number","registration_number","Reg. No.","Reg. Number","Registration Number"]),vehicle_model:pick(row,["vehicle_model","Model"]),service_type:pick(row,["service_type","Service Type"]),exportInputs:Object.fromEntries(["customer_address","dealership_brand","dealership_location","last_service_date","last_reported_mileage","next_service_due_date","service_due_km","service_category","free_service_eligible","free_service_expiry_date","warranty_active","active_offer_description","complimentary_pickup_drop_available"].map(key=>[key,pick(row,[key])]))});}
  return result;
 }
 // Caller supplies only call rows already selected under its authenticated RLS session.
