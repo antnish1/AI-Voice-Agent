@@ -67,7 +67,7 @@ export async function updateWorkflow(data:FormData):Promise<{error?:string;ok?:b
    if(existing.error||!existing.data)return {error:"Callback not available."};
    if(existing.data.callback_mode==="ai"){
     aiStatusGuard=existing.data.ai_dispatch_status;
-    if(["claimed","submitted","unknown"].includes(existing.data.ai_dispatch_status) && status!=="completed")
+    if(["claimed","submitted","unknown"].includes(existing.data.ai_dispatch_status))
      return {error:"The AI call was already submitted or is unresolved. Reconcile it before changing status."};
     if(status==="cancelled")patch.ai_dispatch_status="cancelled";
     if(status==="scheduled"&&existing.data.ai_dispatch_status==="failed"){
