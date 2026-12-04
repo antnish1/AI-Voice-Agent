@@ -195,7 +195,7 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,sl
     </div>
    </div>}
 
-   {tab==="requests"&&<div className="aw-requests"><div className="aw-requests-head"><h2>AI-captured requests</h2><span>Not confirmed bookings</span></div>{children}</div>}
+   {tab==="requests"&&<div className="aw-requests">{children}</div>}
   </div>
 
   {modal&&<div className="aw-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!working)setModal(null);}}>
