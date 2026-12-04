@@ -1090,3 +1090,8 @@ dialog.configured-agent-dialog .configured-agent-footnote{font-size:10px!importa
 /* Align provider status to the far-right edge of the card body. */
 :root .crm-app .agent-directory-panel .agent-preview-card .agent-card-status{flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;align-self:stretch!important}
 :root .crm-app .agent-directory-panel .agent-preview-card .agent-card-status .agent-provider-badge{margin-left:auto!important;margin-right:0!important}
+
+/* Preview audio playback status follows the actual player. */
+:root .crm-app .agent-directory-panel .agent-preview-card .agent-preview-message{font-size:11px;line-height:1.4;overflow-wrap:anywhere;margin:0;color:inherit}
+:root .crm-app .agent-directory-panel .agent-preview-playing .agent-card-actions>.agent-sample-enabled{background:#d8e9ff!important;color:#164b90!important}
+@media(prefers-reduced-motion:no-preference){:root .crm-app .agent-directory-panel .agent-preview-playing .agent-portrait-wave i{animation:agentWaveMotion .8s ease-in-out infinite!important}:root .crm-app .agent-directory-panel .agent-preview-playing .agent-portrait-wave i:nth-child(2n){animation-delay:-.3s!important}}
