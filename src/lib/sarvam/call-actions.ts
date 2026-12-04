@@ -93,6 +93,7 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
  const optOut=human==="human"&&explicitOptOut(speech);
  const wantsCallback=human==="human"&&callbackRequested(speech);
  const wantsQuote=human==="human"&&quoteRequested(speech);
+ const serviceDispute=human==="human"&&(/\b(?:i already (?:did|had)|already (?:got|had|done)|recently (?:got|had|did)|service done (?:last|recently)|service date is wrong|wrong service (?:due|date)|my service record is wrong)\b|(?:सर्विस|service).*(?:अभी करवा|हाल ही|पहले हो|गलत|नहीं दिख)/i.test(speech));
  const output=recordObject(call.output_variables);
  const at=when(call.ended_at)||when(call.started_at)||when(call.attempted_at)||new Date();
  const callbackAt=wantsCallback?parseCallbackTime(output.callback_preferred_datetime,at):null;
@@ -100,6 +101,7 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
  if(human==="voicemail")outcome.outcome="X1";
  if(optOut)outcome.outcome="N1";
  else if(sold)outcome.outcome="S2";
+ else if(serviceDispute)outcome.outcome="E1";
  else if(wantsCallback&&callbackAt)outcome.outcome="C1";
  else if(text(output.management_outcome_code,2))outcome.outcome=text(output.management_outcome_code,2);
  if(outcome.outcome&&outcome.outcome!==text(output.management_outcome_code,2)){
@@ -148,6 +150,10 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
      "Preference: "+text(output.callback_preferred_datetime,200),callbackAt);
    outcome.actions.push("callback_review");
   }
+ }
+ if(serviceDispute){
+  await action("service_record_dispute","Customer disputes a recorded service date or reports recent service. Verify workshop service history before making another due-service claim. Customer words: "+speech.slice(0,380));
+  outcome.actions.push("service_record_dispute");
  }
  if(wantsQuote){
   await action("advisor_quote","Customer asked for a preliminary service estimate before committing to booking. Only quote approved pricing.",callbackAt);

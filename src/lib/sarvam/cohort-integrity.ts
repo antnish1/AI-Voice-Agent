@@ -7,7 +7,7 @@ export function validateKajalInputs(
  expectedFirst:string,
  expectedSecond:string
 ):string[]{
- if(agentId!=="Conversatio-95f7d6e8-61a2"||![61,62,71,72].includes(version))return [];
+ if(agentId!=="Conversatio-95f7d6e8-61a2"||![61,62,71,72,73].includes(version))return [];
  const errors:string[]=[];
  const iso=/^\d{4}-\d{2}-\d{2}$/;
  if(!iso.test(expectedFirst)||!iso.test(expectedSecond)||expectedFirst>=expectedSecond)errors.push("Invalid campaign appointment date inputs.");

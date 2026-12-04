@@ -38,7 +38,7 @@ function makeRow(){
  dealership_official_phone:"+919329861634"};
  return tpl.RECIPIENT_TEMPLATE_HEADERS.map(key=>v[key]??"");
 }
-test("Kajal V72 preserves all 30 fields and dialed mobile through full CSV mapping",()=>{
+test("Kajal V72/V73 preserve all 30 fields and dialed mobile through full CSV mapping",()=>{
  const enriched=recipients.enrichServiceRecipients([Array.from(tpl.RECIPIENT_TEMPLATE_HEADERS),makeRow()],"Frontier MG Noida",new Set());
  const result=validator.prepareRecipients(enriched.csv,{phoneColumn:"phone_number",consentColumn:"consent",dncColumn:"do_not_call",variableMapping:enriched.mapping});
  assert.equal(result.eligible,1);
@@ -51,7 +51,7 @@ test("Kajal V72 preserves all 30 fields and dialed mobile through full CSV mappi
  assert.equal(vars.vehicle_model,"Hector");
  result.users[0].app_variables.call_plus_3_date="2026-12-07";
  result.users[0].app_variables.call_plus_7_date="2026-12-11";
- assert.deepEqual([...integrity.validateKajalInputs(result.users,"Conversatio-95f7d6e8-61a2",72,"2026-12-07","2026-12-11")],[]);
+ assert.deepEqual([...integrity.validateKajalInputs(result.users,"Conversatio-95f7d6e8-61a2",73,"2026-12-07","2026-12-11")],[]);
 });
 test("A separate mismatched customer_phone cannot redirect a booking to a different recipient",()=>{
  const row=makeRow();const headers=Array.from(tpl.RECIPIENT_TEMPLATE_HEADERS);
