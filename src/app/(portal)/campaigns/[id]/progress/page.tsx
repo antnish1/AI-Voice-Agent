@@ -29,7 +29,7 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
  const campaignCalls:CampaignCallRecord[]=[];
  const uploadedByPhone=new Map<string,string[]>();
  const serviceByPhone=new Map<string,string>();
- const outcomeCounts:CallOutcomeCounts={answered:0,failed:0,busy:0,no_answer:0,other:0,cancelled:0};
+ const outcomeCounts:CallOutcomeCounts={answered:0,voicemail:0,failed:0,busy:0,no_answer:0,other:0,cancelled:0};
  const daily=new Map<string,PerformanceDay>();
  let cohortVerified=false,columns:string[]=[],rows:string[][]=[],recordError="No locked recipient file is available for this campaign." ;
  if(batch&&batch.object_path===dealer+"/"+id+"/"+batch.csv_sha256+".csv"){
@@ -49,12 +49,12 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
   }catch{columns=[];rows=[];recordError="Unable to verify the locked recipient file.";}
  }
  for(let offset=0;;offset+=250){
-  const {data,error}=await supabase.from("voice_call_records").select("id,dialed_number,status,started_at,attempted_at,ended_at,last_synced_at,duration_seconds,output_variables,transcript").eq("dealership_id",dealer).eq("sarvam_campaign_id",launch.sarvam_campaign_id).order("started_at",{ascending:false,nullsFirst:false}).order("id").range(offset,offset+249);
+  const {data,error}=await supabase.from("voice_call_records").select("id,dialed_number,status,started_at,attempted_at,ended_at,last_synced_at,duration_seconds,output_variables,transcript,human_status").eq("dealership_id",dealer).eq("sarvam_campaign_id",launch.sarvam_campaign_id).order("started_at",{ascending:false,nullsFirst:false}).order("id").range(offset,offset+249);
   if(error)throw Error("Unable to load verified campaign calls.");
   for(const call of data??[]){
    // Count every stored provider call, not just each customer’s latest disposition.
    const providerStatus=String(call.status??"").trim().toLowerCase().replace(/[\s-]+/g,"_");
-   const bucket: keyof CallOutcomeCounts=providerStatus==="answered"?"answered":providerStatus==="failed"?"failed":providerStatus==="busy"?"busy":providerStatus==="no_answer"||providerStatus==="not_answered"?"no_answer":providerStatus==="cancelled"||providerStatus==="canceled"?"cancelled":"other";
+   const bucket: keyof CallOutcomeCounts=providerStatus==="answered"?(call.human_status==="voicemail"?"voicemail":call.human_status==="human"?"answered":"other"):providerStatus==="failed"?"failed":providerStatus==="busy"?"busy":providerStatus==="no_answer"||providerStatus==="not_answered"?"no_answer":providerStatus==="cancelled"||providerStatus==="canceled"?"cancelled":"other";
    outcomeCounts[bucket]++;
    const output=call.output_variables&&typeof call.output_variables==="object"&&!Array.isArray(call.output_variables)?call.output_variables as Record<string,unknown>:{};
    const timestamp=callReportingDate(call).date;
@@ -80,7 +80,8 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
     model:textValue(output.vehicle_model)||customer?.vehicle||uploaded("vehicle_model"),
     service:textValue(output.service_type)||textValue(output.service_category)||(phone?serviceByPhone.get(phone):undefined)||uploaded("service_type"),
     status:providerStatus||"other",
-    category:bucket==="answered"?reportCallCategory(call):"",
+    humanStatus:call.human_status==="human"?"human":call.human_status==="voicemail"?"voicemail":"unknown",
+    category:bucket==="answered"?reportCallCategory(call):bucket==="voicemail"?"Voicemail":"",
     reportingDate:reported.date,
     reportingSource:reported.source,
     duration:call.duration_seconds??null,

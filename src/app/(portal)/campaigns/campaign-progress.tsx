@@ -10,7 +10,7 @@ import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh"
 
 import {CampaignCallRecords,type CampaignCallRecord} from "./campaign-call-records";
 import "./campaign-progress.css";
-export type CallOutcomeCounts=Record<"answered"|"failed"|"busy"|"no_answer"|"other"|"cancelled",number>;
+export type CallOutcomeCounts=Record<"answered"|"voicemail"|"failed"|"busy"|"no_answer"|"other"|"cancelled",number>;
 export type ProgressCustomer={callCategory?:string;rawStatus?:string;phone:string;name:string;vehicle:string;registration:string;attempts:number;connected:boolean;ended:boolean;busyCall:boolean;noAnswerCall:boolean;last:string|null;duration:number|null;outcome:string;followup:string;summary:string;transcript:unknown};
 export type PerformanceDay={day:string;calls:number;connected:number;appointments:number};
 type Props={calls:CampaignCallRecord[];columns:string[];rows:string[][];phoneColumn:string;recordError:string;daily:PerformanceDay[];id:string;name:string;dealership:string;agent:string;version:string;caller:string;schedule:{start_mode?:string;start?:string;end?:string;from?:string;to?:string;days?:string[]}|null;status:string;outcomeCounts:CallOutcomeCounts;customers:ProgressCustomer[];total:number|null;cohortVerified:boolean;transitionTimes:number[];readOnly?:boolean;canPause:boolean;canCancel:boolean;canResume:boolean};
@@ -39,12 +39,13 @@ export function CampaignProgress(p:Props){
   {label:"Total Customers",value:p.total,filter:"All",art:"contacts"},
   {label:"Calls Attempted",value:attempted,filter:"Attempted",art:"outgoing-call"},
   {label:"Connected",value:connected,filter:"Connected",art:"incoming-call"},
+  {label:"Voicemail",value:p.outcomeCounts.voicemail,filter:"Voicemail",art:"missed-call"},
   {label:"No Answer",value:p.outcomeCounts.no_answer,filter:"No Answer",art:"missed-call"},
   {label:"Busy",value:p.outcomeCounts.busy,filter:"Busy",art:"call-pending"},
   {label:"Appointments",value:appointments,filter:"Appointments",art:"calendar"},
   {label:"Remaining",value:remaining,filter:"Pending",art:"scheduled-task"},
  ] as const;
- const outcomes=([{key:"answered",label:"Answered",color:"#00a77b"},{key:"failed",label:"Failed",color:"#df3049"},{key:"busy",label:"Busy",color:"#2584ef"},{key:"no_answer",label:"No Answer",color:"#9254dc"},{key:"other",label:"Other",color:"#7d90ad"},{key:"cancelled",label:"Cancelled",color:"#ef9027"}] as const).map(item=>({...item,count:p.outcomeCounts[item.key]}));
+ const outcomes=([{key:"answered",label:"Human Answered",color:"#00a77b"},{key:"voicemail",label:"Voicemail",color:"#8b83a6"},{key:"failed",label:"Failed",color:"#df3049"},{key:"busy",label:"Busy",color:"#2584ef"},{key:"no_answer",label:"No Answer",color:"#9254dc"},{key:"other",label:"Other",color:"#7d90ad"},{key:"cancelled",label:"Cancelled",color:"#ef9027"}] as const).map(item=>({...item,count:p.outcomeCounts[item.key]}));
  const totalCalls=outcomes.reduce((sum,item)=>sum+item.count,0);
  let cumulative=0;
  const donutStops=outcomes.filter(item=>item.count>0).map(item=>{const start=cumulative;cumulative+=100*item.count/Math.max(1,totalCalls);return item.color+" "+start+"% "+cumulative+"%";}).join(",");

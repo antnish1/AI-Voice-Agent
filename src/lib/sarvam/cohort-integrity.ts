@@ -7,7 +7,7 @@ export function validateKajalInputs(
  expectedFirst:string,
  expectedSecond:string
 ):string[]{
- if(agentId!=="Conversatio-95f7d6e8-61a2"||![61,62].includes(version))return [];
+ if(agentId!=="Conversatio-95f7d6e8-61a2"||![61,62,71,72].includes(version))return [];
  const errors:string[]=[];
  const iso=/^\d{4}-\d{2}-\d{2}$/;
  if(!iso.test(expectedFirst)||!iso.test(expectedSecond)||expectedFirst>=expectedSecond)errors.push("Invalid campaign appointment date inputs.");
@@ -27,6 +27,19 @@ export function validateKajalInputs(
   const last=v.last_reported_mileage?.trim()??"";
   if(last&&!/^\d{1,7}$/.test(last))errors.push(prefix+"last_reported_mileage must be numeric.");
   if(v.call_plus_3_date!==expectedFirst||v.call_plus_7_date!==expectedSecond)errors.push(prefix+"appointment dates are inconsistent with the original IST campaign start.");
+  if(version>=71){
+   if(!/^\+[1-9]\d{7,14}$/.test(v.customer_phone??"")||v.customer_phone!==user.user_phone_number)
+    errors.push(prefix+"customer_phone must match the authorized dial number.");
+   if(!v.dealership_brand?.trim()||!v.dealership_location?.trim()||!v.vehicle_manufacturer?.trim())
+    errors.push(prefix+"dealership identity inputs are required.");
+   if(!/^\+[1-9]\d{7,14}$/.test(v.dealership_official_phone??""))
+    errors.push(prefix+"dealership_official_phone must be a verified contact number.");
+   if(v.warranty_active==="TRUE"&&v.warranty_terms_verified==="TRUE"&&
+      !iso.test(v.warranty_expiry_date??""))
+    errors.push(prefix+"warranty_expiry_date must be supplied when warranty validity and terms are marked verified.");
+   if(v.authorized_contact_for_crm!=="TRUE")
+    errors.push(prefix+"CRM authorization must be certified for this service-reminder campaign.");
+  }
  }
  return errors.slice(0,30);
 }

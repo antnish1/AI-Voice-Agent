@@ -14,19 +14,22 @@ import "./campaign-review.css";
 
 export type CampaignCallRecord={
  id:string;phone:string;name:string;registration:string;model:string;service:string;
- status:string;category:string;reportingDate:string|null;reportingSource:"started"|"attempted"|"ended"|"synced"|null;
+ status:string;humanStatus?:"human"|"voicemail"|"unknown";category:string;reportingDate:string|null;reportingSource:"started"|"attempted"|"ended"|"synced"|null;
  duration:number|null;summary:string;nextAction:string;transcript:unknown;appointment:boolean;
 };
 type Props={campaign:{id:string;name:string};batch:{eligible_records:number}|null;
  columns:string[];rows:string[][];recordError:string;calls:CampaignCallRecord[];filter:string};
 const label=(call:CampaignCallRecord)=>{
- if(call.status==="answered")return call.category||"Outcome Unclassified";
+ if(call.humanStatus==="voicemail")return "Voicemail";
+ if(call.status==="answered"&&call.humanStatus==="unknown")return "Connected — No Conversation";
+ if(call.status==="answered")return call.category||"Answered";
  return ({no_answer:"No Answer",not_answered:"No Answer",cancelled:"Cancelled",canceled:"Cancelled",busy:"Busy",failed:"Failed"} as Record<string,string>)[call.status]??call.status.replace(/_/g," ").replace(/\b\w/g,v=>v.toUpperCase());
 };
 const matchesFilter=(call:CampaignCallRecord,filter:string)=>{
  switch(filter){
  case "Attempted":return true;
- case "Connected":return call.status==="answered";
+ case "Connected":return call.status==="answered"&&call.humanStatus==="human";
+ case "Voicemail":return call.humanStatus==="voicemail";
  case "No Answer":return ["no_answer","not_answered"].includes(call.status);
  case "Busy":return call.status==="busy";
  case "Appointments":return call.appointment;

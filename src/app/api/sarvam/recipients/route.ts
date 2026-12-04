@@ -56,11 +56,31 @@ export async function POST(request:Request){
     }
     if(customers.length<500)break;
    }
+   // Signed customer opt-outs apply even if the customer-master record is absent.
+   for(let offset=0;;offset+=500){
+    const {data:optouts,error:e}=await supabase.from("crm_contact_suppressions")
+     .select("mobile").eq("dealership_id",campaign.dealership_id).order("id").range(offset,offset+499);
+    if(e||!optouts)throw Error("CRM contact suppression verification unavailable.");
+    for(const x of optouts){const n=normalizePhone(x.mobile);if(n){blocked.add(n);dnc.add(n);}}
+    if(optouts.length<500)break;
+   }
+   const soldVehicles=new Set<string>();
+   for(let offset=0;;offset+=500){
+    const {data:sold,error:e}=await supabase.from("crm_vehicle_outreach_suppressions")
+     .select("mobile,registration_number").eq("dealership_id",campaign.dealership_id).order("id").range(offset,offset+499);
+    if(e||!sold)throw Error("CRM vehicle suppression verification unavailable.");
+    for(const x of sold){const n=normalizePhone(x.mobile);if(n)soldVehicles.add(n+"|"+String(x.registration_number).replace(/[^a-zA-Z0-9]/g,"").toUpperCase());}
+    if(sold.length<500)break;
+   }
    const rows=parseCSV(csv);
-   const result=enrichServiceRecipients(rows,dealer.name,blocked);
+   const result=enrichServiceRecipients(rows,dealer.name,blocked,soldVehicles);
    const idx=rows[0].map(h=>h.trim()).findIndex(h=>h==="user_phone_number"||h==="phone_number");
    const seen=new Set<string>();let eligible=0,unverifiedCount=0,dncCount=0;
-   for(const row of rows.slice(1)){const number=normalizePhone(row[idx]??"");if(!number||seen.has(number))continue;seen.add(number);if(dnc.has(number))dncCount++;else if(unverified.has(number))unverifiedCount++;else eligible++;}
+   const regIndex=rows[0].findIndex(h=>/^(?:vehicle_registration_number|registration_number|Reg. Number)$/i.test(h.trim()));
+   for(const row of rows.slice(1)){const number=normalizePhone(row[idx]??"");if(!number||seen.has(number))continue;seen.add(number);
+    const reg=regIndex>=0?String(row[regIndex]??"").replace(/[^a-zA-Z0-9]/g,"").toUpperCase():"";
+    if(dnc.has(number)||soldVehicles.has(number+"|"+reg))dncCount++;else if(unverified.has(number))unverifiedCount++;else eligible++;
+   }
    screening={eligible,excluded:rows.length-1-eligible,unverified:unverifiedCount,dnc:dncCount};
    if(!eligible)return NextResponse.json({error:unverifiedCount||dncCount?`No eligible recipients: ${unverifiedCount} with explicitly negative consent, ${dncCount} on the DNC list. Explicit refusal and DNC restrictions remain enforced.`:"No valid unique recipients remain.",screening},{status:400,headers:{"Cache-Control":"no-store"}});
    csv=result.csv;mapping=result.mapping;

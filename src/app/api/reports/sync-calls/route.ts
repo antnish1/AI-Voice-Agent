@@ -1,3 +1,4 @@
+import {processVerifiedCallActions} from "@/lib/sarvam/call-actions";
 import {attemptTimestamp} from "@/lib/sarvam/attempt-timestamp";
 import {analyticsTranscript,preferTranscript} from "@/lib/sarvam/transcript";
 import {NextResponse} from "next/server";
@@ -58,6 +59,13 @@ export async function POST(request:Request){
      if(!existing.data)continue;
      const fields={...(transcript.length?{transcript:preferTranscript(existing.data.transcript,transcript)}:{}),...(output?{output_variables:{...object(existing.data.output_variables),...output}}:{}),last_synced_at:new Date().toISOString()};
      const {error}=await admin.from("voice_call_records").update(fields).eq("id",existing.data.id).eq("dealership_id",dealer);if(error)throw Error("Interaction update failed");
+     // Manual provider synchronization can fill outputs arriving after the webhook.
+     const {data:verified,error:readError}=await admin.from("voice_call_records")
+      .select("id,dealership_id,sarvam_campaign_id,sarvam_interaction_id,dialed_number,transcript,output_variables,ended_at,started_at,attempted_at,status,human_status")
+      .eq("id",existing.data.id).eq("dealership_id",dealer).maybeSingle();
+     if(readError||!verified)throw Error("Call follow-through lookup failed");
+     await processVerifiedCallActions(admin,verified);
+
     }else{
      const previous=await admin.from("voice_test_call_results").select("transcript").eq("request_id",requestId).eq("interaction_id",interaction).maybeSingle();if(previous.error)throw Error("Test transcript lookup failed");
      const {error}=await admin.from("voice_test_call_results").update({...(transcript.length?{transcript:preferTranscript(previous.data?.transcript,transcript)}:{}),last_synced_at:new Date().toISOString()}).eq("request_id",requestId).eq("interaction_id",interaction);if(error)throw Error("Test interaction update failed");
