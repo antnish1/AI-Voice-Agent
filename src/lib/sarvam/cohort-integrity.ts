@@ -26,13 +26,13 @@ export function validateKajalInputs(
   }
   const last=v.last_reported_mileage?.trim()??"";
   if(last&&!/^\d{1,7}$/.test(last))errors.push(prefix+"last_reported_mileage must be numeric.");
-  if(v.call_plus_3_date!==expectedFirst||v.call_plus_7_date!==expectedSecond)errors.push(prefix+"follow-up date offsets do not match the approved IST calling schedule.");
+  if(v.call_plus_3_date!==expectedFirst||v.call_plus_7_date!==expectedSecond)errors.push(prefix+"appointment dates are inconsistent with the original IST campaign start.");
   if(version>=71){
-   if(!/^\\+[1-9]\\d{7,14}$/.test(v.customer_phone??"")||v.customer_phone!==user.user_phone_number)
+   if(!/^\+[1-9]\d{7,14}$/.test(v.customer_phone??"")||v.customer_phone!==user.user_phone_number)
     errors.push(prefix+"customer_phone must match the authorized dial number.");
    if(!v.dealership_brand?.trim()||!v.dealership_location?.trim()||!v.vehicle_manufacturer?.trim())
     errors.push(prefix+"dealership identity inputs are required.");
-   if(!/^\\+[1-9]\\d{7,14}$/.test(v.dealership_official_phone??""))
+   if(!/^\+[1-9]\d{7,14}$/.test(v.dealership_official_phone??""))
     errors.push(prefix+"dealership_official_phone must be a verified contact number.");
    if(v.warranty_active==="TRUE"&&v.warranty_terms_verified==="TRUE"&&
       !iso.test(v.warranty_expiry_date??""))
