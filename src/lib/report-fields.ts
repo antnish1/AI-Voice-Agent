@@ -4,6 +4,15 @@ export const REPORT_TABLE_INDICES=[0,1,2,3,4,5,6,7,8,9,17] as const;
 export type OperationalReport={id:string;values:string[];date:string;dateSource?:"started"|"attempted"|"ended"|"synced"|null;callId?:string;callCategory?:string;agentId?:string;agentName?:string;agentVersion?:string;campaignId?:string;dealershipId?:string;exportFields?:string[]};
 export const textValue=(v:unknown)=>typeof v==="string"||typeof v==="number"||typeof v==="boolean"?String(v):"";
 export const phoneKey=(v:unknown)=>textValue(v).replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
+export function hasPickupRequest(vars:Record<string,unknown>):boolean{
+ const norm=(key:string)=>textValue(vars[key]).trim().toUpperCase();
+ // Explicit withdrawal takes precedence over earlier request evidence.
+ if(["CANCELLED","CANCELED","DECLINED","NOT_REQUESTED","WITHDRAWN"].includes(norm("pickup_drop_request_status")))return false;
+ return ["pickup_drop_requested","pickup_drop_required","pickup_required"].some(k=>norm(k)==="TRUE")||
+ ["REQUESTED","REQUEST_INCOMPLETE","REQUEST_COMPLETE","CONFIRMED"].includes(norm("pickup_drop_request_status"))||
+ norm("management_outcome_code")==="A2"||
+ ["PICKUP_REQUESTED","PICKUP_DROP_REQUESTED","PICKUP_CONFIRMED","PICKUP_DROP_CONFIRMED"].includes(norm("call_disposition"));
+}
 export function reportValues(input:string[],call:Record<string,unknown>|undefined,prospect:Record<string,unknown>|undefined,ops?:{appointment?:Record<string,unknown>;callback?:Record<string,unknown>;pickup?:Record<string,unknown>},verified?:{registration_number:string;vehicle_model:string;service_type:string}):string[]{
  const p=prospect??{},c=call??{};
  const t=textValue;
@@ -13,7 +22,7 @@ export function reportValues(input:string[],call:Record<string,unknown>|undefine
  const yes=(key:string)=>get(key).toLowerCase()==="true";
  const appointment=get("appointment_confirmation_status")||(yes("appointment_requested")?"Requested":"");
  const callback=get("callback_preferred_datetime")||(yes("callback_required")?"Requested":"");
- const pickupRequested=yes("pickup_drop_requested")||yes("pickup_drop_required")||yes("pickup_required")||["REQUESTED","REQUEST_INCOMPLETE","REQUEST_COMPLETE","CONFIRMED"].includes(get("pickup_drop_request_status").toUpperCase());
+ const pickupRequested=hasPickupRequest(vars);
  const pickup=pickupRequested?[get("pickup_drop_request_status"),"Requested",get("pickup_preferred_date"),get("pickup_preferred_time"),get("pickup_address"),get("drop_address")].filter(Boolean).join(" | "):"";
  const complaint=[yes("complaint_reported")?"Reported":"",get("complaint_category"),get("complaint_description")].filter(Boolean).join(" | ");
  const cost=[get("usage_cost")&&"Usage: "+get("usage_cost"),get("telephony_cost")&&"Telephony: "+get("telephony_cost")].filter(Boolean).join(" | ");
@@ -26,7 +35,8 @@ export function reportCallCategory(call:Record<string,unknown>):string{
  if(status!=="answered")return status;
  const v=call.output_variables&&typeof call.output_variables==="object"&&!Array.isArray(call.output_variables)?call.output_variables as Record<string,unknown>:{};
  const code=textValue(v.management_outcome_code).trim().toUpperCase();
- if(managementLabels[code])return managementLabels[code];
+ if(hasPickupRequest(v))return "Pickup Requested";
+ if(managementLabels[code]&&code!=="A2")return managementLabels[code];
  const disposition=textValue(v.call_disposition).trim().toUpperCase();
  const legacy:Record<string,string>={IDENTITY_NOT_VERIFIED:"Identity Not Verified",CALLBACK_REQUESTED:"Callback Requested",APPOINTMENT_REQUESTED:"Appointment Requested",SERVICE_POSTPONED:"Service Postponed",SERVICE_ALREADY_DONE:"Service Already Done",CUSTOMER_UNAVAILABLE:"Customer Unavailable",VOICEMAIL_NO_ANSWER:"Voicemail / No Answer"};
  if(legacy[disposition])return legacy[disposition];
@@ -35,7 +45,7 @@ export function reportCallCategory(call:Record<string,unknown>):string{
  if(textValue(v.do_not_call).toLowerCase()==="true")return "Opt-out";
  if(!["","none","null","n/a","unknown","undefined","-"].includes(textValue(v.callback_preferred_datetime).trim().toLowerCase())||textValue(v.callback_required).toLowerCase()==="true")return "Callback Requested";
  if(textValue(v.appointment_requested).toLowerCase()==="true")return "Appointment Requested";
- if(["pickup_drop_requested","pickup_drop_required","pickup_required"].some(k=>textValue(v[k]).toLowerCase()==="true"))return "Pickup Requested";
+
  const summary=textValue(v.call_summary).trim(),remarks=textValue(v.customer_remarks).trim();
  const evidence=summary+" "+remarks;
  if(/\b(?:requested|asked|told)\b.{0,90}\b(?:hang up|hangup|end the call|disconnect)\b/i.test(evidence))return "Customer Requested Hang-up";
