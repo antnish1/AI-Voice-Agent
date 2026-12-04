@@ -1,5 +1,5 @@
 "use server";
-import {randomUUID,createHash} from "node:crypto";
+import {createHash} from "node:crypto";
 import {revalidatePath} from "next/cache";
 import {createClient as createAdminClient} from "@supabase/supabase-js";
 import {requireMembership} from "@/lib/auth";
@@ -7,14 +7,14 @@ import {requireMembership} from "@/lib/auth";
 type Result={ok?:boolean;error?:string;reference?:string};
 const authorizedRole=(role:string)=>role==="super_admin"||role==="dealership_manager";
 const str=(form:FormData,key:string)=>String(form.get(key)??"").trim();
-const phone=/^\\+?[1-9][0-9]{7,14}$/;
+const phone=/^[+]?[1-9][0-9]{7,14}$/;
 async function context(dealer:string){
  const {supabase,user,membership}=await requireMembership(dealer);
  if(!membership||membership.dealership_id!==dealer||!authorizedRole(membership.role))throw new Error("You do not have booking-management permission.");
  return {supabase,user,membership};
 }
 function instant(day:string,time:string){
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)||!/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(time))throw new Error("Enter a valid date and exact time.");
+ if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(day)||!/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(time))throw new Error("Enter a valid date and exact time.");
  const d=new Date(day+"T"+time+":00+05:30");
  if(!Number.isFinite(d.getTime())||d.getTime()<Date.now()+120000||d.getTime()>Date.now()+90*86400000)throw new Error("Choose a future slot within 90 days.");
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d);
