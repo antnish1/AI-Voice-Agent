@@ -33,7 +33,7 @@ export function validateKajalInputs(
     const value=v[key]?.trim()??"";
     if(value&&!/^\\d{4}-(0[1-9]|1[0-2])-([0-2]\\d|3[01])$/.test(value))
      errors.push(prefix+key+" must be a real ISO date or blank (unverified).");
-    if(value&&Number.isNaN(Date.parse(value)))errors.push(prefix+key+" is not a calendar date.");
+    if(value&&(!Number.isFinite(Date.parse(value))||new Date(value).toISOString().slice(0,10)!==value))errors.push(prefix+key+" is not a calendar date.");
    }
    if(v.service_schedule_verified==="TRUE"&&!v.last_service_date?.trim()&&!v.next_service_due_date?.trim())
     errors.push(prefix+"service_schedule_verified=TRUE needs a sourced last_service_date or next_service_due_date.");
