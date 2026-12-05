@@ -399,7 +399,7 @@ for(const version of [74,75]) agentCohortSchemas["Conversatio-95f7d6e8-61a2"][ve
 ];
 
 // V76+ adds CRM-generated spoken dates from populated calendar-valid fields.
-for(const version of [76,77,78,79,80,81]) agentCohortSchemas["Conversatio-95f7d6e8-61a2"][version]=[
+for(const version of [76,77,78,79,80,81,82]) agentCohortSchemas["Conversatio-95f7d6e8-61a2"][version]=[
  ...agentCohortSchemas["Conversatio-95f7d6e8-61a2"][75],
  "last_service_date_spoken","next_service_due_date_spoken"
 ];
