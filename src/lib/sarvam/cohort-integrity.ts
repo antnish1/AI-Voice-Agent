@@ -31,7 +31,7 @@ export function validateKajalInputs(
     errors.push(prefix+"dealership_official_phone cannot reuse the dialed customer phone.");
    for(const key of ["last_service_date","next_service_due_date","warranty_expiry_date","free_service_expiry_date"]){
     const value=v[key]?.trim()??"";
-    if(value&&!/^\\d{4}-(0[1-9]|1[0-2])-([0-2]\\d|3[01])$/.test(value))
+    if(value&&!/^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(value))
      errors.push(prefix+key+" must be a real ISO date or blank (unverified).");
     if(value&&(!Number.isFinite(Date.parse(value))||new Date(value).toISOString().slice(0,10)!==value))errors.push(prefix+key+" is not a calendar date.");
    }
