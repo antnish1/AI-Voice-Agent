@@ -31,6 +31,16 @@ export function enrichServiceRecipients(rows:string[][],dealerName:string,blocke
   const fields:Record<string,string>={...v,customer_phone:number??"",warranty_expiry_date:"",dealership_official_phone:"",dealership_brand:brand,vehicle_manufacturer:manufacturer,dealership_location:location,service_schedule_verified:"FALSE",free_service_eligible:"FALSE",free_service_expiry_date:"",free_service_terms_verified:"FALSE",warranty_terms_verified:"FALSE",customer_address:"",service_due_km:"",warranty_active:"FALSE",time_due_verified:"FALSE",authorized_contact_for_crm:allowed?"TRUE":"FALSE",free_expiry_wording_approved:"FALSE",approved_price_range:"",call_plus_3_date:"",call_plus_7_date:"",callback_is_followup:"FALSE",callback_context:"",consent:allowed?"TRUE":"FALSE",do_not_call:allowed?"FALSE":"TRUE"};
   // Only preserve uploaded verified CRM inputs; dealership identity, consent and date offsets remain server-controlled.
   if(full){for(const h of RECIPIENT_TEMPLATE_HEADERS){if(["user_phone_number","dealership_brand","vehicle_manufacturer","dealership_location","authorized_contact_for_crm","call_plus_3_date","call_plus_7_date","callback_is_followup","callback_context"].includes(h))continue;if(v[h])fields[h]=v[h];}}
+  // "Test Dealership" is a CRM QA tenant, not a vehicle brand. For its FULL
+  // recipient template, retain the explicitly supplied dealership identity.
+  // Otherwise the generic tenant label would overwrite Frontier/MG/Noida
+  // with empty strings and make V74+ pre-launch validation fail.
+  // Real dealership tenants still use the identity derived from their name.
+  if(full&&/^test dealership$/i.test(dealerName.trim())){
+   for(const key of ["dealership_brand","vehicle_manufacturer","dealership_location"]){
+    fields[key]=v[key]?.trim()??"";
+   }
+  }
   // Never trust a separate CSV field to change the phone used by the live booking API.
   fields.customer_phone=number??"";
   return headers.map(h=>fields[h]??"");

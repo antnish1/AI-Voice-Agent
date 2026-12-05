@@ -122,7 +122,7 @@ export async function POST(request:Request){
   // For Kajal V61/V62 use the exact original IST campaign date and verified inputs.
   // Reject missing or conflicting thresholds before any provider side effect.
   const inputProblems=validateKajalInputs(cohortUsers,agent,version,followUpDate(istDate(start),3),followUpDate(istDate(start),7));
-  if(inputProblems.length)return NextResponse.json({error:"Recipient data did not pass pre-launch verification. No calls were initiated.",details:inputProblems},{status:409,headers:{"Cache-Control":"no-store"}});
+  if(inputProblems.length)return NextResponse.json({error:"Recipient data did not pass pre-launch verification. No calls were initiated. "+inputProblems.slice(0,3).join(" "),details:inputProblems},{status:409,headers:{"Cache-Control":"no-store"}});
   const recipientPayloadHash=sha256(JSON.stringify(cohortUsers));
 
   const launchBody={
