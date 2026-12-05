@@ -7,6 +7,7 @@ import {followUpDate} from "@/lib/sarvam/service-recipients";
 import {earliestCampaignStart,resolveCampaignStart,hasCallingWindow} from "@/lib/sarvam/campaign-start";
 import {normalizePhone,prepareRecipients} from "@/lib/sarvam/recipient-validation";
 import {validateKajalInputs} from "@/lib/sarvam/cohort-integrity";
+import {addVerifiedSpeechDates} from "@/lib/sarvam/verified-spoken-dates";
 export const runtime="nodejs";
 
 const days:Record<string,string>={Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday",Sun:"Sunday"};
@@ -91,7 +92,7 @@ export async function POST(request:Request){
     if(allowed.has("call_plus_3_date")||(!schema&&Object.prototype.hasOwnProperty.call(variables,"call_plus_3_date")))variables.call_plus_3_date=followUpDate(istDate(start),3);
     if(allowed.has("call_plus_7_date")||(!schema&&Object.prototype.hasOwnProperty.call(variables,"call_plus_7_date")))variables.call_plus_7_date=followUpDate(istDate(start),7);
    }
-   return {...user,app_variables:variables};
+   return {...user,app_variables:agent==="Conversatio-95f7d6e8-61a2"&&version>=76?addVerifiedSpeechDates(variables):variables};
   });
   // Re-check privacy/vehicle suppression at the last possible moment, even
   // when the cohort was staged before a later explicit opt-out or vehicle sale.
