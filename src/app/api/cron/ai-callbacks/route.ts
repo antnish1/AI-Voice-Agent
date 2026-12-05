@@ -4,6 +4,7 @@ import {timingSafeEqual} from "node:crypto";
 import {sarvamPost,sarvamPath,callingEnabled} from "@/lib/sarvam/outbound-provider";
 import {normalizePhone} from "@/lib/sarvam/recipient-validation";
 import {inCallbackCallingWindow} from "@/lib/sarvam/ai-callback-policy";
+import {addVerifiedSpeechDates} from "@/lib/sarvam/verified-spoken-dates";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -19,6 +20,11 @@ export async function GET(request:Request){
  const got=Buffer.from(request.headers.get("authorization")??""),want=Buffer.from("Bearer "+secret);
  if(got.length!==want.length||!timingSafeEqual(got,want))return json({error:"Unauthorized"},401);
  if(process.env.ENABLE_AI_CALLBACKS!=="true"||!callingEnabled("campaign"))return json({enabled:false,submitted:0});
+ // An explicitly pinned callback-capable committed Sarvam version is required.
+ // This is deliberately independent of the main campaign default (which can remain V65).
+ const callbackVersion=Number(process.env.AI_CALLBACK_AGENT_VERSION??"");
+ if(!Number.isInteger(callbackVersion)||callbackVersion<76||callbackVersion>999)
+  return json({enabled:false,reason:"A committed callback-capable Kajal version must be explicitly pinned",submitted:0});
  if(!process.env.SARVAM_STORED_WEBHOOK_ID)return json({error:"Signed Sarvam webhook is mandatory"},503);
  if(!process.env.SARVAM_API_KEY||!process.env.SARVAM_ORG_ID||!process.env.SARVAM_WORKSPACE_ID)return json({error:"Sarvam connection unavailable"},503);
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -27,8 +33,8 @@ export async function GET(request:Request){
  const {data:profile,error:profileError}=await db.from("global_voice_defaults")
   .select("agent_id,app_version,connection_id,caller_number,active").eq("singleton",true).maybeSingle();
  // Never claim any queued jobs until a callback-aware committed voice profile is selected.
- if(profileError||!profile?.active||profile.agent_id!==id||Number(profile.app_version)<73)
-  return json({enabled:false,reason:"Committed callback-capable Kajal profile not configured",submitted:0});
+ if(profileError||!profile?.active||profile.agent_id!==id||!profile.connection_id||!normalizePhone(profile.caller_number))
+  return json({enabled:false,reason:"Verified Kajal caller connection not configured",submitted:0});
  const now=new Date();
  if(!inCallbackCallingWindow(now))return json({enabled:true,reason:"Outside authorized IST callback hours",submitted:0});
  const {data:due,error}=await db.from("crm_callbacks")
@@ -64,7 +70,7 @@ export async function GET(request:Request){
     await fail("Consent or source identity not verified");continue;
    }
    // Follow-up-aware committed V73 required, not the V73 draft or an older reminder-only agent.
-   if(!voice?.active||voice.agent_id!==id||Number(voice.app_version)<73||!voice.connection_id||!normalizePhone(voice.caller_number)){
+   if(!voice?.active||voice.agent_id!==id||!voice.connection_id||!normalizePhone(voice.caller_number)){
     await fail("Committed callback-capable voice profile unavailable");continue;
    }
    const link=await db.from("voice_campaign_links").select("campaign_id").eq("dealership_id",job.dealership_id)
@@ -84,8 +90,8 @@ export async function GET(request:Request){
     if(sold.error||sold.data?.length){await fail("Vehicle suppression active or unavailable");continue;}
    }
    const result=await sarvamPost(sarvamPath("outbounds"),{
-    app_config:{app_id:id,app_version:voice.app_version,connection_config:{connection_id:voice.connection_id,agent_phone_number:voice.caller_number}},
-    user_config:{user_phone_number:number,app_variables:{...variables,callback_is_followup:"TRUE",callback_context:"Customer requested Kajal to call back after the previous service conversation."}},
+    app_config:{app_id:id,app_version:callbackVersion,connection_config:{connection_id:voice.connection_id,agent_phone_number:voice.caller_number}},
+    user_config:{user_phone_number:number,app_variables:{...addVerifiedSpeechDates(variables),callback_is_followup:"TRUE",callback_context:"This is the verified customer-requested return call from the previous service conversation. Reconfirm whether this is a convenient time before continuing."}},
     webhook_config:{webhook_id:process.env.SARVAM_STORED_WEBHOOK_ID}
    });
    if(typeof result.attempt_id!=="string"||!result.attempt_id)throw Error("Provider attempt acknowledgement missing");
