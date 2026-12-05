@@ -31,7 +31,7 @@ function explicitOptOut(customer:string){
 export function callbackRequested(customer:string){
  // Do not turn incidental time mentions into unauthorized outbound calls.
  if(!/(?:\b(?:call|callback|phone|ring)\b|कॉल|फोन)/i.test(customer))return false;
- return /\b(?:call (?:me|us) (?:back|later|after|in)|call back|callback|phone me (?:later|back)|ring me back|arrange.*callback)\b|\b(?:kal|tomorrow)\b.{0,75}\b(?:call|phone|callback)\b|\b(?:advisor|adviser)\b.{0,75}\b(?:call|phone|callback)\b|\b(?:\d+|one|two|three|four|five|six|teen)\s*(?:hours?|hrs?|ghante?|minutes?|mins?)\s*(?:baad|later)?\b|(?:बाद|आधे घंटे|कल|पांच|पाँच|घंटे|घण्टे).*(?:कॉल|फोन)|(?:कॉल|फोन).*(?:कर लेना|कर दीजिए|कर देना|बैक)|(?:\b(?:3|three|teen)\s*ghante?\s*baad\b)/i.test(customer);
+ return /\b(?:(?:please\s+)?call (?:me|us)(?:\s+(?:back|later|after|in|at|on|tomorrow|today))?|call back|callback|phone me (?:later|back)|ring me back|arrange.*callback)\b|\b(?:kal|tomorrow)\b.{0,75}\b(?:call|phone|callback)\b|\b(?:advisor|adviser)\b.{0,75}\b(?:call|phone|callback)\b|\b(?:\d+|one|two|three|four|five|six|teen)\s*(?:hours?|hrs?|ghante?|minutes?|mins?)\s*(?:baad|later)?\b|(?:बाद|आधे घंटे|कल|पांच|पाँच|घंटे|घण्टे).*(?:कॉल|फोन)|(?:कॉल|फोन).*(?:कर लेना|कर दीजिए|कर देना|बैक)|(?:\b(?:3|three|teen)\s*ghante?\s*baad\b)/i.test(customer);
 }
 export function callbackMode(speech:string,quoteRequested=false):"ai"|"human"{
  // Service-advisor and estimate requests are always human tasks, never AI auto-dials.
@@ -74,6 +74,11 @@ export function parseCallbackTime(preference:unknown,base:Date):Date|null{
  const clock=s.match(/\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\b/i);
  // The agent may extract "tomorrow at 1 PM" rather than an absolute date.
  // Resolve relative dates against the original interaction's IST date, not server UTC.
+ if(/\b(?:today|this evening|this afternoon|aaj)\b|आज|शाम/i.test(s)&&clock){
+  const p=istParts(base);let hour=Number(clock[1])%12;
+  if(/p/i.test(clock[3]))hour+=12;
+  return inIndia(p.year,p.month,p.day,hour,Number(clock[2]||"0"));
+ }
  if(/\b(?:tomorrow|next day|kal)\b|कल/i.test(s)&&clock){
   const p=istParts(base);
   const next=istParts(new Date(Date.UTC(p.year,p.month-1,p.day+1,12)));
@@ -125,6 +130,8 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
  const serviceDispute=human==="human"&&(/\b(?:i already (?:did|had)|already (?:got|had|done)|recently (?:got|had|did)|service done (?:last|recently)|service date is wrong|wrong service (?:due|date)|my service record is wrong)\b|(?:सर्विस|service).*(?:अभी करवा|हाल ही|पहले हो|गलत|नहीं दिख)/i.test(speech));
  const output=recordObject(call.output_variables);
  const at=when(call.ended_at)||when(call.started_at)||when(call.attempted_at)||new Date();
+ // Only the explicit customer instruction can authorize a callback.
+ // The model's extracted time is useful but not an authorization substitute.
  const callbackAt=wantsCallback?parseCallbackTime(output.callback_preferred_datetime,at):null;
  const report:Record<string,unknown>={...output};
  if(human==="voicemail")outcome.outcome="X1";
@@ -163,7 +170,7 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
   if(callbackAt){
    const {error}=await db.from("crm_callbacks").insert({
     dealership_id:call.dealership_id,customer_id:customerId,customer_name:name,mobile:phone,
-    requested_at:callbackAt.toISOString(),status:callbackAt.getTime()<Date.now()?"missed":"scheduled",
+    requested_at:callbackAt.toISOString(),status:callbackAt.getTime()<=Date.now()?"missed":"scheduled",
     callback_mode:mode,ai_dispatch_status:mode==="ai"&&callbackAt.getTime()>Date.now()?"queued":"none",
     priority:wantsQuote||callbackAt.getTime()<Date.now()?"high":"medium",
     notes:("Customer-requested follow-up. "+(wantsQuote?"Advisor estimate requested before booking. ":"")+
@@ -174,7 +181,7 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
    outcome.callback_created=true;
    outcome.actions.push("callback_record");
   }
-  if(!callbackAt||callbackAt.getTime()<Date.now()){
+  if(!callbackAt||callbackAt.getTime()<=Date.now()){
    await action("callback_review","Customer callback request needs staff attention. "+
      (callbackAt?"Requested time has already passed. ":"No exact verified datetime. ")+
      "Preference: "+text(output.callback_preferred_datetime,200),callbackAt);
