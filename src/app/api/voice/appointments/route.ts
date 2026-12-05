@@ -139,7 +139,14 @@ export async function POST(request:Request){
   }
   const record=Array.isArray(data)?data[0]:null;
   if(!record?.booking_reference||record.appointment_status!=="confirmed")return reply({ok:false,booked:false,error:"NO_BOOKING_CONFIRMATION"},503);
-  return reply({ok:true,booked:true,booking_reference:record.booking_reference,appointment_id:record.appointment_id,appointment_at:timestamp,kind,duplicate_request:record.duplicate_request===true,message:"Confirmed appointment saved in Frontier CRM."});
+  // A reserved slot is not the same as workshop-side confirmation.
+  // The reservation RPC leaves workshop_confirmed=false for voice bookings.
+  const {data:confirmed,error:confirmationError}=await admin.from("crm_appointments")
+   .select("workshop_confirmed").eq("id",record.appointment_id).eq("dealership_id",dealership).maybeSingle();
+  const workshopConfirmed=!confirmationError&&confirmed?.workshop_confirmed===true;
+  return reply({ok:true,booked:true,booking_reference:record.booking_reference,appointment_id:record.appointment_id,appointment_at:timestamp,kind,
+   duplicate_request:record.duplicate_request===true,workshop_confirmed:workshopConfirmed,
+   message:workshopConfirmed?"Confirmed appointment saved and workshop-confirmed.":"Appointment slot reserved in Frontier CRM. Workshop verification is still pending."});
  }catch{
   return reply({ok:false,booked:false,error:"BOOKING_UNAVAILABLE",message:"Appointment not saved. Offer another available slot or human follow-up."},503);
  }
