@@ -39,7 +39,7 @@ test("callback worker stays disabled until a pinned V77 generic callback-only ag
  const worker=readFileSync("src/app/api/cron/ai-callbacks/route.ts","utf8");
  assert.match(worker,/ENABLE_AI_CALLBACKS/);
  assert.match(worker,/AI_CALLBACK_AGENT_VERSION/);
- assert.match(worker,/callbackVersion<77/);
+ assert.match(worker,/callbackVersion!==77/);
  assert.match(worker,/AI_CALLBACK_CONTEXT_MODE/);
  assert.match(worker,/AI_CALLBACK_ALLOWED_DEALERSHIP_ID/);
  assert.match(worker,/app_version:callbackVersion/);
