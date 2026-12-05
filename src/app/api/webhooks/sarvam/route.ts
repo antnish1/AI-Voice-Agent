@@ -66,6 +66,19 @@ export async function POST(req:NextRequest){
     ai_interaction_id:textOf(payload.interaction_id,200)||null,
     ai_last_outcome:connected?"answered":unverifiedAnswer?"connected_unverified":human==="voicemail"?"voicemail":status
    };
+   // Persist the return call in the normal CRM call log as well as the callback row.
+   // The signed attempt ID is unique per dealership, so retries of the webhook
+   // can update the same record without creating duplicate calls.
+   const followupTranscript=safeTranscript(payload.interaction_transcript);
+   const callRecord={
+    dealership_id:callback.dealership_id,sarvam_attempt_id:attempt,
+    sarvam_campaign_id:null,sarvam_interaction_id:textOf(payload.interaction_id,200)||null,
+    agent_id:agent,dialed_number:phone,
+    ...common,human_status:human,
+    ...(followupTranscript.length?{transcript:followupTranscript}:{})
+   };
+   const savedCall=await admin.from("voice_call_records").upsert(callRecord,{onConflict:"dealership_id,sarvam_attempt_id"});
+   if(savedCall.error)return fail(503,"Could not save signed AI callback call log");
    const saved=await admin.from("crm_callbacks").update(update)
     .eq("id",callback.id).eq("dealership_id",callback.dealership_id)
     .eq("ai_attempt_id",attempt).in("ai_dispatch_status",["submitted","unknown","claimed"]);
