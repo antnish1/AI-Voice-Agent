@@ -3,8 +3,10 @@
 This rollout is **only for the authorized QA number**. Do not add real participants before verifying one complete successful return call and collecting appropriate consent.
 
 ## Required Vercel production environment
-- `AI_CALLBACK_AGENT_VERSION=76` — exact committed version; independent of global campaign default (V65).
+- `AI_CALLBACK_AGENT_VERSION=77` — exact committed version; independent of global campaign default (V65).
 - `AI_CALLBACK_ALLOWED_NUMBERS=+919329861634` — only this one authorized test recipient.
+- `AI_CALLBACK_ALLOWED_DEALERSHIP_ID=98468a52-9b19-4647-9ae5-6ac984cc6b57` — only Frontier MG Noida.
+- `AI_CALLBACK_CONTEXT_MODE=generic_v77` — explicit acknowledgement that instant outbound has NO personalized prior call variables; the dedicated V77 agent must ask for service facts and identity without invention.
 - `AI_CALLBACK_ACTIVATED_AT=<UTC ISO8601 timestamp at activation>` — queue records CREATED before this moment cannot be called. Set it before enabling the flag.
 - `ENABLE_AI_CALLBACKS=true` — turns the automated callback feature on **only when** every preceding gate passes.
 - Existing `ENABLE_LIVE_CALLS=true`, `CRON_SECRET` and `SARVAM_STORED_WEBHOOK_ID` must remain configured.
@@ -25,3 +27,6 @@ This rollout is **only for the authorized QA number**. Do not add real participa
 - A callback over 30 minutes late is excluded from dialing.
 - An empty allowed-numbers list means NO automatic calls.
 - No changes are made to customer-facing campaigns or the main global agent default.
+
+## Important provider schema correction (5 December)
+Sarvam instant outbound request's `user_config` uses only `user_phone_number`; the previously sent `app_variables` was undocumented and got HTTP 422. The V77 follow-up mode deliberately cannot recite earlier recipient-specific vehicle/service details. Do not enable it for another dealership or broaden the allowlist until a secure on-start lookup provides verified context. Re-enable only after one approved number is tested and the provider returns an attempt ID; **no automatic retry of old failed records**.

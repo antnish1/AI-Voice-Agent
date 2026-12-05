@@ -20,5 +20,5 @@ test("disabled and allowlisted production controls remain mandatory",()=>{
  assert.match(worker,/ENABLE_AI_CALLBACKS!=="true"/);
  assert.match(worker,/AI_CALLBACK_ALLOWED_NUMBERS/);
  assert.match(worker,/AI_CALLBACK_ACTIVATED_AT/);
- assert.match(worker,/callbackVersion<76/);
+ assert.match(worker,/callbackVersion<77/);
 });

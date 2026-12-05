@@ -35,14 +35,16 @@ test("CRM launch snapshots contain the canonical derived spoken dates",()=>{
  assert.match(schema,/last_service_date_spoken/);
  assert.match(schema,/next_service_due_date_spoken/);
 });
-test("callback worker stays explicitly disabled until approved flags and a pinned V76+ agent are configured",()=>{
+test("callback worker stays disabled until a pinned V77 generic callback-only agent and tenant are configured",()=>{
  const worker=readFileSync("src/app/api/cron/ai-callbacks/route.ts","utf8");
  assert.match(worker,/ENABLE_AI_CALLBACKS/);
  assert.match(worker,/AI_CALLBACK_AGENT_VERSION/);
- assert.match(worker,/callbackVersion<76/);
+ assert.match(worker,/callbackVersion<77/);
+ assert.match(worker,/AI_CALLBACK_CONTEXT_MODE/);
+ assert.match(worker,/AI_CALLBACK_ALLOWED_DEALERSHIP_ID/);
  assert.match(worker,/app_version:callbackVersion/);
- assert.match(worker,/callback_is_followup:"TRUE"/);
- assert.match(worker,/addVerifiedSpeechDates\(variables\)/);
+ assert.match(worker,/user_config:\{user_phone_number:number\}/);
+ assert.doesNotMatch(worker,/user_config:\{user_phone_number:number,app_variables/);
  assert.match(worker,/crm_vehicle_outreach_suppressions/);
  assert.match(worker,/crm_contact_suppressions/);
  assert.match(worker,/Ambiguous original recipient identity/);

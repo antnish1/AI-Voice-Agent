@@ -6,10 +6,12 @@ const worker=readFileSync("src/app/api/cron/ai-callbacks/route.ts","utf8");
 test("automatic callback rollout requires explicit environment enablement",()=>{
  assert.match(worker,/ENABLE_AI_CALLBACKS/);
  assert.match(worker,/AI_CALLBACK_AGENT_VERSION/);
- assert.match(worker,/callbackVersion<76/);
+ assert.match(worker,/callbackVersion<77/);
  assert.match(worker,/ENABLE_LIVE_CALLS|callingEnabled\("campaign"\)/);
  assert.match(worker,/AI_CALLBACK_ALLOWED_NUMBERS/);
  assert.match(worker,/AI_CALLBACK_ACTIVATED_AT/);
+ assert.match(worker,/AI_CALLBACK_ALLOWED_DEALERSHIP_ID/);
+ assert.match(worker,/AI_CALLBACK_CONTEXT_MODE/);
 });
 test("no blanket production callback activation or empty allowlist",()=>{
  assert.match(worker,/!uniqueAllowed.length\|\|uniqueAllowed.length>5/);
