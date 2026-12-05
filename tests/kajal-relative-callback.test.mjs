@@ -14,7 +14,7 @@ vm.runInNewContext(js,{module,exports,require:(id)=>{
  throw Error("unexpected import: "+id);
 },Date,Intl,Number,String,RegExp,JSON,Set,Map,console});
 
-const {parseCallbackTime,classifyHumanTranscript}=module.exports;
+const {parseCallbackTime,classifyHumanTranscript,callbackRequested}=module.exports;
 
 test("tomorrow at 1 PM resolves to the next IST calendar day",()=>{
  const call=new Date("2026-12-04T12:08:00Z"); // 17:38 IST
@@ -43,4 +43,16 @@ test("existing explicit and half-hour callback formats remain unchanged",()=>{
 test("voicemail remains separate from real customer answers",()=>{
  assert.equal(classifyHumanTranscript([{role:"user",en_text:"Please leave a message after the tone."}]),"voicemail");
  assert.equal(classifyHumanTranscript([{role:"user",en_text:"Yes, please call me back."}]),"human");
+});
+
+test("a customer saying please call me at 4 PM is explicit callback authorization",()=>{
+ assert.equal(callbackRequested("No ma'am, please call me at 4 PM in the evening."),true);
+ assert.equal(callbackRequested("Can you give me your service center phone number?"),false);
+ assert.equal(callbackRequested("No, do not call me again."),false);
+});
+test("same-day 4 PM resolves against original call-end IST date",()=>{
+ const end=new Date("2026-12-05T08:40:38Z");
+ assert.equal(parseCallbackTime("today at 4 PM",end)?.toISOString(),"2026-12-05T10:30:00.000Z");
+ assert.equal(parseCallbackTime("this evening at 4 PM",end)?.toISOString(),"2026-12-05T10:30:00.000Z");
+ assert.equal(parseCallbackTime("आज शाम 4 PM",end)?.toISOString(),"2026-12-05T10:30:00.000Z");
 });
