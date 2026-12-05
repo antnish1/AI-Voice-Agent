@@ -1,3 +1,4 @@
+import {normalizePhone} from "./recipient-validation";
 // Fail closed before creating a chargeable Sarvam campaign when the verified
 // Kajal service inputs conflict. These checks never infer an OEM schedule.
 export function validateKajalInputs(
@@ -7,7 +8,7 @@ export function validateKajalInputs(
  expectedFirst:string,
  expectedSecond:string
 ):string[]{
- if(agentId!=="Conversatio-95f7d6e8-61a2"||![61,62,71,72,73].includes(version))return [];
+ if(agentId!=="Conversatio-95f7d6e8-61a2"||version<61)return [];
  const errors:string[]=[];
  const iso=/^\d{4}-\d{2}-\d{2}$/;
  if(!iso.test(expectedFirst)||!iso.test(expectedSecond)||expectedFirst>=expectedSecond)errors.push("Invalid campaign appointment date inputs.");
@@ -17,6 +18,31 @@ export function validateKajalInputs(
   if(!v.customer_name?.trim()||v.customer_name==="NO_NAME_ON_FILE")errors.push(prefix+"customer_name is required.");
   if(!v.vehicle_model?.trim())errors.push(prefix+"vehicle_model is required.");
   if(!v.service_type?.trim())errors.push(prefix+"service_type is required.");
+  // A current Kajal cohort must resemble a real CRM input row, not an
+  // unverified demo assembled from generic agent defaults.
+  if(version>=74){
+   for(const key of ["customer_phone","dealership_brand","dealership_location","vehicle_manufacturer","dealership_official_phone","authorized_contact_for_crm","service_schedule_verified","time_due_verified","warranty_active","warranty_terms_verified","free_service_eligible","free_service_terms_verified","complimentary_pickup_drop_available","callback_is_followup"]){
+    if(!v[key]?.trim())errors.push(prefix+key+" must be explicitly supplied for current Kajal campaigns.");
+   }
+   if(v.callback_is_followup!=="TRUE"&&v.callback_is_followup!=="FALSE")errors.push(prefix+"callback_is_followup must be TRUE or FALSE.");
+   for(const key of ["service_schedule_verified","time_due_verified","warranty_active","warranty_terms_verified","free_service_eligible","free_service_terms_verified","complimentary_pickup_drop_available"]){
+    if(!["TRUE","FALSE"].includes(v[key]??""))errors.push(prefix+key+" must be TRUE or FALSE.");
+   }
+   if(v.dealership_official_phone&&normalizePhone(v.dealership_official_phone)===normalizePhone(user.user_phone_number))
+    errors.push(prefix+"dealership_official_phone cannot reuse the dialed customer phone.");
+   for(const key of ["last_service_date","next_service_due_date","warranty_expiry_date","free_service_expiry_date"]){
+    const value=v[key]?.trim()??"";
+    if(value&&!/^\\d{4}-(0[1-9]|1[0-2])-([0-2]\\d|3[01])$/.test(value))
+     errors.push(prefix+key+" must be a real ISO date or blank (unverified).");
+    if(value&&Number.isNaN(Date.parse(value)))errors.push(prefix+key+" is not a calendar date.");
+   }
+   if(v.service_schedule_verified==="TRUE"&&!v.last_service_date?.trim()&&!v.next_service_due_date?.trim())
+    errors.push(prefix+"service_schedule_verified=TRUE needs a sourced last_service_date or next_service_due_date.");
+   if(v.time_due_verified==="TRUE"&&!v.next_service_due_date?.trim())
+    errors.push(prefix+"time_due_verified=TRUE needs next_service_due_date.");
+   if(v.free_service_eligible==="TRUE"&&v.free_service_terms_verified==="TRUE"&&!v.free_service_expiry_date?.trim())
+    errors.push(prefix+"verified free-service entitlement needs its actual expiry date.");
+  }
   const due=v.service_due_km?.trim()??"";
   if(due&&!/^[1-9]\d{2,6}$/.test(due))errors.push(prefix+"service_due_km must be a positive kilometre threshold.");
   const code=v.service_type?.trim().match(/^(\d{1,3})K(?:[-_][A-Z]+)?$/i);
