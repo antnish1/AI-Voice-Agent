@@ -17,16 +17,15 @@ test("standalone callback worker is pinned to V77 exactly with recipient and dea
  assert.match(worker,/AI_CALLBACK_ALLOWED_DEALERSHIP_ID/);
  assert.match(worker,/AI_CALLBACK_ACTIVATED_AT/);
 });
-test("future voice bookings distinguish reserved slots from staff workshop confirmation",()=>{
+test("existing confirmed booking flow remains intact under current DB invariant",()=>{
  const api=read("src/app/api/voice/appointments/route.ts");
- const sql=read("supabase/migrations/20261205_voice_booking_workshop_confirmation_requires_staff.sql");
- assert.match(sql,/\(p_source='staff_console'\)/);
+ const sql=read("supabase/migrations/20261205_restore_booking_confirmation_invariant.sql");
  assert.match(sql,/workshop_confirmed/);
- assert.match(api,/select\("workshop_confirmed"\)/);
- assert.match(api,/workshop_confirmed:workshopConfirmed/);
- assert.match(api,/Workshop verification is still pending/);
+ assert.match(sql,/'confirmed',\s*true/);
  assert.match(api,/EXPLICIT_APPROVAL_REQUIRED/);
  assert.match(api,/COMPLETE_PICKUP_ADDRESS_REQUIRED/);
+ assert.match(api,/record\.appointment_status!=="confirmed"/);
+ assert.match(api,/booking_reference:record\.booking_reference/);
 });
 test("signed call webhook retains verified callback followthrough",()=>{
  const hook=read("src/app/api/webhooks/sarvam/route.ts");
