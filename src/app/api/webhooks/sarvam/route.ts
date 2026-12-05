@@ -51,7 +51,7 @@ export async function POST(req:NextRequest){
   // A signed standalone outbound AI callback is identified only by its server-saved
   // Sarvam attempt ID. Webhook metadata cannot supply or override tenant identity.
   const {data:callback,error:callbackError}=await admin.from("crm_callbacks")
-   .select("id,dealership_id,mobile,ai_attempt_id,ai_dispatch_status")
+   .select("id,dealership_id,mobile,customer_id,customer_name,ai_attempt_id,ai_dispatch_status")
    .eq("ai_attempt_id",attempt).eq("callback_mode","ai").maybeSingle();
   if(callbackError)return fail(503,"Callback attempt lookup unavailable");
   if(callback){
@@ -73,8 +73,8 @@ export async function POST(req:NextRequest){
    const callRecord={
     dealership_id:callback.dealership_id,sarvam_attempt_id:attempt,
     sarvam_campaign_id:null,sarvam_interaction_id:textOf(payload.interaction_id,200)||null,
-    agent_id:agent,dialed_number:phone,
-    ...common,human_status:human,
+    agent_id:agent,dialed_number:phone,customer_id:callback.customer_id,
+    ...common,output_variables:{...(output??{}),customer_name:callback.customer_name,callback_source_id:callback.id},human_status:human,
     ...(followupTranscript.length?{transcript:followupTranscript}:{})
    };
    const savedCall=await admin.from("voice_call_records").upsert(callRecord,{onConflict:"dealership_id,sarvam_attempt_id"});
