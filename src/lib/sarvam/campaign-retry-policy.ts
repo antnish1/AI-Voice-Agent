@@ -14,6 +14,7 @@ export function campaignRetryPolicy(value:unknown):CampaignRetryPolicy{
 }
 export function sarvamRetryConfig(policy:CampaignRetryPolicy){
  const p=campaignRetryPolicy(policy);
+ if(p.max_retries===0)return {max_retries:0,retry_interval_minutes:[]};
  return {
   max_retries:p.max_retries,
   retry_interval_minutes:Array.from({length:p.max_retries},()=>p.retry_interval_minutes),
