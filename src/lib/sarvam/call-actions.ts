@@ -127,7 +127,15 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
  const optOut=human==="human"&&explicitOptOut(speech);
  const wantsCallback=human==="human"&&callbackRequested(speech);
  const wantsQuote=human==="human"&&quoteRequested(speech);
- const mode=callbackMode(speech,wantsQuote);
+ // Recording a request must not promise an AI return call to people outside
+ // the explicitly enabled and authorized single-number deployment. These
+ // contacts go to staff Callback Management instead of a stranded AI queue.
+ const phoneAllowlisted=String(process.env.AI_CALLBACK_ALLOWED_NUMBERS??"").split(",")
+  .map(item=>normalizePhone(item.trim())).includes(phone);
+ const aiCallbackEnabled=process.env.ENABLE_AI_CALLBACKS==="true"&&
+  process.env.AI_CALLBACK_CONTEXT_MODE==="generic_v77"&&
+  call.dealership_id===process.env.AI_CALLBACK_ALLOWED_DEALERSHIP_ID&&phoneAllowlisted;
+ const mode=callbackMode(speech,wantsQuote)==="ai"&&aiCallbackEnabled?"ai":"human";
  const serviceDispute=human==="human"&&(/\b(?:i already (?:did|had)|already (?:got|had|done)|recently (?:got|had|did)|service done (?:last|recently)|service date is wrong|wrong service (?:due|date)|my service record is wrong)\b|(?:सर्विस|service).*(?:अभी करवा|हाल ही|पहले हो|गलत|नहीं दिख)/i.test(speech));
  const output=recordObject(call.output_variables);
  const at=when(call.ended_at)||when(call.started_at)||when(call.attempted_at)||new Date();
