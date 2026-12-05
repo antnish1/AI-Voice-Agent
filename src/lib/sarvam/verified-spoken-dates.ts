@@ -1,6 +1,5 @@
-// Derived from the *verified* ISO date in an approved CRM recipient snapshot.
-// These values are not uploaded facts: the source date and verification flag
-// are authoritative. Explicit spoken years prevent "2026" becoming "2016".
+// A populated, calendar-valid CRM date is authoritative. No separate verification flag
+// is required to speak it. Explicit spoken years prevent "2026" becoming "2016".
 const hindiMonths=["","जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"] as const;
 const years:Record<number,string>={
  2015:"दो हज़ार पंद्रह",2016:"दो हज़ार सोलह",2017:"दो हज़ार सत्रह",
@@ -13,8 +12,8 @@ const years:Record<number,string>={
  2036:"दो हज़ार छत्तीस",2037:"दो हज़ार सैंतीस",2038:"दो हज़ार अड़तीस",
  2039:"दो हज़ार उनतालीस",2040:"दो हज़ार चालीस"
 };
-export function verifiedSpokenDate(value:string,verified:boolean):string{
- if(!verified||!/^(20\d{2})-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(value))return "";
+export function verifiedSpokenDate(value:string):string{
+ if(!/^(20\d{2})-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(value))return "";
  const date=new Date(value+"T00:00:00.000Z");
  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==value)return "";
  const year=Number(value.slice(0,4));
@@ -24,10 +23,8 @@ export function verifiedSpokenDate(value:string,verified:boolean):string{
  return day+" "+hindiMonths[month]+" "+yearWords;
 }
 export function addVerifiedSpeechDates(vars:Record<string,string>):Record<string,string>{
- const service=vars.service_schedule_verified==="TRUE";
- const due=vars.time_due_verified==="TRUE";
  return {...vars,
-  last_service_date_spoken:verifiedSpokenDate(vars.last_service_date??"",service),
-  next_service_due_date_spoken:verifiedSpokenDate(vars.next_service_due_date??"",due)
+  last_service_date_spoken:verifiedSpokenDate(vars.last_service_date??""),
+  next_service_due_date_spoken:verifiedSpokenDate(vars.next_service_due_date??"")
  };
 }
