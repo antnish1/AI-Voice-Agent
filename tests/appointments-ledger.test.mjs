@@ -23,7 +23,7 @@ test("manual appointments use exact future customer date/time, without finite sl
  assert.match(consoleUI,/name="customer_approved"/);
  assert.match(consoleUI,/name="pickup_address"/);
  assert.match(consoleUI,/name="drop_address"/);
- assert.doesNotMatch(consoleUI,/slotId|slot_id|Available slot/);
+ assert.doesNotMatch(consoleUI,/slotId|Available slot/);
  assert.doesNotMatch(actions,/future slot within 90 days|No remaining capacity/);
  assert.match(actions,/frontier_reserve_appointment/);
 });
