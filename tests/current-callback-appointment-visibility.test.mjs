@@ -5,9 +5,11 @@ const callback=readFileSync(new URL("../src/app/(portal)/callbacks/page.tsx",imp
 const appointments=readFileSync(new URL("../src/app/(portal)/appointments/page.tsx",import.meta.url),"utf8");
 const cutoff=readFileSync(new URL("../src/lib/crm-live-records.ts",import.meta.url),"utf8");
 test("legacy callbacks and historical AI request list are hidden, not deleted",()=>{
- assert.match(callback,/crm_callbacks"\)\.select\("\*"\).*\.gte\("created_at",CRM_LIVE_RECORDS_SINCE\)/);
+ assert.match(callback,/crm_callbacks"\)\.select\("\*"\)\s*\.gte\("created_at",CRM_LIVE_RECORDS_SINCE\)/);
  assert.match(callback,/crm_voice_actions/);
- assert.match(callback,/\.gte\("created_at",CRM_LIVE_RECORDS_SINCE\)/);
+ assert.equal((callback.match(/\.gte\("created_at",CRM_LIVE_RECORDS_SINCE\)/g)||[]).length,2);
+ assert.match(callback,/if\(!itUser\)\{/);
+ assert.match(callback,/callbacksQuery=callbacksQuery\.eq\("dealership_id",membership\.dealership_id\)/);
  assert.doesNotMatch(callback,/SarvamRequestQueue/);
  assert.doesNotMatch(callback,/\.delete\(/);
 });
