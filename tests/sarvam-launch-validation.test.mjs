@@ -6,7 +6,7 @@ const launch=readFileSync("src/app/api/sarvam/launch/route.ts","utf8");
 const provider=readFileSync("src/lib/sarvam/outbound-provider.ts","utf8");
 test("zero retries still serialize as an empty interval list through the validated approved policy",()=>{
  const code=readFileSync("src/lib/sarvam/campaign-retry-policy.ts","utf8");
- assert.match(code,/if\(p.max_retries===0\)return \{max_retries:0,retry_interval_minutes:\[\]\}/);
+ assert.match(code,/if\(p.max_retries===0\)return \{max_retries:0,retry_interval_minutes:\[\],/);\n assert.match(code,/internal_error:\{enabled:false/);
  assert.match(launch,/retry_config:retryConfig/);
  assert.match(launch,/sarvamRetryConfig\(campaignRetryPolicy\(/);
 });
