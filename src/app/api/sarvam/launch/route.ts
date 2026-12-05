@@ -74,7 +74,7 @@ export async function POST(request:Request){
   // Manual versions are submitted to Sarvam unchanged; only known schemas receive local compatibility filtering.
   if(!/^[A-Za-z0-9_ -]{1,50}$/.test(batch.cohort_name))return NextResponse.json({error:"Cohort name must contain 1–50 letters, numbers, spaces, underscores or hyphens."},{status:400});
   const allowed=new Set(schema??[]),incompatible=new Set<string>();
-  const defaults:Record<string,string[]>={time_due_verified:["FALSE"],authorized_contact_for_crm:["TRUE"],free_expiry_wording_approved:["FALSE"],service_schedule_verified:["FALSE"],free_service_eligible:["FALSE"],free_service_terms_verified:["FALSE"],warranty_terms_verified:["FALSE"],warranty_active:["FALSE"]};
+  const defaults:Record<string,string[]>={callback_is_followup:["FALSE"],time_due_verified:["FALSE"],authorized_contact_for_crm:["TRUE"],free_expiry_wording_approved:["FALSE"],service_schedule_verified:["FALSE"],free_service_eligible:["FALSE"],free_service_terms_verified:["FALSE"],warranty_terms_verified:["FALSE"],warranty_active:["FALSE"]};
   const cohortUsers=prepared.users.map(user=>{
    const variables:Record<string,string>=schema?{}:{...user.app_variables};
    if(schema)for(const [key,value] of Object.entries(user.app_variables)){

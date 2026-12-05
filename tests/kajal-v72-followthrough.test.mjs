@@ -38,12 +38,12 @@ function makeRow(){
  dealership_official_phone:"+919329861634"};
  return tpl.RECIPIENT_TEMPLATE_HEADERS.map(key=>v[key]??"");
 }
-test("Kajal V72/V73 preserve all 30 fields and dialed mobile through full CSV mapping",()=>{
+test("Kajal V72/V73 preserve all 32 canonical fields and dialed mobile through full CSV mapping",()=>{
  const enriched=recipients.enrichServiceRecipients([Array.from(tpl.RECIPIENT_TEMPLATE_HEADERS),makeRow()],"Frontier MG Noida",new Set());
  const result=validator.prepareRecipients(enriched.csv,{phoneColumn:"phone_number",consentColumn:"consent",dncColumn:"do_not_call",variableMapping:enriched.mapping});
  assert.equal(result.eligible,1);
  const vars=result.users[0].app_variables;
- assert.equal(Object.keys(vars).length,30);
+ assert.equal(Object.keys(vars).length,32);
  assert.equal(vars.customer_name,"Rajiv Pruthi");
  assert.equal(vars.customer_phone,"+919582006300");
  assert.equal(vars.warranty_expiry_date,"2027-09-30");

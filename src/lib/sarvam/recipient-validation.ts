@@ -28,7 +28,7 @@ export function prepareRecipients(text:string,options:{phoneColumn:string;consen
  for(const key of [options.phoneColumn,options.consentColumn,options.dncColumn])if(!headers.includes(key))throw Error("Missing required column: "+key);
  const idx=options.phoneColumn,ci=options.consentColumn,di=options.dncColumn;
  const mapping=options.variableMapping??{};
- if(Object.keys(mapping).length>30||Object.entries(mapping).some(([k,v])=>! /^[a-zA-Z][a-zA-Z0-9_]{0,63}$/.test(k)||!headers.includes(v)||[idx,ci,di].includes(v)))throw Error("Agent variable mapping is invalid.");
+ if(Object.keys(mapping).length>40||Object.entries(mapping).some(([k,v])=>! /^[a-zA-Z][a-zA-Z0-9_]{0,63}$/.test(k)||!headers.includes(v)||[idx,ci,di].includes(v)))throw Error("Agent variable mapping is invalid.");
  const seen=new Set<string>(),users:PreparedRecipients["users"]=[],sanitized:string[][]=[headers];
  const accepted=new Set(["yes","true","1","opted_in","consented"]);
  const denied=new Set(["no","false","0",""]);
