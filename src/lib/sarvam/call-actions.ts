@@ -29,6 +29,7 @@ function explicitOptOut(customer:string){
  return /\b(?:do not call|don't call|stop calling|never call|no more calls|remove my (?:phone|number)|delete my (?:phone|number)|don't contact me|do not contact me)\b|(?:फोन|कॉल).*(?:मत|नहीं).*(?:करना|करिए|कीजिये)|(?:दोबारा|अब से).*(?:फोन|कॉल).*(?:मत|नहीं)/i.test(customer);
 }
 export function callbackRequested(customer:string){
+ if(explicitOptOut(customer))return false;
  // Do not turn incidental time mentions into unauthorized outbound calls.
  if(!/(?:\b(?:call|callback|phone|ring)\b|कॉल|फोन)/i.test(customer))return false;
  return /\b(?:(?:please\s+)?call (?:me|us)(?:\s+(?:back|later|after|in|at|on|tomorrow|today))?|call back|callback|phone me (?:later|back)|ring me back|arrange.*callback)\b|\b(?:kal|tomorrow)\b.{0,75}\b(?:call|phone|callback)\b|\b(?:advisor|adviser)\b.{0,75}\b(?:call|phone|callback)\b|\b(?:\d+|one|two|three|four|five|six|teen)\s*(?:hours?|hrs?|ghante?|minutes?|mins?)\s*(?:baad|later)?\b|(?:बाद|आधे घंटे|कल|पांच|पाँच|घंटे|घण्टे).*(?:कॉल|फोन)|(?:कॉल|फोन).*(?:कर लेना|कर दीजिए|कर देना|बैक)|(?:\b(?:3|three|teen)\s*ghante?\s*baad\b)/i.test(customer);
