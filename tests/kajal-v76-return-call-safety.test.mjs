@@ -1,0 +1,58 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import ts from "typescript";
+const source=readFileSync("src/lib/sarvam/verified-spoken-dates.ts","utf8");
+const transpiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const speech={};
+Function("exports",transpiled)(speech);
+test("the verified actual 2026 service dates are spoken as 2026, never 2016",()=>{
+ const actual=speech.addVerifiedSpeechDates({last_service_date:"2026-06-10",service_schedule_verified:"TRUE",next_service_due_date:"2026-12-10",time_due_verified:"TRUE"});
+ assert.equal(actual.last_service_date_spoken,"10 जून दो हज़ार छब्बीस");
+ assert.equal(actual.next_service_due_date_spoken,"10 दिसंबर दो हज़ार छब्बीस");
+ assert.doesNotMatch(actual.last_service_date_spoken,/सोलह/);
+ assert.doesNotMatch(actual.next_service_due_date_spoken,/सोलह/);
+});
+test("unverified dates, unsupported years and impossible calendar dates never become spoken facts",()=>{
+ assert.equal(speech.verifiedSpokenDate("2026-06-10",false),"");
+ assert.equal(speech.verifiedSpokenDate("2026-02-30",true),"");
+ assert.equal(speech.verifiedSpokenDate("2020-02-29",true),"29 फ़रवरी दो हज़ार बीस");
+ assert.equal(speech.verifiedSpokenDate("2049-01-01",true),"");
+ assert.equal(speech.verifiedSpokenDate("",true),"");
+});
+test("no staged source date can be inferred from appointment option dates",()=>{
+ const vars=speech.addVerifiedSpeechDates({last_service_date:"",service_schedule_verified:"FALSE",next_service_due_date:"",time_due_verified:"FALSE",call_plus_3_date:"2026-12-08"});
+ assert.equal(vars.last_service_date_spoken,"");
+ assert.equal(vars.next_service_due_date_spoken,"");
+});
+test("CRM launch snapshots contain the canonical derived spoken dates",()=>{
+ const code=readFileSync("src/app/api/sarvam/launch/route.ts","utf8");
+ assert.match(code,/version>=76\?addVerifiedSpeechDates\(variables\):variables/);
+ assert.ok(code.indexOf("addVerifiedSpeechDates(variables)")<code.indexOf("recipientPayloadHash=sha256"));
+ assert.match(code,/agentCohortSchemas\[agent\]\?\.\[version\]/);
+ const schema=readFileSync("src/lib/sarvam/agent-cohort-schemas.ts","utf8");
+ assert.match(schema,/for\(const version of \[76,77\]\)/);
+ assert.match(schema,/last_service_date_spoken/);
+ assert.match(schema,/next_service_due_date_spoken/);
+});
+test("callback worker stays explicitly disabled until approved flags and a pinned V76+ agent are configured",()=>{
+ const worker=readFileSync("src/app/api/cron/ai-callbacks/route.ts","utf8");
+ assert.match(worker,/ENABLE_AI_CALLBACKS/);
+ assert.match(worker,/AI_CALLBACK_AGENT_VERSION/);
+ assert.match(worker,/callbackVersion<76/);
+ assert.match(worker,/app_version:callbackVersion/);
+ assert.match(worker,/callback_is_followup:"TRUE"/);
+ assert.match(worker,/addVerifiedSpeechDates\(variables\)/);
+ assert.match(worker,/crm_vehicle_outreach_suppressions/);
+ assert.match(worker,/crm_contact_suppressions/);
+ assert.match(worker,/Ambiguous original recipient identity/);
+ assert.match(worker,/ai_dispatch_status:"unknown"/);
+ assert.match(worker,/SARVAM_STORED_WEBHOOK_ID/);
+});
+test("signed standalone return-call webhook saves call log before marking callback completed",()=>{
+ const hook=readFileSync("src/app/api/webhooks/sarvam/route.ts","utf8");
+ assert.ok(hook.indexOf("Invalid webhook signature")<hook.indexOf('eq("ai_attempt_id",attempt)'));
+ assert.match(hook,/from\("voice_call_records"\)\.upsert\(callRecord/);
+ assert.ok(hook.indexOf("upsert(callRecord")<hook.indexOf('ai_last_outcome:connected?'));
+ assert.match(hook,/eq\("ai_attempt_id",attempt\)/);
+});
