@@ -390,3 +390,10 @@ export const agentCohortSchemas:Record<string,Record<number,string[]>>={
   ]
  }
 };
+
+// Current verified Kajal releases use the complete V73 campaign schema, plus
+// explicitly trusted callback-state variables. No silent partial CSV mapping.
+for(const version of [74,75]) agentCohortSchemas["Conversatio-95f7d6e8-61a2"][version]=[
+ ...agentCohortSchemas["Conversatio-95f7d6e8-61a2"][73],
+ "callback_is_followup","callback_context"
+];
