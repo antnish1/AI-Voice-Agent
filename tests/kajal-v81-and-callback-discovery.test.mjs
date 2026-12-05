@@ -12,5 +12,5 @@ test("dedicated V77 successor is discoverable independently of original immutabl
  assert.match(schema,/Kajal---Ded-39fc1dd7-5b53/);
  assert.match(snapshot,/Kajal---Ded-39fc1dd7-5b53/);
  assert.match(snapshot,/Dedicated Service Callback/);
- assert.match(snapshot,/"versions":\[81,80,79/);
+ assert.match(snapshot,/"versions":\[82,81,80/);
 });
