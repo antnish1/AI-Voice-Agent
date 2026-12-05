@@ -14,7 +14,7 @@ test("return-call mode fails closed unless pinned callback-only agent defaults a
  assert.match(worker,/AI_CALLBACK_CONTEXT_MODE!=="generic_v77"/);
  assert.match(worker,/AI_CALLBACK_ALLOWED_DEALERSHIP_ID/);
  assert.match(worker,/job\.dealership_id!==allowedDealership\)continue/);
- assert.match(worker,/callbackVersion<77/);
+ assert.match(worker,/callbackVersion!==77/);
  assert.match(worker,/ENABLE_AI_CALLBACKS!=="true"/);
 });
 test("the full original campaign context is validated before making any generic callback",()=>{
