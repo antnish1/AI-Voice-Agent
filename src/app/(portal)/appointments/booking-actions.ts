@@ -16,7 +16,7 @@ async function context(dealer:string){
 function instant(day:string,time:string){
  if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(day)||!/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(time))throw new Error("Enter a valid date and exact time.");
  const d=new Date(day+"T"+time+":00+05:30");
- if(!Number.isFinite(d.getTime())||d.getTime()<Date.now()+120000||d.getTime()>Date.now()+90*86400000)throw new Error("Choose a future slot within 90 days.");
+ if(!Number.isFinite(d.getTime())||d.getTime()<=Date.now())throw new Error("Choose a valid future date and time.");
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d);
  const get=(k:string)=>parts.find(p=>p.type===k)?.value;
  if(get("year")+"-"+get("month")+"-"+get("day")!==day||get("hour")+":"+get("minute")!==time)throw new Error("Invalid calendar date or time.");
@@ -53,7 +53,7 @@ export async function bookStaffAppointment(form:FormData):Promise<Result>{
    p_slot_at:at,p_kind:kind,p_pickup_address:pickup||null,p_drop_address:drop||null,
    p_notes:notes,p_request_key:reqKey,p_source:"staff_console"
   });
-  if(error)return {error:/SLOT_(UNAVAILABLE|FULL)/.test(error.message)?"No remaining capacity for that exact slot. Add or choose an available slot.":"Unable to confirm: "+error.message.replace(/[^a-zA-Z0-9_ ]/g,"").slice(0,80)};
+  if(error)return {error:"Unable to confirm: "+error.message.replace(/[^a-zA-Z0-9_ ]/g,"").slice(0,80)};
   const record=Array.isArray(data)?data[0]:null;
   if(!record?.booking_reference||record.appointment_status!=="confirmed")return {error:"Booking could not be confirmed."};
   revalidatePath("/appointments");revalidatePath("/pickup-drop");revalidatePath("/dashboard");
