@@ -4,7 +4,7 @@ import {timingSafeEqual} from "node:crypto";
 import {sarvamPost,sarvamPath,callingEnabled,SarvamRequestError,friendlySarvamFailure} from "@/lib/sarvam/outbound-provider";
 import {normalizePhone} from "@/lib/sarvam/recipient-validation";
 import {inCallbackCallingWindow} from "@/lib/sarvam/ai-callback-policy";
-import {addVerifiedSpeechDates} from "@/lib/sarvam/verified-spoken-dates";
+
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -32,8 +32,14 @@ export async function GET(request:Request){
  const activationDate=activation?new Date(activation):new Date(NaN);
  if(!activation||!Number.isFinite(activationDate.getTime())||activationDate.getTime()>Date.now())
   return json({enabled:false,reason:"Callback activation timestamp missing, invalid or in the future",submitted:0});
+ const allowedDealership=process.env.AI_CALLBACK_ALLOWED_DEALERSHIP_ID??"";
+ // Instant-outbound supports only the recipient number in user_config.
+ // A dedicated callback-only agent with safe fixed dealership defaults is used
+ // until a secured on-start CRM context lookup is available.
+ if(!uuid.test(allowedDealership)||process.env.AI_CALLBACK_CONTEXT_MODE!=="generic_v77")
+  return json({enabled:false,reason:"Callback-only agent context has not been explicitly provisioned",submitted:0});
  const callbackVersion=Number(process.env.AI_CALLBACK_AGENT_VERSION??"");
- if(!Number.isInteger(callbackVersion)||callbackVersion<76||callbackVersion>999)
+ if(!Number.isInteger(callbackVersion)||callbackVersion<77||callbackVersion>999)
   return json({enabled:false,reason:"A committed callback-capable Kajal version must be explicitly pinned",submitted:0});
  if(!process.env.SARVAM_STORED_WEBHOOK_ID)return json({error:"Signed Sarvam webhook is mandatory"},503);
  if(!process.env.SARVAM_API_KEY||!process.env.SARVAM_ORG_ID||!process.env.SARVAM_WORKSPACE_ID)return json({error:"Sarvam connection unavailable"},503);
@@ -60,6 +66,7 @@ export async function GET(request:Request){
   const eligiblePhone=normalizePhone(job.mobile);
   // Do not even claim a queue row for an unauthorized test participant.
   if(!eligiblePhone||!uniqueAllowed.includes(eligiblePhone))continue;
+  if(job.dealership_id!==allowedDealership)continue;
   if(new Date(job.created_at).getTime()<activationDate.getTime())continue;
   // Conditional UPDATE is the single-winner claim across concurrent cron executions.
   const claim=await db.from("crm_callbacks").update({ai_dispatch_status:"claimed",ai_claimed_at:new Date().toISOString()})
@@ -122,7 +129,10 @@ export async function GET(request:Request){
    }
    const result=await sarvamPost(sarvamPath("outbounds"),{
     app_config:{app_id:id,app_version:callbackVersion,connection_config:{connection_id:voice.connection_id,agent_phone_number:voice.caller_number}},
-    user_config:{user_phone_number:number,app_variables:{...addVerifiedSpeechDates(variables),callback_is_followup:"TRUE",callback_context:"This is the verified customer-requested return call from the previous service conversation. Reconfirm whether this is a convenient time before continuing."}},
+    // Sarvam instant-outbound user_config is phone-only. Adding app_variables
+    // here caused HTTP 422. The pinned V77 agent is callback-only and must
+    // NOT pretend to know recipient-specific history without a secure hook.
+    user_config:{user_phone_number:number},
     webhook_config:{webhook_id:process.env.SARVAM_STORED_WEBHOOK_ID}
    });
    if(typeof result.attempt_id!=="string"||!result.attempt_id)throw Error("Provider attempt acknowledgement missing");
