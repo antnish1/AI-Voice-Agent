@@ -115,6 +115,10 @@ export async function POST(request:Request){
   // Sarvam's Boolean field may reach a JSON endpoint as either true or "true".
   if(!bool(input.customer_approved))return reply({ok:false,booked:false,error:"CUSTOMER_APPROVAL_REQUIRED"},422);
   const actualApproval=text(input.customer_approval_statement);
+  // An affirmative answer to a connectivity/silence prompt is NOT booking consent.
+  // This check is independent of the model-supplied customer_approved boolean.
+  if(/(?:आवाज|आवाज़|सुनाई|सुन पा|लाइन पर|hear(?:ing)?|audible|listening|line par|awaaz|awaz|aawaz)/i.test(actualApproval))
+   return reply({ok:false,booked:false,error:"CONNECTIVITY_REPLY_NOT_BOOKING_CONSENT",message:"The customer answered an audio/line check, not the booking question. Repeat the exact appointment details and ask for explicit booking authorization."},422);
   if(!hasExplicitApproval(actualApproval))return reply({ok:false,booked:false,error:"EXPLICIT_APPROVAL_REQUIRED",message:"Please ask the customer to say a clear yes to booking this precise date and time."},422);
   if(notes.length>1800)return reply({ok:false,booked:false,error:"NOTES_TOO_LONG"},422);
   let pickupAddress:string|null=null,dropAddress:string|null=null;
