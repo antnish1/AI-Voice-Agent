@@ -31,7 +31,7 @@ test("CRM launch snapshots contain the canonical derived spoken dates",()=>{
  assert.ok(code.indexOf("addVerifiedSpeechDates(variables)")<code.indexOf("recipientPayloadHash=sha256"));
  assert.match(code,/agentCohortSchemas\[agent\]\?\.\[version\]/);
  const schema=readFileSync("src/lib/sarvam/agent-cohort-schemas.ts","utf8");
- assert.match(schema,/for\(const version of \[76,77\]\)/);
+ assert.match(schema,/for\(const version of \[76,77,78\]\)/);
  assert.match(schema,/last_service_date_spoken/);
  assert.match(schema,/next_service_due_date_spoken/);
 });
