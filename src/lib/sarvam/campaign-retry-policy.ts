@@ -20,10 +20,7 @@ export function sarvamRetryConfig(policy:CampaignRetryPolicy){
   retry_on:{
    busy:{enabled:p.max_retries>0},
    no_answer:{enabled:p.max_retries>0},
-   failed:{enabled:false},
-   short_duration:{enabled:false,threshold_seconds:10},
-   provider_error:{enabled:false,max_retries:0,retry_interval_minutes:30},
-   internal_error:{enabled:false,max_retries:0,retry_interval_minutes:30}
+   failed:{enabled:false}
   }
  };
 }
