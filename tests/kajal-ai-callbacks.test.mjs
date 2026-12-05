@@ -77,7 +77,7 @@ test("reviewed retries cannot redial uncertain requests, and overdue calls are n
  const actions=fs.readFileSync(path.join(root,"src/app/(portal)/workflow-actions.ts"),"utf8");
  assert.match(worker,/30\*60_000/);
  assert.match(worker,/Ambiguous original recipient identity/);
- assert.match(worker,/Committed callback-capable Kajal profile not configured/);
+ assert.match(worker,/A committed callback-capable Kajal version must be explicitly pinned/);
  assert.match(actions,/ai_retry_count>=1/);
  assert.match(actions,/\["busy","no_answer"\]/);
  assert.match(actions,/ai_dispatch_status="queued"/);
