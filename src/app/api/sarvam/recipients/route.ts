@@ -6,6 +6,7 @@ import {isItSuperUser} from "@/lib/it-access";
 import {enrichServiceRecipients} from "@/lib/sarvam/service-recipients";
 import {prepareRecipients,parseCSV,normalizePhone} from "@/lib/sarvam/recipient-validation";
 import {sha256} from "@/lib/sarvam/outbound-provider";
+import {campaignRetryPolicy} from "@/lib/sarvam/campaign-retry-policy";
 export const runtime="nodejs";
 export async function POST(request:Request){
  let cleanup: (()=>Promise<void>)|undefined;
@@ -95,7 +96,8 @@ export async function POST(request:Request){
   if(creating){
    const count=parseCSV(await file.text()).length-1;
    if(count<1||count>250)return NextResponse.json({error:"Select 1–250 customer records per campaign."},{status:400});
-   const created=await createValidatedCampaignDraft(requestedDealer,String(form.get("filename")??file.name),count,"",String(form.get("period")??""));
+   const requestedRetry=campaignRetryPolicy({max_retries:Number(form.get("maxRetries")??0),retry_interval_minutes:Number(form.get("retryIntervalMinutes")??60)});
+   const created=await createValidatedCampaignDraft(requestedDealer,String(form.get("filename")??file.name),count,"",String(form.get("period")??""),requestedRetry);
    if(!created.id)return NextResponse.json({error:created.error??"Could not allocate campaign."},{status:400});
    campaignId=created.id;campaign.id=created.id;reference=created.reference;
    cleanup=async()=>{

@@ -8,6 +8,7 @@ import {earliestCampaignStart,resolveCampaignStart,hasCallingWindow} from "@/lib
 import {normalizePhone,prepareRecipients} from "@/lib/sarvam/recipient-validation";
 import {validateKajalInputs} from "@/lib/sarvam/cohort-integrity";
 import {addVerifiedSpeechDates} from "@/lib/sarvam/verified-spoken-dates";
+import {campaignRetryPolicy,sarvamRetryConfig} from "@/lib/sarvam/campaign-retry-policy";
 export const runtime="nodejs";
 
 const days:Record<string,string>={Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday",Sun:"Sunday"};
@@ -28,7 +29,7 @@ export async function POST(request:Request){
   ]);
   if(batchError||!batch)return NextResponse.json({error:"The locked recipient cohort is missing or unavailable."},{status:409});
   if(configError||!config)return NextResponse.json({error:"Campaign configuration is missing or unavailable."},{status:409});
-  const setup=config.configuration as {voice_override?:boolean;agent_label?:string;agent_version_label?:string;telephony_label?:string;outgoing_number_label?:string;schedule?:{start_mode?:"now"|"custom";start?:string;end?:string;days?:string[];from?:string;to?:string;retry_interval_minutes?:number}};
+  const setup=config.configuration as {voice_override?:boolean;agent_label?:string;agent_version_label?:string;telephony_label?:string;outgoing_number_label?:string;schedule?:{start_mode?:"now"|"custom";start?:string;end?:string;days?:string[];from?:string;to?:string;max_retries?:number;retry_interval_minutes?:number}};
   const agent=String(input.agentId??""),version=Number(input.appVersion),connection=String(input.connectionId??""),sender=normalizePhone(String(input.callerNumber??""));
   if(!/^[\w.\-]{3,200}$/.test(agent)||!Number.isInteger(version)||version<1||
      !/^[\w.\-]{3,200}$/.test(connection)||!sender||
@@ -52,8 +53,9 @@ export async function POST(request:Request){
      (schedule?.start_mode!=="now"&&istDate(start)!==setup.schedule?.start)||
      istDate(end)!==setup.schedule?.end)
    return NextResponse.json({error:"Choose a valid IST schedule starting at least five minutes ahead, with a future end time and a maximum 30-day period. For immediate calling select Now."},{status:400});
-  const interval=schedule?.retry_interval_minutes??30;
-  if(!Number.isInteger(interval)||interval<1||interval>10080)return NextResponse.json({error:"Approved retry interval is invalid."},{status:400});
+  let retryConfig:ReturnType<typeof sarvamRetryConfig>;
+  try{retryConfig=sarvamRetryConfig(campaignRetryPolicy({max_retries:schedule?.max_retries??0,retry_interval_minutes:schedule?.retry_interval_minutes??60}));}
+  catch{return NextResponse.json({error:"Approved campaign retry settings are invalid. Review the saved configuration."},{status:400});}
   if(!schedule||!/^([01]\d|2[0-3]):[0-5]\d$/.test(schedule.from??"")||
      !/^([01]\d|2[0-3]):[0-5]\d$/.test(schedule.to??"")||
      (schedule.from??"")>=(schedule.to??"")||!schedule.days?.length||schedule.days.some(x=>!days[x]))
@@ -130,7 +132,7 @@ export async function POST(request:Request){
    name:campaign.name,description:"Approved Frontier Voice CRM campaign",app_config:{
     app_id:agent,app_version:version,app_type:"agent",attempts_per_second:1,
     connection_configs:[{connection_id:connection,phone_numbers:[sender],weight:1}],
-    retry_config:{max_retries:0,retry_interval_minutes:[]},
+    retry_config:retryConfig,
     webhook_config:{webhook_id:process.env.SARVAM_STORED_WEBHOOK_ID}
    },
    start_timestamp:start.toISOString(),end_timestamp:end.toISOString(),

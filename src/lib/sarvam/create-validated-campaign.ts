@@ -1,5 +1,6 @@
 import "server-only";
 import { requireMembership,canCreateCampaign } from "@/lib/auth";
+import {campaignRetryPolicy,type CampaignRetryPolicy} from "./campaign-retry-policy";
 type WizardInput={dealershipId:string;name:string;period?:string;configuration:{
  description:string;agent_label:string;agent_version_label:string;telephony_label:string;outgoing_number_label:string;
  schedule:{start_mode?:"now"|"custom";start:string;end:string;days:string[];from:string;to:string;cps:number;max_retries:number;retry_interval_minutes:number};
@@ -12,8 +13,8 @@ async function saveWizardDraft(input:WizardInput):Promise<{error?:string;id?:str
   if(!membership||membership.dealership_id!==input.dealershipId||!canCreateCampaign(membership.role))return {error:"You may create drafts only for your assigned dealership."};
   const c=input.configuration,s=c?.schedule,r=c?.recipient_preview;
   if(!c||!s||!r||!Array.isArray(s.days)||s.days.some(d=>!["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].includes(d))||
-     !Number.isInteger(s.cps)||s.cps<1||s.cps>30||!Number.isInteger(s.max_retries)||s.max_retries<0||s.max_retries>10||
-     !Number.isInteger(s.retry_interval_minutes)||s.retry_interval_minutes<1||s.retry_interval_minutes>10080||
+     !Number.isInteger(s.cps)||s.cps<1||s.cps>30||!Number.isInteger(s.max_retries)||s.max_retries<0||s.max_retries>2||
+     ![30,60,120].includes(s.retry_interval_minutes)||
      (s.start&&s.end&&s.end<s.start)||!Number.isInteger(r.total_rows)||r.total_rows<1||r.total_rows>50000||r.preview_only!==true)
      return {error:"Campaign settings are invalid."};
   const {data:global,error:globalError}=await supabase.from("global_voice_defaults").select("agent_id,app_version,connection_id,caller_number,active").eq("singleton",true).maybeSingle();
@@ -37,8 +38,9 @@ async function saveWizardDraft(input:WizardInput):Promise<{error?:string;id?:str
  }catch{return {error:"Could not save this campaign draft."};}
 }
 /** Minimal InsureIT-style creation. Settings are server-controlled, never inferred from an Excel sheet. */
-export async function createValidatedCampaignDraft(dealershipId:string,filename:string,totalRows:number,description="",period?:string):Promise<{error?:string;id?:string;reference?:string}>{
+export async function createValidatedCampaignDraft(dealershipId:string,filename:string,totalRows:number,description="",period?:string,retry?:CampaignRetryPolicy):Promise<{error?:string;id?:string;reference?:string}>{
  try {
+  const approvedRetry=campaignRetryPolicy(retry??{max_retries:0,retry_interval_minutes:60});
   const {supabase,membership}=await requireMembership(dealershipId);
   if(!membership||!canCreateCampaign(membership.role)||membership.dealership_id!==dealershipId)return {error:"You cannot create campaigns for another dealership."};
   if(!Number.isInteger(totalRows)||totalRows<1||totalRows>250)return {error:"Select 1–250 customer records per campaign."};
@@ -58,7 +60,7 @@ export async function createValidatedCampaignDraft(dealershipId:string,filename:
   const draft=await saveWizardDraft({dealershipId,name,period,configuration:{
    description:description.trim()||"Service reminder calling",
    agent_label:"",agent_version_label:"",telephony_label:"",outgoing_number_label:"",
-   schedule:{start,end,days:["Mon","Tue","Wed","Thu","Fri","Sat"],from:"10:00",to:"18:00",cps:1,max_retries:0,retry_interval_minutes:60},
+   schedule:{start,end,days:["Mon","Tue","Wed","Thu","Fri","Sat"],from:"10:00",to:"18:00",cps:1,max_retries:approvedRetry.max_retries,retry_interval_minutes:approvedRetry.retry_interval_minutes},
    recipient_preview:{filename,total_rows:totalRows,phone_column:"Mobile",preview_only:true}
   }});
   return draft;

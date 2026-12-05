@@ -4,8 +4,11 @@ import {readFileSync} from "node:fs";
 import ts from "typescript";
 const launch=readFileSync("src/app/api/sarvam/launch/route.ts","utf8");
 const provider=readFileSync("src/lib/sarvam/outbound-provider.ts","utf8");
-test("zero retries serialize as an empty interval list",()=>{
- const match=launch.match(/retry_config:(\{max_retries:0,retry_interval_minutes:\[\]\})/);assert.ok(match);assert.deepEqual(Function("return "+match[1])(),{max_retries:0,retry_interval_minutes:[]});
+test("zero retries still serialize as an empty interval list through the validated approved policy",()=>{
+ const code=readFileSync("src/lib/sarvam/campaign-retry-policy.ts","utf8");
+ assert.match(code,/if\(p.max_retries===0\)return \{max_retries:0,retry_interval_minutes:\[\]\}/);
+ assert.match(launch,/retry_config:retryConfig/);
+ assert.match(launch,/sarvamRetryConfig\(campaignRetryPolicy\(/);
 });
 test("validation field reporting never leaks raw values or arbitrary provider paths",()=>{
  const start=provider.indexOf("export function safeValidationFields");const end=provider.indexOf("export async function sarvamPost",start);const source=ts.transpileModule(provider.slice(start,end),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;const exports={};Function("exports",source)(exports);

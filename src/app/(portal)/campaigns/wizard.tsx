@@ -46,6 +46,7 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
  const [preview,setPreview]=useState<Preview|null>(null),[busy,startTransition]=useTransition(),[reading,setReading]=useState(false);
  const [screening,setScreening]=useState<{eligible:number;excluded:number;unverified:number;dnc:number}|null>(null);
  const [consentCertified,setConsentCertified]=useState(false),[error,setError]=useState(""),[existingDraft,setExistingDraft]=useState("");
+ const [retryCount,setRetryCount]=useState<0|1|2>(0),[retryMinutes,setRetryMinutes]=useState<30|60|120>(60);
  const dismiss=()=>{if(!submissionLock.current&&!busy)onClose(!!existingDraft);};
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!busy&&!submissionLock.current)onClose(!!existingDraft);};document.addEventListener("keydown",key);return ()=>document.removeEventListener("keydown",key);},[onClose,busy,existingDraft]);
  async function chooseFile(file:File|undefined){
@@ -90,6 +91,7 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
    form.set("createCampaign","yes");form.set("dealershipId",dealershipId);form.set("filename",preview.filename);form.set("period",year+"-"+month+"-01");
    form.set("file",new File([preview.csv],"recipients.csv",{type:"text/csv"}));
    form.set("cohortName","Service Reminders");form.set("phoneColumn",preview.simple?"phone_number":"Mobile");
+   form.set("maxRetries",String(retryCount));form.set("retryIntervalMinutes",String(retryMinutes));
    if(preview.simple)form.set("serviceTemplate","yes");
    form.set("consentColumn","consent");form.set("dncColumn","do_not_call");
    form.set("variableMapping","{}");form.set("certifyConsent","yes");
@@ -143,6 +145,22 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
      <div className="campaign-form-label fc-reference-period">Campaign Month &amp; Year <span>*</span><div className="fc-period-fields"><label>Month<select aria-label="Campaign month" className="campaign-pill-input" value={month} disabled={busy||!!existingDraft} onChange={e=>setMonth(e.target.value)}>{months.map((m,i)=><option key={m} value={String(i+1).padStart(2,"0")}>{m}</option>)}</select></label><label>Year<select aria-label="Campaign year" className="campaign-pill-input" value={year} disabled={busy||!!existingDraft} onChange={e=>setYear(e.target.value)}>{Array.from({length:currentYear-1899},(_,i)=>currentYear-i).map(y=><option key={y} value={y}>{y}</option>)}</select></label></div></div>
      
     </div>
+    <fieldset style={{border:"1px solid var(--border,#dfe4eb)",borderRadius:12,padding:"12px 14px",margin:"4px 0 14px",minWidth:0}}>
+     <legend style={{fontWeight:700,fontSize:13,padding:"0 6px"}}>Automatic retries (optional)</legend>
+     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(185px,1fr))",gap:12}}>
+      <label className="campaign-form-label">Retry attempts
+       <select aria-label="Automatic retry attempts" className="campaign-pill-input" value={retryCount} disabled={busy||!!existingDraft} onChange={e=>setRetryCount(Number(e.target.value) as 0|1|2)}>
+        <option value={0}>Off — no retry</option><option value={1}>1 additional attempt</option><option value={2}>2 additional attempts</option>
+       </select>
+      </label>
+      <label className="campaign-form-label">Delay between attempts
+       <select aria-label="Retry delay" className="campaign-pill-input" value={retryMinutes} disabled={busy||!!existingDraft||retryCount===0} onChange={e=>setRetryMinutes(Number(e.target.value) as 30|60|120)}>
+        <option value={30}>30 minutes</option><option value={60}>60 minutes</option><option value={120}>120 minutes</option>
+       </select>
+      </label>
+     </div>
+     <p className="muted" style={{fontSize:12,margin:"8px 0 0"}}>Only Busy and No Answer are eligible. Sarvam schedules retries inside this campaign's approved dates and calling hours. Answered calls, voicemail, refusals, DNC and uncertain provider failures are never selected for retry. Max {retryCount+1} total attempts per eligible customer.</p>
+    </fieldset>
     <div className="fc-compact-excel-head">
      <strong>Customer Excel / CSV</strong>
      <button type="button" className="fc-template-icon fc-template-text" title="Download Excel template" aria-label="Download Excel template" onClick={()=>downloadBlob(makeRecipientTemplate(),"Frontier_Voice_CRM_Recipient_Template.xlsx")}>

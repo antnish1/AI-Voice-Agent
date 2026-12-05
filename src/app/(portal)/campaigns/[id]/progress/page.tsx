@@ -97,5 +97,24 @@ export default async function ProgressPage({params}:{params:Promise<{id:string}>
   }
   if((data??[]).length<250)break;
  }
+ // All Sarvam retry attempts keep the ORIGINAL campaign ID. Assign a stable
+ // per-recipient ordinal to every stored provider attempt, never replacing
+ // the first attempt with a retry or counting extra recipients.
+ const grouped=new Map<string,CampaignCallRecord[]>();
+ for(const call of campaignCalls){
+  const phone=normalizePhone(call.phone);
+  if(!phone)continue;
+  const group=grouped.get(phone)??[];group.push(call);grouped.set(phone,group);
+ }
+ for(const group of grouped.values()){
+  group.sort((a,b)=>{
+   const aa=a.reportingDate?Date.parse(a.reportingDate):NaN;
+   const bb=b.reportingDate?Date.parse(b.reportingDate):NaN;
+   if(Number.isFinite(aa)&&Number.isFinite(bb)&&aa!==bb)return aa-bb;
+   if(Number.isFinite(aa)!==Number.isFinite(bb))return Number.isFinite(aa)?-1:1;
+   return a.id.localeCompare(b.id);
+  });
+  for(let i=0;i<group.length;i++){group[i].attemptNumber=i+1;group[i].attemptTotal=group.length;}
+ }
  return <CampaignProgress calls={campaignCalls} columns={columns} rows={rows} phoneColumn={batch?.phone_column??""} recordError={recordError} id={id} name={campaign.name} dealership={dealerResult.data?.name??"Assigned dealership"} agent={agentSnapshot.find(a=>a.id===config?.agent_label)?.name??config?.agent_label??"Not configured"} version={config?.agent_version_label??""} caller={config?.outgoing_number_label??""} schedule={config?.schedule??null} status={status} readOnly={readOnly} outcomeCounts={outcomeCounts} daily={[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day))} customers={[...customers.values()]} total={batch?.eligible_records??null} cohortVerified={cohortVerified} transitionTimes={campaignTransitionTimes(lifecycle)} canPause={!readOnly&&campaign.status==="APPROVED"&&status==="Active"} canCancel={!readOnly&&campaign.status==="APPROVED"&&["Active","Hold","Pending"].includes(status)} canResume={!readOnly&&campaign.status==="APPROVED"&&status==="Hold"&&launch.state==="cohort_completed"&&launch.provider_status==="paused"&&process.env.ENABLE_LIVE_CALLS==="true"}/>;
 }
