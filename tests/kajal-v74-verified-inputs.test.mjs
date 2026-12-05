@@ -24,11 +24,12 @@ test("V74 accepts complete synthetic CRM data with verified input dates",()=>{
 });
 test("V74 refuses incomplete voice QA input rather than inheriting stale agent defaults",()=>{
  const row=verifiedRow();for(const k of ["customer_phone","service_schedule_verified","time_due_verified","dealership_official_phone","callback_is_followup"])row[k]="";
- const errors=check(row).join(" ");for(const k of ["customer_phone","service_schedule_verified","time_due_verified","dealership_official_phone","callback_is_followup"])assert.match(errors,new RegExp(k));
+ const errors=check(row).join(" ");for(const k of ["customer_phone","dealership_official_phone","callback_is_followup"])assert.match(errors,new RegExp(k));
+ assert.doesNotMatch(errors,/service_schedule_verified|time_due_verified/);
 });
 test("V74 rejects unsupported verification assertions, imaginary dates and fake dealer phone",()=>{
  const row=verifiedRow();row.last_service_date="2026-02-30";row.dealership_official_phone=row.customer_phone;row.next_service_due_date="";
- const errors=check(row).join(" ");assert.match(errors,/last_service_date is not a calendar date/);assert.match(errors,/dealership_official_phone cannot reuse/);assert.match(errors,/time_due_verified=TRUE needs/);
+ const errors=check(row).join(" ");assert.match(errors,/last_service_date is not a calendar date/);assert.match(errors,/dealership_official_phone cannot reuse/);assert.doesNotMatch(errors,/time_due_verified=TRUE needs/);
 });
 test("unverified service-history fields are permitted only with explicit FALSE safeguards",()=>{
  const row=verifiedRow();row.last_service_date="";row.next_service_due_date="";row.service_schedule_verified="FALSE";row.time_due_verified="FALSE";

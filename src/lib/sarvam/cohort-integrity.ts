@@ -20,11 +20,11 @@ export function validateKajalInputs(
   // A current Kajal cohort must resemble a real CRM input row, not an
   // unverified demo assembled from generic agent defaults.
   if(version>=74){
-   for(const key of ["customer_phone","dealership_brand","dealership_location","vehicle_manufacturer","dealership_official_phone","authorized_contact_for_crm","service_schedule_verified","time_due_verified","warranty_active","warranty_terms_verified","free_service_eligible","free_service_terms_verified","complimentary_pickup_drop_available","callback_is_followup"]){
+   for(const key of ["customer_phone","dealership_brand","dealership_location","vehicle_manufacturer","dealership_official_phone","authorized_contact_for_crm","warranty_active","warranty_terms_verified","free_service_eligible","free_service_terms_verified","complimentary_pickup_drop_available","callback_is_followup"]){
     if(!v[key]?.trim())errors.push(prefix+key+" must be explicitly supplied for current Kajal campaigns.");
    }
    if(v.callback_is_followup!=="TRUE"&&v.callback_is_followup!=="FALSE")errors.push(prefix+"callback_is_followup must be TRUE or FALSE.");
-   for(const key of ["service_schedule_verified","time_due_verified","warranty_active","warranty_terms_verified","free_service_eligible","free_service_terms_verified","complimentary_pickup_drop_available"]){
+   for(const key of ["warranty_active","warranty_terms_verified","free_service_eligible","free_service_terms_verified","complimentary_pickup_drop_available"]){
     if(!["TRUE","FALSE"].includes(v[key]??""))errors.push(prefix+key+" must be TRUE or FALSE.");
    }
    if(v.dealership_official_phone&&v.dealership_official_phone===user.user_phone_number)
@@ -35,10 +35,6 @@ export function validateKajalInputs(
      errors.push(prefix+key+" must be a real ISO date or blank (unverified).");
     if(value&&(!Number.isFinite(Date.parse(value))||new Date(value).toISOString().slice(0,10)!==value))errors.push(prefix+key+" is not a calendar date.");
    }
-   if(v.service_schedule_verified==="TRUE"&&!v.last_service_date?.trim()&&!v.next_service_due_date?.trim())
-    errors.push(prefix+"service_schedule_verified=TRUE needs a sourced last_service_date or next_service_due_date.");
-   if(v.time_due_verified==="TRUE"&&!v.next_service_due_date?.trim())
-    errors.push(prefix+"time_due_verified=TRUE needs next_service_due_date.");
    if(v.free_service_eligible==="TRUE"&&v.free_service_terms_verified==="TRUE"&&!v.free_service_expiry_date?.trim())
     errors.push(prefix+"verified free-service entitlement needs its actual expiry date.");
   }

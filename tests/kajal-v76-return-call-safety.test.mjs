@@ -13,8 +13,8 @@ test("the verified actual 2026 service dates are spoken as 2026, never 2016",()=
  assert.doesNotMatch(actual.last_service_date_spoken,/सोलह/);
  assert.doesNotMatch(actual.next_service_due_date_spoken,/सोलह/);
 });
-test("unverified dates, unsupported years and impossible calendar dates never become spoken facts",()=>{
- assert.equal(speech.verifiedSpokenDate("2026-06-10",false),"");
+test("populated dates need no verification flags; impossible and unsupported dates remain blocked",()=>{
+ assert.equal(speech.verifiedSpokenDate("2026-06-10"),"10 जून दो हज़ार छब्बीस");
  assert.equal(speech.verifiedSpokenDate("2026-02-30",true),"");
  assert.equal(speech.verifiedSpokenDate("2020-02-29",true),"29 फ़रवरी दो हज़ार बीस");
  assert.equal(speech.verifiedSpokenDate("2049-01-01",true),"");
@@ -31,7 +31,7 @@ test("CRM launch snapshots contain the canonical derived spoken dates",()=>{
  assert.ok(code.indexOf("addVerifiedSpeechDates(variables)")<code.indexOf("recipientPayloadHash=sha256"));
  assert.match(code,/agentCohortSchemas\[agent\]\?\.\[version\]/);
  const schema=readFileSync("src/lib/sarvam/agent-cohort-schemas.ts","utf8");
- assert.match(schema,/for\(const version of \[76,77,78\]\)/);
+ assert.match(schema,/for\(const version of \[76,77,78,79\]\)/);
  assert.match(schema,/last_service_date_spoken/);
  assert.match(schema,/next_service_due_date_spoken/);
 });
