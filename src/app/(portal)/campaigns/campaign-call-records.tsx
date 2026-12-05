@@ -83,7 +83,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
      <td>{call.duration===null?"—":call.duration+"s"}</td>
      <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td>
      <td><button type="button" className="cp-call-record-detail" onClick={()=>setSelected(call)} aria-label={"View call details for "+(call.name||call.phone||"customer")} title="View call details"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></td>
-    </tr>)}{!filtered.length&&<tr><td colSpan={10}><EmptyState kind="calls" title="No call records available" description="No stored calls match this campaign and the current selection." action={query?<button type="button" onClick={()=>{setQuery("");setPage(1);}}>Clear search</button>:undefined}/></td></tr>}</tbody>
+    </tr>)}{!filtered.length&&<tr><td colSpan={11}><EmptyState kind="calls" title="No call records available" description="No stored calls match this campaign and the current selection." action={query?<button type="button" onClick={()=>{setQuery("");setPage(1);}}>Clear search</button>:undefined}/></td></tr>}</tbody>
    </table>
   </div>
   <div className="review-pagination"><span>{filtered.length} matching call records</span><Pagination label="Campaign call record pages" page={current} pages={pages} onChange={setPage}/></div>
