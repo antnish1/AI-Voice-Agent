@@ -31,7 +31,7 @@ test("CRM launch snapshots contain the canonical derived spoken dates",()=>{
  assert.ok(code.indexOf("addVerifiedSpeechDates(variables)")<code.indexOf("recipientPayloadHash=sha256"));
  assert.match(code,/agentCohortSchemas\[agent\]\?\.\[version\]/);
  const schema=readFileSync("src/lib/sarvam/agent-cohort-schemas.ts","utf8");
- assert.match(schema,/for\(const version of \[76,77,78,79,80,81\]\)/);
+ assert.match(schema,/for\(const version of \[76,77,78,79,80,81,82\]\)/);
  assert.match(schema,/last_service_date_spoken/);
  assert.match(schema,/next_service_due_date_spoken/);
 });
@@ -57,4 +57,12 @@ test("signed standalone return-call webhook saves call log before marking callba
  assert.match(hook,/from\("voice_call_records"\)\.upsert\(callRecord/);
  assert.ok(hook.indexOf("upsert(callRecord")<hook.indexOf('const saved=await admin.from("crm_callbacks").update(update)'));
  assert.match(hook,/eq\("ai_attempt_id",attempt\)/);
+});
+
+test("June 1 / November 30 remain speakable when schedule and time flags are FALSE",()=>{
+ const values=speech.addVerifiedSpeechDates({last_service_date:"2026-06-01",next_service_due_date:"2026-11-30",service_schedule_verified:"FALSE",time_due_verified:"FALSE"});
+ assert.equal(values.last_service_date_spoken,"1 जून दो हज़ार छब्बीस");
+ assert.equal(values.next_service_due_date_spoken,"30 नवंबर दो हज़ार छब्बीस");
+ assert.equal(values.service_schedule_verified,"FALSE");
+ assert.equal(values.time_due_verified,"FALSE");
 });
