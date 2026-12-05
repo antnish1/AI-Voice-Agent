@@ -55,48 +55,34 @@ function istTimestamp(date:string,time:string){
  const field=(k:string)=>rendered.find(p=>p.type===k)?.value;
  if(field("year")+"-"+field("month")+"-"+field("day")!==date||field("hour")+":"+field("minute")!==time)return null;
  const delta=value.getTime()-Date.now();
- if(delta<120000||delta>90*86400000)return null;
+ if(delta<=0)return null; // Any valid FUTURE time, without fixed horizon or business-hours limit.
  return value.toISOString();
 }
 export async function GET(request:Request){
  if(!authorized(request))return reply({ok:false,error:"Unauthorized"},401);
  try{
-  const {dealership}=configured(),admin=db();
+  configured(); // Keep dealership binding validation, but do not consult finite slot inventory.
   const url=new URL(request.url),kind=text(url.searchParams.get("kind"))||"service";
   if(!["service","pickup"].includes(kind))return reply({ok:false,error:"Invalid booking type"},400);
-  const refreshed=await admin.rpc("frontier_generate_booking_slots",{p_dealership_id:dealership,p_force:false});
-  if(refreshed.error)throw refreshed.error;
   const target=text(url.searchParams.get("date"));
-  let from=new Date(),end=new Date(from.getTime()+14*86400000);
   if(target){
    if(!datePattern.test(target))return reply({ok:false,error:"INVALID_DATE"},400);
    const at=new Date(target+"T00:00:00+05:30");
-   const dateFormat=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"});
-   const istToday=dateFormat.format(new Date());
-   const diff=(Date.parse(target+"T00:00:00Z")-Date.parse(istToday+"T00:00:00Z"))/86400000;
-   if(!Number.isFinite(at.getTime())||dateFormat.format(at)!==target||diff<0||diff>=30)
-    return reply({ok:false,error:"DATE_OUT_OF_WINDOW"},400);
-   from=at;end=new Date(at.getTime()+86400000);
+   if(!Number.isFinite(at.getTime())||
+      new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(at)!==target)
+    return reply({ok:false,error:"INVALID_DATE"},400);
+   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+   if(target<today)return reply({ok:false,error:"PAST_DATE"},400);
   }
-  const {data:slots,error}=await admin.from("crm_booking_slots").select("id,slot_at,kind,capacity")
-   .eq("dealership_id",dealership).eq("kind",kind).eq("enabled",true)
-   .gte("slot_at",from.toISOString()).lt("slot_at",end.toISOString()).order("slot_at").limit(1000);
-  if(error)throw error;
-  const ids=(slots??[]).map(s=>s.id);
-  const used=ids.length?await admin.from("crm_appointments").select("booking_slot_id").in("booking_slot_id",ids).eq("status","confirmed"):null;
-  if(used?.error)throw used.error;
-  const {data:closed,error:closedError}=await admin.from("crm_booking_blackouts").select("day,kind")
-   .eq("dealership_id",dealership).gte("day",from.toISOString().slice(0,10))
-   .lte("day",end.toISOString().slice(0,10));
-  if(closedError)throw closedError;
-  const closedDays=new Set((closed??[]).filter(b=>b.kind==="all"||b.kind===kind).map(b=>b.day));
-  const dayInIndia=(stamp:string)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(stamp));
-  const counts=new Map<string,number>();for(const r of used?.data??[])counts.set(r.booking_slot_id,(counts.get(r.booking_slot_id)??0)+1);
-  const open=(slots??[]).filter(s=>!closedDays.has(dayInIndia(s.slot_at))&&(counts.get(s.id)??0)<s.capacity)
-   .map(s=>({slot_at:s.slot_at,kind:s.kind,places_left:s.capacity-(counts.get(s.id)??0),ist_date:istSlot(s.slot_at).date,ist_time:istSlot(s.slot_at).time}));
-  const availability_text=open.length?open.slice(0,target?48:20).map(s=>s.ist_date+" "+s.ist_time+" ("+s.places_left+" free)").join(", "):"No available "+kind+" slots for this date.";
-  return reply({ok:true,timezone:"Asia/Kolkata",slots:open,availability_text,request_date:target||null});
- }catch{return reply({ok:false,error:"Slot lookup unavailable"},503);}
+  // Flexible-booking policy: no capacity, working hours, blackout days or
+  // manually configured slot rows restrict a requested future appointment.
+  // A booking confirms a CRM entry; it does NOT guarantee a driver assignment.
+  const availability_text=target
+   ? "For "+target+" in Asia/Kolkata, any FUTURE requested time is accepted for "+kind+" booking, including Nine A M. No slot-capacity, working-hours, weekday, blackout or existing-booking restriction applies. Get explicit booking consent and collect complete pickup/drop details when relevant. A booking is not a guaranteed driver dispatch."
+   : "Any FUTURE date and time in Asia/Kolkata is accepted for service or pickup booking. Ask the customer for the preferred date and exact time. Multiple appointments at the same time are allowed. Confirm customer consent before saving.";
+  return reply({ok:true,timezone:"Asia/Kolkata",kind,request_date:target||null,
+   capacity_unlimited:true,flexible_booking:true,slots:[],availability_text});
+ }catch{return reply({ok:false,error:"Availability policy unavailable"},503);}
 }
 export async function POST(request:Request){
  if(!authorized(request))return reply({ok:false,booked:false,error:"Unauthorized"},401);
@@ -129,8 +115,7 @@ export async function POST(request:Request){
    else dropAddress=addressFromFields(text(input.drop_premise),text(input.drop_locality),text(input.drop_city));
    if(!dropAddress)return reply({ok:false,booked:false,error:"COMPLETE_DROP_ADDRESS_REQUIRED",message:"Ask whether the vehicle return address is the same. If different, collect house/flat/building, locality/sector and city. PIN is not required."},422);
   }
-  const refreshed=await admin.rpc("frontier_generate_booking_slots",{p_dealership_id:dealership,p_force:false});
-  if(refreshed.error)throw refreshed.error;
+  // No capacity-based slot generation or inventory lookup for free-form future appointments.
   const requestKey=createHash("sha256").update([dealership,mobile,timestamp,kind].join("|")).digest("hex");
   const {data,error}=await admin.rpc("frontier_reserve_appointment",{
    p_dealership_id:dealership,p_created_by:actor,p_customer_name:name,p_mobile:mobile,
@@ -138,8 +123,8 @@ export async function POST(request:Request){
    p_notes:notes,p_request_key:requestKey,p_source:"voice_agent"
   });
   if(error){
-   const reason=(error.message||"").match(/SLOT_UNAVAILABLE|SLOT_FULL|DAY_CLOSED|CUSTOMER_ALREADY_BOOKED|BOOKING_REQUEST_CONFLICT|PICKUP_ADDRESS_REQUIRED|INVALID_BOOKING_INPUT/)?.[0]??"BOOKING_UNAVAILABLE";
-   return reply({ok:false,booked:false,error:reason,message:"Appointment not saved. Offer another available slot or arrange a human follow-up."},409);
+   const reason=(error.message||"").match(/BOOKING_REQUEST_CONFLICT|PICKUP_ADDRESS_REQUIRED|INVALID_BOOKING_INPUT/)?.[0]??"BOOKING_UNAVAILABLE";
+   return reply({ok:false,booked:false,error:reason,message:"Appointment not saved. Verify explicit consent and complete customer details; arrange staff follow-up if needed."},409);
   }
   const record=Array.isArray(data)?data[0]:null;
   if(!record?.booking_reference||record.appointment_status!=="confirmed")return reply({ok:false,booked:false,error:"NO_BOOKING_CONFIRMATION"},503);
