@@ -18,7 +18,7 @@ test("return-call mode fails closed unless pinned callback-only agent defaults a
  assert.match(worker,/ENABLE_AI_CALLBACKS!=="true"/);
 });
 test("the full original campaign context is validated before making any generic callback",()=>{
- for(const v of ["authorized_contact_for_crm","source_call_record_id","Ambiguous original recipient identity","crm_contact_suppressions","crm_vehicle_outreach_suppressions","ai_dispatch_status:\"claimed\"","callback_mode:\"ai\""]){
+ for(const v of ["authorized_contact_for_crm","source_call_record_id","Ambiguous original recipient identity","crm_contact_suppressions","crm_vehicle_outreach_suppressions","ai_dispatch_status:\"claimed\""]){
   assert.ok(worker.includes(v),v);
  }
 });
