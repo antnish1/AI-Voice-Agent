@@ -22,6 +22,16 @@ export async function GET(request:Request){
  if(process.env.ENABLE_AI_CALLBACKS!=="true"||!callingEnabled("campaign"))return json({enabled:false,submitted:0});
  // An explicitly pinned callback-capable committed Sarvam version is required.
  // This is deliberately independent of the main campaign default (which can remain V65).
+ const allowlist=(process.env.AI_CALLBACK_ALLOWED_NUMBERS??"").split(",")
+  .map(x=>normalizePhone(x.trim())).filter((x):x is string=>Boolean(x));
+ const uniqueAllowed=[...new Set(allowlist)];
+ // No unrestricted calling in QA: empty/malformed allowlists fail CLOSED.
+ if(!uniqueAllowed.length||uniqueAllowed.length>5)
+  return json({enabled:false,reason:"Explicit small callback test allowlist required",submitted:0});
+ const activation=process.env.AI_CALLBACK_ACTIVATED_AT;
+ const activationDate=activation?new Date(activation):new Date(NaN);
+ if(!activation||!Number.isFinite(activationDate.getTime())||activationDate.getTime()>Date.now())
+  return json({enabled:false,reason:"Callback activation timestamp missing, invalid or in the future",submitted:0});
  const callbackVersion=Number(process.env.AI_CALLBACK_AGENT_VERSION??"");
  if(!Number.isInteger(callbackVersion)||callbackVersion<76||callbackVersion>999)
   return json({enabled:false,reason:"A committed callback-capable Kajal version must be explicitly pinned",submitted:0});
@@ -38,12 +48,19 @@ export async function GET(request:Request){
  const now=new Date();
  if(!inCallbackCallingWindow(now))return json({enabled:true,reason:"Outside authorized IST callback hours",submitted:0});
  const {data:due,error}=await db.from("crm_callbacks")
-  .select("id,dealership_id,customer_id,mobile,requested_at,source_call_record_id,ai_retry_count")
+  .select("id,dealership_id,customer_id,mobile,created_at,requested_at,source_call_record_id,ai_retry_count")
   .eq("callback_mode","ai").eq("ai_dispatch_status","queued").eq("status","scheduled")
-  .lte("requested_at",now.toISOString()).order("requested_at").limit(5);
+  .gte("created_at",activationDate.toISOString())
+  .gte("requested_at",new Date(now.getTime()-30*60_000).toISOString())
+  .lte("requested_at",now.toISOString())
+  .order("requested_at").limit(5);
  if(error)return json({error:"Callback queue unavailable"},503);
  let submitted=0,blocked=0,unknown=0;
  for(const job of due??[]){
+  const eligiblePhone=normalizePhone(job.mobile);
+  // Do not even claim a queue row for an unauthorized test participant.
+  if(!eligiblePhone||!uniqueAllowed.includes(eligiblePhone))continue;
+  if(new Date(job.created_at).getTime()<activationDate.getTime())continue;
   // Conditional UPDATE is the single-winner claim across concurrent cron executions.
   const claim=await db.from("crm_callbacks").update({ai_dispatch_status:"claimed",ai_claimed_at:new Date().toISOString()})
    .eq("id",job.id).eq("dealership_id",job.dealership_id).eq("callback_mode","ai")
@@ -56,6 +73,13 @@ export async function GET(request:Request){
    if(!job.source_call_record_id||!uuid.test(job.source_call_record_id)){await fail("Missing verified source call");continue;}
    const number=normalizePhone(job.mobile);
    if(!number){await fail("Invalid authorized number");continue;}
+   // A second callback for the same person must not launch while the first
+   // one is unresolved or already submitted to Sarvam.
+   const active=await db.from("crm_callbacks").select("id").eq("mobile",number)
+    .in("ai_dispatch_status",["claimed","submitted","unknown"]).neq("id",job.id).limit(1);
+   if(active.error){await fail("Existing callback concurrency check unavailable");continue;}
+   if(active.data?.length){await fail("Another callback attempt is already unresolved");continue;}
+   if(!uniqueAllowed.includes(number)){await fail("Number is not on the controlled QA allowlist");continue;}
    const [source,contact,customer,global]=await Promise.all([
     db.from("voice_call_records").select("id,sarvam_campaign_id,agent_id,dialed_number,human_status,status").eq("id",job.source_call_record_id).eq("dealership_id",job.dealership_id).maybeSingle(),
     db.from("crm_contact_suppressions").select("id").eq("dealership_id",job.dealership_id).eq("mobile",number).limit(1),
@@ -88,6 +112,13 @@ export async function GET(request:Request){
    if(registration){
     const sold=await db.from("crm_vehicle_outreach_suppressions").select("id").eq("dealership_id",job.dealership_id).eq("mobile",number).eq("registration_number",registration).limit(1);
     if(sold.error||sold.data?.length){await fail("Vehicle suppression active or unavailable");continue;}
+   }
+   // Verify test allowlisting and lateness again immediately before placing
+   // the external call; no historical jobs are revived on activation.
+   if(!uniqueAllowed.includes(normalizePhone(job.mobile)??"")||
+     new Date(job.created_at).getTime()<activationDate.getTime()||
+     Date.now()-new Date(job.requested_at).getTime()>30*60_000){
+    await fail("Callback is outside the approved rollout");continue;
    }
    const result=await sarvamPost(sarvamPath("outbounds"),{
     app_config:{app_id:id,app_version:callbackVersion,connection_config:{connection_id:voice.connection_id,agent_phone_number:voice.caller_number}},
