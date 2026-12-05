@@ -53,6 +53,6 @@ test("signed standalone return-call webhook saves call log before marking callba
  const hook=readFileSync("src/app/api/webhooks/sarvam/route.ts","utf8");
  assert.ok(hook.indexOf("Invalid webhook signature")<hook.indexOf('eq("ai_attempt_id",attempt)'));
  assert.match(hook,/from\("voice_call_records"\)\.upsert\(callRecord/);
- assert.ok(hook.indexOf("upsert(callRecord")<hook.indexOf('ai_last_outcome:connected?'));
+ assert.ok(hook.indexOf("upsert(callRecord")<hook.indexOf('const saved=await admin.from("crm_callbacks").update(update)'));
  assert.match(hook,/eq\("ai_attempt_id",attempt\)/);
 });
