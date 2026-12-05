@@ -7,7 +7,12 @@ const output=ts.transpileModule(text("src/lib/sarvam/campaign-retry-policy.ts"),
 const api={};Function("exports",output)(api);
 test("safe default is absolutely no provider retries",()=>{
  const p=api.campaignRetryPolicy({max_retries:0,retry_interval_minutes:60});
- assert.deepEqual(JSON.parse(JSON.stringify(api.sarvamRetryConfig(p))),{max_retries:0,retry_interval_minutes:[]});
+ const config=api.sarvamRetryConfig(p);
+ assert.equal(config.max_retries,0);assert.deepEqual(config.retry_interval_minutes,[]);
+ assert.equal(config.retry_on.internal_error.enabled,false);
+ assert.equal(config.retry_on.provider_error.enabled,false);
+ assert.equal(config.retry_on.busy.enabled,false);
+ assert.equal(config.retry_on.no_answer.enabled,false);
 });
 test("one/two retries use Sarvam native busy and no-answer only, within original campaign",()=>{
  for(const n of [1,2]){
@@ -18,8 +23,8 @@ test("one/two retries use Sarvam native busy and no-answer only, within original
   assert.equal(r.retry_on.no_answer.enabled,true);
   assert.equal(r.retry_on.failed.enabled,false);
   assert.equal(r.retry_on.short_duration,undefined);
-  assert.equal(r.retry_on.provider_error,undefined);
-  assert.equal(r.retry_on.internal_error,undefined);
+  assert.equal(r.retry_on.provider_error.enabled,false);
+  assert.equal(r.retry_on.internal_error.enabled,false);
  }
 });
 test("reject all unsupported or unsafe retry settings",()=>{
