@@ -1,4 +1,3 @@
-import {normalizePhone} from "./recipient-validation";
 // Fail closed before creating a chargeable Sarvam campaign when the verified
 // Kajal service inputs conflict. These checks never infer an OEM schedule.
 export function validateKajalInputs(
@@ -28,7 +27,7 @@ export function validateKajalInputs(
    for(const key of ["service_schedule_verified","time_due_verified","warranty_active","warranty_terms_verified","free_service_eligible","free_service_terms_verified","complimentary_pickup_drop_available"]){
     if(!["TRUE","FALSE"].includes(v[key]??""))errors.push(prefix+key+" must be TRUE or FALSE.");
    }
-   if(v.dealership_official_phone&&normalizePhone(v.dealership_official_phone)===normalizePhone(user.user_phone_number))
+   if(v.dealership_official_phone&&v.dealership_official_phone===user.user_phone_number)
     errors.push(prefix+"dealership_official_phone cannot reuse the dialed customer phone.");
    for(const key of ["last_service_date","next_service_due_date","warranty_expiry_date","free_service_expiry_date"]){
     const value=v[key]?.trim()??"";
