@@ -1,7 +1,7 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {timingSafeEqual} from "node:crypto";
-import {sarvamPost,sarvamPath,callingEnabled} from "@/lib/sarvam/outbound-provider";
+import {sarvamPost,sarvamPath,callingEnabled,SarvamRequestError,friendlySarvamFailure} from "@/lib/sarvam/outbound-provider";
 import {normalizePhone} from "@/lib/sarvam/recipient-validation";
 import {inCallbackCallingWindow} from "@/lib/sarvam/ai-callback-policy";
 import {addVerifiedSpeechDates} from "@/lib/sarvam/verified-spoken-dates";
@@ -129,10 +129,25 @@ export async function GET(request:Request){
    const saved=await db.from("crm_callbacks").update({ai_dispatch_status:"submitted",ai_attempt_id:result.attempt_id,ai_submitted_at:new Date().toISOString(),status:"in_progress",ai_last_error:""}).eq("id",job.id).eq("ai_dispatch_status","claimed");
    if(saved.error){unknown++;continue;}
    submitted++;
-  }catch{
-   // Submission may have reached Sarvam. Never silently retry this job.
-   unknown++;
-   await db.from("crm_callbacks").update({ai_dispatch_status:"unknown",ai_last_error:"Provider submission requires reconciliation; do not retry blindly",status:"in_progress"}).eq("id",job.id).eq("ai_dispatch_status","claimed");
+  }catch(e){
+   if(e instanceof SarvamRequestError&&e.status>=400&&e.status<500){
+    // Explicit 4xx rejection means Sarvam did NOT accept an outbound
+    // attempt. This differs from a timeout or missing acknowledgement.
+    blocked++;
+    await db.from("crm_callbacks").update({
+     ai_dispatch_status:"failed",ai_last_error:friendlySarvamFailure(e),
+     ai_last_outcome:"provider_rejected_"+e.status,status:"missed"
+    }).eq("id",job.id).eq("ai_dispatch_status","claimed");
+   }else{
+    // Network timeouts, missing acknowledgements and persistence failures
+    // may have reached Sarvam. NEVER automatically retry.
+    unknown++;
+    await db.from("crm_callbacks").update({
+     ai_dispatch_status:"unknown",
+     ai_last_error:"Provider submission requires reconciliation; do not retry blindly",
+     status:"in_progress"
+    }).eq("id",job.id).eq("ai_dispatch_status","claimed");
+   }
   }
  }
  return json({enabled:true,submitted,blocked,unknown});
