@@ -399,7 +399,7 @@ for(const version of [74,75]) agentCohortSchemas["Conversatio-95f7d6e8-61a2"][ve
 ];
 
 // V76+ adds verified CRM-generated speech, never extra customer-supplied facts.
-for(const version of [76,77]) agentCohortSchemas["Conversatio-95f7d6e8-61a2"][version]=[
+for(const version of [76,77,78]) agentCohortSchemas["Conversatio-95f7d6e8-61a2"][version]=[
  ...agentCohortSchemas["Conversatio-95f7d6e8-61a2"][75],
  "last_service_date_spoken","next_service_due_date_spoken"
 ];

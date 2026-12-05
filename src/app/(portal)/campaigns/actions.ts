@@ -36,6 +36,8 @@ export async function saveCampaignVoice(id:string,dealershipId:string,voice:Camp
   const agentId=String(voice?.agentId??"").trim(),version=Number(voice?.version),connectionId=String(voice?.connectionId??"").trim();
   const raw=String(voice?.callerNumber??"").trim().replace(/[\s()-]/g,""),callerNumber=/^[6-9]\d{9}$/.test(raw)?"+91"+raw:/^91[6-9]\d{9}$/.test(raw)?"+"+raw:raw;
   if(!/^[A-Za-z0-9_.-]{3,200}$/.test(agentId)||!Number.isSafeInteger(version)||version<1||version>2147483647||!/^[A-Za-z0-9_.-]{3,200}$/.test(connectionId)||!/^\+[1-9]\d{7,14}$/.test(callerNumber))return {error:"Enter a real Sarvam agent ID, committed version, telephony connection ID and valid caller number."};
+  if(agentId==="Conversatio-95f7d6e8-61a2"&&version===77)
+   return {error:"Kajal V77 is callback-only. Choose committed Kajal V76 for a normal service reminder campaign."};
   const next={agentId,version:String(version),connectionId,callerNumber};
   const {error}=await supabase.rpc("frontvox_save_campaign_voice",{p_campaign:id,p_dealership:dealershipId,p_agent:agentId,p_version:version,p_connection:connectionId,p_caller:callerNumber,p_expected:expected});
   if(error)return {error:"Voice settings could not be saved. Refresh the campaign, check its launch state and verify the database migration."};

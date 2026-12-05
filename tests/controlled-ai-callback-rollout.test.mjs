@@ -6,7 +6,7 @@ const worker=readFileSync("src/app/api/cron/ai-callbacks/route.ts","utf8");
 test("automatic callback rollout requires explicit environment enablement",()=>{
  assert.match(worker,/ENABLE_AI_CALLBACKS/);
  assert.match(worker,/AI_CALLBACK_AGENT_VERSION/);
- assert.match(worker,/callbackVersion<77/);
+ assert.match(worker,/callbackVersion!==77/);
  assert.match(worker,/ENABLE_LIVE_CALLS|callingEnabled\("campaign"\)/);
  assert.match(worker,/AI_CALLBACK_ALLOWED_NUMBERS/);
  assert.match(worker,/AI_CALLBACK_ACTIVATED_AT/);

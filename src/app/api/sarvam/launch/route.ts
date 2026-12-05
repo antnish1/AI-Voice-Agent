@@ -36,6 +36,11 @@ export async function POST(request:Request){
      setup.agent_label!==agent||setup.agent_version_label!==String(version)||
      setup.telephony_label!==connection||normalizePhone(setup.outgoing_number_label??"")!==sender)
    return NextResponse.json({error:"Agent, committed version, connection and caller number must exactly match the approved campaign draft."},{status:400});
+  // V77 is deliberately a callback-only Kajal agent. Refuse any normal
+  // campaign launch using it even if a user manually overrides the profile.
+  // Do not infer role from the latest committed Sarvam version.
+  if(agent==="Conversatio-95f7d6e8-61a2"&&version===77)
+   return NextResponse.json({error:"Kajal V77 is callback-only and cannot launch a normal service campaign. Select committed Kajal V76 for personalized first-contact reminders."},{status:409});
   const {data:global,error:globalError}=await supabase.from("global_voice_defaults").select("agent_id,app_version,connection_id,caller_number,active").eq("singleton",true).maybeSingle();
   if(globalError||!global?.active)return NextResponse.json({error:"Global voice defaults are unavailable or inactive. Ask IT to check Voice Agent Defaults."},{status:409});
   if(setup.voice_override!==true&&(global.agent_id!==agent||global.app_version!==version||global.connection_id!==connection||normalizePhone(global.caller_number)!==sender))return NextResponse.json({error:"Voice defaults changed. Refresh the campaign configuration and review the latest version before starting."},{status:409});

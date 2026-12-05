@@ -31,7 +31,7 @@ test("CRM launch snapshots contain the canonical derived spoken dates",()=>{
  assert.ok(code.indexOf("addVerifiedSpeechDates(variables)")<code.indexOf("recipientPayloadHash=sha256"));
  assert.match(code,/agentCohortSchemas\[agent\]\?\.\[version\]/);
  const schema=readFileSync("src/lib/sarvam/agent-cohort-schemas.ts","utf8");
- assert.match(schema,/for\(const version of \[76,77\]\)/);
+ assert.match(schema,/for\(const version of \[76,77,78\]\)/);
  assert.match(schema,/last_service_date_spoken/);
  assert.match(schema,/next_service_due_date_spoken/);
 });
@@ -39,7 +39,7 @@ test("callback worker stays disabled until a pinned V77 generic callback-only ag
  const worker=readFileSync("src/app/api/cron/ai-callbacks/route.ts","utf8");
  assert.match(worker,/ENABLE_AI_CALLBACKS/);
  assert.match(worker,/AI_CALLBACK_AGENT_VERSION/);
- assert.match(worker,/callbackVersion<77/);
+ assert.match(worker,/callbackVersion!==77/);
  assert.match(worker,/AI_CALLBACK_CONTEXT_MODE/);
  assert.match(worker,/AI_CALLBACK_ALLOWED_DEALERSHIP_ID/);
  assert.match(worker,/app_version:callbackVersion/);

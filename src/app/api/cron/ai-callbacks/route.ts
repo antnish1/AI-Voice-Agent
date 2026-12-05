@@ -39,8 +39,8 @@ export async function GET(request:Request){
  if(!uuid.test(allowedDealership)||process.env.AI_CALLBACK_CONTEXT_MODE!=="generic_v77")
   return json({enabled:false,reason:"Callback-only agent context has not been explicitly provisioned",submitted:0});
  const callbackVersion=Number(process.env.AI_CALLBACK_AGENT_VERSION??"");
- if(!Number.isInteger(callbackVersion)||callbackVersion<77||callbackVersion>999)
-  return json({enabled:false,reason:"A committed callback-capable Kajal version must be explicitly pinned",submitted:0});
+ if(!Number.isInteger(callbackVersion)||callbackVersion!==77)
+  return json({enabled:false,reason:"The dedicated committed callback-only Kajal V77 must be pinned",submitted:0});
  if(!process.env.SARVAM_STORED_WEBHOOK_ID)return json({error:"Signed Sarvam webhook is mandatory"},503);
  if(!process.env.SARVAM_API_KEY||!process.env.SARVAM_ORG_ID||!process.env.SARVAM_WORKSPACE_ID)return json({error:"Sarvam connection unavailable"},503);
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
