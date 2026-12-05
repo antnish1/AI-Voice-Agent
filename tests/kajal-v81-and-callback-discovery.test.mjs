@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 const schema=readFileSync("src/lib/sarvam/agent-cohort-schemas.ts","utf8");
 const snapshot=readFileSync("src/lib/sarvam/voice-discovery-snapshot.ts","utf8");
 test("Kajal latest committed service versions retain all approved CSV fields",()=>{
- assert.match(schema,/\[76,77,78,79,80,81\]/);
+ assert.match(schema,/\[76,77,78,79,80,81,82\]/);
  assert.match(schema,/last_service_date_spoken/);
  assert.match(schema,/next_service_due_date_spoken/);
 });
