@@ -24,9 +24,11 @@ test("no invented booking references and no direct unauthenticated booking",()=>
  assert.match(source,/booking_reference:record\.booking_reference/);
  assert.match(source,/booking_request_key|requestKey/);
 });
-test("availability reports exact Indian dates and times",()=>{
+test("flexible availability and booking preserve exact Indian dates and times without finite slots",()=>{
  assert.match(source,/timeZone:"Asia\/Kolkata"/);
- assert.match(source,/ist_date:istSlot\(s\.slot_at\)\.date/);
- assert.match(source,/ist_time:istSlot\(s\.slot_at\)\.time/);
+ assert.match(source,/const timestamp=istTimestamp\(date,time\)/);
+ assert.match(source,/capacity_unlimited:true/);
+ assert.match(source,/flexible_booking:true/);
  assert.match(source,/availability_text/);
+ assert.doesNotMatch(source,/ist_date:istSlot\(s\.slot_at\)\.date/);
 });
