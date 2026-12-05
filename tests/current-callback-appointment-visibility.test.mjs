@@ -13,12 +13,15 @@ test("legacy callbacks and historical AI request list are hidden, not deleted",(
  assert.doesNotMatch(callback,/SarvamRequestQueue/);
  assert.doesNotMatch(callback,/\.delete\(/);
 });
-test("legacy appointments hidden in both booking console and manual tracker",()=>{
- assert.match(appointments,/crm_appointments"\)\.select\("\*"\).*\.gte\("created_at",CRM_LIVE_RECORDS_SINCE\)/);
- assert.match(appointments,/records=\{\(appointments\.data\?\?\[\]\) as WorkflowRecord\[\]\}/);
+test("legacy appointments remain hidden in both calendar and manual tracker",()=>{
+ assert.match(appointments,/from\("crm_appointments"\)\.select\("\*"\)/);
+ assert.match(appointments,/\.gte\("created_at",CRM_LIVE_RECORDS_SINCE\)/);
+ assert.match(appointments,/records=\{records\}/);
+ assert.match(appointments,/WorkflowManager kind="appointments" records=\{records\}/);
  assert.doesNotMatch(appointments,/SarvamRequestQueue/);
 });
-test("slot capacity still counts existing confirmed appointments",()=>{
- assert.match(appointments,/\.eq\("status","confirmed"\)\.in\("booking_slot_id",ids\)/);
+test("appointment ledger does not filter or calculate legacy slot capacity",()=>{
+ assert.doesNotMatch(appointments,/booking_slot_id|crm_booking_slots|frontier_generate_booking_slots/);
+ assert.match(appointments,/\.range\(offset,offset\+499\)/);
  assert.match(cutoff,/2026-12-04T17:30:00\.000Z/);
 });
