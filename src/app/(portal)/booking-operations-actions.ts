@@ -6,9 +6,10 @@ type Result={ok:boolean;message:string};
 const get=(f:FormData,k:string)=>String(f.get(k)??"").trim();
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const phone=/^\+?[0-9]{10,15}$/;
-async function admin(dealer:string){
+async function admin(dealer:string,kind:"reminder"|"driver"){
  const ctx=await requireMembership(dealer);
- if(!ctx.membership||ctx.membership.dealership_id!==dealer||!["super_admin","dealership_manager"].includes(ctx.membership.role))throw new Error("You need dealership management permissions.");
+ const allowed=kind==="reminder"?["super_admin","dealership_manager","crm_executive","service_team"]:["super_admin","dealership_manager","service_team"];
+ if(!ctx.membership||ctx.membership.dealership_id!==dealer||!allowed.includes(ctx.membership.role))throw new Error("You need dealership operations permissions.");
  return ctx.supabase;
 }
 function istDatetime(day:string,time:string){
@@ -27,7 +28,7 @@ export async function assignDriver(form:FormData):Promise<Result>{
   if(!uuid.test(appointment)||name.length<2||name.length>150||!phone.test(mobile))return {ok:false,message:"Select a pickup booking and enter a valid driver and phone number."};
   const departure=istDatetime(get(form,"date"),get(form,"time"));
   if(new Date(departure).getTime()-Date.now()<65*60_000)return {ok:false,message:"Departure must allow at least one hour of advance notice plus a five-minute buffer."};
-  const db=await admin(dealer);
+  const db=await admin(dealer,"driver");
   const {data:booking,error:bookingError}=await db.from("crm_appointments").select("id,appointment_at,pickup_address,status").eq("id",appointment).eq("dealership_id",dealer).maybeSingle();
   if(bookingError||!booking||booking.status!=="confirmed"||!booking.pickup_address)return {ok:false,message:"Choose an active confirmed pickup appointment."};
   if(new Date(departure).getTime()>new Date(booking.appointment_at).getTime())return {ok:false,message:"Driver departure cannot be after the customer pickup appointment."};
@@ -41,7 +42,7 @@ export async function recordOperationalAction(form:FormData):Promise<Result>{
  try{
   const dealer=get(form,"dealership_id"),id=get(form,"id"),kind=get(form,"kind"),action=get(form,"action");
   if(!uuid.test(id)||!["reminder","driver"].includes(kind))return {ok:false,message:"Invalid request."};
-  const db=await admin(dealer);
+  const db=await admin(dealer,kind);
   if(kind==="reminder"){
    if(!["called","cancelled"].includes(action))return {ok:false,message:"Invalid reminder action."};
    const status=action==="called"?"completed":"cancelled";
