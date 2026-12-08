@@ -19,14 +19,14 @@ function timeLabel(v:string){return new Date("2000-01-01T"+v+":00").toLocaleTime
 function kindOf(a:Appointment){return a.purpose?.toLowerCase().includes("pickup")?"pickup":"service";}
 function nextMonth(month:string,delta:number){const [y,m]=month.split("-").map(Number);const d=new Date(y,m-1+delta,1,12);return d.getFullYear()+"-"+pad(d.getMonth()+1);}
 const statusOptions=["all","confirmed","requested","pending","completed","cancelled"];
-export function BookingConsole({dealershipId,dealershipName,canManage,records,children}:{
- dealershipId:string;dealershipName:string;canManage:boolean;records:Appointment[];children?:ReactNode;
+export function BookingConsole({dealershipId,dealershipName,canManage,records,children,reminders}:{
+ dealershipId:string;dealershipName:string;canManage:boolean;records:Appointment[];children?:ReactNode;reminders?:ReactNode;
 }){
  const router=useRouter();
  const today=todayIST();
  const [day,setDay]=useState(today);
  const [month,setMonth]=useState(today.slice(0,7));
- const [tab,setTab]=useState<"calendar"|"all"|"requests">("calendar");
+ const [tab,setTab]=useState<"calendar"|"all"|"requests"|"reminders">("calendar");
  const [kind,setKind]=useState<Kind>("all");
  const [status,setStatus]=useState("all");
  const [search,setSearch]=useState("");
@@ -104,9 +104,10 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,ch
      <button type="button" role="tab" aria-selected={tab==="calendar"} className={tab==="calendar"?"active":""} onClick={()=>setTab("calendar")}>Calendar</button>
      <button type="button" role="tab" aria-selected={tab==="all"} className={tab==="all"?"active":""} onClick={()=>setTab("all")}>All appointments</button>
      <button type="button" role="tab" aria-selected={tab==="requests"} className={tab==="requests"?"active":""} onClick={()=>setTab("requests")}>Requests</button>
+     <button type="button" role="tab" aria-selected={tab==="reminders"} className={tab==="reminders"?"active":""} onClick={()=>setTab("reminders")}>Booking Reminders</button>
     </div><span>Multiple appointments at the same time are supported</span>
    </div>
-   {tab!=="requests"&&<div className="ab-filters">
+   {tab!=="requests"&&tab!=="reminders"&&<div className="ab-filters">
     <input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/>
     <select value={kind} onChange={e=>setKind(e.target.value as Kind)} aria-label="Booking type"><option value="all">All types</option><option value="service">Self-visit</option><option value="pickup">Pickup & drop</option></select>
     <select value={status} onChange={e=>setStatus(e.target.value)} aria-label="Status">{statusOptions.map(s=><option key={s} value={s}>{s==="all"?"All statuses":s[0].toUpperCase()+s.slice(1)}</option>)}</select>
@@ -145,6 +146,7 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,ch
      <td><span className={"ab-status ab-"+r.status}>{r.status}</span></td>
      <td><button type="button" className="ab-text-button" onClick={()=>setDetails(r)}>View ›</button></td></tr>)}</tbody></table>:<div className="ab-empty">No matching appointments.</div>}</div>}
    {tab==="requests"&&<div className="ab-requests">{children}</div>}
+   {tab==="reminders"&&<div className="ab-reminders">{reminders}</div>}
   </div>
   {details&&<div className="ab-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setDetails(null);}}>
    <div className="ab-dialog" role="dialog" aria-modal="true" aria-label="Appointment details"><div className="ab-dialog-top"><h2>Appointment details</h2><button type="button" onClick={()=>setDetails(null)} aria-label="Close">×</button></div>
