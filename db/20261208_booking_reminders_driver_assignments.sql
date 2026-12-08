@@ -31,16 +31,16 @@ create table if not exists public.crm_driver_assignments (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (appointment_id),
-  constraint driver_contact_format check (driver_mobile ~ '^[+]?[0-9]{10,15}),
+  constraint driver_contact_format check (driver_mobile ~ '^[+]?[0-9]{10,15}$'),
   constraint driver_name_not_empty check (length(trim(driver_name)) between 2 and 150)
 );
 create index if not exists crm_driver_assignments_due_idx on public.crm_driver_assignments(notice_status,departure_at);
 create index if not exists crm_driver_assignments_dealer_idx on public.crm_driver_assignments(dealership_id,departure_at);
 
 create or replace function public.frontvox_booking_reminder_at(p_appointment timestamptz)
-returns timestamptz language sql stable as $
+returns timestamptz language sql stable as $frontvox_fn$
   select timezone('Asia/Kolkata', date_trunc('day',timezone('Asia/Kolkata',p_appointment)) - interval '1 day' + interval '10 hours');
-$;
+$frontvox_fn$;
 create or replace function public.frontvox_sync_booking_reminder() returns trigger
 language plpgsql security definer set search_path=public as $frontvox_fn$
 declare v_due timestamptz;
