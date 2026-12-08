@@ -60,7 +60,7 @@ begin
   on conflict(appointment_id) do update
     set due_at=excluded.due_at,dealership_id=excluded.dealership_id,
         status=case when public.crm_booking_reminders.status='completed' and
-            tg_op='UPDATE' and old.appointment_at=new.appointment_at then 'completed'
+            public.crm_booking_reminders.due_at=excluded.due_at then 'completed'
             else 'scheduled' end,updated_at=now();
   return new;
 end $$;
