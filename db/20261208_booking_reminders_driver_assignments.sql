@@ -38,9 +38,9 @@ create index if not exists crm_driver_assignments_due_idx on public.crm_driver_a
 create index if not exists crm_driver_assignments_dealer_idx on public.crm_driver_assignments(dealership_id,departure_at);
 
 create or replace function public.frontvox_booking_reminder_at(p_appointment timestamptz)
-returns timestamptz language sql immutable as $$
-  select (((p_appointment at time zone 'Asia/Kolkata')::date - interval '1 day') + interval '10 hours') at time zone 'Asia/Kolkata';
-$$;
+returns timestamptz language sql stable as $
+  select timezone('Asia/Kolkata', date_trunc('day',timezone('Asia/Kolkata',p_appointment)) - interval '1 day' + interval '10 hours');
+$;
 create or replace function public.frontvox_sync_booking_reminder() returns trigger
 language plpgsql security definer set search_path=public as $$
 declare v_due timestamptz;
