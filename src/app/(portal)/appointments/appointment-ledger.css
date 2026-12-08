@@ -102,3 +102,39 @@
 .ab-details dt{color:#8399a2}.ab-details dd{margin:0;color:#294a5b;overflow-wrap:anywhere}
 @media(max-width:900px){.ab-calendar-layout{grid-template-columns:1fr}.ab-month{border-right:0;border-bottom:1px solid #e6edef}.ab-stats{grid-template-columns:repeat(2,1fr)}.ab-heading{align-items:flex-start}.ab-tabs>span{display:none}}
 @media(max-width:560px){.ab{padding:12px}.ab-heading{flex-direction:column}.ab-heading-actions{width:100%}.ab-heading-actions .ab-button{flex:1}.ab-stats{gap:8px}.ab-stats>div{padding:12px}.ab-filters{flex-wrap:wrap}.ab-filters input{flex-basis:100%}.ab-day-panel{padding:12px}.ab-day-heading{align-items:flex-start;flex-direction:column}.ab-reference{display:none}.ab-form-row{grid-template-columns:1fr}.ab-dialog{padding:17px}.ab-tabs{padding:10px}}
+
+
+/* Operations-first appointment layout: compact, accessible and consistent with CRM. */
+.crm-app .crm-main.ref-main .ab{padding:14px 20px 28px}
+.ab-heading{gap:16px;margin-bottom:13px;align-items:center}
+.ab-heading h1{font-size:24px;line-height:1.22;margin:3px 0}
+.ab-heading p{font-size:12px}
+.ab-kicker{font-size:10px;letter-spacing:.055em}
+.ab-stats{gap:9px;margin-bottom:12px}
+.ab-stats>div{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;min-height:72px;padding:11px 14px;gap:3px;border-radius:10px;box-shadow:none}
+.ab-stats small{font-size:11px;grid-column:1;grid-row:1}
+.ab-stats strong{font-size:25px;grid-column:2;grid-row:1 / span 2;line-height:1}
+.ab-stats span{font-size:10px;grid-column:1;grid-row:2}
+.ab-panel{border-radius:12px;box-shadow:none}
+.ab-tabs{padding:8px 13px;gap:8px}
+.ab-tabs>div{background:#f4f7f9;flex-wrap:wrap}
+.ab-tabs button{padding:8px 12px}
+.ab-tabs>span{font-size:10px}
+.ab-filters{padding:10px 13px}
+.ab-filters input,.ab-filters select{min-height:34px}
+.ab-table th{background:#f5f8fa;color:#647a8b;padding:10px 13px}
+.ab-table td{padding:10px 13px}
+.ab-table tbody tr:hover{background:#f8fbfc}
+.ab-month{padding:14px}
+.ab-day-panel{padding:14px}
+.ab-calendar-layout{min-height:360px}
+.ab-month-top{margin-bottom:10px}
+.ab-date{min-height:34px}
+.ab-time-groups{gap:7px}
+.ab-time-group{border-radius:9px}
+.ab-time-group>header{padding:8px 12px}
+.ab-customer-row{padding:9px 12px}
+.ab-empty{min-height:190px;padding:22px}
+.ab-reminders .bo-wrap{padding:0 13px 15px}
+@media(max-width:900px){.ab-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.crm-app .crm-main.ref-main .ab{padding:12px 10px 20px}.ab-stats{gap:7px}.ab-stats>div{padding:10px;min-height:66px}.ab-stats strong{font-size:22px}.ab-tabs{padding:8px}.ab-tabs button{padding:8px 9px}.ab-reminders .bo-wrap{padding:0 8px 12px}}
