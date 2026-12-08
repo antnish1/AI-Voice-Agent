@@ -1,5 +1,7 @@
 import "./appointments-workspace.css";
 import "./appointment-ledger.css";
+import "../booking-operations.css";
+import {ReminderDashboard,type ReminderItem} from "../booking-operations";
 import {CRM_LIVE_RECORDS_SINCE} from "@/lib/crm-live-records";
 import {requireMembership,canPrepare} from "@/lib/auth";
 import {WorkflowManager,type WorkflowRecord} from "../workflow-manager";
@@ -22,12 +24,17 @@ export default async function Appointments(){
   records.push(...(data??[]) as WorkflowRecord[]);
   if((data??[]).length<500)break;
  }
+ const {data:reminders,error:remindersError}=await supabase.from("crm_booking_reminders")
+  .select("id,dealership_id,status,due_at,actual_contact_at,delivery_mode,dispatch_status,provider_outcome,sarvam_campaign_id,crm_appointments(id,customer_name,mobile,appointment_at,booking_reference,purpose,status)")
+  .eq("dealership_id",dealer).order("due_at",{ascending:true}).limit(500);
+ if(remindersError)throw new Error("Unable to load booking reminders.");
  const manage=["super_admin","dealership_manager"].includes(membership.role);
  return <BookingConsole
   dealershipId={dealer}
   dealershipName={membership.dealerships?.name??"Your dealership"}
   canManage={manage}
-  records={records}>
+  records={records}
+  reminders={<ReminderDashboard items={(reminders??[]) as unknown as ReminderItem[]} dealer={dealer}/>}>
   <details className="aw-manual-tools"><summary>Manual request tracker</summary>
    <WorkflowManager kind="appointments" records={records} dealershipId={dealer} canManage={canPrepare(membership.role)}/>
   </details>
