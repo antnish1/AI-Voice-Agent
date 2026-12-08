@@ -1,7 +1,8 @@
 import "server-only";
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {normalizePhone} from "./recipient-validation";
-import {callingEnabled,sarvamPost,sarvamPath,sha256} from "./outbound-provider";
+import {callingEnabled,sarvamPost,sarvamPath} from "./outbound-provider";
+import {sarvamRetryConfig} from "./campaign-retry-policy";
 import {inCallbackCallingWindow} from "./ai-callback-policy";
 
 /** Dedicated, non-booking, committed Sarvam reminder agent. Never use Kajal V85 booking agent as a reminder dialer. */
@@ -84,7 +85,7 @@ export async function dispatchBookingReminders(db:SupabaseClient):Promise<Stats>
     description:"One confirmed Frontier MG Noida appointment reminder",
     app_config:{app_id:REMINDER_AGENT,app_version:REMINDER_AGENT_VERSION,app_type:"agent",attempts_per_second:1,
      connection_configs:[{connection_id:global.connection_id,phone_numbers:[caller],weight:1}],
-     retry_config:{max_retries:0,retry_interval_minutes:60,retry_on:[]},
+     retry_config:sarvamRetryConfig({max_retries:0,retry_interval_minutes:60}),
      webhook_config:{webhook_id:process.env.SARVAM_STORED_WEBHOOK_ID}},
     start_timestamp:start.toISOString(),end_timestamp:end.toISOString(),
     allowed_schedule:{timezone:"Asia/Kolkata",allowed_start_time:"10:00",allowed_end_time:"18:00",allowed_days:WEEKDAYS}
