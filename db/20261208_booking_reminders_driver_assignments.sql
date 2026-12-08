@@ -42,7 +42,7 @@ returns timestamptz language sql stable as $
   select timezone('Asia/Kolkata', date_trunc('day',timezone('Asia/Kolkata',p_appointment)) - interval '1 day' + interval '10 hours');
 $;
 create or replace function public.frontvox_sync_booking_reminder() returns trigger
-language plpgsql security definer set search_path=public as $$
+language plpgsql security definer set search_path=public as $frontvox_fn$
 declare v_due timestamptz;
 begin
   if tg_op='DELETE' then return old; end if;
@@ -63,7 +63,7 @@ begin
             public.crm_booking_reminders.due_at=excluded.due_at then 'completed'
             else 'scheduled' end,updated_at=now();
   return new;
-end $$;
+end $frontvox_fn$;
 drop trigger if exists frontvox_booking_reminders_on_appointment on public.crm_appointments;
 create trigger frontvox_booking_reminders_on_appointment
 after insert or update of appointment_at,status on public.crm_appointments
@@ -101,11 +101,11 @@ create index if not exists crm_driver_assignments_due_idx on public.crm_driver_a
 create index if not exists crm_driver_assignments_dealer_idx on public.crm_driver_assignments(dealership_id,departure_at);
 
 create or replace function public.frontvox_booking_reminder_at(p_appointment timestamptz)
-returns timestamptz language sql immutable as $$
+returns timestamptz language sql immutable as $frontvox_fn$
   select (((p_appointment at time zone 'Asia/Kolkata')::date - interval '1 day') + interval '10 hours') at time zone 'Asia/Kolkata';
-$$;
+$frontvox_fn$;
 create or replace function public.frontvox_sync_booking_reminder() returns trigger
-language plpgsql security definer set search_path=public as $$
+language plpgsql security definer set search_path=public as $frontvox_fn$
 declare v_due timestamptz;
 begin
   if tg_op='DELETE' then return old; end if;
@@ -126,7 +126,7 @@ begin
             public.crm_booking_reminders.due_at=excluded.due_at then 'completed'
             else 'scheduled' end,updated_at=now();
   return new;
-end $$;
+end $frontvox_fn$;
 drop trigger if exists frontvox_booking_reminders_on_appointment on public.crm_appointments;
 create trigger frontvox_booking_reminders_on_appointment
 after insert or update of appointment_at,status on public.crm_appointments
