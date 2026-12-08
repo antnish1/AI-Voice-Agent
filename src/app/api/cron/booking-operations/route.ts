@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {timingSafeEqual} from "node:crypto";
 import {createClient} from "@supabase/supabase-js";
+import {dispatchBookingReminders} from "@/lib/sarvam/booking-reminder-dispatch";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 export const maxDuration=60;
@@ -34,5 +35,6 @@ export async function GET(request:Request){
   const x=await db.from("crm_driver_assignments").update({notice_status:nextStatus,updated_at:now}).eq("id",r.id).eq("notice_status","pending");
   if(x.error)errors++;else if(nextStatus==="due")driverDue++;else if(nextStatus==="missed")driverMissed++;
  }
- return NextResponse.json({ok:errors===0,reminderDue,reminderMissed,driverDue,driverMissed,errors,dialed:0},{headers:{"Cache-Control":"no-store"}});
+ const dispatch=await dispatchBookingReminders(db).catch(()=>({enabled:false,reason:"Reminder dispatch unavailable",claimed:0,submitted:0,unknown:0,blocked:0}));
+ return NextResponse.json({ok:errors===0,reminderDue,reminderMissed,driverDue,driverMissed,errors,reminderDispatch:dispatch},{headers:{"Cache-Control":"no-store"}});
 }
