@@ -35,6 +35,7 @@ const menus:Record<string,Menu>={
  "/appointments":{intro:"Coordinate customer service appointments",featured:[
   link("Appointments","View service appointment requests","/appointments","calendar"),
   link("Callbacks","Manage customer follow-ups","/callbacks","callback")],secondary:[
+  link("Driver Assignments","Coordinate pickup drivers","/driver-assignments","truck"),
   link("Pickup & Drop","Track pickup and drop requests","/pickup-drop","truck")]},
  "/callbacks":{intro:"Stay on top of customer follow-ups",featured:[
   link("Callbacks","Manage genuine callback requests","/callbacks","callback"),

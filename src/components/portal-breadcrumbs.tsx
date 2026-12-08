@@ -6,7 +6,7 @@ import {usePathname,useRouter} from "next/navigation";
 const routeLabels:Record<string,string>={
  "/dashboard":"Operations Dashboard", "/campaigns":"Campaigns", "/campaigns/new":"Create Campaign",
  "/agents":"AI Voice Agents", "/customers":"Customers", "/approvals":"Approvals",
- "/call-logs":"Call Logs", "/appointments":"Appointments", "/callbacks":"Callbacks",
+ "/call-logs":"Call Logs", "/appointments":"Appointments", "/booking-reminders":"Booking Reminders", "/driver-assignments":"Driver Assignments", "/callbacks":"Callbacks",
  "/pickup-drop":"Pickup & Drop", "/documents":"Documents", "/reports":"Reports",
  "/settings":"Settings"
 };

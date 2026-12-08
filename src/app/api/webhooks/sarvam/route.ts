@@ -47,6 +47,40 @@ export async function POST(req:NextRequest){
  const duration=typeof payload.duration==="number"&&Number.isFinite(payload.duration)?Math.max(0,Math.min(86400,Math.round(payload.duration))):null;
  const output=payload.output_agent_variables&&typeof payload.output_agent_variables==="object"&&!Array.isArray(payload.output_agent_variables)?payload.output_agent_variables:null;
  const common={status,duration_seconds:duration,started_at:iso(payload.start_datetime),ended_at:iso(payload.end_datetime),output_variables:output,last_synced_at:new Date().toISOString()};
+ // Verified single-appointment reminder campaigns are deliberately separate
+ // from sales campaigns and cannot create or update an appointment.
+ if(campaign){
+  const {data:reminder,error:reminderLookupError}=await admin.from("crm_booking_reminders")
+    .select("id,dealership_id,appointment_id,dispatch_status,crm_appointments!inner(mobile)")
+    .eq("sarvam_campaign_id",campaign).maybeSingle();
+  if(reminderLookupError)return fail(503,"Reminder lookup unavailable");
+  if(reminder){
+   const booking=reminder.crm_appointments as unknown as {mobile:string}|null;
+   if(agent!=="Kajal---App-02719169-df7b"||!phone||!booking||normalizePhone(phone)!==normalizePhone(booking.mobile))
+    return fail(422,"Reminder agent or number mismatch");
+   const human=classifyHumanTranscript(safeTranscript(payload.interaction_transcript));
+   const reached=status==="answered"&&human==="human";
+   const update={
+    dispatch_status:reached?"answered":status==="answered"&&human==="unknown"?"unknown":"unreachable",
+    status:reached?"completed":"missed",
+    actual_contact_at:reached?new Date().toISOString():null,
+    sarvam_interaction_id:textOf(payload.interaction_id,200)||null,
+    provider_outcome:(human==="voicemail"?"voicemail":status).slice(0,90),
+    updated_at:new Date().toISOString()
+   };
+   const {error:saved}=await admin.from("crm_booking_reminders").update(update)
+     .eq("id",reminder.id).eq("dealership_id",reminder.dealership_id)
+     .in("dispatch_status",["submitted","campaign_created","unknown"]);
+   if(saved)return fail(503,"Could not reconcile reminder call result");
+   if(reached&&output&&String((output as Record<string,unknown>).do_not_call??"").toLowerCase()==="true"){
+    const {error:stopError}=await admin.from("crm_contact_suppressions").upsert({
+     dealership_id:reminder.dealership_id,mobile:phone,reason:"explicit_opt_out"
+    },{onConflict:"dealership_id,mobile"});
+    if(stopError)return fail(503,"Do-not-call suppression unavailable");
+   }
+   return NextResponse.json({ok:true,reminder:true},{headers:{"Cache-Control":"no-store"}});
+  }
+ }
  if(!campaign){
   // A signed standalone outbound AI callback is identified only by its server-saved
   // Sarvam attempt ID. Webhook metadata cannot supply or override tenant identity.
