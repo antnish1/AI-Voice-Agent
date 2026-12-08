@@ -42,7 +42,7 @@ export async function recordOperationalAction(form:FormData):Promise<Result>{
  try{
   const dealer=get(form,"dealership_id"),id=get(form,"id"),kind=get(form,"kind"),action=get(form,"action");
   if(!uuid.test(id)||!["reminder","driver"].includes(kind))return {ok:false,message:"Invalid request."};
-  const db=await admin(dealer,kind);
+  const db=await admin(dealer,kind==='driver'?'driver':'reminder');
   if(kind==="reminder"){
    if(!["called","cancelled"].includes(action))return {ok:false,message:"Invalid reminder action."};
    const status=action==="called"?"completed":"cancelled";
