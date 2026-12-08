@@ -40,3 +40,23 @@
 .bo-quicktabs button:focus-visible{outline:2px solid #128b98;outline-offset:2px}
 @media(max-width:960px){.bo-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.bo-header{padding:12px;align-items:flex-start}.bo-header h1,.bo-header h2{font-size:19px}.bo-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.bo-stat{padding:9px;min-height:66px}.bo-stat strong{font-size:22px}.bo-panelhead{padding:10px;flex-wrap:wrap}.bo-filters{width:100%;flex-wrap:wrap}.bo-filters input{width:100%}.bo-header-actions{width:100%}.bo-quicktabs{padding:9px}.bo-table{min-width:740px}}
+
+
+/* Derived pickup demand: visible before the existing assignment ledger. */
+.bo-intelligence{border-color:#cddfe7}
+.bo-intelligence .bo-panelhead{background:#f8fbfd}
+.bo-summary{font-size:11px;white-space:nowrap;color:#245873;font-weight:750;background:#eaf3f8;border-radius:7px;padding:7px 10px}
+.bo-demand-table{min-width:760px}
+.bo-address{max-width:265px;white-space:normal;line-height:1.45}
+.bo-smart-note{padding:10px 14px!important;border-top:1px solid #e8eef2;background:#fcfdfe;font-size:11px;line-height:1.45}
+.bo-overdue{background:#fae7e7;color:#a33434}
+.bo-urgent{background:#fff0db;color:#a65a0a}
+.bo-today{background:#e9f4fc;color:#246588}
+.bo-upcoming{background:#f1f3f7;color:#556e80}
+@media(max-width:600px){.bo-summary{white-space:normal}.bo-intelligence .bo-panelhead{align-items:flex-start;flex-direction:column}}
+
+
+.bo-driver-suggest{display:grid;gap:5px;padding:10px 12px;background:#f6fafb;border:1px solid #dcecf0;border-radius:9px;margin-top:10px}
+.bo-driver-suggest>strong{font-size:12px;color:#23465b}
+.bo-driver-suggest>span{font-size:11px;color:#708795}
+.bo-driver-suggest>div{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
