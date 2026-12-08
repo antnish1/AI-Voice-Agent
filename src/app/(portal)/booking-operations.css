@@ -60,3 +60,59 @@
 .bo-driver-suggest>strong{font-size:12px;color:#23465b}
 .bo-driver-suggest>span{font-size:11px;color:#708795}
 .bo-driver-suggest>div{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+
+
+/* Driver Assignments: one worklist instead of two tables and a permanent form. */
+.bo-unified{gap:12px}
+.bo-compact-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:4px 2px}
+.bo-compact-heading h1{font-size:23px;line-height:1.25;letter-spacing:-.4px;margin:3px 0}
+.bo-compact-heading p{font-size:12px;color:var(--bo-muted);margin:2px 0}
+.bo-metrics{display:flex;align-items:center;gap:0;border:1px solid var(--bo-line);background:#fff;border-radius:10px;flex-wrap:wrap;overflow:hidden}
+.bo-metrics>span{padding:11px 18px;display:flex;gap:9px;align-items:center;font-size:11.5px;color:#738697;flex:1 1 175px;white-space:nowrap}
+.bo-metrics>span+span{border-left:1px solid #edf1f4}
+.bo-metrics strong{font-size:21px;color:#1b4058;font-variant-numeric:tabular-nums}
+.bo-metrics .bo-attention strong{color:#bb651c}
+.bo-worklist{background:#fff;border:1px solid var(--bo-line);border-radius:12px;overflow:hidden}
+.bo-worklist-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 16px 10px}
+.bo-worklist-toolbar h2{font-size:15px;margin:0;color:#1a3b52}
+.bo-worklist-toolbar p{margin:3px 0 0;font-size:11px;color:var(--bo-muted)}
+.bo-search{display:block;width:min(320px,100%)}
+.bo-search input{width:100%;min-height:35px!important}
+.bo-worklist-tabs{display:flex;align-items:center;gap:6px;padding:0 15px 10px;flex-wrap:wrap;border-bottom:1px solid #e9eef2}
+.bo-worklist-tabs button{border:1px solid transparent;border-radius:8px;background:transparent;padding:7px 11px;color:#6c8191;font-weight:700;font-size:11.5px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.bo-worklist-tabs button span{background:#edf2f5;border-radius:6px;padding:2px 6px;font-size:10px;color:#607a8e}
+.bo-worklist-tabs button.active{background:#e9f3f6;border-color:#d3e7ed;color:#1b5269}
+.bo-worklist-tabs button.active span{background:#fff;color:#1b5269}
+.bo-worklist-tabs button:focus-visible{outline:2px solid #128b98;outline-offset:2px}
+.bo-pickup-row{display:grid;grid-template-columns:minmax(210px,1.6fr) minmax(160px,1fr) minmax(115px,.8fr) minmax(175px,1fr);gap:18px;padding:13px 16px;align-items:center;border-bottom:1px solid #ecf0f3}
+.bo-pickup-row:last-child{border-bottom:0}
+.bo-pickup-row:hover{background:#fbfdfe}
+.bo-pickup-primary{min-width:0}
+.bo-pickup-name{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12.5px;font-weight:750;color:#294a5f}
+.bo-ref{font-weight:650;color:#72899a;font-size:10.5px}
+.bo-pickup-primary p{margin:4px 0 0;color:#8a9baa;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.bo-pickup-schedule strong{display:block;font-size:12px;color:#36556a;font-weight:700}
+.bo-pickup-schedule small,.bo-pickup-status small{display:block;font-size:10.5px;color:#899dac;margin-top:4px}
+.bo-pickup-action{display:flex;justify-content:flex-end}
+.bo-pickup-action .bo-action-wrap{justify-content:flex-end}
+.bo-pickup-action .bo-action-wrap small{width:100%}
+.bo-row-done{font-size:11px;color:#6e8797;text-transform:capitalize}
+.bo-worklist-empty{padding:45px 18px;text-align:center}
+.bo-worklist-empty strong{font-size:14px;color:#28475a}
+.bo-worklist-empty p{font-size:12px;color:#8ba0ad;margin:6px 0}
+.bo-drawer-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(14,34,48,.4);display:flex;justify-content:flex-end}
+.bo-assignment-drawer{background:#fff;width:min(480px,100%);height:100%;overflow:auto;padding:23px;box-shadow:-15px 0 55px rgba(15,37,51,.15);display:flex;flex-direction:column;gap:16px}
+.bo-drawer-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid #e8eff3;padding-bottom:14px}
+.bo-drawer-heading h2{margin:4px 0;font-size:20px;color:#1b3d53}
+.bo-drawer-heading p{font-size:12px;color:#8397a4;margin:4px 0}
+.bo-drawer-close{background:#f2f6f8;border:0;border-radius:9px;width:32px;height:32px;font-size:23px;line-height:1;cursor:pointer;color:#547083}
+.bo-drawer-form{display:grid;gap:15px}
+.bo-drawer-form label{display:grid;gap:6px;font-size:12px;font-weight:680;color:#536b7d}
+.bo-drawer-form input,.bo-drawer-form select{width:100%;min-height:40px}
+.bo-drawer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bo-drawer-help{background:#f2f8fa;padding:11px;border-radius:8px;font-size:11px;color:#577889;line-height:1.55;margin:0}
+.bo-form-message{font-size:12px!important;color:#a25131!important}
+.bo-drawer-footer{display:flex;align-items:center;justify-content:flex-end;gap:9px;padding-top:4px}
+.bo-sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:1000px){.bo-pickup-row{grid-template-columns:minmax(190px,1.3fr) minmax(145px,1fr) minmax(125px,.8fr);gap:10px}.bo-pickup-action{grid-column:1/-1;justify-content:flex-start}.bo-pickup-action .bo-action-wrap{justify-content:flex-start}}
+@media(max-width:650px){.bo-compact-heading{flex-direction:column;align-items:flex-start}.bo-compact-heading .bo-header-actions{width:100%}.bo-metrics>span{flex-basis:50%;padding:10px}.bo-metrics>span:nth-child(3){border-left:0;border-top:1px solid #edf1f4}.bo-metrics>span:nth-child(4){border-top:1px solid #edf1f4}.bo-worklist-toolbar{flex-direction:column;align-items:stretch}.bo-search{width:100%}.bo-pickup-row{grid-template-columns:1fr 1fr;gap:10px;padding:12px}.bo-pickup-primary{grid-column:1/-1}.bo-pickup-action{grid-column:1/-1}.bo-drawer-grid{grid-template-columns:1fr}.bo-assignment-drawer{padding:16px}}
