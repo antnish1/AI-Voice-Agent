@@ -23,7 +23,7 @@ create table if not exists public.crm_driver_assignments (
   driver_name text not null,
   driver_mobile text not null,
   departure_at timestamptz not null,
-  notice_due_at timestamptz generated always as (departure_at - interval '1 hour') stored,
+  notice_due_at timestamptz not null,
   notice_status text not null default 'pending' check (notice_status in ('pending','due','called','missed','cancelled')),
   notice_called_at timestamptz,
   assignment_status text not null default 'assigned' check (assignment_status in ('assigned','en_route','completed','cancelled')),
