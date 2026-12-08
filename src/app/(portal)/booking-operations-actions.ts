@@ -31,7 +31,7 @@ export async function assignDriver(form:FormData):Promise<Result>{
   const {data:booking,error:bookingError}=await db.from("crm_appointments").select("id,appointment_at,pickup_address,status").eq("id",appointment).eq("dealership_id",dealer).maybeSingle();
   if(bookingError||!booking||booking.status!=="confirmed"||!booking.pickup_address)return {ok:false,message:"Choose an active confirmed pickup appointment."};
   if(new Date(departure).getTime()>new Date(booking.appointment_at).getTime())return {ok:false,message:"Driver departure cannot be after the customer pickup appointment."};
-  const {error}=await db.from("crm_driver_assignments").upsert({dealership_id:dealer,appointment_id:appointment,driver_name:name,driver_mobile:mobile,departure_at:departure,notes,notice_status:"pending",assignment_status:"assigned",notice_called_at:null,updated_at:new Date().toISOString()},{onConflict:"appointment_id"});
+  const {error}=await db.from("crm_driver_assignments").upsert({dealership_id:dealer,appointment_id:appointment,driver_name:name,driver_mobile:mobile,departure_at:departure,notice_due_at:new Date(new Date(departure).getTime()-60*60_000).toISOString(),notes,notice_status:"pending",assignment_status:"assigned",notice_called_at:null,updated_at:new Date().toISOString()},{onConflict:"appointment_id"});
   if(error)return {ok:false,message:"Could not save driver assignment. Check your permissions."};
   revalidatePath("/driver-assignments");revalidatePath("/booking-reminders");
   return {ok:true,message:"Driver assigned. The one-hour advance call is now tracked."};
