@@ -1,5 +1,6 @@
 import "../booking-operations.css";
 import {requireMembership} from "@/lib/auth";
+import {appointmentVehicleData,normalizedPhone,type AppointmentVehicleSource} from "@/lib/appointment-table-data";
 import {DriverDashboard,type DriverItem,type PickupOption} from "../booking-operations";
 export const dynamic="force-dynamic";
 
@@ -20,7 +21,7 @@ export default async function DriverAssignmentsPage(){
  const items:DriverItem[]=[];
  for(let offset=0;;offset+=500){
   const {data,error}=await supabase.from("crm_appointments")
-   .select("id,customer_name,mobile,booking_reference,appointment_at,pickup_address")
+   .select("id,customer_name,mobile,booking_reference,appointment_at,pickup_address,vehicle_registration_number")
    .eq("dealership_id",dealer).eq("status","confirmed")
    .not("pickup_address","is",null).gte("appointment_at",since)
    .order("appointment_at",{ascending:true}).range(offset,offset+499);
@@ -36,5 +37,33 @@ export default async function DriverAssignmentsPage(){
   items.push(...(data??[]) as unknown as DriverItem[]);
   if((data??[]).length<500)break;
  }
- return <DriverDashboard items={items} bookings={bookings} dealer={dealer}/>;
+ // Resolve vehicle metadata using the same conservative dealership-scoped
+ // rules as Appointments. Never assume a vehicle from mobile number alone.
+ const phones=new Set<string>();
+ for(const booking of bookings){
+  const number=normalizedPhone(booking.mobile);
+  if(!number)continue;
+  phones.add(booking.mobile.trim());phones.add(number);phones.add("91"+number);phones.add("+91"+number);
+ }
+ const prospects:AppointmentVehicleSource[]=[];
+ const phoneList=[...phones];
+ for(let index=0;index<phoneList.length;index+=100){
+  const {data,error}=await supabase.from("campaign_prospects")
+   .select("mobile,customer_name,registration_number,vehicle_model,service_type")
+   .eq("dealership_id",dealer).in("mobile",phoneList.slice(index,index+100)).limit(1000);
+  if(error)throw new Error("Unable to load pickup vehicle details.");
+  prospects.push(...(data??[]) as AppointmentVehicleSource[]);
+ }
+ const registrationNumbers=[...new Set(bookings.map(b=>b.vehicle_registration_number?.trim()).filter((v):v is string=>Boolean(v)))];
+ for(let index=0;index<registrationNumbers.length;index+=100){
+  const {data,error}=await supabase.from("campaign_prospects")
+   .select("mobile,customer_name,registration_number,vehicle_model,service_type")
+   .eq("dealership_id",dealer).in("registration_number",registrationNumbers.slice(index,index+100)).limit(1000);
+  if(error)throw new Error("Unable to load pickup registration details.");
+  prospects.push(...(data??[]) as AppointmentVehicleSource[]);
+ }
+ const vehicleByAppointment=Object.fromEntries(bookings.map(booking=>[
+  booking.id,appointmentVehicleData(booking,prospects)
+ ]));
+ return <DriverDashboard items={items} bookings={bookings} dealer={dealer} vehicleByAppointment={vehicleByAppointment}/>;
 }
