@@ -8,6 +8,12 @@ const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:no
 const str=(s:unknown)=>typeof s==="string"?s.trim():"";
 const norm=(s:string)=>s.toUpperCase().replace(/[^A-Z0-9]/g,"");
 const normalizePhone=(s:string)=>s.replace(/[^0-9]/g,"").slice(-10);
+const inIst=(value:string)=>{
+ const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",
+  day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(value));
+ const get=(key:string)=>p.find(x=>x.type===key)?.value??"";
+ return get("day")+" "+get("month")+" "+get("year")+" "+get("hour")+":"+get("minute")+" IST";
+};
 function allowed(r:Request){
  const key=process.env.VOICE_BOOKING_AGENT_KEY, supplied=r.headers.get("x-agent-booking-key");
  if(!key||key.length<32||!supplied)return false;
@@ -45,7 +51,7 @@ export async function GET(request:Request){
   const exact=relevant.filter(a=>norm(a.vehicle_registration_number??"")===registration);
   const possible=relevant.filter(a=>!a.vehicle_registration_number);
   const shape=(a:(typeof relevant)[number])=>({
-   booking_reference:a.booking_reference,appointment_at:a.appointment_at,kind:a.pickup_address?"pickup":"service",
+   booking_reference:a.booking_reference,appointment_at:a.appointment_at,appointment_ist:inIst(a.appointment_at),kind:a.pickup_address?"pickup":"service",
    status:a.status,pickup_address:a.pickup_address,
    vehicle_verified:!!a.vehicle_registration_number
   });
@@ -66,8 +72,8 @@ export async function GET(request:Request){
      summary:str(p.call_summary).slice(0,550),next_action:p.follow_up_at??null,
      history_source:"campaign_prospect"}));
   const briefLines=[
-   ...exact.slice(0,6).map(a=>"CONFIRMED VEHICLE BOOKING "+a.booking_reference+" at "+a.appointment_at+" for "+a.purpose),
-   ...possible.slice(0,8).map(a=>"POSSIBLE PRIOR BOOKING (vehicle UNVERIFIED) "+a.booking_reference+" at "+a.appointment_at+"; ask if this is the same vehicle")
+   ...exact.slice(0,6).map(a=>"CONFIRMED VEHICLE BOOKING "+a.booking_reference+" at "+inIst(a.appointment_at)+" for "+a.purpose),
+   ...possible.slice(0,8).map(a=>"POSSIBLE PRIOR BOOKING (vehicle UNVERIFIED) "+a.booking_reference+" at "+inIst(a.appointment_at)+"; ask if this is the same vehicle")
   ];
   const pre_call_brief=briefLines.length?briefLines.join("; "):
    "No matching vehicle-linked or possible legacy appointments found in CRM at lookup time.";
