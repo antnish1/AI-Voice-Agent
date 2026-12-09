@@ -131,22 +131,31 @@ export async function POST(request:Request){
   // Strong vehicle identity must be part of every voice booking key.
   const requestKey=createHash("sha256").update([dealership,mobile,vehicle,timestamp,kind].join("|")).digest("hex");
   const {data:legacy,error:legacyError}=await admin.from("crm_appointments")
-    .select("booking_reference,customer_name,vehicle_registration_number,appointment_at")
+    .select("booking_reference,vehicle_registration_number,appointment_at,pickup_address,drop_address")
     .eq("dealership_id",dealership).eq("mobile",mobile).eq("status","confirmed")
-    .is("vehicle_registration_number",null).gte("appointment_at",new Date(Date.now()-12*3600000).toISOString()).limit(20);
+    .is("vehicle_registration_number",null).gte("appointment_at",new Date(Date.now()-12*3600000).toISOString()).limit(150);
   if(legacyError)return reply({ok:false,booked:false,error:"CONTEXT_UNAVAILABLE",message:"Cannot verify existing CRM bookings. Ask for staff assistance."},503);
-  const possible=(legacy??[]).filter(a=>a.customer_name.trim().toLowerCase()===name.toLowerCase());
+  // Names are deliberately NOT identity keys: a tester can change the default
+  // name and household members can share a phone number. Same phone plus same
+  // exact pickup/drop location, or identical appointment time, is a strong
+  // possible legacy conflict but NOT proof of a vehicle match.
+  const location=(v:string|null)=>registration(v??"");
+  const possible=(legacy??[]).filter(a=>
+    new Date(a.appointment_at).getTime()===new Date(timestamp).getTime() ||
+    (kind==="pickup"&&pickupAddress&&a.pickup_address&&
+     location(a.pickup_address)===location(pickupAddress))
+  );
   if(possible.length&&!separate)
    return reply({ok:false,booked:false,error:"POSSIBLE_LEGACY_BOOKING",
-    existing_bookings:possible.map(a=>({booking_reference:a.booking_reference,appointment_at:a.appointment_at})),
-    message:"Existing booking found for this customer and mobile but without a vehicle link. Mention the booking and ask whether to reschedule it, or whether this is a genuinely separate service. Do not create a duplicate."},409);
+    existing_bookings:possible.map(a=>({booking_reference:a.booking_reference,appointment_at:a.appointment_at,vehicle_verified:false})),
+    message:"An earlier confirmed booking exists for this phone with the same pickup address or appointment time, but its vehicle registration is missing. Tell the customer its reference and date, ask if it belongs to this vehicle and offer to keep/reschedule. NEVER announce a new booking. Name spelling is not used for matching."},409);
   const {data,error}=await admin.rpc("frontvox_reserve_vehicle_appointment",{
    p_dealership_id:dealership,p_created_by:actor,p_customer_name:name,p_mobile:mobile,
    p_slot_at:timestamp,p_kind:kind,p_pickup_address:pickupAddress,p_drop_address:dropAddress,
    p_notes:notes,p_request_key:requestKey,p_vehicle_registration:vehicle,p_allow_separate:separate
   });
   if(error){
-   const reason=(error.message||"").match(/VEHICLE_ACTIVE_BOOKING_EXISTS|BOOKING_REQUEST_CONFLICT|PICKUP_ADDRESS_REQUIRED|INVALID_BOOKING_INPUT|VEHICLE_REGISTRATION_REQUIRED/)?.[0]??"BOOKING_UNAVAILABLE";
+   const reason=(error.message||"").match(/POSSIBLE_LEGACY_BOOKING|VEHICLE_ACTIVE_BOOKING_EXISTS|BOOKING_REQUEST_CONFLICT|PICKUP_ADDRESS_REQUIRED|INVALID_BOOKING_INPUT|VEHICLE_REGISTRATION_REQUIRED/)?.[0]??"BOOKING_UNAVAILABLE";
    return reply({ok:false,booked:false,error:reason,message:reason==="VEHICLE_ACTIVE_BOOKING_EXISTS"
     ?"This vehicle already has a confirmed appointment. Retrieve the CRM history and offer to retain or reschedule it. Never claim a new booking."
     :"Appointment not saved. Verify details and ask the service team if needed."},409);
