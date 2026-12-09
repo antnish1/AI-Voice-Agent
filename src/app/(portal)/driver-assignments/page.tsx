@@ -1,6 +1,7 @@
 import "../booking-operations.css";
 import {requireMembership} from "@/lib/auth";
 import {appointmentVehicleData,normalizedPhone,type AppointmentVehicleSource} from "@/lib/appointment-table-data";
+import {loadAppointmentCallVehicles,mergeLinkedAppointmentVehicle} from "@/lib/verified-operation-vehicles";
 import {DriverDashboard,type DriverItem,type PickupOption} from "../booking-operations";
 export const dynamic="force-dynamic";
 
@@ -21,7 +22,7 @@ export default async function DriverAssignmentsPage(){
  const items:DriverItem[]=[];
  for(let offset=0;;offset+=500){
   const {data,error}=await supabase.from("crm_appointments")
-   .select("id,customer_name,mobile,booking_reference,appointment_at,pickup_address,vehicle_registration_number")
+   .select("id,dealership_id,customer_name,mobile,booking_reference,appointment_at,pickup_address,vehicle_registration_number")
    .eq("dealership_id",dealer).eq("status","confirmed")
    .not("pickup_address","is",null).gte("appointment_at",since)
    .order("appointment_at",{ascending:true}).range(offset,offset+499);
@@ -85,8 +86,9 @@ export default async function DriverAssignmentsPage(){
   }
   vehicleOptions=[...options.values()];
  }
+ const verifiedBookingVehicles=await loadAppointmentCallVehicles(supabase,bookings.map(b=>({id:b.id,dealership_id:dealer,booking_reference:b.booking_reference})));
  const vehicleByAppointment=Object.fromEntries(bookings.map(booking=>[
-  booking.id,appointmentVehicleData(booking,prospects)
+  booking.id,mergeLinkedAppointmentVehicle(appointmentVehicleData(booking,prospects),verifiedBookingVehicles.get(booking.id))
  ]));
  return <DriverDashboard items={items} bookings={bookings} dealer={dealer} vehicleByAppointment={vehicleByAppointment} canLinkVehicle={canLinkVehicle} vehicleOptions={vehicleOptions}/>;
 }
