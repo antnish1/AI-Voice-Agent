@@ -35,8 +35,6 @@ export default async function Appointments(){
   canManage={manage}
   records={records}
   reminders={<ReminderDashboard items={(reminders??[]) as unknown as ReminderItem[]} dealer={dealer}/>}>
-  <details className="aw-manual-tools"><summary>Manual request tracker</summary>
-   <WorkflowManager kind="appointments" records={records} dealershipId={dealer} canManage={canPrepare(membership.role)}/>
-  </details>
+  <WorkflowManager kind="appointments" records={records} dealershipId={dealer} canManage={canPrepare(membership.role)} appearance="appointments"/>
  </BookingConsole>;
 }
