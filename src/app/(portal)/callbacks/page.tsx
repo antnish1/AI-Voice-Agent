@@ -5,6 +5,7 @@ import {isItSuperUser} from "@/lib/it-access";
 import {WorkflowManager,type WorkflowRecord} from "../workflow-manager";
 import {CallbacksDirectory} from "./callbacks-directory";
 import {appointmentVehicleData,normalizedPhone,type AppointmentVehicleSource} from "@/lib/appointment-table-data";
+import {resolveVerifiedCallVehicles,type VerifiedCallRecord} from "@/lib/verified-operation-vehicles";
 export default async function Callbacks(){
  const {supabase,membership,user,memberships}=await requireMembership();
  if(!membership)return null;
@@ -40,14 +41,15 @@ export default async function Callbacks(){
  // that direct record and verify the same dealership before displaying them.
  const callbackRows=(data??[]) as WorkflowRecord[];
  const callIds=[...new Set(callbackRows.map(r=>r.source_call_record_id).filter((id):id is string=>Boolean(id)))];
- const sourceCalls:{id:string;dealership_id:string;started_at:string|null;attempted_at:string|null}[]=[];
+ const sourceCalls:(VerifiedCallRecord&{started_at:string|null;attempted_at:string|null})[]=[];
  for(let i=0;i<callIds.length;i+=100){
   const {data:rows,error:callError}=await supabase.from("voice_call_records")
-   .select("id,dealership_id,started_at,attempted_at").in("id",callIds.slice(i,i+100)).limit(1000);
+   .select("id,dealership_id,sarvam_campaign_id,dialed_number,output_variables,started_at,attempted_at").in("id",callIds.slice(i,i+100)).limit(1000);
   if(callError)throw new Error("Unable to load callback source call times.");
   sourceCalls.push(...(rows??[]));
  }
  const callById=new Map(sourceCalls.map(r=>[r.id,r]));
+ const callVehicles=await resolveVerifiedCallVehicles(supabase,sourceCalls);
  // Vehicle identification must have the correct dealership, an exact name +
  // mobile match and one distinct registration; phone alone is ambiguous.
  const mobiles=new Set<string>();
@@ -66,7 +68,9 @@ export default async function Callbacks(){
   prospects.push(...(rows??[]) as (AppointmentVehicleSource&{dealership_id:string})[]);
  }
  const callbackTable=Object.fromEntries(callbackRows.map(cb=>{
-  const vehicle=appointmentVehicleData(cb,prospects.filter(p=>p.dealership_id===cb.dealership_id));
+  const fallback=appointmentVehicleData(cb,prospects.filter(p=>p.dealership_id===cb.dealership_id));
+  const sourced=cb.source_call_record_id?callVehicles.get(cb.source_call_record_id):undefined;
+  const vehicle=sourced&&callById.get(cb.source_call_record_id!)?.dealership_id===cb.dealership_id?sourced:fallback;
   const call=cb.source_call_record_id?callById.get(cb.source_call_record_id):undefined;
   return [cb.id,{
    registration_number:vehicle.vehicle_number,
