@@ -124,13 +124,14 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
   </div>
   {notice&&<div className="ab-notice" role="status">{notice}<button type="button" onClick={()=>setNotice("")}>Dismiss</button></div>}
   <div className="ab-panel ab-illustrated-panel">
-   <div className="ab-tabs ab-redesigned-tabs">
-    <div role="tablist" aria-label="Appointment views">
-     <button type="button" role="tab" aria-selected={tab==="calendar"} className={tab==="calendar"?"active":""} onClick={()=>{setSummaryFilter("all");setTab("calendar");}}>Calendar</button>
-     <button type="button" role="tab" aria-selected={tab==="all"} className={tab==="all"?"active":""} onClick={()=>{setSummaryFilter("all");setTab("all");}}>All appointments</button>
-     <button type="button" role="tab" aria-selected={tab==="requests"} className={tab==="requests"?"active":""} onClick={()=>{setSummaryFilter("all");setTab("requests");}}>Requests</button>
-     <button type="button" role="tab" aria-selected={tab==="reminders"} className={tab==="reminders"?"active":""} onClick={()=>{setSummaryFilter("all");setTab("reminders");}}>Booking Reminders</button>
-    </div>
+   <div className="ab-tabs ab-redesigned-tabs ab-compact-view-switch">
+    <label className="ab-view-selector-label" htmlFor="ab-appointment-view">Appointment View</label>
+    <select id="ab-appointment-view" className="ab-view-selector" aria-label="Appointment views" value={tab} onChange={e=>{setSummaryFilter("all");setTab(e.target.value as typeof tab);}}>
+     <option value="calendar">Calendar</option>
+     <option value="all">All Appointments</option>
+     <option value="requests">Requests</option>
+     <option value="reminders">Booking Reminders</option>
+    </select>
    </div>
    {tab!=="requests"&&tab!=="reminders"&&<div className="ab-filters ab-redesigned-filters">
     <label className="ab-search-field"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={e=>{setSummaryFilter("all");setSearch(e.target.value);}} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/></label>
