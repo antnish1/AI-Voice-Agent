@@ -44,7 +44,7 @@ export default async function Callbacks(){
  const sourceCalls:(VerifiedCallRecord&{started_at:string|null;attempted_at:string|null})[]=[];
  for(let i=0;i<callIds.length;i+=100){
   const {data:rows,error:callError}=await supabase.from("voice_call_records")
-   .select("id,dealership_id,sarvam_campaign_id,dialed_number,output_variables,started_at,attempted_at").in("id",callIds.slice(i,i+100)).limit(1000);
+   .select("id,dealership_id,customer_id,sarvam_campaign_id,dialed_number,output_variables,started_at,attempted_at").in("id",callIds.slice(i,i+100)).limit(1000);
   if(callError)throw new Error("Unable to load callback source call times.");
   sourceCalls.push(...(rows??[]));
  }
