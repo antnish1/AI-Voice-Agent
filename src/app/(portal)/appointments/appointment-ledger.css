@@ -995,3 +995,31 @@
 .ab-vehicle-link-error{font-size:11px;color:#9c2742}
 :root[data-theme="dark"] .ab-vehicle-link-form{background:#25394f;border-color:#42546b}
 :root[data-theme="dark"] .ab-vehicle-link-form>label:first-child{color:#e4efff}
+
+
+/* Compact Appointments navigation: one four-option dropdown replaces the tab buttons. */
+.crm-app .crm-main.ref-main .ab .ab-compact-view-switch{
+ display:flex;align-items:center;gap:10px;justify-content:flex-start;
+ padding:9px 14px;border-bottom:1px solid #e7edf4;min-height:55px;
+}
+.crm-app .crm-main.ref-main .ab .ab-view-selector-label{
+ font-size:12px;color:#526b86;font-weight:720;white-space:nowrap;
+}
+.crm-app .crm-main.ref-main .ab .ab-view-selector{
+ appearance:auto;-webkit-appearance:menulist;
+ min-width:215px;max-width:100%;min-height:37px;
+ padding:7px 12px;border:1px solid #d9e3ee;border-radius:9px;
+ background:#fff;color:#203b59;font-size:12px;font-weight:720;
+ cursor:pointer;box-shadow:0 2px 6px #1d38540b;
+}
+.crm-app .crm-main.ref-main .ab .ab-view-selector:focus-visible{
+ outline:2px solid #3c80cc;outline-offset:2px;
+}
+@media(max-width:560px){
+ .crm-app .crm-main.ref-main .ab .ab-compact-view-switch{padding:8px;gap:8px}
+ .crm-app .crm-main.ref-main .ab .ab-view-selector{flex:1;min-width:0}
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-view-selector{
+ background:#263a50;color:#e8f3ff;border-color:#526781;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-view-selector-label{color:#b9cce3}
