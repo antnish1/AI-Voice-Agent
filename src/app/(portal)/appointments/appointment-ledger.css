@@ -930,3 +930,32 @@
   color:#edf3ff;
 }
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-stats .ab-illustrated-stat strong{color:#edf3ff}
+
+/* Appointments: nine-column operations ledger with two sticky identity columns. */
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-table-wrap:has(.ab-appointments-expanded){overflow-x:auto;overflow-y:auto;max-width:100%;max-height:680px;position:relative}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded{min-width:1510px;width:100%;border-collapse:separate;border-spacing:0}
+.ab-appointments-expanded th,.ab-appointments-expanded td{box-sizing:border-box;white-space:nowrap}
+.ab-appointments-expanded th:first-child,.ab-appointments-expanded td:first-child{min-width:192px;width:192px;max-width:192px;position:sticky;left:0;z-index:3;background:#fff}
+.ab-appointments-expanded th:nth-child(2),.ab-appointments-expanded td:nth-child(2){min-width:142px;width:142px;max-width:142px;position:sticky;left:192px;z-index:3;background:#fff;box-shadow:3px 0 7px #152d4310}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded thead th:first-child,
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded thead th:nth-child(2){z-index:5;background:#193b60;color:#fff}
+.ab-appointments-expanded tbody tr:hover td:nth-child(-n+2){background:#f8faff}
+.ab-appointments-expanded .ab-table-customer{min-width:0}
+.ab-appointments-expanded .ab-table-customer>div{min-width:0}
+.ab-appointments-expanded .ab-table-customer :is(strong,small){overflow:hidden;text-overflow:ellipsis;max-width:125px}
+.ab-appointments-expanded .ab-table-avatar{width:31px;height:31px;flex:none}
+.ab-appointments-expanded .ab-vehicle-cell strong{font-size:12px;font-weight:750;color:#1e3552}
+.ab-appointments-expanded .ab-vehicle-cell small{margin-top:4px;font-size:11px;color:#7a8ca3}
+.ab-appointments-expanded .ab-operation-state{text-transform:capitalize;color:#35506b;font-size:11px;font-weight:650}
+.ab-appointments-expanded td:nth-child(3){min-width:210px}
+.ab-appointments-expanded td:nth-child(4){min-width:118px}
+.ab-appointments-expanded td:nth-child(5){min-width:123px}
+.ab-appointments-expanded td:nth-child(6){min-width:118px}
+.ab-appointments-expanded td:nth-child(7){min-width:116px}
+.ab-appointments-expanded td:nth-child(8){min-width:112px}
+.ab-appointments-expanded td:nth-child(9){min-width:83px}
+:root[data-theme="dark"] .ab-appointments-expanded tbody td:nth-child(-n+2){background:#223349}
+:root[data-theme="dark"] .ab-appointments-expanded tbody tr:hover td:nth-child(-n+2){background:#2b4059}
+:root[data-theme="dark"] .ab-appointments-expanded .ab-vehicle-cell strong,
+:root[data-theme="dark"] .ab-appointments-expanded .ab-operation-state{color:#edf4ff}
+:root[data-theme="dark"] .ab-appointments-expanded .ab-vehicle-cell small{color:#adbed4}
