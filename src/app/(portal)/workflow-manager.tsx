@@ -2,6 +2,7 @@
 import {useMemo,useState,useTransition} from "react";
 import {useRouter} from "next/navigation";
 import {createWorkflow,updateWorkflow,type WorkflowKind} from "./workflow-actions";
+import Image from "next/image";
 
 export type WorkflowRecord={
  id:string;dealership_id:string;customer_name:string;mobile:string;status:string;
@@ -19,16 +20,21 @@ const choices={
  "pickup-drop":["requested","pending","confirmed","in_progress","completed","cancelled"]
 } as const;
 function shownTime(v?:string){return v?new Date(v).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";}
-export function WorkflowManager({kind,records,dealershipId,canManage,dealershipNames}:{kind:WorkflowKind;records:WorkflowRecord[];dealershipId:string;canManage:boolean;dealershipNames?:Record<string,string>}){
+export function WorkflowManager({kind,records,dealershipId,canManage,dealershipNames,callbackKpis}:{kind:WorkflowKind;records:WorkflowRecord[];dealershipId:string;canManage:boolean;dealershipNames?:Record<string,string>;callbackKpis?:{all:number;appointments:number;callbacks:number;pickupDrop:number}}){
  const router=useRouter(),cfg=config[kind];
  const [open,setOpen]=useState(false),[busy,start]=useTransition(),[error,setError]=useState(""),[success,setSuccess]=useState(""),[query,setQuery]=useState(""),[filter,setFilter]=useState("all"),[selected,setSelected]=useState<string|null>(null),[nextStatus,setNextStatus]=useState(""),[verified,setVerified]=useState(false);
  const filtered=useMemo(()=>records.filter(r=>(filter==="all"||r.status===filter)&&([r.customer_name,r.mobile,r.purpose,r.pickup_address,dealershipNames?.[r.dealership_id]].filter(Boolean).join(" ").toLowerCase().includes(query.toLowerCase()))),[records,filter,query,dealershipNames]);
  const counts={all:records.length,open:records.filter(r=>!["completed","cancelled"].includes(r.status)).length,completed:records.filter(r=>r.status==="completed").length};
  function submit(form:FormData){setError("");setSuccess("");start(async()=>{const result=await createWorkflow(form);if(result.error)setError(result.error);else{setSuccess(cfg.label+" request saved to your dealership.");setOpen(false);router.refresh();}});}
  function setStatus(form:FormData){setError("");setSuccess("");start(async()=>{const result=await updateWorkflow(form);if(result.error)setError(result.error);else{setSuccess("Status updated.");setSelected(null);setNextStatus("");setVerified(false);router.refresh();}});}
- return <section className="crm-operations" aria-label={cfg.label+" records"}>
-  <div className="crm-ops-heading"><div><h2>{cfg.label} Management</h2><p>{cfg.description}</p></div>{canManage?<button type="button" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New "+cfg.label}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}</div>
-  <div className="crm-ops-stats">{[{name:"Total records",value:counts.all},{name:"Open requests",value:counts.open},{name:"Completed",value:counts.completed}].map(x=><div key={x.name}><span>{x.name}</span><strong>{x.value}</strong></div>)}</div>
+ return <section className={"crm-operations"+(kind==="callbacks"?" crm-callback-redesign":"")} aria-label={cfg.label+" records"}>
+  <div className="crm-ops-heading"><div><h2>{cfg.label} Management</h2>{kind!=="callbacks"&&<p>{cfg.description}</p>}</div>{canManage?<button type="button" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New "+cfg.label}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}</div>
+  {kind==="callbacks"?<div className="crm-cb-kpis" aria-label="CRM record overview">{[
+{name:"All",value:callbackKpis?.all??counts.all,art:"/reports/total-calls.webp"},
+{name:"Appointment",value:callbackKpis?.appointments??0,art:"/reports/appointment.webp"},
+{name:"Call Back",value:callbackKpis?.callbacks??counts.all,art:"/reports/callback.webp"},
+{name:"Pickup & Drop",value:callbackKpis?.pickupDrop??0,art:"/reports/pickup-drop.webp"}
+].map((x,i)=><div className={"crm-cb-kpi"+(i===0?" is-active":"")} key={x.name}><span className="crm-cb-kpi-title">{x.name}</span><Image alt="" aria-hidden="true" src={x.art} width={70} height={65} unoptimized className="crm-cb-kpi-art"/><strong>{x.value}</strong></div>)}</div>:<div className="crm-ops-stats">{[{name:"Total records",value:counts.all},{name:"Open requests",value:counts.open},{name:"Completed",value:counts.completed}].map(x=><div key={x.name}><span>{x.name}</span><strong>{x.value}</strong></div>)}</div>}
   {error&&<p className="crm-ops-error" role="alert">{error}</p>}{success&&<p className="crm-ops-success" role="status">{success}</p>}
   {open&&canManage&&<form className="crm-ops-form" action={submit}>
     <input type="hidden" name="kind" value={kind}/><input type="hidden" name="dealership_id" value={dealershipId}/>
@@ -42,11 +48,10 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <p className="crm-ops-form-hint">Manual entries are human follow-ups; only verified caller-requested AI callbacks can enter the separately enabled dial queue.</p>
     <button disabled={busy} type="submit">{busy?"Saving…":"Save request"}</button>
    </form>}
-  {kind==="callbacks"&&dealershipNames&&<p className="muted" style={{margin:"8px 0"}}>Showing recent callback requests across authorized dealerships. Search by dealership or customer.</p>}
- <div className="crm-ops-toolbar"><input aria-label="Search records" placeholder="Search customer, phone or address..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All statuses</option>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select><button type="button" onClick={()=>router.refresh()}>Refresh</button></div>
-  <div className="tablewrap"><table className="crm-ops-table"><thead><tr><th>Customer</th><th>Due date / time</th><th>Details</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-   {filtered.map(r=><tr key={r.id}><td><strong>{r.customer_name}</strong><small>{r.mobile}</small>{dealershipNames&&<small>{dealershipNames[r.dealership_id]??"Assigned dealership"}</small>}</td><td>{shownTime(r.appointment_at??r.requested_at)}</td><td>{kind==="callbacks"?<><strong>{r.callback_mode==="ai"?"AI callback":"Human follow-up"}</strong><small>{r.priority} priority{r.callback_mode==="ai"?" · "+(r.ai_dispatch_status??"none"):""}</small></>:kind==="appointments"?r.purpose:<><div>{r.pickup_address}</div><small>To: {r.drop_address}</small></>}</td><td><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td><td>{canManage?<button type="button" onClick={()=>{setSelected(selected===r.id?null:r.id);setNextStatus(r.status);setVerified(Boolean(r.workshop_confirmed));}}>Update status</button>:<span>View only</span>}</td></tr>)}
-   {!filtered.length&&<tr><td colSpan={5} className="crm-ops-empty">No {cfg.label.toLowerCase()} records found. Counts are based on actual dealership data.</td></tr>}
+ <div className="crm-ops-toolbar"><input aria-label="Search records" placeholder="Search customer, phone or address..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All statuses</option>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select>{kind!=="callbacks"&&<button type="button" onClick={()=>router.refresh()}>Refresh</button>}</div>
+  <div className="tablewrap"><table className="crm-ops-table"><thead><tr><th>Customer</th>{kind==="callbacks"&&<th>Dealership</th>}<th>Due date / time</th><th>Details</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+   {filtered.map(r=><tr key={r.id}><td><strong>{r.customer_name}</strong><small>{r.mobile}</small>{kind!=="callbacks"&&dealershipNames&&<small>{dealershipNames[r.dealership_id]??"Assigned dealership"}</small>}</td>{kind==="callbacks"&&<td>{dealershipNames?.[r.dealership_id]??"Assigned dealership"}</td>}<td>{shownTime(r.appointment_at??r.requested_at)}</td><td>{kind==="callbacks"?<><strong>{r.callback_mode==="ai"?"AI callback":"Human follow-up"}</strong><small>{r.priority} priority{r.callback_mode==="ai"?" · "+(r.ai_dispatch_status??"none"):""}</small></>:kind==="appointments"?r.purpose:<><div>{r.pickup_address}</div><small>To: {r.drop_address}</small></>}</td><td><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td><td>{canManage?<button type="button" onClick={()=>{setSelected(selected===r.id?null:r.id);setNextStatus(r.status);setVerified(Boolean(r.workshop_confirmed));}}>Update status</button>:<span>View only</span>}</td></tr>)}
+   {!filtered.length&&<tr><td colSpan={kind==="callbacks"?6:5} className="crm-ops-empty">No {cfg.label.toLowerCase()} records found. Counts are based on actual dealership data.</td></tr>}
    </tbody></table></div>
   {selected&&canManage&&records.filter(r=>r.id===selected).map(r=><form key={r.id} action={setStatus} className="crm-ops-update">
    <input type="hidden" name="kind" value={kind}/><input type="hidden" name="dealership_id" value={r.dealership_id}/><input type="hidden" name="id" value={r.id}/><input type="hidden" name="verified" value={verified?"true":"false"}/>
@@ -57,6 +62,6 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <label>Reviewed retry time (IST)<input type="datetime-local" name="retry_at" required/><small>Only one retry after a verified busy/no-answer result, during Mon–Sat 10 AM–6 PM.</small></label>}
    <button type="submit" disabled={busy}>{busy?"Updating…":"Save status"}</button><button type="button" onClick={()=>setSelected(null)}>Cancel</button>
    </form>)}
-  <p className="crm-ops-bottom-note">Only genuine dealership callback requests are shown. AI callbacks are distinct from advisor tasks; automatic calling requires explicit server enablement and live consent checks.</p>
+  {kind!=="callbacks"&&<p className="crm-ops-bottom-note">Only genuine dealership callback requests are shown. AI callbacks are distinct from advisor tasks; automatic calling requires explicit server enablement and live consent checks.</p>}
  </section>;
 }
