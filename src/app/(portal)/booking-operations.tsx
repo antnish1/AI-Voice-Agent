@@ -1,5 +1,6 @@
 "use client";
-import {useState,useTransition} from "react";
+import {useEffect,useState,useTransition} from "react";
+import {createPortal} from "react-dom";
 import {useRouter} from "next/navigation";
 import {assignDriver,recordOperationalAction} from "./booking-operations-actions";
 import {linkAppointmentVehicle} from "./appointments/booking-actions";
@@ -13,6 +14,40 @@ function Actions({dealer,id,kind}:{dealer:string;id:string;kind:"reminder"|"driv
  const [busy,start]=useTransition(),[message,setMessage]=useState("");
  function run(action:"called"|"cancelled"){start(async()=>{const f=new FormData();f.set("dealership_id",dealer);f.set("id",id);f.set("kind",kind);f.set("action",action);const r=await recordOperationalAction(f);setMessage(r.message);});}
  return <div className="bo-action-wrap"><button type="button" disabled={busy} onClick={()=>run("called")} className="bo-button bo-primary">{busy?"Saving...":"Mark called"}</button><button type="button" disabled={busy} className="bo-button" onClick={()=>run("cancelled")}>Cancel</button>{message&&<small role="status">{message}</small>}</div>;
+}
+function DriverStatusAction({dealer,id,mobile}:{dealer:string;id:string;mobile:string}){
+ const [position,setPosition]=useState<{top:number;left:number}|null>(null);
+ const close=()=>setPosition(null);
+ useEffect(()=>{
+  if(!position)return;
+  const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")close();};
+  const onScroll=(event:Event)=>{if(event.target instanceof Element&&event.target.closest(".bo-status-popover"))return;close();};
+  window.addEventListener("keydown",onKey);
+  window.addEventListener("scroll",onScroll,true);
+  window.addEventListener("resize",close);
+  return()=>{window.removeEventListener("keydown",onKey);window.removeEventListener("scroll",onScroll,true);window.removeEventListener("resize",close);};
+ },[position]);
+ const open=(button:HTMLButtonElement)=>{
+  if(position){close();return;}
+  // Anchor at the exact clicked button; never center the popup in the viewport.
+  const rect=button.getBoundingClientRect();
+  const width=Math.min(260,window.innerWidth-24);
+  const height=156;
+  const gap=4;
+  const left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12));
+  const fitsBelow=rect.bottom+gap+height<=window.innerHeight-12;
+  const top=fitsBelow?rect.bottom+gap:Math.max(12,rect.top-height-gap);
+  setPosition({left,top});
+ };
+ return <>
+  <button className="bo-button bo-status-trigger" type="button" aria-expanded={Boolean(position)} onClick={e=>open(e.currentTarget)}>Update Status</button>
+  {position&&typeof document!=="undefined"&&createPortal(
+   <div className="bo-status-popover" role="dialog" aria-label="Update driver call status" style={{position:"fixed",top:position.top,left:position.left,zIndex:3000}}>
+    <div className="bo-status-popover-header"><strong>Update Status</strong><button type="button" aria-label="Close status options" onClick={close}>×</button></div>
+    <a className="bo-button bo-status-call" href={"tel:"+mobile.replace(/[^+0-9]/g,"")}>Call Customer</a>
+    <Actions dealer={dealer} id={id} kind="driver"/>
+   </div>,document.body)}
+ </>;
 }
 export function ReminderDashboard({items,dealer}:{items:ReminderItem[];dealer:string}){
  const [search,setSearch]=useState(""),[status,setStatus]=useState("all");
@@ -75,7 +110,7 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,canL
     <td>{r.assignment?fmt(r.assignment.departure_at):"—"}</td>
     <td><span className={"bo-pickup-call-status"+(["due","missed"].includes(r.assignment?.notice_status??"")?" is-due":"")}>{callStatus}</span></td>
     <td><span className={"bo-redesign-pill "+(isPending?"pending":"assigned")}>{pickupStatus}</span></td>
-    <td>{isPending?(canAssign&&r.booking?<button className="bo-button bo-primary" type="button" onClick={()=>open(r.booking!)}>Assign Driver →</button>:<a className="bo-button" href="/appointments">Review Booking</a>):["pending","due","missed"].includes(r.assignment!.notice_status)?<div className="bo-action-wrap"><a className="bo-button" href={"tel:"+r.mobile.replace(/[^+0-9]/g,"")}>Call Customer</a><Actions dealer={dealer} id={r.assignment!.id} kind="driver"/></div>:<span className="bo-row-done">{r.assignment!.assignment_status.replace(/_/g," ")}</span>}</td>
+    <td>{isPending?(canAssign&&r.booking?<button className="bo-button bo-primary" type="button" onClick={()=>open(r.booking!)}>Assign Driver →</button>:<a className="bo-button" href="/appointments">Review Booking</a>):["pending","due","missed"].includes(r.assignment!.notice_status)?<DriverStatusAction dealer={dealer} id={r.assignment!.id} mobile={r.mobile}/>:<span className="bo-row-done">{r.assignment!.assignment_status.replace(/_/g," ")}</span>}</td>
    </tr>;})}
   {!filteredRows.length&&<tr><td colSpan={9} className="bo-empty">No pickup bookings match these filters.</td></tr>}
   </tbody></table></div>

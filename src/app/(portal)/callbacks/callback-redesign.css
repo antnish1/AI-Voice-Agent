@@ -85,3 +85,109 @@
 .cb-reference .crm-callback-redesign .crm-ops-table th:nth-child(6),
 .cb-reference .crm-callback-redesign .crm-ops-table td:nth-child(6){min-width:156px}
 :root[data-theme="dark"] .cb-reference .crm-callback-redesign .crm-ops-table .crm-cb-reason{color:#d4e3f5}
+
+
+
+
+/* Status editor is portaled next to the clicked Callback row action.
+   Fixed positioning avoids clipping by the horizontally scrollable table. */
+.crm-callback-status-position{width:min(300px,calc(100vw - 24px));}
+.crm-callback-status-popover.crm-ops-update{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ align-items:end;
+ width:100%;
+ max-height:min(75dvh,390px);
+ overflow-y:auto;
+ margin:0;
+ padding:14px;
+ border:1px solid #cbd9ec;
+ border-radius:12px;
+ background:#fff;
+ color:#1a3454;
+ box-shadow:0 14px 38px rgba(15,40,77,.22);
+ font-size:12px;
+}
+.crm-callback-status-popover .crm-ops-update-heading{
+ flex:1 1 100%;
+ display:flex;
+ flex-direction:column;
+ gap:3px;
+ padding-bottom:5px;
+ border-bottom:1px solid #e9eef6;
+}
+.crm-callback-status-popover .crm-ops-update-heading strong{font-size:13px;color:#193857}
+.crm-callback-status-popover .crm-ops-update-heading small{font-size:10px;color:#78889d}
+.crm-callback-status-popover label{
+ display:flex;
+ flex:1 1 100%;
+ flex-direction:column;
+ gap:5px;
+ font-size:11px;
+ font-weight:650;
+ color:#344c68;
+}
+.crm-callback-status-popover select,
+.crm-callback-status-popover input[type="datetime-local"]{
+ width:100%;
+ min-height:37px;
+ padding:7px 9px;
+ border:1px solid #d6e1f0;
+ border-radius:8px;
+ background:#fff;
+ color:#1f3a5c;
+ font-size:12px;
+}
+.crm-callback-status-popover button{
+ min-height:35px;
+ padding:8px 12px;
+ border:1px solid #d2dfee;
+ border-radius:8px;
+ background:#f7f9fd;
+ color:#27486c;
+ font-size:11px;
+ font-weight:700;
+ cursor:pointer;
+}
+.crm-callback-status-popover button[type="submit"]{
+ background:#163c65;
+ color:white;
+ border-color:#163c65;
+}
+.crm-callback-status-popover button:disabled{opacity:.55;cursor:not-allowed}
+.crm-callback-status-popover :is(button,select,input):focus-visible{
+ outline:2px solid #3986cd;outline-offset:2px;
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-callback-status-popover{animation:none!important}
+}
+
+/* KPI filtering preserves existing Callback card layout and artwork. */
+.crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi{
+ appearance:none;
+ width:100%;
+ color:inherit;
+ font:inherit;
+ text-align:inherit;
+ cursor:pointer;
+ transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background-color .2s ease;
+}
+.crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi:hover{
+ transform:translateY(-3px);
+ border-color:#b8cadf;
+ box-shadow:0 8px 19px rgba(32,67,107,.12);
+}
+.crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi.is-active,
+.crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi[aria-pressed="true"]{
+ border-color:#d3182b;
+ box-shadow:0 0 0 1px rgba(211,24,43,.12);
+}
+.crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi:focus-visible{
+ outline:3px solid #2f80c4;
+ outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi{transition:none!important}
+ .crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi:hover{transform:none!important}
+}

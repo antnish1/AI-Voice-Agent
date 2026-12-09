@@ -385,3 +385,173 @@
 :root[data-theme="dark"] .bo-vehicle-modal{background:#22364d;color:#eaf2ff;border-color:#4b617a}
 :root[data-theme="dark"] .bo-vehicle-modal select{background:#2b4059;color:#eaf2ff;border-color:#566d87}
 :root[data-theme="dark"] .bo-vehicle-verification{color:#c2d5ea}
+
+
+
+
+/* Driver Assignment KPI cards — match the compact Customers reference:
+   label interrupts the top border, artwork left, value right. */
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stats{
+ gap:11px;
+ margin:8px 0 13px;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat{
+ position:relative;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ min-width:0;
+ min-height:72px;
+ padding:12px 11px 8px;
+ overflow:visible;
+ border:1px solid #e1e7ef;
+ border-radius:13px;
+ background:#fff;
+ box-shadow:0 3px 10px rgba(27,56,83,.06);
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat.first{
+ border-color:#df4152;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat img{
+ width:53px;
+ height:51px;
+ flex:0 0 53px;
+ object-fit:contain;
+ align-self:center;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat div{
+ display:contents;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat span{
+ position:absolute;
+ top:-9px;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:1;
+ max-width:calc(100% - 20px);
+ padding:0 8px;
+ background:#fff;
+ color:#253850;
+ font-size:11px;
+ font-weight:500;
+ line-height:18px;
+ white-space:nowrap;
+ text-align:center;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat strong{
+ display:block;
+ margin-left:auto;
+ font-size:25px;
+ line-height:1;
+ text-align:right;
+ font-weight:650;
+ color:#252d3b;
+ font-variant-numeric:tabular-nums;
+}
+@media(max-width:680px){
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stats{row-gap:16px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat{
+  min-height:65px;padding:10px 8px 7px;gap:4px;
+ }
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat img{
+  width:44px;height:44px;flex-basis:44px;
+ }
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat span{
+  font-size:10px;padding:0 4px;
+ }
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat strong{font-size:22px}
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat span{
+ background:#223348;color:#edf4ff;
+}
+
+
+/* Compact Driver Assignments status popup. It is rendered in a portal so
+   scrollable tables cannot clip the action controls. */
+.bo-wrap.bo-redesign .bo-status-trigger{
+ min-width:104px;
+ padding:7px 10px;
+ font-size:11px;
+ font-weight:700;
+ border:1px solid #dbe6f4;
+ background:#ecf3ff;
+ color:#194879;
+ border-radius:8px;
+ cursor:pointer;
+}
+.bo-status-trigger:focus-visible{outline:2px solid #377fc7;outline-offset:2px}
+.bo-status-popover{
+ width:min(260px,calc(100vw - 24px));
+ display:flex;
+ flex-direction:column;
+ gap:9px;
+ padding:12px;
+ background:#fff;
+ border:1px solid #cfdef0;
+ border-radius:12px;
+ box-shadow:0 14px 35px rgba(22,48,80,.2);
+ color:#1a3554;
+}
+.bo-status-popover-header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ border-bottom:1px solid #e8eef5;
+ padding-bottom:7px;
+}
+.bo-status-popover-header strong{font-size:12px;font-weight:750}
+.bo-status-popover-header button{
+ display:grid;
+ place-items:center;
+ flex:none;
+ width:23px;height:23px;
+ border:0;
+ border-radius:6px;
+ background:#f0f4f9;
+ color:#39536f;
+ cursor:pointer;
+ font-size:17px;
+ line-height:1;
+}
+.bo-status-popover .bo-status-call{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ width:100%;
+ min-height:32px;
+ border:1px solid #d9e5f1;
+ border-radius:7px;
+ font-size:11px;
+ font-weight:650;
+ text-decoration:none;
+ background:#f8fbff;
+ color:#254b71;
+}
+.bo-status-popover .bo-action-wrap{display:flex;gap:7px;flex-wrap:wrap}
+.bo-status-popover .bo-action-wrap .bo-button{
+ flex:1 1 0;
+ min-width:0;
+ min-height:34px;
+ margin:0;
+ border-radius:7px;
+ padding:7px 8px;
+ text-align:center;
+ font-size:11px;
+}
+.bo-status-popover .bo-action-wrap .bo-button.bo-primary{
+ background:#193e62;color:#fff;border-color:#193e62;
+}
+.bo-status-popover .bo-action-wrap small{
+ flex-basis:100%;
+ font-size:10px;
+ line-height:1.4;
+}
+.bo-status-popover :is(a,button):focus-visible{outline:2px solid #367bc6;outline-offset:2px}
+:root[data-theme="dark"] .bo-status-popover{
+ background:#24374f;color:#edf3ff;border-color:#4f6380;
+}
+:root[data-theme="dark"] .bo-status-popover .bo-status-call{
+ background:#304866;color:#edf3ff;border-color:#536a87;
+}
