@@ -32,23 +32,23 @@
 }
 /* Subtle content entrance on these three routes; does not modify business logic or timers. */
 .crm-app .crm-main .ab .ab-stats>div,
-.crm-app .crm-main .bo-wrap.bo-unified .bo-metrics>span,
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-stat,
 .crm-app .crm-main .cb-reference .crm-ops-stats>div,
 .crm-app .crm-main .cb-reference .crm-cb-kpi{
   animation:frontier-operations-appear .4s ease-out both;
 }
 .crm-app .crm-main .ab .ab-stats>div:nth-child(2),
-.crm-app .crm-main .bo-wrap.bo-unified .bo-metrics>span:nth-child(2),
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-stat:nth-child(2),
 .crm-app .crm-main .cb-reference .crm-ops-stats>div:nth-child(2),
 .crm-app .crm-main .cb-reference .crm-cb-kpi:nth-child(2){animation-delay:55ms}
 .crm-app .crm-main .ab .ab-stats>div:nth-child(3),
-.crm-app .crm-main .bo-wrap.bo-unified .bo-metrics>span:nth-child(3),
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-stat:nth-child(3),
 .crm-app .crm-main .cb-reference .crm-ops-stats>div:nth-child(3),
 .crm-app .crm-main .cb-reference .crm-cb-kpi:nth-child(3){animation-delay:100ms}
 .crm-app .crm-main .ab .ab-stats>div:nth-child(4),
-.crm-app .crm-main .bo-wrap.bo-unified .bo-metrics>span:nth-child(4){animation-delay:145ms}
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-stat:nth-child(4){animation-delay:145ms}
 .crm-app .crm-main .ab .ab-calendar-layout,
-.crm-app .crm-main .bo-wrap.bo-unified .bo-worklist,
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-panel,
 .crm-app .crm-main .cb-reference .crm-ops-toolbar,
 .crm-app .crm-main .cb-reference .tablewrap{
   animation:frontier-operations-appear .43s 85ms ease-out both;
@@ -63,11 +63,160 @@
   .frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link.frontier-operations-link .nav-label{transition:none!important;transform:none!important}
   .frontier-reference-sidebar .frontier-nav-row.selected .frontier-operations-link .nav-icon,
   .crm-app .crm-main .ab .ab-stats>div,
-  .crm-app .crm-main .bo-wrap.bo-unified .bo-metrics>span,
+  .crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-stat,
   .crm-app .crm-main .cb-reference .crm-ops-stats>div,
   .crm-app .crm-main .cb-reference .crm-cb-kpi,
   .crm-app .crm-main .ab .ab-calendar-layout,
-  .crm-app .crm-main .bo-wrap.bo-unified .bo-worklist,
+  .crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-panel,
   .crm-app .crm-main .cb-reference .crm-ops-toolbar,
   .crm-app .crm-main .cb-reference .tablewrap{animation:none!important}
+}
+
+/* Inner-page interactions for the three requested workspaces. Animations only:
+   no event handlers, data operations, or navigation are changed. */
+
+/* 1. Appointments: KPI lift, tab feedback, calendar response, customer rows. */
+.crm-app .crm-main .ab .ab-stats>div{
+  transition:box-shadow .25s ease,border-color .25s ease,transform .25s ease;
+}
+.crm-app .crm-main .ab .ab-stats>div:hover{
+  transform:translateY(-4px);
+  border-color:#bfddff;
+  box-shadow:0 11px 22px rgba(23,62,113,.12);
+}
+.crm-app .crm-main .ab .ab-tabs button{
+  transition:background-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.crm-app .crm-main .ab .ab-tabs button:is(:hover,:focus-visible){transform:translateY(-2px)}
+.crm-app .crm-main .ab .ab-tabs button.active{
+  box-shadow:0 3px 10px rgba(17,47,88,.16);
+}
+.crm-app .crm-main .ab .ab-date{
+  transition:transform .19s ease,background-color .19s ease,box-shadow .19s ease,border-color .19s ease;
+}
+.crm-app .crm-main .ab .ab-date:not(.selected):hover{
+  transform:translateY(-2px);
+  box-shadow:0 5px 12px rgba(30,91,164,.12);
+}
+.crm-app .crm-main .ab .ab-date.selected{
+  box-shadow:0 0 0 3px rgba(84,145,219,.18),0 5px 14px rgba(15,55,112,.16);
+}
+.crm-app .crm-main .ab .ab-customer-row{
+  transition:background-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.crm-app .crm-main .ab .ab-customer-row:hover{
+  transform:translateX(3px);
+  background:#f3f8ff;
+  box-shadow:inset 3px 0 0 #3982d4;
+}
+.crm-app .crm-main .ab .ab-customer-row .ab-avatar{
+  transition:transform .23s ease;
+}
+.crm-app .crm-main .ab .ab-customer-row:hover .ab-avatar{transform:scale(1.09)}
+.crm-app .crm-main .ab .ab-dialog{
+  animation:frontier-ops-dialog-in .26s cubic-bezier(.2,.8,.2,1) both;
+}
+
+/* 2. Driver Assignments: KPI hover, filter/tabs response, table row emphasis. */
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-stat{
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-stat:hover{
+  transform:translateY(-4px);
+  box-shadow:0 12px 22px rgba(24,61,111,.12);
+  border-color:#c0d8f5;
+}
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-stat img{
+  transition:transform .25s ease;
+}
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-stat:hover img{transform:translateY(-3px) scale(1.06)}
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-tabs button{
+  transition:background-color .19s ease,color .19s ease,transform .19s ease,box-shadow .19s ease;
+}
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-tabs button:is(:hover,:focus-visible){transform:translateY(-2px)}
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-tabs button.active{
+  box-shadow:0 3px 9px rgba(17,49,84,.17);
+}
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-table tbody tr{
+  transition:background-color .2s ease,box-shadow .2s ease;
+}
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-table tbody tr:hover{
+  background:#f0f6ff;
+  box-shadow:inset 3px 0 0 #377fc6;
+}
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-avatar{
+  transition:transform .2s ease;
+}
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-table tbody tr:hover .bo-redesign-avatar{transform:scale(1.08)}
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-assignment-drawer{
+  animation:frontier-ops-drawer-in .28s ease-out both;
+}
+
+/* 3. Callbacks: KPI hover, table row highlight and status button response. */
+.crm-app .crm-main .cb-reference .crm-cb-kpi,
+.crm-app .crm-main .cb-reference .crm-ops-stats>div{
+  transition:transform .23s ease,box-shadow .23s ease,border-color .23s ease;
+}
+.crm-app .crm-main .cb-reference .crm-cb-kpi:hover,
+.crm-app .crm-main .cb-reference .crm-ops-stats>div:hover{
+  transform:translateY(-4px);
+  border-color:#c9ddef;
+  box-shadow:0 11px 21px rgba(30,65,105,.11);
+}
+.crm-app .crm-main .cb-reference .crm-cb-kpi img{transition:transform .24s ease}
+.crm-app .crm-main .cb-reference .crm-cb-kpi:hover img{transform:scale(1.07)}
+.crm-app .crm-main .cb-reference .crm-ops-table tbody tr{
+  transition:background-color .2s ease,box-shadow .2s ease;
+}
+.crm-app .crm-main .cb-reference .crm-ops-table tbody tr:hover{
+  background:#f2f8ff;
+  box-shadow:inset 3px 0 0 #4387c9;
+}
+.crm-app .crm-main .cb-reference .crm-ops-table td button,
+.crm-app .crm-main .cb-reference .crm-ops-heading button{
+  transition:transform .17s ease,box-shadow .17s ease,background-color .17s ease;
+}
+.crm-app .crm-main .cb-reference .crm-ops-table td button:is(:hover,:focus-visible),
+.crm-app .crm-main .cb-reference .crm-ops-heading button:is(:hover,:focus-visible){
+  transform:translateY(-2px);
+  box-shadow:0 5px 12px rgba(36,85,137,.14);
+}
+.crm-app .crm-main .cb-reference .crm-ops-update{
+  animation:frontier-operations-appear .25s ease-out both;
+}
+
+/* General action controls. */
+.crm-app .crm-main .ab .ab-button,
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-button{
+  transition:transform .17s ease,box-shadow .17s ease,background-color .17s ease;
+}
+.crm-app .crm-main .ab .ab-button:not(:disabled):hover,
+.crm-app .crm-main .bo-wrap.bo-redesign .bo-button:not(:disabled):hover{
+  transform:translateY(-2px);
+  box-shadow:0 5px 12px rgba(26,70,112,.13);
+}
+@keyframes frontier-ops-dialog-in{
+  from{opacity:.65;transform:translateY(12px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes frontier-ops-drawer-in{
+  from{opacity:.8;transform:translateX(18px)}
+  to{opacity:1;transform:translateX(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .crm-app .crm-main .ab :is(.ab-stats>div,.ab-tabs button,.ab-date,.ab-customer-row,.ab-avatar,.ab-button),
+  .crm-app .crm-main .bo-wrap.bo-redesign :is(.bo-redesign-stat,.bo-redesign-stat img,.bo-redesign-tabs button,.bo-redesign-table tbody tr,.bo-redesign-avatar,.bo-button),
+  .crm-app .crm-main .cb-reference :is(.crm-cb-kpi,.crm-ops-stats>div,.crm-cb-kpi img,.crm-ops-table tbody tr,.crm-ops-table td button,.crm-ops-heading button){
+    transition:none!important;
+  }
+  .crm-app .crm-main .ab :is(.ab-stats>div,.ab-tabs button,.ab-date,.ab-customer-row,.ab-avatar,.ab-button):hover,
+  .crm-app .crm-main .bo-wrap.bo-redesign :is(.bo-redesign-stat,.bo-redesign-stat img,.bo-redesign-tabs button,.bo-redesign-avatar,.bo-button):hover,
+  .crm-app .crm-main .cb-reference :is(.crm-cb-kpi,.crm-ops-stats>div,.crm-cb-kpi img,.crm-ops-table td button,.crm-ops-heading button):hover{
+    transform:none!important;
+  }
+  .crm-app .crm-main .ab .ab-dialog,
+  .crm-app .crm-main .bo-wrap.bo-redesign .bo-assignment-drawer,
+  .crm-app .crm-main .cb-reference .crm-ops-update{
+    animation:none!important;
+  }
 }
