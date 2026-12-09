@@ -19,7 +19,7 @@ function timeLabel(v:string){return new Date("2000-01-01T"+v+":00").toLocaleTime
 function kindOf(a:Appointment){return a.purpose?.toLowerCase().includes("pickup")?"pickup":"service";}
 function nextMonth(month:string,delta:number){const [y,m]=month.split("-").map(Number);const d=new Date(y,m-1+delta,1,12);return d.getFullYear()+"-"+pad(d.getMonth()+1);}
 const statusOptions=["all","confirmed","requested","pending","completed","cancelled"];
-export function BookingConsole({dealershipId,dealershipName,canManage,records,children,reminders}:{
+export function BookingConsole({dealershipId,canManage,records,children,reminders}:{
  dealershipId:string;dealershipName:string;canManage:boolean;records:Appointment[];children?:ReactNode;reminders?:ReactNode;
 }){
  const router=useRouter();
@@ -86,8 +86,8 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,ch
  };
  return <section className="ab" aria-label="Appointments workspace">
   <div className="ab-heading ab-illustrated-heading">
-   <div className="ab-heading-identity"><img className="ab-heading-robot" src="/assets/robot-icons/calendar.png" alt="" aria-hidden="true"/><div><div className="ab-kicker">{dealershipName} · India Standard Time</div><h1>Appointments</h1><span className="ab-title-accent" aria-hidden="true"/></div></div>
-   <div className="ab-heading-actions"><button type="button" className="ab-button" onClick={()=>router.refresh()}>Refresh</button>
+   <div className="ab-heading-identity"><img className="ab-heading-robot" src="/assets/robot-icons/calendar.png" alt="" aria-hidden="true"/><div><h1>Appointments</h1><span className="ab-title-accent" aria-hidden="true"/></div></div>
+   <div className="ab-heading-actions">
     {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking()}>+ New booking</button>}</div>
   </div>
   <div className="ab-stats">
