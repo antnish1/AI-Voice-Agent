@@ -336,3 +336,20 @@
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tbody tr:hover td:nth-child(-n+2){background:#2b4059}
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded :is(.bo-pickup-vehicle,.bo-driver-detail) strong{color:#e8f2ff}
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded :is(.bo-pickup-call-status,.bo-driver-detail small,.bo-pickup-vehicle small){color:#adc3dc}
+
+
+/* Booking Reminders: compact toolbar navigation, no separate heading section. */
+.bo-wrap:has(.bo-reminder-driver-link){gap:10px}
+.bo-wrap .bo-panelhead .bo-filters:has(.bo-reminder-driver-link){display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.bo-wrap .bo-panelhead .bo-filters .bo-reminder-driver-link{
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+ min-height:37px;white-space:nowrap;border-radius:9px;padding:8px 12px;
+ background:#fff;border:1px solid #d9e3ee;color:#254461;font-size:12px;font-weight:730;
+ text-decoration:none;box-shadow:0 2px 6px #1b334e0c;
+}
+.bo-wrap .bo-panelhead .bo-filters .bo-reminder-driver-link:hover{background:#eff5fd}
+@media(max-width:650px){
+ .bo-wrap .bo-panelhead .bo-filters:has(.bo-reminder-driver-link){width:100%}
+ .bo-wrap .bo-panelhead .bo-filters .bo-reminder-driver-link{flex:1 1 100%}
+}
+:root[data-theme="dark"] .bo-wrap .bo-panelhead .bo-filters .bo-reminder-driver-link{background:#283b52;border-color:#516780;color:#e6f0ff}
