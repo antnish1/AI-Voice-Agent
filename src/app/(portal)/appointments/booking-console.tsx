@@ -209,7 +209,7 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
   </div>}
   {bookingOpen&&<div className="ab-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!pending)setBookingOpen(false);}}>
    <div className="ab-dialog" role="dialog" aria-modal="true" aria-label="New appointment">
-    <div className="ab-dialog-top"><div><h2>New appointment</h2><p>Any future date and time · no slot limits</p></div><button type="button" onClick={()=>setBookingOpen(false)} disabled={pending} aria-label="Close">×</button></div>
+    <div className="ab-dialog-top"><div><h2>New appointment</h2></div><button type="button" onClick={()=>setBookingOpen(false)} disabled={pending} aria-label="Close">×</button></div>
     {error&&<div className="ab-error" role="alert">{error}</div>}
     <form className="ab-form" action={save}>
      <input type="hidden" name="dealership_id" value={dealershipId}/>
@@ -224,7 +224,7 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
       {sameReturn?<input type="hidden" name="drop_address" value={pickup}/>:<label>Drop address<input name="drop_address" placeholder="Full return address" minLength={5} maxLength={500} required/></label>}</>}
      <label>Notes (optional)<textarea name="notes" rows={2} maxLength={1800} placeholder="Service details or coordination notes"/></label>
      <label className="ab-checkbox ab-consent"><input type="checkbox" name="customer_approved" checked={consent} onChange={e=>setConsent(e.target.checked)}/> Customer explicitly approved this date, time and the relevant pickup/drop details</label>
-     <p className="ab-form-note">The CRM records the requested appointment time. Driver assignment and actual pickup arrangements require separate coordination.</p>
+     
      <div className="ab-actions"><button type="button" className="ab-button" onClick={()=>setBookingOpen(false)} disabled={pending}>Cancel</button>
       <button type="submit" className="ab-button ab-primary" disabled={pending||!consent}>{pending?"Saving…":"Confirm booking"}</button></div>
     </form>
