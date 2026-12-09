@@ -35,7 +35,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
  return <>
  {kind==="callbacks"&&<header className="crm-callback-page-header">
   <div className="crm-callback-page-identity">
-   <Image src="/assets/robot-icons/phone-call.png" alt="" aria-hidden="true" width={78} height={78} unoptimized className="crm-callback-page-art"/>
+   <Image src="/assets/artwork/customers-reference-robots.webp" alt="" aria-hidden="true" width={78} height={78} unoptimized className="crm-callback-page-art"/>
    <div><h1>Callbacks</h1><span className="crm-callback-page-accent" aria-hidden="true"/></div>
   </div>
   {canManage?<button type="button" className="crm-callback-page-new" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New Callback"}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}
