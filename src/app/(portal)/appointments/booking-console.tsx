@@ -109,7 +109,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
     {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking()}>+ New booking</button>}</div>
   </div>
   <div className="ab-stats">
-   {([{label:"Today",value:todayCount,art:"calendar",filter:"today"},
+   {([{label:"Today",value:todayCount,art:"/reports/appointment.webp",filter:"today"},
      {label:"Upcoming",value:upcoming,art:"task-schedule",filter:"upcoming"},
      {label:"Pending",value:pendingCount,art:"call-pending",filter:"pending"},
      {label:"Total Appointments",value:real.length,art:"checklist",filter:"all"}] as const).map(metric=>
@@ -118,7 +118,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
       aria-pressed={summaryFilter===metric.filter}
       aria-label={metric.label+": "+metric.value+". Show matching appointments"}
       onClick={()=>selectSummary(metric.filter)}>
-      <img src={"/assets/robot-icons/"+metric.art+".png"} alt="" aria-hidden="true"/>
+      <img src={metric.art.startsWith("/")?metric.art:"/assets/robot-icons/"+metric.art+".png"} alt="" aria-hidden="true"/>
       <span className="ab-summary-content"><small>{metric.label}</small><strong>{metric.value}</strong></span>
     </button>)}
   </div>
