@@ -112,13 +112,11 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
    <button type="submit" disabled={busy}>{busy?"Updating…":"Save status"}</button><button type="button" onClick={()=>{setSelected(null);setCallbackAnchor(null);}}>Cancel</button>
    </form>)}
     </div>,document.body)}
-  {kind!=="callbacks"&&records.filter(r=>r.id===selected).map(r=><form key={r.id} action={setStatus} className={kind==="callbacks"?"crm-ops-update crm-callback-status-popover":"crm-ops-update"}>
+  {kind!=="callbacks"&&records.filter(r=>r.id===selected).map(r=><form key={r.id} action={setStatus} className="crm-ops-update">
    <input type="hidden" name="kind" value={kind}/><input type="hidden" name="dealership_id" value={r.dealership_id}/><input type="hidden" name="id" value={r.id}/><input type="hidden" name="verified" value={verified?"true":"false"}/>
    <div className="crm-ops-update-heading"><strong>Update: {r.customer_name}</strong><small>Changes are recorded in the dealership database.</small></div>
    <label>New status<select name="status" value={nextStatus} onChange={e=>setNextStatus(e.target.value)}>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select></label>
-   {kind!=="callbacks"&&<label className="crm-ops-verify"><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)}/> Workshop has confirmed this booking</label>}
-   {kind==="callbacks"&&r.callback_mode==="ai"&&r.ai_dispatch_status==="failed"&&nextStatus==="scheduled"&&
-    <label>Reviewed retry time (IST)<input type="datetime-local" name="retry_at" required/><small>Only one retry after a verified busy/no-answer result, during Mon–Sat 10 AM–6 PM.</small></label>}
+   <label className="crm-ops-verify"><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)}/> Workshop has confirmed this booking</label>
    <button type="submit" disabled={busy}>{busy?"Updating…":"Save status"}</button><button type="button" onClick={()=>{setSelected(null);setCallbackAnchor(null);}}>Cancel</button>
    </form>)}
  </section>
