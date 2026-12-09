@@ -37,3 +37,11 @@ test("Appointments, Requests and Reminders omit unwanted copy and visible refres
  for(const label of ["Scheduled customer calls, delivery outcomes and exceptions in one queue.","Default reminder: 10:00 AM IST one day before appointment. Recent bookings are queued promptly.","These records track reminder obligations. Automatic Kajal reminder dialing uses a dedicated appointment-aware agent only when enabled for authorized contacts."])assert.ok(!booking.includes(label),label);
  assert.match(manager,/kind!=="callbacks"&&!appointmentDesign&&<button type="button" onClick=\{\(\)=>router\.refresh\(\)\}>Refresh<\/button>/);
 });
+
+test("Appointment Details popup follows reference design and preserves stored booking information",()=>{
+ const ui=readFileSync(base+"booking-console.tsx","utf8");
+ for(const token of ["ab-detail-dialog","ab-detail-header","ab-detail-identity","ab-detail-reference","ab-detail-rows","ab-detail-status","ab-detail-close-button","details.customer_name","details.mobile","details.booking_reference","details.status","details.pickup_address","details.drop_address","details.notes"])assert.ok(ui.includes(token),token);
+ for(const token of [".ab-detail-header{",".ab-detail-identity{",".ab-detail-rows>div{",".ab-detail-footer{","@media(max-width:580px)"])assert.ok(css.includes(token),token);
+ assert.match(ui,/onClick=\{\(\)=>setDetails\(null\)\}/);
+ assert.match(ui,/role="dialog" aria-modal="true" aria-labelledby="ab-details-title"/);
+});
