@@ -80,6 +80,10 @@ export default async function Appointments(){
    driver_status:driverLabel(kind,driversByAppointment.get(a.id)??[])
   }];
  }));
+ const vehicleOptions=[...new Map(prospects.filter(p=>p.registration_number).map(p=>[
+  String(p.registration_number).toUpperCase().replace(/[^A-Z0-9]/g,""),
+  {registration_number:String(p.registration_number),vehicle_model:p.vehicle_model??"—",service_type:p.service_type??"—",customer_name:p.customer_name??"—"}
+ ])).values()].sort((a,b)=>a.registration_number.localeCompare(b.registration_number));
  const manage=["super_admin","dealership_manager"].includes(membership.role);
  return <BookingConsole
   dealershipId={dealer}
@@ -87,6 +91,7 @@ export default async function Appointments(){
   canManage={manage}
   records={records}
   appointmentTable={appointmentTable}
+  vehicleOptions={vehicleOptions}
   reminders={<ReminderDashboard items={(reminders??[]) as unknown as ReminderItem[]} dealer={dealer}/>}>
   <WorkflowManager kind="appointments" records={records} dealershipId={dealer} canManage={canPrepare(membership.role)} appearance="appointments"/>
  </BookingConsole>;
