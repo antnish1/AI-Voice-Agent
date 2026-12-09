@@ -696,3 +696,19 @@
   width:16px;
   height:16px;
 }
+
+/* Appointment Details header: perfectly centered SVG close cross. */
+.ab-backdrop .ab-detail-header .ab-detail-close-icon{
+  display:grid;
+  place-items:center;
+  flex:0 0 29px;
+  width:29px;
+  height:29px;
+  padding:0;
+  line-height:1;
+}
+.ab-backdrop .ab-detail-header .ab-detail-close-icon svg{
+  display:block;
+  width:16px;
+  height:16px;
+}
