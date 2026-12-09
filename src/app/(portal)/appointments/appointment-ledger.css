@@ -1078,3 +1078,50 @@
 :root[data-theme="dark"] .ab-requests .crm-appointment-requests :is(.crm-appointment-reference,.crm-appointment-driver){
   color:#d5e7ff;
 }
+
+
+/* Appointments: Calendar, All Appointments, Requests and Booking Reminders
+   occupy the same available page height without stretching the record rows. */
+@media(min-width:761px){
+ .crm-app .crm-main.ref-main .ab .ab-panel.ab-illustrated-panel{
+  display:flex;
+  flex-direction:column;
+  min-height:clamp(520px,calc(100dvh - 330px),1300px);
+ }
+ .crm-app .crm-main.ref-main .ab .ab-four-view-tabs,
+ .crm-app .crm-main.ref-main .ab .ab-redesigned-filters{
+  flex:none;
+ }
+ .crm-app .crm-main.ref-main .ab .ab-calendar-layout,
+ .crm-app .crm-main.ref-main .ab .ab-table-wrap,
+ .crm-app .crm-main.ref-main .ab .ab-requests,
+ .crm-app .crm-main.ref-main .ab .ab-reminders{
+  flex:1 1 auto;
+  min-height:clamp(360px,calc(100dvh - 455px),1150px);
+ }
+ .crm-app .crm-main.ref-main .ab .ab-calendar-layout{align-items:stretch}
+ .crm-app .crm-main.ref-main .ab .ab-month,
+ .crm-app .crm-main.ref-main .ab .ab-day-panel{min-height:100%}
+ .crm-app .crm-main.ref-main .ab .ab-table-wrap{max-height:none;overflow:auto}
+ .crm-app .crm-main.ref-main .ab .ab-requests,
+ .crm-app .crm-main.ref-main .ab .ab-reminders{display:flex;flex-direction:column}
+ .crm-app .crm-main.ref-main .ab .ab-requests .crm-appointment-requests{
+  flex:1 1 auto;display:flex;flex-direction:column;
+ }
+ .crm-app .crm-main.ref-main .ab .ab-requests .crm-appointment-requests>.tablewrap{
+  flex:1 1 auto;
+ }
+ .crm-app .crm-main.ref-main .ab .ab-reminders>.bo-wrap{
+  flex:1 1 auto;display:flex;flex-direction:column;
+ }
+ .crm-app .crm-main.ref-main .ab .ab-reminders .bo-panel{
+  flex:1 1 auto;display:flex;flex-direction:column;
+ }
+ .crm-app .crm-main.ref-main .ab .ab-reminders .bo-scroll{flex:1 1 auto}
+}
+@media(max-width:760px){
+ .crm-app .crm-main.ref-main .ab .ab-panel.ab-illustrated-panel{
+  min-height:clamp(310px,calc(100dvh - 365px),700px);
+ }
+ .crm-app .crm-main.ref-main .ab .ab-table-wrap{max-height:none}
+}
