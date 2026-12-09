@@ -120,16 +120,16 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
   <div className="ab-panel ab-illustrated-panel">
    <div className="ab-tabs ab-redesigned-tabs">
     <div role="tablist" aria-label="Appointment views">
-     <button type="button" role="tab" aria-selected={tab==="calendar"} className={tab==="calendar"?"active":""} onClick={()=>setTab("calendar")}>Calendar</button>
-     <button type="button" role="tab" aria-selected={tab==="all"} className={tab==="all"?"active":""} onClick={()=>setTab("all")}>All appointments</button>
-     <button type="button" role="tab" aria-selected={tab==="requests"} className={tab==="requests"?"active":""} onClick={()=>setTab("requests")}>Requests</button>
-     <button type="button" role="tab" aria-selected={tab==="reminders"} className={tab==="reminders"?"active":""} onClick={()=>setTab("reminders")}>Booking Reminders</button>
+     <button type="button" role="tab" aria-selected={tab==="calendar"} className={tab==="calendar"?"active":""} onClick={()=>{setSummaryFilter("all");setTab("calendar");}}>Calendar</button>
+     <button type="button" role="tab" aria-selected={tab==="all"} className={tab==="all"?"active":""} onClick={()=>{setSummaryFilter("all");setTab("all");}}>All appointments</button>
+     <button type="button" role="tab" aria-selected={tab==="requests"} className={tab==="requests"?"active":""} onClick={()=>{setSummaryFilter("all");setTab("requests");}}>Requests</button>
+     <button type="button" role="tab" aria-selected={tab==="reminders"} className={tab==="reminders"?"active":""} onClick={()=>{setSummaryFilter("all");setTab("reminders");}}>Booking Reminders</button>
     </div>
    </div>
    {tab!=="requests"&&tab!=="reminders"&&<div className="ab-filters ab-redesigned-filters">
-    <label className="ab-search-field"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/></label>
-    <select value={kind} onChange={e=>setKind(e.target.value as Kind)} aria-label="Booking type"><option value="all">All types</option><option value="service">Self-visit</option><option value="pickup">Pickup & drop</option></select>
-    <select value={status} onChange={e=>setStatus(e.target.value)} aria-label="Status">{statusOptions.map(s=><option key={s} value={s}>{s==="all"?"All statuses":s[0].toUpperCase()+s.slice(1)}</option>)}</select>
+    <label className="ab-search-field"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={e=>{setSummaryFilter("all");setSearch(e.target.value);}} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/></label>
+    <select value={kind} onChange={e=>{setSummaryFilter("all");setKind(e.target.value as Kind);}} aria-label="Booking type"><option value="all">All types</option><option value="service">Self-visit</option><option value="pickup">Pickup & drop</option></select>
+    <select value={status} onChange={e=>{setSummaryFilter("all");setStatus(e.target.value);}} aria-label="Status">{statusOptions.map(s=><option key={s} value={s}>{s==="all"?"All statuses":s[0].toUpperCase()+s.slice(1)}</option>)}</select>
    </div>}
    {tab==="calendar"&&<div className="ab-calendar-layout">
     <aside className="ab-month">
