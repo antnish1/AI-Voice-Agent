@@ -1579,3 +1579,81 @@ button.settings-ref-card-action:hover{background:#f8fbfd}
 
 /* Shared semantic text weights: keep body copy and existing font sizes intact. */
 h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
+
+
+/* CRM LIST VIEW HEIGHT STANDARD — all primary table sections fill the
+   available vertical viewport, even with zero/one result. Rows stay compact.
+   This intentionally excludes dashboards, popups, forms and detail views. */
+@media (min-width: 761px){
+ .crm-app .crm-main.ref-main :is(
+   .customers-list-panel,
+   .calllogs-table-card,
+   .reports-ref-table-card,
+   .fc-campaign-list,
+   .it-user-card.it-user-list,
+   .bo-redesign-panel,
+   .bo-panel:has(> .bo-scroll),
+   .crm-operations:has(> .tablewrap)
+ ){
+   min-height:clamp(360px,calc(100dvh - 315px),1400px);
+ }
+ .crm-app .crm-main.ref-main :is(
+   .customers-list-panel,
+   .calllogs-table-card,
+   .reports-ref-table-card,
+   .fc-campaign-list,
+   .it-user-card.it-user-list,
+   .bo-redesign-panel,
+   .bo-panel:has(> .bo-scroll)
+ ){
+   display:flex;
+   flex-direction:column;
+ }
+ .crm-app .crm-main.ref-main :is(
+   .customers-list-panel > .tablewrap,
+   .calllogs-table-card > .tablewrap,
+   .reports-ref-table-card > .tablewrap,
+   .fc-campaign-list > .fc-tablewrap,
+   .it-user-card.it-user-list > .tablewrap,
+   .bo-redesign-panel > .bo-redesign-table-scroll,
+   .bo-panel > .bo-scroll,
+   .crm-operations > .tablewrap
+ ){
+   flex:1 1 auto;
+   min-height:clamp(220px,calc(100dvh - 400px),1300px);
+   max-width:100%;
+   overflow-x:auto;
+ }
+ .crm-app .crm-main.ref-main .crm-operations:has(> .tablewrap){
+   display:flex;
+   flex-direction:column;
+ }
+}
+/* Keep normal-height rows instead of vertically distributing records.
+   On mobile, avoid forcing a near-screen-tall list beneath stacked controls. */
+.crm-app .crm-main.ref-main :is(
+ .customers-list-panel,
+ .calllogs-table-card,
+ .reports-ref-table-card,
+ .fc-campaign-list,
+ .it-user-card.it-user-list,
+ .bo-redesign-panel,
+ .bo-panel,
+ .crm-operations
+) :is(table,tbody,tr){
+ height:auto;
+}
+@media (max-width:760px){
+ .crm-app .crm-main.ref-main :is(
+   .customers-list-panel,
+   .calllogs-table-card,
+   .reports-ref-table-card,
+   .fc-campaign-list,
+   .it-user-card.it-user-list,
+   .bo-redesign-panel,
+   .bo-panel:has(> .bo-scroll),
+   .crm-operations:has(> .tablewrap)
+ ){
+   min-height:clamp(240px,calc(100dvh - 365px),650px);
+ }
+}
