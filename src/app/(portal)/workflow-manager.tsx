@@ -1,5 +1,6 @@
 "use client";
-import {useMemo,useState,useTransition} from "react";
+import {useEffect,useMemo,useState,useTransition} from "react";
+import {createPortal} from "react-dom";
 import {useRouter} from "next/navigation";
 import {createWorkflow,updateWorkflow,type WorkflowKind} from "./workflow-actions";
 import Image from "next/image";
@@ -23,6 +24,7 @@ function shownTime(v?:string){return v?new Date(v).toLocaleString("en-IN",{timeZ
 export function WorkflowManager({kind,records,dealershipId,canManage,dealershipNames,appearance,appointmentDrivers}:{kind:WorkflowKind;records:WorkflowRecord[];dealershipId:string;canManage:boolean;dealershipNames?:Record<string,string>;appearance?:"appointments";appointmentDrivers?:Record<string,string>}}){
  const router=useRouter(),cfg=config[kind];
  const appointmentDesign=kind==="appointments"&&appearance==="appointments";
+ const [callbackAnchor,setCallbackAnchor]=useState<{top:number;left:number}|null>(null);
  const [open,setOpen]=useState(false),[busy,start]=useTransition(),[error,setError]=useState(""),[success,setSuccess]=useState(""),[query,setQuery]=useState(""),[filter,setFilter]=useState("all"),[requestGroup,setRequestGroup]=useState<"all"|"open"|"completed">("all"),[selected,setSelected]=useState<string|null>(null),[nextStatus,setNextStatus]=useState(""),[verified,setVerified]=useState(false);
  const filtered=useMemo(()=>records.filter(r=>
   (!appointmentDesign||requestGroup==="all"||(requestGroup==="open"?!["completed","cancelled"].includes(r.status):r.status==="completed"))
@@ -31,7 +33,16 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
  ),[records,filter,query,dealershipNames,appointmentDesign,requestGroup,appointmentDrivers]);
  const counts={all:records.length,open:records.filter(r=>!["completed","cancelled"].includes(r.status)).length,completed:records.filter(r=>r.status==="completed").length};
  function submit(form:FormData){setError("");setSuccess("");start(async()=>{const result=await createWorkflow(form);if(result.error)setError(result.error);else{setSuccess(cfg.label+" request saved to your dealership.");setOpen(false);router.refresh();}});}
- function setStatus(form:FormData){setError("");setSuccess("");start(async()=>{const result=await updateWorkflow(form);if(result.error)setError(result.error);else{setSuccess("Status updated.");setSelected(null);setNextStatus("");setVerified(false);router.refresh();}});}
+ function setStatus(form:FormData){setError("");setSuccess("");start(async()=>{const result=await updateWorkflow(form);if(result.error)setError(result.error);else{setSuccess("Status updated.");setSelected(null);setCallbackAnchor(null);setNextStatus("");setVerified(false);router.refresh();}});}
+ useEffect(()=>{
+  if(kind!=="callbacks"||!callbackAnchor)return;
+  const dismiss=()=>{setSelected(null);setCallbackAnchor(null);};
+  const onKeyDown=(e:KeyboardEvent)=>{if(e.key==="Escape")dismiss();};
+  window.addEventListener("resize",dismiss);
+  window.addEventListener("scroll",dismiss,true);
+  window.addEventListener("keydown",onKeyDown);
+  return()=>{window.removeEventListener("resize",dismiss);window.removeEventListener("scroll",dismiss,true);window.removeEventListener("keydown",onKeyDown);};
+ },[kind,callbackAnchor]);
  return <section className={"crm-operations"+(kind==="callbacks"?" crm-callback-redesign":"")+(appointmentDesign?" crm-appointment-requests":"")} aria-label={cfg.label+" records"}>
   <div className="crm-ops-heading"><div><h2>{appointmentDesign?"Appointment Requests":cfg.label+" Management"}</h2>{kind!=="callbacks"&&!appointmentDesign&&cfg.description&&<p>{cfg.description}</p>}</div>{canManage?<button type="button" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New "+cfg.label}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}</div>
   {kind==="callbacks"?<div className="crm-cb-kpis" aria-label="Callback status overview">{[
@@ -67,18 +78,42 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <td>{shownTime(r.appointment_at??r.requested_at)}</td>
     <td>{kind==="callbacks"?<><strong>{r.callback_mode==="ai"?"AI callback":"Human follow-up"}</strong><small>{r.priority} priority{r.callback_mode==="ai"?" · "+(r.ai_dispatch_status??"none"):""}</small></>:<><div>{r.pickup_address}</div><small>To: {r.drop_address}</small></>}</td>
     <td><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td></>}
-    <td>{canManage?<button type="button" onClick={()=>{setSelected(selected===r.id?null:r.id);setNextStatus(r.status);setVerified(Boolean(r.workshop_confirmed));}}>Update status</button>:<span>View only</span>}</td>
+    <td>{canManage?<button type="button" aria-expanded={selected===r.id} onClick={e=>{
+      const closing=selected===r.id;
+      setSelected(closing?null:r.id);
+      setNextStatus(r.status);setVerified(Boolean(r.workshop_confirmed));
+      if(kind==="callbacks"&&!closing){
+       const rect=e.currentTarget.getBoundingClientRect();
+       const panelWidth=Math.min(300,window.innerWidth-24);
+       const left=Math.max(12,Math.min(rect.right-panelWidth,window.innerWidth-panelWidth-12));
+       const panelHeight=240;
+       const top=rect.bottom+panelHeight>window.innerHeight-12?Math.max(12,rect.top-panelHeight-6):rect.bottom+6;
+       setCallbackAnchor({top,left});
+      }else setCallbackAnchor(null);
+     }}>Update status</button>:<span>View only</span>}</td>
    </tr>)}
    {!filtered.length&&<tr><td colSpan={appointmentDesign?7:kind==="callbacks"?6:5} className="crm-ops-empty">No {cfg.label.toLowerCase()} records found. Counts are based on actual dealership data.</td></tr>}
   </tbody></table></div>
-  {selected&&canManage&&records.filter(r=>r.id===selected).map(r=><form key={r.id} action={setStatus} className="crm-ops-update">
+  {kind==="callbacks"&&callbackAnchor&&selected&&canManage&&typeof document!=="undefined"&&createPortal(
+    <div className="crm-callback-status-position" style={{position:"fixed",top:callbackAnchor.top,left:callbackAnchor.left,zIndex:3000}}>
+      {records.filter(r=>r.id===selected).map(r=><form key={r.id} action={setStatus} className={kind==="callbacks"?"crm-ops-update crm-callback-status-popover":"crm-ops-update"}>
    <input type="hidden" name="kind" value={kind}/><input type="hidden" name="dealership_id" value={r.dealership_id}/><input type="hidden" name="id" value={r.id}/><input type="hidden" name="verified" value={verified?"true":"false"}/>
-   <div><strong>Update: {r.customer_name}</strong><small>Changes are recorded in the dealership database.</small></div>
+   <div className="crm-ops-update-heading"><strong>Update: {r.customer_name}</strong><small>Changes are recorded in the dealership database.</small></div>
    <label>New status<select name="status" value={nextStatus} onChange={e=>setNextStatus(e.target.value)}>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select></label>
    {kind!=="callbacks"&&<label className="crm-ops-verify"><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)}/> Workshop has confirmed this booking</label>}
    {kind==="callbacks"&&r.callback_mode==="ai"&&r.ai_dispatch_status==="failed"&&nextStatus==="scheduled"&&
     <label>Reviewed retry time (IST)<input type="datetime-local" name="retry_at" required/><small>Only one retry after a verified busy/no-answer result, during Mon–Sat 10 AM–6 PM.</small></label>}
-   <button type="submit" disabled={busy}>{busy?"Updating…":"Save status"}</button><button type="button" onClick={()=>setSelected(null)}>Cancel</button>
+   <button type="submit" disabled={busy}>{busy?"Updating…":"Save status"}</button><button type="button" onClick={()=>{setSelected(null);setCallbackAnchor(null);}}>Cancel</button>
+   </form>)}
+    </div>,document.body)}
+  {kind!=="callbacks"&&records.filter(r=>r.id===selected).map(r=><form key={r.id} action={setStatus} className={kind==="callbacks"?"crm-ops-update crm-callback-status-popover":"crm-ops-update"}>
+   <input type="hidden" name="kind" value={kind}/><input type="hidden" name="dealership_id" value={r.dealership_id}/><input type="hidden" name="id" value={r.id}/><input type="hidden" name="verified" value={verified?"true":"false"}/>
+   <div className="crm-ops-update-heading"><strong>Update: {r.customer_name}</strong><small>Changes are recorded in the dealership database.</small></div>
+   <label>New status<select name="status" value={nextStatus} onChange={e=>setNextStatus(e.target.value)}>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select></label>
+   {kind!=="callbacks"&&<label className="crm-ops-verify"><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)}/> Workshop has confirmed this booking</label>}
+   {kind==="callbacks"&&r.callback_mode==="ai"&&r.ai_dispatch_status==="failed"&&nextStatus==="scheduled"&&
+    <label>Reviewed retry time (IST)<input type="datetime-local" name="retry_at" required/><small>Only one retry after a verified busy/no-answer result, during Mon–Sat 10 AM–6 PM.</small></label>}
+   <button type="submit" disabled={busy}>{busy?"Updating…":"Save status"}</button><button type="button" onClick={()=>{setSelected(null);setCallbackAnchor(null);}}>Cancel</button>
    </form>)}
  </section>;
 }
