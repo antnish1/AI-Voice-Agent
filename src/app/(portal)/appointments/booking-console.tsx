@@ -186,7 +186,7 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
    <div className="ab-dialog ab-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="ab-details-title">
     <header className="ab-detail-header">
      <div className="ab-detail-header-title"><span className="ab-detail-calendar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h3M7 17h3"/><circle cx="18" cy="18" r="4" fill="#123566"/><path d="M18 16v2l1.4 1" stroke="#fff" strokeWidth="1.2"/></svg></span><span className="ab-detail-heading-divider" aria-hidden="true"/><h2 id="ab-details-title">Appointment Details</h2></div>
-     <button type="button" onClick={()=>setDetails(null)} className="ab-detail-close-icon" aria-label="Close appointment details">×</button>
+     <button type="button" onClick={()=>setDetails(null)} className="ab-detail-close-icon" aria-label="Close appointment details"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div className="ab-detail-content">
      <section className="ab-detail-identity">
