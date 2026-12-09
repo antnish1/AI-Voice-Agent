@@ -185,3 +185,37 @@
 :root[data-theme="dark"] .bo-redesign :is(.bo-redesign-title h1,.bo-redesign-stat span,.bo-redesign-stat strong,.bo-redesign-panel-heading h2,.bo-redesign-table td strong){color:#edf4ff}
 :root[data-theme="dark"] .bo-redesign .bo-redesign-table tbody td{color:#d3e1f1;border-color:#40516b}
 :root[data-theme="dark"] .bo-redesign .bo-redesign-table tbody tr:hover{background:#2b3e56}
+
+/* Status-only gentle pulse: Driver Assignments + Booking Reminders.
+   Keep badge colors, text, table sizing, and existing workflow logic unchanged. */
+.bo-redesign .bo-redesign-table .bo-redesign-pill,
+.bo-wrap .bo-table .bo-badge:is(.bo-assigned,.bo-upcoming,.bo-scheduled,.bo-due,.bo-missed,.bo-overdue,.bo-cancelled){
+  transform-origin:center;
+  animation:bo-status-breathe 2.8s ease-in-out infinite;
+  will-change:box-shadow;
+}
+.bo-redesign .bo-redesign-table .bo-redesign-pill.assigned,
+.bo-wrap .bo-table .bo-badge.bo-assigned{
+  --bo-status-glow:rgba(30,155,99,.16);
+}
+.bo-redesign .bo-redesign-table .bo-redesign-pill.pending,
+.bo-wrap .bo-table .bo-badge.bo-upcoming,
+.bo-wrap .bo-table .bo-badge.bo-scheduled{
+  --bo-status-glow:rgba(57,118,209,.17);
+}
+.bo-wrap .bo-table .bo-badge:is(.bo-due,.bo-missed,.bo-overdue){
+  --bo-status-glow:rgba(219,128,48,.23);
+  animation-duration:2s;
+}
+.bo-wrap .bo-table .bo-badge.bo-cancelled{
+  --bo-status-glow:rgba(158,89,109,.12);
+  animation-duration:3.4s;
+}
+@keyframes bo-status-breathe{
+  0%,100%{box-shadow:0 0 0 0 var(--bo-status-glow,rgba(60,113,171,.12));filter:brightness(1)}
+  50%{box-shadow:0 0 0 5px transparent;filter:brightness(1.045)}
+}
+@media(prefers-reduced-motion:reduce){
+  .bo-redesign .bo-redesign-table .bo-redesign-pill,
+  .bo-wrap .bo-table .bo-badge:is(.bo-assigned,.bo-upcoming,.bo-scheduled,.bo-due,.bo-missed,.bo-overdue,.bo-cancelled){animation:none!important;will-change:auto}
+}

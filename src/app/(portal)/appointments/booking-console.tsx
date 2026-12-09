@@ -5,27 +5,9 @@ import {bookStaffAppointment} from "./booking-actions";
 import "./appointments-calendar-reference.css";
 import type {WorkflowRecord} from "../workflow-manager";
 
-type VisualIcon="calendar"|"clock"|"pending"|"check"|"list"|"people"|"bell"|"chevron"|"user"|"refresh"|"plus"|"info"|"badge";
-function Visual({name,size=18}:{name:VisualIcon;size?:number}){
- const paths:Record<VisualIcon,React.ReactNode>={
- calendar:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18M8 14h2M13 14h2M8 18h2"/></>,
- clock:<><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></>,
- pending:<><path d="M7 3h10M7 21h10M8 4c0 5 8 5 8 8s-8 3-8 8M16 4c0 5-8 5-8 8s8 3 8 8"/></>,
- check:<><circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/></>,
- list:<><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></>,
- people:<><circle cx="9" cy="8" r="3"/><path d="M2 20v-2c0-3 3-5 7-5s7 2 7 5v2M17 6a3 3 0 0 1 0 6M18 14c3 .5 4 2 4 5v1"/></>,
- bell:<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 10h18c0-2-3-3-3-10M10 21h4"/></>,
- chevron:<path d="m9 18 6-6-6-6"/>,
- user:<><circle cx="12" cy="8" r="4"/><path d="M4 22c0-5 3-8 8-8s8 3 8 8"/></>,
- refresh:<><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6 9a7 7 0 0 1 12-2l2 4M18 15a7 7 0 0 1-12 2l-2-4"/></>,
- plus:<path d="M12 5v14M5 12h14"/>,
- info:<><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></>,
- badge:<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h3M14 11h4M14 15h4"/></>
- };
- return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
-}
 type Appointment=WorkflowRecord & {booking_reference?:string|null;booking_source?:string|null;booking_slot_id?:string|null};
 type Kind="all"|"service"|"pickup";
+type SummaryFilter="today"|"upcoming"|"pending"|"all";
 const zone="Asia/Kolkata";
 const pad=(n:number)=>String(n).padStart(2,"0");
 function at(value:string){
@@ -48,6 +30,7 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
  const [month,setMonth]=useState(today.slice(0,7));
  const [tab,setTab]=useState<"calendar"|"all"|"requests"|"reminders">("all");
  const [kind,setKind]=useState<Kind>("all");
+ const [summaryFilter,setSummaryFilter]=useState<SummaryFilter>("all");
  const [status,setStatus]=useState("all");
  const [search,setSearch]=useState("");
  const [bookingOpen,setBookingOpen]=useState(false);
@@ -69,11 +52,14 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
    ...Array.from({length:total},(_,i)=>month+"-"+pad(i+1))];
  },[month]);
  const matched=useMemo(()=>real.filter(r=>{
+  if(summaryFilter==="today"&&(r.status!=="confirmed"||at(r.appointment_at!).date!==today))return false;
+  if(summaryFilter==="upcoming"&&(r.status!=="confirmed"||new Date(r.appointment_at!).getTime()<Date.now()))return false;
+  if(summaryFilter==="pending"&&!["requested","pending"].includes(r.status))return false;
   if(kind!=="all"&&kindOf(r)!==kind)return false;
   if(status!=="all"&&r.status!==status)return false;
   const q=search.trim().toLowerCase();
   return !q||[r.customer_name,r.mobile,r.booking_reference,r.purpose,r.notes].some(s=>String(s??"").toLowerCase().includes(q));
- }),[real,kind,status,search]);
+ }),[real,kind,status,search,summaryFilter,today]);
  const byDay=useMemo(()=>{
   const grouped=new Map<string,Appointment[]>();
   for(const r of matched){const d=at(r.appointment_at!).date;grouped.set(d,[...(grouped.get(d)??[]),r]);}
@@ -89,6 +75,13 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
  const todayCount=real.filter(r=>at(r.appointment_at!).date===today&&r.status==="confirmed").length;
  const pendingCount=real.filter(r=>["requested","pending"].includes(r.status)).length;
  const simultaneous=groups.filter(([,rows])=>rows.length>1).length;
+ const selectSummary=(filter:SummaryFilter)=>{
+  setSummaryFilter(filter);
+  setTab("all");
+  setKind("all");
+  setStatus("all");
+  setSearch("");
+ };
  const showBooking=(date=day,time="09:00")=>{
   const target=date<today?today:date;
   setBookingDate(target);setBookingTime(time);
@@ -111,57 +104,71 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
     {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking()}>+ New booking</button>}</div>
   </div>
   <div className="ab-stats">
-   {[{label:"Today",value:todayCount,art:"calendar"},{label:"Upcoming",value:upcoming,art:"task-schedule"},{label:"Pending",value:pendingCount,art:"call-pending"},{label:"Total Appointments",value:real.length,art:"checklist"}].map((metric,i)=><div className={"ab-illustrated-stat"+(i===0?" ab-stat-featured":"")} key={metric.label}><img src={"/assets/robot-icons/"+metric.art+".png"} alt="" aria-hidden="true"/><div><small>{metric.label}</small><strong>{metric.value}</strong></div></div>)}
+   {([{label:"Today",value:todayCount,art:"calendar",filter:"today"},
+     {label:"Upcoming",value:upcoming,art:"task-schedule",filter:"upcoming"},
+     {label:"Pending",value:pendingCount,art:"call-pending",filter:"pending"},
+     {label:"Total Appointments",value:real.length,art:"checklist",filter:"all"}] as const).map(metric=>
+    <button type="button" key={metric.filter}
+      className={"ab-illustrated-stat ab-summary-button"+(summaryFilter===metric.filter?" ab-stat-featured":"")}
+      aria-pressed={summaryFilter===metric.filter}
+      aria-label={metric.label+": "+metric.value+". Show matching appointments"}
+      onClick={()=>selectSummary(metric.filter)}>
+      <img src={"/assets/robot-icons/"+metric.art+".png"} alt="" aria-hidden="true"/>
+      <span className="ab-summary-content"><small>{metric.label}</small><strong>{metric.value}</strong></span>
+    </button>)}
   </div>
   {notice&&<div className="ab-notice" role="status">{notice}<button type="button" onClick={()=>setNotice("")}>Dismiss</button></div>}
   <div className="ab-panel ab-illustrated-panel">
    <div className="ab-tabs ab-redesigned-tabs">
     <div role="tablist" aria-label="Appointment views">
-     <button type="button" role="tab" aria-selected={tab==="calendar"} className={tab==="calendar"?"active":""} onClick={()=>setTab("calendar")}>Calendar</button>
-     <button type="button" role="tab" aria-selected={tab==="all"} className={tab==="all"?"active":""} onClick={()=>setTab("all")}>All appointments</button>
-     <button type="button" role="tab" aria-selected={tab==="requests"} className={tab==="requests"?"active":""} onClick={()=>setTab("requests")}>Requests</button>
-     <button type="button" role="tab" aria-selected={tab==="reminders"} className={tab==="reminders"?"active":""} onClick={()=>setTab("reminders")}>Booking Reminders</button>
+     <button type="button" role="tab" aria-selected={tab==="calendar"} className={tab==="calendar"?"active":""} onClick={()=>{setSummaryFilter("all");setTab("calendar");}}>Calendar</button>
+     <button type="button" role="tab" aria-selected={tab==="all"} className={tab==="all"?"active":""} onClick={()=>{setSummaryFilter("all");setTab("all");}}>All appointments</button>
+     <button type="button" role="tab" aria-selected={tab==="requests"} className={tab==="requests"?"active":""} onClick={()=>{setSummaryFilter("all");setTab("requests");}}>Requests</button>
+     <button type="button" role="tab" aria-selected={tab==="reminders"} className={tab==="reminders"?"active":""} onClick={()=>{setSummaryFilter("all");setTab("reminders");}}>Booking Reminders</button>
     </div>
    </div>
    {tab!=="requests"&&tab!=="reminders"&&<div className="ab-filters ab-redesigned-filters">
-    <label className="ab-search-field"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/></label>
-    <select value={kind} onChange={e=>setKind(e.target.value as Kind)} aria-label="Booking type"><option value="all">All types</option><option value="service">Self-visit</option><option value="pickup">Pickup & drop</option></select>
-    <select value={status} onChange={e=>setStatus(e.target.value)} aria-label="Status">{statusOptions.map(s=><option key={s} value={s}>{s==="all"?"All statuses":s[0].toUpperCase()+s.slice(1)}</option>)}</select>
+    <label className="ab-search-field"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={e=>{setSummaryFilter("all");setSearch(e.target.value);}} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/></label>
+    <select value={kind} onChange={e=>{setSummaryFilter("all");setKind(e.target.value as Kind);}} aria-label="Booking type"><option value="all">All types</option><option value="service">Self-visit</option><option value="pickup">Pickup & drop</option></select>
+    <select value={status} onChange={e=>{setSummaryFilter("all");setStatus(e.target.value);}} aria-label="Status">{statusOptions.map(s=><option key={s} value={s}>{s==="all"?"All statuses":s[0].toUpperCase()+s.slice(1)}</option>)}</select>
    </div>}
    {tab==="calendar"&&<div className="ab-calendar-layout">
     <aside className="ab-month">
-     <div className="ab-month-top"><strong><Visual name="calendar" size={19}/> {new Date(month+"-01T12:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</strong>
-      <span className="ab-month-nav"><button type="button" onClick={()=>setMonth(nextMonth(month,-1))} aria-label="Previous month">‹</button>
-      <button type="button" onClick={()=>{setMonth(today.slice(0,7));setDay(today);}}>Today</button>
-      <button type="button" onClick={()=>setMonth(nextMonth(month,1))} aria-label="Next month">›</button></span></div>
+     <div className="ab-month-top">
+      <div className="ab-calendar-title">
+       <span className="ab-calendar-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/><circle cx="8" cy="14" r=".9" fill="currentColor"/><circle cx="13" cy="14" r=".9" fill="currentColor"/><circle cx="8" cy="18" r=".9" fill="currentColor"/><circle cx="13" cy="18" r=".9" fill="currentColor"/></svg></span>
+       <strong>{new Date(month+"-01T12:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</strong>
+      </div>
+      <div className="ab-calendar-nav">
+       <button type="button" onClick={()=>setMonth(nextMonth(month,-1))} aria-label="Previous month">‹</button>
+       <button type="button" onClick={()=>{setMonth(today.slice(0,7));setDay(today);}}>Today</button>
+       <button type="button" onClick={()=>setMonth(nextMonth(month,1))} aria-label="Next month">›</button>
+      </div>
+     </div>
      <div className="ab-month-grid">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(w=><span className="ab-weekday" key={w}>{w}</span>)}
-      {days.map((d,i)=>d?<button key={d} type="button"
-       className={"ab-date"+(d===day?" selected":"")+(d===today?" today":"")+(byDay.has(d)?" has-bookings":"")}
-       aria-pressed={d===day}
-       aria-label={displayDate(d)+", "+(byDay.get(d)?.length??0)+" appointments"}
-       onClick={()=>setDay(d)}>
+      {days.map((d,i)=>d?<button key={d} type="button" className={"ab-date"+(d===day?" selected":"")+(d===today?" today":"")} aria-pressed={d===day} aria-label={displayDate(d)+", "+(byDay.get(d)?.length??0)+" bookings"} onClick={()=>setDay(d)}>
        <span className="ab-date-number">{Number(d.slice(-2))}</span>
-       {byDay.has(d)&&<i className={(byDay.get(d)?.length??0)>=3?"ab-booking-many":"ab-booking-few"}>{byDay.get(d)?.length}</i>}
-       </button>:<span className="ab-date-spacer" key={"gap"+i}/>)}
+       {byDay.has(d)&&<i className={(byDay.get(d)?.length??0)>=3?"ab-count-many":"ab-count-few"} title={(byDay.get(d)?.length??0)+" bookings"}>{byDay.get(d)?.length}</i>}
+      </button>:<span className="ab-date-empty" key={"gap"+i}/>)}
      </div>
      <div className="ab-calendar-legend" aria-label="Calendar legend">
-       <span><i className="ab-legend-dot ab-legend-one"/> 1–2 Bookings</span>
-       <span><i className="ab-legend-dot ab-legend-many"/> 3+ Bookings</span>
-       <span><i className="ab-legend-dot ab-legend-selected"/> Selected Date</span>
-       <span className="ab-legend-explanation"><Visual name="info" size={16}/> Numbers indicate actual appointments</span>
+      <span><i className="ab-legend-dot ab-legend-one"/>1 Booking</span>
+      <span><i className="ab-legend-dot ab-legend-many"/>3+ Bookings</span>
+      <span><i className="ab-legend-dot ab-legend-selected"/>Selected Date</span>
+      <span className="ab-legend-note"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Numbers indicate actual appointments</span>
      </div>
     </aside>
     <div className="ab-day-panel">
-     <div className="ab-day-heading"><div className="ab-day-heading-copy"><span className="ab-day-heading-icon"><Visual name="calendar" size={22}/></span><div><h2>{displayDate(day)}</h2><p>{dayRecords.length} appointment{dayRecords.length===1?"":"s"} · {simultaneous} shared time{simultaneous===1?"":"s"}</p></div></div>
-      {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}><Visual name="calendar" size={15}/> Book this date</button>}</div>
+     <div className="ab-day-heading"><div><h2>{displayDate(day)}</h2><p>{dayRecords.length} appointment{dayRecords.length===1?"":"s"} · {simultaneous} shared time{simultaneous===1?"":"s"}</p></div>
+      {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}>+ Book this date</button>}</div>
      {groups.length?<div className="ab-time-groups">{groups.map(([time,rows])=><section className="ab-time-group" key={time}>
-      <header><strong><Visual name="clock" size={16}/> {timeLabel(time)}</strong><span>{rows.length} appointment{rows.length===1?"":"s"}</span>
+      <header><strong>{timeLabel(time)}</strong><span>{rows.length} appointment{rows.length===1?"":"s"}</span>
        {canManage&&day>=today&&<button type="button" onClick={()=>showBooking(day,time)}>+ Add another</button>}</header>
       <div className="ab-customer-list">{rows.map(r=><button type="button" key={r.id} className="ab-customer-row" onClick={()=>setDetails(r)}>
-       <span className={"ab-avatar "+(kindOf(r)==="pickup"?"ab-pickup":"")}><Visual name="user" size={21}/></span>
+       <span className={"ab-avatar "+(kindOf(r)==="pickup"?"ab-pickup":"")}>{kindOf(r)==="pickup"?"↗":"●"}</span>
        <span className="ab-customer-info"><strong>{r.customer_name}</strong><small>{r.mobile} · {kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</small></span>
-       <span className="ab-reference"><Visual name="badge" size={15}/>{r.booking_reference??"No reference"}</span>
-       <span className={"ab-status ab-"+r.status}>{r.status==="confirmed"&&<Visual name="check" size={13}/>} {r.status}</span><span className="ab-arrow"><Visual name="chevron" size={17}/></span>
+       <span className="ab-reference">{r.booking_reference??"No reference"}</span>
+       <span className={"ab-status ab-"+r.status}>{r.status}</span><span className="ab-arrow">›</span>
       </button>)}</div>
      </section>)}</div>:<div className="ab-empty"><div>📅</div><h3>No appointments for this date</h3><p>Customer bookings will appear here, even when several share the same time.</p>
       {canManage&&day>=today&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}>+ Create booking</button>}</div>}
@@ -180,7 +187,7 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
    <div className="ab-dialog ab-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="ab-details-title">
     <header className="ab-detail-header">
      <div className="ab-detail-header-title"><span className="ab-detail-calendar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h3M7 17h3"/><circle cx="18" cy="18" r="4" fill="#123566"/><path d="M18 16v2l1.4 1" stroke="#fff" strokeWidth="1.2"/></svg></span><span className="ab-detail-heading-divider" aria-hidden="true"/><h2 id="ab-details-title">Appointment Details</h2></div>
-     <button type="button" onClick={()=>setDetails(null)} className="ab-detail-close-icon" aria-label="Close appointment details">×</button>
+     <button type="button" onClick={()=>setDetails(null)} className="ab-detail-close-icon" aria-label="Close appointment details"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div className="ab-detail-content">
      <section className="ab-detail-identity">
@@ -202,12 +209,12 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
    </div>
   </div>}
   {bookingOpen&&<div className="ab-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!pending)setBookingOpen(false);}}>
-   <div className="ab-dialog" role="dialog" aria-modal="true" aria-label="New appointment">
-    <div className="ab-dialog-top"><div><h2>New appointment</h2><p>Any future date and time · no slot limits</p></div><button type="button" onClick={()=>setBookingOpen(false)} disabled={pending} aria-label="Close">×</button></div>
+   <div className="ab-dialog ab-new-appointment-dialog" role="dialog" aria-modal="true" aria-label="New appointment">
+    <div className="ab-dialog-top"><div className="ab-new-dialog-heading"><span className="ab-new-heading-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18M12 14h6M15 11v6"/></svg></span><span className="ab-new-heading-divider" aria-hidden="true"/><h2>New Appointment</h2></div><button type="button" onClick={()=>setBookingOpen(false)} disabled={pending} aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     {error&&<div className="ab-error" role="alert">{error}</div>}
     <form className="ab-form" action={save}>
      <input type="hidden" name="dealership_id" value={dealershipId}/>
-     <div className="ab-segment"><button type="button" className={mode==="service"?"active":""} onClick={()=>setMode("service")}>Self-visit</button><button type="button" className={mode==="pickup"?"active":""} onClick={()=>setMode("pickup")}>Pickup & drop</button></div>
+     <div className="ab-segment"><button type="button" className={mode==="service"?"active":""} aria-pressed={mode==="service"} onClick={()=>setMode("service")}><span aria-hidden="true">♟</span> Self-visit</button><button type="button" className={mode==="pickup"?"active":""} aria-pressed={mode==="pickup"} onClick={()=>setMode("pickup")}><span aria-hidden="true">▰</span> Pickup &amp; drop</button></div>
      <input type="hidden" name="kind" value={mode}/>
      <div className="ab-form-row"><label>Appointment date<input type="date" name="date" min={today} value={bookingDate} onChange={e=>setBookingDate(e.target.value)} required/></label>
       <label>Time (IST)<input type="time" name="time" value={bookingTime} onChange={e=>setBookingTime(e.target.value)} required/></label></div>
@@ -218,7 +225,7 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
       {sameReturn?<input type="hidden" name="drop_address" value={pickup}/>:<label>Drop address<input name="drop_address" placeholder="Full return address" minLength={5} maxLength={500} required/></label>}</>}
      <label>Notes (optional)<textarea name="notes" rows={2} maxLength={1800} placeholder="Service details or coordination notes"/></label>
      <label className="ab-checkbox ab-consent"><input type="checkbox" name="customer_approved" checked={consent} onChange={e=>setConsent(e.target.checked)}/> Customer explicitly approved this date, time and the relevant pickup/drop details</label>
-     <p className="ab-form-note">The CRM records the requested appointment time. Driver assignment and actual pickup arrangements require separate coordination.</p>
+     
      <div className="ab-actions"><button type="button" className="ab-button" onClick={()=>setBookingOpen(false)} disabled={pending}>Cancel</button>
       <button type="submit" className="ab-button ab-primary" disabled={pending||!consent}>{pending?"Saving…":"Confirm booking"}</button></div>
     </form>

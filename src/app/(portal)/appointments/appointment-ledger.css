@@ -294,6 +294,544 @@
 @media(max-width:580px){.ab-detail-header{padding:13px 15px;min-height:73px}.ab-detail-calendar-icon{width:36px;height:36px}.ab-detail-header-title{gap:10px}.ab-detail-heading-divider{height:31px}.ab-detail-close-icon{width:34px;height:34px;font-size:28px}.ab-detail-content{padding:12px 13px}.ab-detail-identity{padding:12px;gap:10px;flex-wrap:wrap}.ab-detail-person-icon{width:48px;height:48px}.ab-detail-person-icon svg{width:31px;height:31px}.ab-detail-reference{flex:1 1 100%;border-left:0;border-top:1px solid #b9ccec;padding:10px 0 0;min-width:0}.ab-detail-rows>div{grid-template-columns:minmax(120px,40%) minmax(0,1fr);gap:7px;padding:8px 2px}.ab-detail-rows dt{gap:7px;font-size:11px}.ab-detail-rows dd{font-size:11.5px}.ab-detail-row-icon{width:30px;height:30px;font-size:19px}.ab-detail-footer{padding:10px 13px 14px}.ab-detail-close-button{min-height:40px}}
 
 
+/* Compact Appointment Details dialog — approximately half the previous visual
+   footprint on desktop. This is scoped to details only, not the new booking form. */
+.ab-backdrop .ab-dialog.ab-detail-dialog{
+  width:min(420px,calc(100vw - 28px));
+  max-height:min(88dvh,650px);
+  border-radius:15px;
+}
+.ab-backdrop .ab-detail-header{
+  min-height:58px;
+  padding:10px 14px;
+  gap:9px;
+}
+.ab-backdrop .ab-detail-header-title{gap:10px}
+.ab-backdrop .ab-detail-calendar-icon{width:28px;height:28px}
+.ab-backdrop .ab-detail-heading-divider{height:28px;width:1px}
+.ab-backdrop .ab-detail-header h2{font-size:17px;letter-spacing:-.2px}
+.ab-backdrop .ab-detail-close-icon{width:29px;height:29px;font-size:23px}
+.ab-backdrop .ab-detail-content{padding:10px 13px 6px}
+.ab-backdrop .ab-detail-identity{
+  gap:9px;padding:9px 10px;border-radius:10px;margin-bottom:8px;
+}
+.ab-backdrop .ab-detail-person-icon{width:38px;height:38px}
+.ab-backdrop .ab-detail-person-icon svg{width:25px;height:25px}
+.ab-backdrop .ab-detail-person h3{font-size:15px;margin:0 0 2px}
+.ab-backdrop .ab-detail-person p{font-size:11px}
+.ab-backdrop .ab-detail-reference{
+  min-width:102px;gap:5px;padding-left:9px;
+}
+.ab-backdrop .ab-detail-reference>div{padding:6px 7px;border-radius:8px}
+.ab-backdrop .ab-detail-reference small{font-size:9px}
+.ab-backdrop .ab-detail-reference strong{font-size:14px;margin-top:1px}
+.ab-backdrop .ab-detail-ref-icon{font-size:17px}
+.ab-backdrop .ab-detail-rows>div{
+  grid-template-columns:minmax(125px,43%) minmax(0,1fr);
+  min-height:37px;
+  padding:5px 2px;
+  gap:6px;
+}
+.ab-backdrop .ab-detail-rows dt{gap:7px;font-size:10.5px}
+.ab-backdrop .ab-detail-rows dd{font-size:11px;line-height:1.35}
+.ab-backdrop .ab-detail-row-icon{
+  width:25px;height:25px;border-radius:7px;font-size:16px;
+}
+.ab-backdrop .ab-detail-status{padding:4px 7px;font-size:10px}
+.ab-backdrop .ab-detail-footer{padding:9px 13px 11px}
+.ab-backdrop .ab-detail-close-button{
+  min-width:88px;min-height:33px;border-radius:8px;
+  font-size:11px;padding:6px 11px;gap:5px;
+}
+.ab-backdrop .ab-detail-close-button span{font-size:17px}
+@media(max-width:450px){
+  .ab-backdrop .ab-dialog.ab-detail-dialog{width:calc(100vw - 20px)}
+  .ab-backdrop .ab-detail-identity{flex-wrap:wrap}
+  .ab-backdrop .ab-detail-reference{flex:1 1 100%;border-left:0;border-top:1px solid #b9ccec;padding:6px 0 0}
+  .ab-backdrop .ab-detail-rows>div{grid-template-columns:minmax(105px,40%) minmax(0,1fr)}
+}
+
+/* Interactive appointment summary cards: preserve the existing artwork/layout. */
+.crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button{
+  appearance:none;
+  position:relative;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:13px;
+  min-width:0;
+  width:100%;
+  min-height:99px;
+  padding:10px 15px;
+  border:1px solid var(--ab-line,#e2e8f1);
+  border-radius:14px;
+  background:#fff;
+  color:#172b46;
+  cursor:pointer;
+  text-align:left;
+  box-shadow:0 4px 11px #1b365217;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease;
+}
+.crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button:hover{
+  transform:translateY(-3px);
+  border-color:#b9d4ef;
+  box-shadow:0 8px 17px rgba(25,61,102,.12);
+}
+.crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button:focus-visible{
+  outline:3px solid #367dc3;
+  outline-offset:3px;
+}
+.crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button[aria-pressed="true"]{
+  border-color:#ea3b4c;
+  box-shadow:0 0 0 1px rgba(234,59,76,.08),0 4px 12px rgba(25,61,102,.07);
+}
+.crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button>img{
+  width:78px;height:73px;object-fit:contain;flex:none;
+}
+.crm-app .crm-main.ref-main .ab .ab-summary-content{
+  display:flex;flex:1;min-width:0;flex-direction:column;gap:7px;
+}
+.crm-app .crm-main.ref-main .ab .ab-summary-content small{
+  font-size:12px;line-height:1.2;font-weight:730;color:#263c56;
+}
+.crm-app .crm-main.ref-main .ab .ab-summary-content strong{
+  font-size:29px;line-height:1.1;font-variant-numeric:tabular-nums;
+  font-weight:750;color:#182b45;text-align:right;
+}
+@media(max-width:650px){
+ .crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button{
+   gap:5px;min-height:84px;padding:8px;
+ }
+ .crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button>img{
+   width:50px;height:52px;
+ }
+ .crm-app .crm-main.ref-main .ab .ab-summary-content small{font-size:10.5px}
+ .crm-app .crm-main.ref-main .ab .ab-summary-content strong{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button{transition:none!important}
+ .crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button:hover{transform:none!important}
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button{
+ background:#223349;color:#edf4ff;border-color:#42546b;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-summary-content :is(small,strong){color:#edf4ff}
+
+
+/* Reference-matched Calendar: two independent cards, calendar stays LEFT.
+   Isolated to the calendar tab; no global top bar or breadcrumb changes. */
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-calendar-layout{
+  display:grid;
+  grid-template-columns:minmax(0,49fr) minmax(0,51fr);
+  gap:16px;
+  padding:16px;
+  align-items:start;
+  background:#fff;
+  border:0;
+  min-height:0;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-month{
+  min-width:0;
+  padding:0;
+  overflow:visible;
+  background:#fff;
+  border:1px solid #e3e9f8;
+  border-radius:20px;
+  box-shadow:0 8px 26px rgba(36,72,153,.1);
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-day-panel{
+  min-width:0;
+  align-self:stretch;
+  background:#fff;
+  border:1px solid #e3e9f8;
+  border-radius:18px;
+  padding:16px;
+  box-shadow:0 5px 18px rgba(36,72,153,.07);
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-month-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:0;
+  padding:16px 17px;
+  border-bottom:1px solid #e0e7f5;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-title{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-title strong{
+  color:#102858;
+  font-size:clamp(17px,1.65vw,25px);
+  line-height:1.2;
+  font-weight:800;
+  letter-spacing:-.4px;
+  white-space:nowrap;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-symbol{
+  width:48px;
+  height:48px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  color:#1259be;
+  background:#eaf2ff;
+  border-radius:13px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-symbol svg{width:32px;height:32px}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav{
+  display:flex;
+  align-items:center;
+  gap:1px;
+  background:#eaf2ff;
+  padding:4px 7px;
+  border-radius:999px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav button{
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:999px;
+  min-width:29px;
+  min-height:32px;
+  padding:4px 6px;
+  background:transparent;
+  color:#1153ab;
+  font-size:22px;
+  line-height:1;
+  font-weight:750;
+  transition:background .18s,transform .18s;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav button:nth-child(2){
+  font-size:13px;
+  padding-inline:11px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav button:hover{
+  background:#d8e9ff;
+  transform:translateY(-1px);
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:5px;
+  padding:14px 12px 9px;
+  text-align:center;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-weekday{
+  padding:5px 0 9px;
+  color:#0d2852;
+  background:transparent;
+  font-size:clamp(10px,1vw,14px);
+  font-weight:750;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date,
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-empty{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:66px;
+  min-width:0;
+  padding:6px 2px;
+  border-radius:11px;
+  border:1px solid #e8edf8;
+  box-shadow:0 1px 3px rgba(31,69,125,.03);
+  background:#fff;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-empty{
+  background:#f0f3ff;
+  border-color:#f0f3ff;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date{
+  cursor:pointer;
+  color:#0d254f;
+  transition:transform .19s ease,background .19s ease,box-shadow .19s ease,border-color .19s ease;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-number{
+  display:block;
+  font-size:clamp(17px,1.5vw,23px);
+  font-weight:750;
+  line-height:1;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date i{
+  position:static;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transform:none;
+  min-width:24px;
+  height:21px;
+  padding:0 6px;
+  border-radius:999px;
+  background:#d9eaff;
+  color:#1456b1;
+  font-size:13px;
+  font-weight:800;
+  line-height:1;
+  font-style:normal;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date i.ab-count-many{
+  background:#c9f8da;
+  color:#147b40;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.today:not(.selected){
+  background:#f5f9ff;
+  border-color:#c4dcfb;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date:hover:not(.selected){
+  transform:translateY(-2px);
+  background:#eef5ff;
+  border-color:#c4dafa;
+  box-shadow:0 5px 11px rgba(36,92,170,.12);
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.selected,
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.selected.today{
+  color:#fff;
+  background:#0e2b65;
+  border-color:#1d5aae;
+  box-shadow:0 0 0 4px #d9e9ff,0 6px 16px rgba(17,57,123,.24);
+  animation:ab-calendar-select .22s ease-out;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.selected::before{
+  content:"";
+  position:absolute;
+  top:-9px;
+  left:50%;
+  transform:translateX(-50%);
+  border-left:8px solid transparent;
+  border-right:8px solid transparent;
+  border-bottom:9px solid #1556ae;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.selected i{
+  color:#122f6b;
+  background:#fff;
+  min-width:27px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-legend{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 14px;
+  margin:5px 12px 13px;
+  padding:10px 12px;
+  background:#eef2ff;
+  border:1px solid #e3e9fb;
+  border-radius:13px;
+  color:#1e4279;
+  font-size:10.5px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-legend>span{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+}
+.crm-app .crm-main.ref-main .ab .ab-legend-dot{
+  width:12px;
+  height:12px;
+  flex:none;
+  border-radius:50%;
+  background:#a4d0ff;
+}
+.crm-app .crm-main.ref-main .ab .ab-legend-dot.ab-legend-many{background:#42cc71}
+.crm-app .crm-main.ref-main .ab .ab-legend-dot.ab-legend-selected{background:#0e2b65}
+.crm-app .crm-main.ref-main .ab .ab-legend-note{
+  border-left:1px solid #cad7f1;
+  padding-left:10px;
+  color:#294c7b;
+  white-space:normal;
+}
+.crm-app .crm-main.ref-main .ab .ab-legend-note svg{color:#1251a8;flex:none}
+@keyframes ab-calendar-select{
+  from{opacity:.85;transform:scale(.95)}
+  to{opacity:1;transform:scale(1)}
+}
+@media(max-width:1170px){
+  .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-calendar-layout{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media(max-width:580px){
+  .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-calendar-layout{padding:9px;gap:11px}
+  .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-month-top{padding:10px;gap:7px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-title{gap:7px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-title strong{font-size:17px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-symbol{width:35px;height:35px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-symbol svg{width:23px;height:23px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-nav button{min-width:23px;min-height:28px;font-size:18px;padding:3px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-nav button:nth-child(2){font-size:11px;padding:4px 5px}
+  .crm-app .crm-main.ref-main .ab .ab-month-grid{padding:9px 6px;gap:3px}
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date,
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-empty{min-height:47px;border-radius:7px;gap:3px;padding:4px 0}
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-weekday{font-size:10px}
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-number{font-size:15px}
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date i{min-width:17px;height:16px;font-size:10px;padding:0 4px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-legend{gap:8px 11px;font-size:10px;padding:9px}
+  .crm-app .crm-main.ref-main .ab .ab-legend-note{border-left:0;padding-left:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.selected{animation:none!important}
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date{transition:none!important}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-nav button{transition:none!important}
+}
+
+/* Center the SVG cross precisely inside the New Appointment close button. */
+.ab-backdrop .ab-dialog:not(.ab-detail-dialog) .ab-dialog-top>button[aria-label="Close"]{
+  display:grid;
+  place-items:center;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  padding:0;
+  line-height:1;
+}
+.ab-backdrop .ab-dialog:not(.ab-detail-dialog) .ab-dialog-top>button[aria-label="Close"] svg{
+  display:block;
+  width:16px;
+  height:16px;
+}
+
+/* Appointment Details header: perfectly centered SVG close cross. */
+.ab-backdrop .ab-detail-header .ab-detail-close-icon{
+  display:grid;
+  place-items:center;
+  flex:0 0 29px;
+  width:29px;
+  height:29px;
+  padding:0;
+  line-height:1;
+}
+.ab-backdrop .ab-detail-header .ab-detail-close-icon svg{
+  display:block;
+  width:16px;
+  height:16px;
+}
+
+/* Reference-inspired compact New Appointment modal (self visit + pickup/drop).
+   Scoped to the booking dialog, never to Appointment Details. */
+.ab-backdrop .ab-new-appointment-dialog{
+ width:min(570px,calc(100vw - 24px));
+ max-height:min(90dvh,780px);
+ padding:0;
+ display:flex;flex-direction:column;
+ overflow:hidden;
+ color:#112b55;
+ background:#fff;
+ border:1px solid #d7e4fa;
+ border-radius:19px;
+ box-shadow:0 21px 70px rgba(11,31,73,.31);
+}
+.ab-backdrop .ab-new-appointment-dialog .ab-dialog-top{
+ flex:none;align-items:center;
+ min-height:72px;padding:12px 17px;margin:0;
+ border:0;
+ background:linear-gradient(122deg,#0c2d67,#0a3676 72%,#185ca3);
+ color:#fff;
+}
+.ab-new-dialog-heading{display:flex;align-items:center;gap:14px}
+.ab-new-heading-art{display:grid;place-items:center;width:42px;height:42px;flex:none}
+.ab-new-heading-art svg{width:39px;height:39px}
+.ab-new-heading-divider{height:38px;border-left:1px solid #b5cee9}
+.ab-backdrop .ab-new-appointment-dialog .ab-dialog-top h2{font-size:21px;font-weight:760;color:#fff;letter-spacing:-.4px;margin:0}
+.ab-backdrop .ab-new-appointment-dialog .ab-dialog-top>button{
+ width:32px;height:32px;flex:0 0 32px;
+ border-radius:50%;border:0;
+ background:#ffffff2a;color:#fff;
+ display:grid;place-items:center;padding:0;
+}
+.ab-backdrop .ab-new-appointment-dialog .ab-dialog-top>button:hover{background:#ffffff42}
+.ab-backdrop .ab-new-appointment-dialog .ab-form{
+ min-height:0;overflow:auto;
+ gap:11px;
+ padding:15px 17px 17px;
+ background:linear-gradient(165deg,#fff 82%,#f0f5ff);
+}
+.ab-backdrop .ab-new-appointment-dialog .ab-segment{
+ border:1px solid #cbdaf3;
+ border-radius:12px;gap:4px;
+ background:#eef2ff;
+ padding:4px;
+}
+.ab-backdrop .ab-new-appointment-dialog .ab-segment button{
+ min-height:41px;
+ display:flex;align-items:center;justify-content:center;gap:9px;
+ border-radius:9px;
+ background:transparent;
+ color:#143460;
+ font-size:13px;font-weight:750;
+ transition:background-color .18s,box-shadow .18s,color .18s;
+}
+.ab-backdrop .ab-new-appointment-dialog .ab-segment button span{font-size:19px;line-height:1}
+.ab-backdrop .ab-new-appointment-dialog .ab-segment button.active{
+ background:#0c3476;
+ color:#fff;
+ box-shadow:0 3px 8px rgba(12,52,118,.16);
+}
+.ab-backdrop .ab-new-appointment-dialog .ab-form label{
+ color:#153767;font-size:12px;font-weight:750;gap:5px;
+}
+.ab-backdrop .ab-new-appointment-dialog .ab-form-row{gap:12px}
+.ab-backdrop .ab-new-appointment-dialog .ab-form input:not([type=checkbox]),
+.ab-backdrop .ab-new-appointment-dialog .ab-form textarea{
+ border:1px solid #c9d6eb;
+ background:#fff;color:#142c52;
+ border-radius:10px;
+ padding:9px 11px;min-height:38px;
+ font-size:12px;
+ box-shadow:0 1px 2px rgba(14,47,93,.03);
+}
+.ab-backdrop .ab-new-appointment-dialog .ab-form textarea{min-height:55px;resize:vertical}
+.ab-backdrop .ab-new-appointment-dialog .ab-form :is(input,textarea,button):focus-visible{outline:2px solid #3a83d5;outline-offset:2px}
+.ab-backdrop .ab-new-appointment-dialog .ab-form label.ab-checkbox{
+ flex-direction:row;align-items:center;gap:8px;
+ font-weight:550;font-size:11px;line-height:1.4;
+}
+.ab-backdrop .ab-new-appointment-dialog .ab-form .ab-checkbox input{flex:none;width:15px;height:15px;accent-color:#0d4ba2}
+.ab-backdrop .ab-new-appointment-dialog .ab-consent{
+ border:1px solid #c7dcfb;
+ background:#e8f1ff;
+ border-radius:10px;padding:10px;
+ color:#113562;
+}
+.ab-backdrop .ab-new-appointment-dialog .ab-actions{
+ margin-top:3px;
+ padding-top:11px;
+ border-top:1px solid #e7edf6;
+}
+.ab-backdrop .ab-new-appointment-dialog .ab-actions .ab-button{
+ border-radius:10px;min-height:39px;padding:9px 17px;
+ font-size:12px;font-weight:750;
+ background:#fff;border:1px solid #bccde7;color:#1e3c66;
+}
+.ab-backdrop .ab-new-appointment-dialog .ab-actions .ab-button.ab-primary{
+ background:#0c3476;border-color:#0c3476;color:#fff;
+}
+.ab-backdrop .ab-new-appointment-dialog .ab-actions .ab-button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:480px){
+ .ab-backdrop .ab-new-appointment-dialog{width:calc(100vw - 16px);max-height:94dvh}
+ .ab-backdrop .ab-new-appointment-dialog .ab-dialog-top{min-height:60px;padding:10px 12px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-dialog-top h2{font-size:18px}
+ .ab-new-heading-art{width:30px;height:30px}.ab-new-heading-art svg{width:29px;height:29px}
+ .ab-new-heading-divider{height:28px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form{padding:12px;gap:10px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form-row{gap:8px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form-row label{min-width:0}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form-row input{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .ab-backdrop .ab-new-appointment-dialog .ab-segment button{transition:none!important}
+}
+
+
+/* Retained merged Customers-style compact Appointment header / KPI styles from main. */
+
+
 /* Match Customers page's header and compact horizontal KPI arrangement.
    The title/booking button sit directly on the white page, with no header card.
    Keep the existing four live metrics and existing calendar / booking logic. */
