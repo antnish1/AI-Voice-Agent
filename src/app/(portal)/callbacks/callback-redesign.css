@@ -3,7 +3,7 @@
 .crm-callback-redesign .crm-ops-heading{margin:0 0 20px;align-items:center}
 .crm-callback-redesign .crm-ops-heading h2{margin:0;font-size:20px;font-weight:750;letter-spacing:-.4px;color:#152f50}
 .crm-callback-redesign .crm-ops-heading>button,.crm-callback-redesign .crm-ops-heading button{background:#d31728;color:#fff;border:0;border-radius:9px;padding:11px 17px;font-size:12px;font-weight:750;cursor:pointer}
-.crm-cb-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:6px 0 20px}
+.crm-cb-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:6px 0 20px}
 .crm-cb-kpi{position:relative;display:flex;justify-content:space-between;align-items:center;min-width:0;min-height:83px;padding:17px 13px 8px;background:#fff;border:1px solid #e3e9ee;border-radius:13px;box-shadow:0 3px 12px rgba(28,55,81,.035)}
 .crm-cb-kpi.is-active{border:2px solid #d3182b;padding:16px 12px 7px}
 .crm-cb-kpi-title{position:absolute;top:-8px;left:50%;transform:translateX(-50%);padding:0 9px;background:#fff;color:#394454;font-size:11px;white-space:nowrap;font-weight:500;line-height:18px}
