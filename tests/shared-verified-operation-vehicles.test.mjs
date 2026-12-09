@@ -16,13 +16,16 @@ test("callbacks require exact call id and same dealership",()=>{
  assert.match(callbacks,/source_call_record_id\?callVehicles\.get\(cb\.source_call_record_id\)/);
  assert.match(callbacks,/dealership_id===cb\.dealership_id/);
  assert.match(callbacks,/registration_number:vehicle\.vehicle_number/);
+ assert.match(resolver,/\.from\("customer_import_rows"\)/);
+ assert.match(resolver,/\.in\("customer_id",idsList\.slice/);
+ assert.match(resolver,/registrations.length===1\?registrations\[0\]:""/);
 });
 test("appointments use exact booking reference, not phone or customer guess",()=>{
  assert.match(resolver,/varsFor\(call\.output_variables\)\.booking_reference/);
  assert.match(resolver,/\.eq\("dealership_id",dealer\)/);
  assert.match(resolver,/uniqueLinkedVehicle\(/);
  assert.match(resolver,/if\(regs\.size!==1\)return undefined/);
- assert.match(resolver,/if\(rosterReg&&callReg&&rosterReg!==callReg\)continue/);
+ assert.match(resolver,/if\(rosterReg&&outputReg&&rosterReg!==outputReg\)return ""/);
  assert.match(appointments,/verifiedBookingVehicles=await loadAppointmentCallVehicles/);
  assert.match(appointments,/mergeLinkedAppointmentVehicle\(appointmentVehicleData\(a,prospects\)/);
 });
