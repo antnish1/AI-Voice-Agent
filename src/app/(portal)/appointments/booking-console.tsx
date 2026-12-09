@@ -160,7 +160,7 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,ch
        <span className={"ab-avatar "+(kindOf(r)==="pickup"?"ab-pickup":"")}><Visual name="user" size={21}/></span>
        <span className="ab-customer-info"><strong>{r.customer_name}</strong><small>{r.mobile} · {kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</small></span>
        <span className="ab-reference"><Visual name="badge" size={15}/>{r.booking_reference??"No reference"}</span>
-       <span className={"ab-status ab-"+r.status}><Visual name="check" size={13}/>{r.status}</span><span className="ab-arrow"><Visual name="chevron" size={17}/></span>
+       <span className={"ab-status ab-"+r.status}>{r.status==="confirmed"&&<Visual name="check" size={13}/>} {r.status}</span><span className="ab-arrow"><Visual name="chevron" size={17}/></span>
       </button>)}</div>
      </section>)}</div>:<div className="ab-empty"><div>📅</div><h3>No appointments for this date</h3><p>Customer bookings will appear here, even when several share the same time.</p>
       {canManage&&day>=today&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}>+ Create booking</button>}</div>}
