@@ -1,5 +1,5 @@
 /* Appointments visual refresh: reference-inspired, layout-only overrides. */
-.crm-app .crm-main.ref-main .ab{--ab-navy:#102f5a;--ab-blue:#357fc6;--ab-ink:#172c4c;--ab-muted:#718399;color:var(--ab-ink);padding:18px 20px 30px;position:relative;background:radial-gradient(ellipse 550px 230px at 95% 0%,rgba(86,150,235,.12),transparent 80%),linear-gradient(130deg,#f7f9ff 0%,#fff 65%);border-radius:15px}
+.crm-app .crm-main.ref-main .ab{--ab-navy:#102f5a;--ab-blue:#357fc6;--ab-ink:#172c4c;--ab-muted:#718399;color:var(--ab-ink);padding:18px 20px 30px;position:relative;background:#fff;border-radius:15px}
 .ab-heading{padding:0 0 3px;margin-bottom:20px;align-items:center}
 .ab-heading-title{display:flex;gap:15px;align-items:center;margin-top:8px}
 .ab-heading-icon{flex:none;width:62px;height:62px;display:grid;place-items:center;border-radius:17px;color:#fff;background:linear-gradient(145deg,#2472b5,#67b9e8);box-shadow:0 7px 17px rgba(48,113,178,.15)}
