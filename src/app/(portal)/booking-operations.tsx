@@ -28,13 +28,15 @@ function DriverStatusAction({dealer,id,mobile}:{dealer:string;id:string;mobile:s
  },[position]);
  const open=(button:HTMLButtonElement)=>{
   if(position){close();return;}
+  // Anchor at the exact clicked button; never center the popup in the viewport.
   const rect=button.getBoundingClientRect();
   const width=Math.min(260,window.innerWidth-24);
   const height=156;
-  setPosition({
-   left:Math.max(12,Math.min(rect.right-width,window.innerWidth-width-12)),
-   top:rect.bottom+height>window.innerHeight-12?Math.max(12,rect.top-height-6):rect.bottom+6
-  });
+  const gap=4;
+  const left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12));
+  const fitsBelow=rect.bottom+gap+height<=window.innerHeight-12;
+  const top=fitsBelow?rect.bottom+gap:Math.max(12,rect.top-height-gap);
+  setPosition({left,top});
  };
  return <>
   <button className="bo-button bo-status-trigger" type="button" aria-expanded={Boolean(position)} onClick={e=>open(e.currentTarget)}>Update Status</button>
