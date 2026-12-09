@@ -7,6 +7,7 @@ import {requireMembership,canPrepare} from "@/lib/auth";
 import {WorkflowManager,type WorkflowRecord} from "../workflow-manager";
 import {BookingConsole} from "./booking-console";
 import {appointmentVehicleData,normalizedPhone,reminderLabel,driverLabel,type AppointmentVehicleSource} from "@/lib/appointment-table-data";
+import {loadAppointmentCallVehicles,mergeLinkedAppointmentVehicle} from "@/lib/verified-operation-vehicles";
 
 export default async function Appointments(){
  const {supabase,membership}=await requireMembership();
@@ -81,10 +82,11 @@ export default async function Appointments(){
   if(!d.appointment_id)continue;
   driversByAppointment.set(d.appointment_id,[...(driversByAppointment.get(d.appointment_id)??[]),{assignment_status:d.assignment_status}]);
  }
+ const verifiedBookingVehicles=await loadAppointmentCallVehicles(supabase,records.map(a=>({id:a.id,dealership_id:dealer,booking_reference:a.booking_reference})));
  const appointmentTable=Object.fromEntries(records.map(a=>{
   const kind=a.purpose?.toLowerCase().includes("pickup")?"pickup":"service";
   return [a.id,{
-   ...appointmentVehicleData(a,prospects),
+   ...mergeLinkedAppointmentVehicle(appointmentVehicleData(a,prospects),verifiedBookingVehicles.get(a.id)),
    reminder_status:reminderLabel(remindersByAppointment.get(a.id)??[]),
    driver_status:driverLabel(kind,driversByAppointment.get(a.id)??[])
   }];
