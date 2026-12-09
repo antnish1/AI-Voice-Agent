@@ -350,3 +350,69 @@
   .ab-backdrop .ab-detail-reference{flex:1 1 100%;border-left:0;border-top:1px solid #b9ccec;padding:6px 0 0}
   .ab-backdrop .ab-detail-rows>div{grid-template-columns:minmax(105px,40%) minmax(0,1fr)}
 }
+
+/* Interactive appointment summary cards: preserve the existing artwork/layout. */
+.crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button{
+  appearance:none;
+  position:relative;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:13px;
+  min-width:0;
+  width:100%;
+  min-height:99px;
+  padding:10px 15px;
+  border:1px solid var(--ab-line,#e2e8f1);
+  border-radius:14px;
+  background:#fff;
+  color:#172b46;
+  cursor:pointer;
+  text-align:left;
+  box-shadow:0 4px 11px #1b365217;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease;
+}
+.crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button:hover{
+  transform:translateY(-3px);
+  border-color:#b9d4ef;
+  box-shadow:0 8px 17px rgba(25,61,102,.12);
+}
+.crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button:focus-visible{
+  outline:3px solid #367dc3;
+  outline-offset:3px;
+}
+.crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button[aria-pressed="true"]{
+  border-color:#ea3b4c;
+  box-shadow:0 0 0 1px rgba(234,59,76,.08),0 4px 12px rgba(25,61,102,.07);
+}
+.crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button>img{
+  width:78px;height:73px;object-fit:contain;flex:none;
+}
+.crm-app .crm-main.ref-main .ab .ab-summary-content{
+  display:flex;flex:1;min-width:0;flex-direction:column;gap:7px;
+}
+.crm-app .crm-main.ref-main .ab .ab-summary-content small{
+  font-size:12px;line-height:1.2;font-weight:730;color:#263c56;
+}
+.crm-app .crm-main.ref-main .ab .ab-summary-content strong{
+  font-size:29px;line-height:1.1;font-variant-numeric:tabular-nums;
+  font-weight:750;color:#182b45;text-align:right;
+}
+@media(max-width:650px){
+ .crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button{
+   gap:5px;min-height:84px;padding:8px;
+ }
+ .crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button>img{
+   width:50px;height:52px;
+ }
+ .crm-app .crm-main.ref-main .ab .ab-summary-content small{font-size:10.5px}
+ .crm-app .crm-main.ref-main .ab .ab-summary-content strong{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button{transition:none!important}
+ .crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button:hover{transform:none!important}
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-stats>button.ab-summary-button{
+ background:#223349;color:#edf4ff;border-color:#42546b;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-summary-content :is(small,strong){color:#edf4ff}
