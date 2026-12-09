@@ -292,3 +292,61 @@
 .ab-detail-close-button span{font-size:25px;font-weight:300;line-height:1}
 .ab-detail-close-button:hover{background:#1e4d91}
 @media(max-width:580px){.ab-detail-header{padding:13px 15px;min-height:73px}.ab-detail-calendar-icon{width:36px;height:36px}.ab-detail-header-title{gap:10px}.ab-detail-heading-divider{height:31px}.ab-detail-close-icon{width:34px;height:34px;font-size:28px}.ab-detail-content{padding:12px 13px}.ab-detail-identity{padding:12px;gap:10px;flex-wrap:wrap}.ab-detail-person-icon{width:48px;height:48px}.ab-detail-person-icon svg{width:31px;height:31px}.ab-detail-reference{flex:1 1 100%;border-left:0;border-top:1px solid #b9ccec;padding:10px 0 0;min-width:0}.ab-detail-rows>div{grid-template-columns:minmax(120px,40%) minmax(0,1fr);gap:7px;padding:8px 2px}.ab-detail-rows dt{gap:7px;font-size:11px}.ab-detail-rows dd{font-size:11.5px}.ab-detail-row-icon{width:30px;height:30px;font-size:19px}.ab-detail-footer{padding:10px 13px 14px}.ab-detail-close-button{min-height:40px}}
+
+
+/* Compact Appointment Details dialog — approximately half the previous visual
+   footprint on desktop. This is scoped to details only, not the new booking form. */
+.ab-backdrop .ab-dialog.ab-detail-dialog{
+  width:min(420px,calc(100vw - 28px));
+  max-height:min(88dvh,650px);
+  border-radius:15px;
+}
+.ab-backdrop .ab-detail-header{
+  min-height:58px;
+  padding:10px 14px;
+  gap:9px;
+}
+.ab-backdrop .ab-detail-header-title{gap:10px}
+.ab-backdrop .ab-detail-calendar-icon{width:28px;height:28px}
+.ab-backdrop .ab-detail-heading-divider{height:28px;width:1px}
+.ab-backdrop .ab-detail-header h2{font-size:17px;letter-spacing:-.2px}
+.ab-backdrop .ab-detail-close-icon{width:29px;height:29px;font-size:23px}
+.ab-backdrop .ab-detail-content{padding:10px 13px 6px}
+.ab-backdrop .ab-detail-identity{
+  gap:9px;padding:9px 10px;border-radius:10px;margin-bottom:8px;
+}
+.ab-backdrop .ab-detail-person-icon{width:38px;height:38px}
+.ab-backdrop .ab-detail-person-icon svg{width:25px;height:25px}
+.ab-backdrop .ab-detail-person h3{font-size:15px;margin:0 0 2px}
+.ab-backdrop .ab-detail-person p{font-size:11px}
+.ab-backdrop .ab-detail-reference{
+  min-width:102px;gap:5px;padding-left:9px;
+}
+.ab-backdrop .ab-detail-reference>div{padding:6px 7px;border-radius:8px}
+.ab-backdrop .ab-detail-reference small{font-size:9px}
+.ab-backdrop .ab-detail-reference strong{font-size:14px;margin-top:1px}
+.ab-backdrop .ab-detail-ref-icon{font-size:17px}
+.ab-backdrop .ab-detail-rows>div{
+  grid-template-columns:minmax(125px,43%) minmax(0,1fr);
+  min-height:37px;
+  padding:5px 2px;
+  gap:6px;
+}
+.ab-backdrop .ab-detail-rows dt{gap:7px;font-size:10.5px}
+.ab-backdrop .ab-detail-rows dd{font-size:11px;line-height:1.35}
+.ab-backdrop .ab-detail-row-icon{
+  width:25px;height:25px;border-radius:7px;font-size:16px;
+}
+.ab-backdrop .ab-detail-status{padding:4px 7px;font-size:10px}
+.ab-backdrop .ab-detail-footer{padding:9px 13px 11px}
+.ab-backdrop .ab-detail-close-button{
+  min-width:88px;min-height:33px;border-radius:8px;
+  font-size:11px;padding:6px 11px;gap:5px;
+}
+.ab-backdrop .ab-detail-close-button span{font-size:17px}
+@media(max-width:450px){
+  .ab-backdrop .ab-dialog.ab-detail-dialog{width:calc(100vw - 20px)}
+  .ab-backdrop .ab-detail-identity{flex-wrap:wrap}
+  .ab-backdrop .ab-detail-reference{flex:1 1 100%;border-left:0;border-top:1px solid #b9ccec;padding:6px 0 0}
+  .ab-backdrop .ab-detail-rows>div{grid-template-columns:minmax(105px,40%) minmax(0,1fr)}
+}
