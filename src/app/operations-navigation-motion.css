@@ -1,0 +1,73 @@
+/* Deliberate, lightweight motion for the Appointments, Driver Assignments and Callbacks workspace only.
+   Avoid layout shifts and keep the global header, breadcrumbs and navigation behavior intact. */
+.frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link.frontier-operations-link{
+  position:relative;
+  isolation:isolate;
+  transition:background-color .22s ease,color .22s ease,box-shadow .22s ease;
+}
+.frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link.frontier-operations-link .nav-icon{
+  transform-origin:center;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),color .22s ease;
+}
+.frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link.frontier-operations-link .nav-label{
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),font-weight .2s ease;
+}
+.frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link.frontier-operations-link:is(:hover,:focus-visible) .nav-icon{
+  transform:translateY(-2px) rotate(-7deg) scale(1.12);
+}
+.frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link.frontier-operations-link:is(:hover,:focus-visible) .nav-label{
+  transform:translateX(3px);
+}
+.frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link.frontier-operations-link:focus-visible{
+  outline:2px solid #318ac1;
+  outline-offset:2px;
+}
+.frontier-reference-sidebar .frontier-nav-row.selected .frontier-operations-link .nav-icon{
+  animation:frontier-operations-icon-enter .46s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes frontier-operations-icon-enter{
+  0%{transform:scale(.8) rotate(-8deg)}
+  60%{transform:scale(1.14) rotate(3deg)}
+  100%{transform:scale(1) rotate(0)}
+}
+/* Subtle content entrance on these three routes; does not modify business logic or timers. */
+.crm-app .crm-main .ab .ab-stats>div,
+.crm-app .crm-main .bo-wrap.bo-unified .bo-metrics>span,
+.crm-app .crm-main .cb-reference .crm-ops-stats>div,
+.crm-app .crm-main .cb-reference .crm-cb-kpi{
+  animation:frontier-operations-appear .4s ease-out both;
+}
+.crm-app .crm-main .ab .ab-stats>div:nth-child(2),
+.crm-app .crm-main .bo-wrap.bo-unified .bo-metrics>span:nth-child(2),
+.crm-app .crm-main .cb-reference .crm-ops-stats>div:nth-child(2),
+.crm-app .crm-main .cb-reference .crm-cb-kpi:nth-child(2){animation-delay:55ms}
+.crm-app .crm-main .ab .ab-stats>div:nth-child(3),
+.crm-app .crm-main .bo-wrap.bo-unified .bo-metrics>span:nth-child(3),
+.crm-app .crm-main .cb-reference .crm-ops-stats>div:nth-child(3),
+.crm-app .crm-main .cb-reference .crm-cb-kpi:nth-child(3){animation-delay:100ms}
+.crm-app .crm-main .ab .ab-stats>div:nth-child(4),
+.crm-app .crm-main .bo-wrap.bo-unified .bo-metrics>span:nth-child(4){animation-delay:145ms}
+.crm-app .crm-main .ab .ab-calendar-layout,
+.crm-app .crm-main .bo-wrap.bo-unified .bo-worklist,
+.crm-app .crm-main .cb-reference .crm-ops-toolbar,
+.crm-app .crm-main .cb-reference .tablewrap{
+  animation:frontier-operations-appear .43s 85ms ease-out both;
+}
+@keyframes frontier-operations-appear{
+  from{opacity:.72;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link.frontier-operations-link,
+  .frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link.frontier-operations-link .nav-icon,
+  .frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link.frontier-operations-link .nav-label{transition:none!important;transform:none!important}
+  .frontier-reference-sidebar .frontier-nav-row.selected .frontier-operations-link .nav-icon,
+  .crm-app .crm-main .ab .ab-stats>div,
+  .crm-app .crm-main .bo-wrap.bo-unified .bo-metrics>span,
+  .crm-app .crm-main .cb-reference .crm-ops-stats>div,
+  .crm-app .crm-main .cb-reference .crm-cb-kpi,
+  .crm-app .crm-main .ab .ab-calendar-layout,
+  .crm-app .crm-main .bo-wrap.bo-unified .bo-worklist,
+  .crm-app .crm-main .cb-reference .crm-ops-toolbar,
+  .crm-app .crm-main .cb-reference .tablewrap{animation:none!important}
+}
