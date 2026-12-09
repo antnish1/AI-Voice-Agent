@@ -336,3 +336,81 @@
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tbody tr:hover td:nth-child(-n+2){background:#2b4059}
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded :is(.bo-pickup-vehicle,.bo-driver-detail) strong{color:#e8f2ff}
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded :is(.bo-pickup-call-status,.bo-driver-detail small,.bo-pickup-vehicle small){color:#adc3dc}
+
+
+/* Driver Assignment KPI cards — match the compact Customers reference:
+   label interrupts the top border, artwork left, value right. */
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stats{
+ gap:11px;
+ margin:8px 0 13px;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat{
+ position:relative;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ min-width:0;
+ min-height:72px;
+ padding:12px 11px 8px;
+ overflow:visible;
+ border:1px solid #e1e7ef;
+ border-radius:13px;
+ background:#fff;
+ box-shadow:0 3px 10px rgba(27,56,83,.06);
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat.first{
+ border-color:#df4152;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat img{
+ width:53px;
+ height:51px;
+ flex:0 0 53px;
+ object-fit:contain;
+ align-self:center;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat div{
+ display:contents;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat span{
+ position:absolute;
+ top:-9px;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:1;
+ max-width:calc(100% - 20px);
+ padding:0 8px;
+ background:#fff;
+ color:#253850;
+ font-size:11px;
+ font-weight:500;
+ line-height:18px;
+ white-space:nowrap;
+ text-align:center;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat strong{
+ display:block;
+ margin-left:auto;
+ font-size:25px;
+ line-height:1;
+ text-align:right;
+ font-weight:650;
+ color:#252d3b;
+ font-variant-numeric:tabular-nums;
+}
+@media(max-width:680px){
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stats{row-gap:16px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat{
+  min-height:65px;padding:10px 8px 7px;gap:4px;
+ }
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat img{
+  width:44px;height:44px;flex-basis:44px;
+ }
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat span{
+  font-size:10px;padding:0 4px;
+ }
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat strong{font-size:22px}
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat span{
+ background:#223348;color:#edf4ff;
+}
