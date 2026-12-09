@@ -219,3 +219,120 @@
   .bo-redesign .bo-redesign-table .bo-redesign-pill,
   .bo-wrap .bo-table .bo-badge:is(.bo-assigned,.bo-upcoming,.bo-scheduled,.bo-due,.bo-missed,.bo-overdue,.bo-cancelled){animation:none!important;will-change:auto}
 }
+
+/* Driver Assignments header and KPIs: compact Customers-page composition.
+   Header is part of the page surface, never a separate white card. */
+.crm-app .crm-main.ref-main .bo-redesign{gap:10px;padding-top:0}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-hero{
+ background:transparent!important;background-image:none!important;border:0!important;
+ box-shadow:none!important;border-radius:0!important;min-height:82px;
+ padding:5px 5px 9px!important;margin:0;gap:12px;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-title{gap:12px}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-title img{
+ width:76px;height:76px;object-fit:contain;flex:none;filter:none;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-title h1{
+ font-size:clamp(23px,2vw,31px);letter-spacing:-.6px;line-height:1.17;
+ color:#172b46;font-weight:760;margin:0;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-accent{width:40px;height:4px;margin-top:9px}
+.crm-app .crm-main.ref-main .bo-redesign .bo-header-actions{gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.crm-app .crm-main.ref-main .bo-redesign .bo-header-actions .bo-button{
+ min-height:37px;padding:8px 13px;border-radius:10px;white-space:nowrap;
+ font-size:12px;font-weight:710;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stats{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 3px;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat{
+ display:flex;align-items:center;min-height:88px;gap:9px;padding:8px 11px;
+ border:1px solid #e1e7ef;border-radius:13px;background:#fff;
+ box-shadow:0 3px 9px #1b38530d;overflow:hidden;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat.first{border-color:#df4152}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat img{
+ width:58px;height:58px;flex:0 0 58px;object-fit:contain;filter:none;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat div{
+ display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;gap:6px;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat span{
+ font-size:11.5px;line-height:1.25;font-weight:730;color:#243851;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat strong{
+ display:block;text-align:right;font-size:26px;line-height:1.1;font-weight:790;color:#172a42;
+ font-variant-numeric:tabular-nums;
+}
+@media(max-width:1050px){
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-hero{padding:3px 0 10px!important;min-height:0;align-items:flex-start}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-title img{width:55px;height:55px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-title h1{font-size:23px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-header-actions{width:100%;justify-content:flex-start}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat{min-height:77px;padding:7px;gap:6px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat img{width:43px;height:46px;flex-basis:43px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat span{font-size:10.5px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat strong{font-size:23px}
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-hero{
+ background:transparent!important;border:0!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-title h1,
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat :is(span,strong){color:#edf4ff}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat{
+ background:#223348;border-color:#40516b;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat.first{border-color:#c45b6b}
+
+
+
+/* Driver Coordination: compact native dropdown instead of four filter tabs. */
+.crm-app .crm-main.ref-main .bo-redesign .bo-coordination-select{
+ appearance:auto;-webkit-appearance:menulist;
+ min-height:37px;min-width:195px;max-width:100%;
+ padding:8px 12px;background:#fff;color:#223a55;
+ border:1px solid #d9e3ee;border-radius:9px;
+ font-size:12px;font-weight:650;line-height:1.3;
+ cursor:pointer;box-shadow:0 2px 6px #1c35520b;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-coordination-select:focus-visible{
+ outline:2px solid #367bc6;outline-offset:2px;
+}
+@media(max-width:680px){
+ .crm-app .crm-main.ref-main .bo-redesign .bo-coordination-select{width:100%;min-width:0;}
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-coordination-select{
+ background:#263950;color:#ecf3ff;border-color:#51627a;
+}
+
+
+
+/* Nine-column Assignment Queue: compact operations layout with sticky identity columns. */
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-table-scroll:has(.bo-pickup-expanded){overflow:auto;position:relative;max-width:100%}
+.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded{min-width:1500px;width:100%;border-collapse:separate;border-spacing:0}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tr>:is(th,td){white-space:nowrap;box-sizing:border-box}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tr>:is(th,td):first-child{width:190px;min-width:190px;max-width:190px;position:sticky;left:0;z-index:3;background:#fff}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tr>:is(th,td):nth-child(2){width:147px;min-width:147px;max-width:147px;position:sticky;left:190px;z-index:3;background:#fff;box-shadow:3px 0 8px #1d344b16}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded thead tr>th:first-child,
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded thead tr>th:nth-child(2){z-index:5;background:#193b60;color:#fff}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tbody tr:hover td:nth-child(-n+2){background:#f8faff}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-redesign-person{gap:8px;min-width:0}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-redesign-person>div{min-width:0}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-redesign-person :is(strong,small){overflow:hidden;max-width:122px;text-overflow:ellipsis}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-redesign-avatar{width:30px;height:30px;flex:none}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded :is(.bo-pickup-vehicle,.bo-driver-detail) strong{font-size:12px;color:#203851;font-weight:750}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded :is(.bo-pickup-vehicle,.bo-driver-detail) small{font-size:10.5px;color:#8597ab}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-redesign-address{white-space:normal;min-width:195px;max-width:280px}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-pickup-call-status{text-transform:capitalize;font-size:11px;font-weight:680;color:#36536b}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-pickup-call-status.is-due{background:#fff1d9;color:#9a6717;padding:6px 9px;border-radius:8px}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(3){min-width:170px}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(6){min-width:163px}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(7){min-width:128px}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:last-child{min-width:235px}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tbody td:nth-child(-n+2){background:#223348}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tbody tr:hover td:nth-child(-n+2){background:#2b4059}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded :is(.bo-pickup-vehicle,.bo-driver-detail) strong{color:#e8f2ff}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded :is(.bo-pickup-call-status,.bo-driver-detail small,.bo-pickup-vehicle small){color:#adc3dc}
