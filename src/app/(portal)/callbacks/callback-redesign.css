@@ -191,3 +191,46 @@
  .crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi{transition:none!important}
  .crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi:hover{transform:none!important}
 }
+
+
+/* Keep the callback workspace tall even with only one record.
+   The table rows keep their intrinsic compact height; unused space remains
+   inside the white, bordered list panel rather than below it. */
+.cb-reference{
+ display:flex;
+ flex-direction:column;
+ min-height:calc(100dvh - 180px);
+}
+.cb-reference .crm-callback-page-art{
+ width:72px;
+ height:72px;
+ flex:0 0 72px;
+ object-fit:contain;
+ object-position:center;
+}
+.cb-reference .crm-callback-redesign{
+ display:flex;
+ flex-direction:column;
+ flex:1 1 auto;
+ min-height:calc(100dvh - 300px);
+}
+.cb-reference .crm-callback-redesign .tablewrap{
+ flex:1 1 auto;
+ min-height:clamp(280px,calc(100dvh - 355px),900px);
+ overflow-x:auto;
+ overflow-y:auto;
+}
+.cb-reference .crm-callback-redesign .crm-ops-table{
+ height:auto;
+ align-self:flex-start;
+}
+@media(max-width:620px){
+ .cb-reference{min-height:calc(100dvh - 140px)}
+ .cb-reference .crm-callback-page-art{
+  width:54px;height:54px;flex-basis:54px;
+ }
+ .cb-reference .crm-callback-redesign{min-height:calc(100dvh - 250px)}
+ .cb-reference .crm-callback-redesign .tablewrap{
+  min-height:clamp(240px,calc(100dvh - 300px),800px);
+ }
+}
