@@ -208,12 +208,12 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
    </div>
   </div>}
   {bookingOpen&&<div className="ab-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!pending)setBookingOpen(false);}}>
-   <div className="ab-dialog" role="dialog" aria-modal="true" aria-label="New appointment">
-    <div className="ab-dialog-top"><div><h2>New appointment</h2></div><button type="button" onClick={()=>setBookingOpen(false)} disabled={pending} aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+   <div className="ab-dialog ab-new-appointment-dialog" role="dialog" aria-modal="true" aria-label="New appointment">
+    <div className="ab-dialog-top"><div className="ab-new-dialog-heading"><span className="ab-new-heading-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18M12 14h6M15 11v6"/></svg></span><span className="ab-new-heading-divider" aria-hidden="true"/><h2>New Appointment</h2></div><button type="button" onClick={()=>setBookingOpen(false)} disabled={pending} aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     {error&&<div className="ab-error" role="alert">{error}</div>}
     <form className="ab-form" action={save}>
      <input type="hidden" name="dealership_id" value={dealershipId}/>
-     <div className="ab-segment"><button type="button" className={mode==="service"?"active":""} onClick={()=>setMode("service")}>Self-visit</button><button type="button" className={mode==="pickup"?"active":""} onClick={()=>setMode("pickup")}>Pickup & drop</button></div>
+     <div className="ab-segment"><button type="button" className={mode==="service"?"active":""} aria-pressed={mode==="service"} onClick={()=>setMode("service")}><span aria-hidden="true">♟</span> Self-visit</button><button type="button" className={mode==="pickup"?"active":""} aria-pressed={mode==="pickup"} onClick={()=>setMode("pickup")}><span aria-hidden="true">▰</span> Pickup &amp; drop</button></div>
      <input type="hidden" name="kind" value={mode}/>
      <div className="ab-form-row"><label>Appointment date<input type="date" name="date" min={today} value={bookingDate} onChange={e=>setBookingDate(e.target.value)} required/></label>
       <label>Time (IST)<input type="time" name="time" value={bookingTime} onChange={e=>setBookingTime(e.target.value)} required/></label></div>
