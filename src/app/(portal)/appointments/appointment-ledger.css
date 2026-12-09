@@ -827,3 +827,106 @@
 @media(prefers-reduced-motion:reduce){
  .ab-backdrop .ab-new-appointment-dialog .ab-segment button{transition:none!important}
 }
+
+
+/* Retained merged Customers-style compact Appointment header / KPI styles from main. */
+
+
+/* Match Customers page's header and compact horizontal KPI arrangement.
+   The title/booking button sit directly on the white page, with no header card.
+   Keep the existing four live metrics and existing calendar / booking logic. */
+.crm-app .crm-main.ref-main .ab{background:#fff}
+.crm-app .crm-main.ref-main .ab .ab-heading.ab-illustrated-heading{
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:2px 0 9px!important;
+  min-height:0;
+  margin:0 0 12px;
+}
+.crm-app .crm-main.ref-main .ab .ab-heading-robot{
+  width:78px;height:72px;
+}
+.crm-app .crm-main.ref-main .ab .ab-heading-identity{gap:12px}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-heading h1{
+  margin:0;
+  font-size:clamp(23px,2.3vw,34px);
+}
+.crm-app .crm-main.ref-main .ab .ab-title-accent{margin-top:8px}
+.crm-app .crm-main.ref-main .ab .ab-stats{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:11px;
+  margin:7px 0 13px;
+}
+.crm-app .crm-main.ref-main .ab .ab-stats>div.ab-illustrated-stat{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  gap:9px;
+  position:relative;
+  min-width:0;
+  min-height:84px;
+  padding:13px 12px 10px;
+  background:#fff;
+  border:1px solid #e3e8f1;
+  border-radius:13px;
+  box-shadow:0 3px 10px rgba(25,55,93,.06);
+}
+.crm-app .crm-main.ref-main .ab .ab-stats>div.ab-stat-featured{
+  border-color:#e42638;
+  box-shadow:none;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-stat>img{
+  width:61px;height:56px;
+  flex:0 0 61px;
+  object-fit:contain;
+}
+.crm-app .crm-main.ref-main .ab .ab-stats .ab-illustrated-stat>div{
+  display:contents;
+}
+.crm-app .crm-main.ref-main .ab .ab-stats .ab-illustrated-stat small{
+  position:absolute;
+  z-index:1;
+  left:50%;
+  top:-9px;
+  transform:translateX(-50%);
+  padding:0 7px;
+  max-width:calc(100% - 20px);
+  background:#fff;
+  color:#293648;
+  font-size:11.5px;
+  line-height:18px;
+  font-weight:500;
+  white-space:nowrap;
+  text-align:center;
+}
+.crm-app .crm-main.ref-main .ab .ab-stats .ab-illustrated-stat strong{
+  margin-left:auto;
+  text-align:right;
+  font-size:clamp(22px,2.15vw,28px);
+  font-weight:700;
+  color:#152941;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:1000px){
+  .crm-app .crm-main.ref-main .ab .ab-stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}
+}
+@media(max-width:600px){
+  .crm-app .crm-main.ref-main .ab .ab-heading.ab-illustrated-heading{align-items:flex-start;gap:10px}
+  .crm-app .crm-main.ref-main .ab .ab-heading-robot{width:59px;height:58px}
+  .crm-app .crm-main.ref-main .ab .ab-stats{gap:15px 8px}
+  .crm-app .crm-main.ref-main .ab .ab-stats>div.ab-illustrated-stat{min-height:75px;padding:11px 9px 8px}
+  .crm-app .crm-main.ref-main .ab .ab-illustrated-stat>img{width:49px;height:49px;flex-basis:49px}
+  .crm-app .crm-main.ref-main .ab .ab-stats .ab-illustrated-stat small{font-size:10px;padding:0 4px}
+  .crm-app .crm-main.ref-main .ab .ab-stats .ab-illustrated-stat strong{font-size:22px}
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-stats>div.ab-illustrated-stat,
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-stats .ab-illustrated-stat small{
+  background:#223349!important;
+  color:#edf3ff;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-stats .ab-illustrated-stat strong{color:#edf3ff}

@@ -2,6 +2,7 @@
 import {useMemo,useState,useTransition,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
 import {bookStaffAppointment} from "./booking-actions";
+import "./appointments-calendar-reference.css";
 import type {WorkflowRecord} from "../workflow-manager";
 
 type Appointment=WorkflowRecord & {booking_reference?:string|null;booking_source?:string|null;booking_slot_id?:string|null};
