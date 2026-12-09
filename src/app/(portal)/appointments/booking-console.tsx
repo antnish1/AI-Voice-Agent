@@ -2,8 +2,28 @@
 import {useMemo,useState,useTransition,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
 import {bookStaffAppointment} from "./booking-actions";
+import "./appointments-reference-redesign.css";
 import type {WorkflowRecord} from "../workflow-manager";
 
+type VisualIcon="calendar"|"clock"|"pending"|"check"|"list"|"people"|"bell"|"chevron"|"user"|"refresh"|"plus"|"info"|"badge";
+function Visual({name,size=18}:{name:VisualIcon;size?:number}){
+ const paths:Record<VisualIcon,React.ReactNode>={
+ calendar:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18M8 14h2M13 14h2M8 18h2"/></>,
+ clock:<><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></>,
+ pending:<><path d="M7 3h10M7 21h10M8 4c0 5 8 5 8 8s-8 3-8 8M16 4c0 5-8 5-8 8s8 3 8 8"/></>,
+ check:<><circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/></>,
+ list:<><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></>,
+ people:<><circle cx="9" cy="8" r="3"/><path d="M2 20v-2c0-3 3-5 7-5s7 2 7 5v2M17 6a3 3 0 0 1 0 6M18 14c3 .5 4 2 4 5v1"/></>,
+ bell:<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 10h18c0-2-3-3-3-10M10 21h4"/></>,
+ chevron:<path d="m9 18 6-6-6-6"/>,
+ user:<><circle cx="12" cy="8" r="4"/><path d="M4 22c0-5 3-8 8-8s8 3 8 8"/></>,
+ refresh:<><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6 9a7 7 0 0 1 12-2l2 4M18 15a7 7 0 0 1-12 2l-2-4"/></>,
+ plus:<path d="M12 5v14M5 12h14"/>,
+ info:<><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></>,
+ badge:<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h3M14 11h4M14 15h4"/></>
+ };
+ return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+}
 type Appointment=WorkflowRecord & {booking_reference?:string|null;booking_source?:string|null;booking_slot_id?:string|null};
 type Kind="all"|"service"|"pickup";
 const zone="Asia/Kolkata";
@@ -87,25 +107,30 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,ch
  return <section className="ab" aria-label="Appointments workspace">
   <div className="ab-heading">
    <div><div className="ab-kicker">{dealershipName} · India Standard Time</div>
-    <h1>Appointments</h1><p>Customer appointments, with unlimited bookings at any future time.</p></div>
-   <div className="ab-heading-actions"><button type="button" className="ab-button" onClick={()=>router.refresh()}>Refresh</button>
-    {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking()}>+ New booking</button>}</div>
+    <div className="ab-heading-title"><span className="ab-heading-icon"><Visual name="calendar" size={30}/></span><div><h1>Appointments</h1><p>Customer appointments, with unlimited bookings at any future time.</p></div></div></div>
+   <div className="ab-heading-actions"><button type="button" className="ab-button" onClick={()=>router.refresh()}><Visual name="refresh" size={15}/> Refresh</button>
+    {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking()}><Visual name="plus" size={15}/> New booking</button>}</div>
   </div>
   <div className="ab-stats">
-   <div><small>Today</small><strong>{todayCount}</strong><span>Confirmed appointments</span></div>
-   <div><small>Upcoming</small><strong>{upcoming}</strong><span>Confirmed bookings</span></div>
-   <div><small>Pending</small><strong>{pendingCount}</strong><span>Requests to review</span></div>
-   <div><small>Total recorded</small><strong>{real.length}</strong><span>No capacity restriction</span></div>
+   {[{title:"Today",value:todayCount,desc:"Confirmed appointments",icon:"calendar" as const,tone:"today"},
+     {title:"Upcoming",value:upcoming,desc:"Confirmed bookings",icon:"clock" as const,tone:"upcoming"},
+     {title:"Pending",value:pendingCount,desc:"Requests to review",icon:"pending" as const,tone:"pending"},
+     {title:"Total recorded",value:real.length,desc:"All appointment records",icon:"check" as const,tone:"total"}].map(card=>
+    <div className={"ab-stat-tile ab-stat-"+card.tone} key={card.title}>
+     <span className="ab-stat-icon"><Visual name={card.icon} size={25}/></span>
+     <div className="ab-stat-copy"><small>{card.title}</small><span>{card.desc}</span></div>
+     <strong>{card.value}</strong>
+    </div>)}
   </div>
   {notice&&<div className="ab-notice" role="status">{notice}<button type="button" onClick={()=>setNotice("")}>Dismiss</button></div>}
   <div className="ab-panel">
    <div className="ab-tabs">
     <div role="tablist" aria-label="Appointment views">
-     <button type="button" role="tab" aria-selected={tab==="calendar"} className={tab==="calendar"?"active":""} onClick={()=>setTab("calendar")}>Calendar</button>
-     <button type="button" role="tab" aria-selected={tab==="all"} className={tab==="all"?"active":""} onClick={()=>setTab("all")}>All appointments</button>
-     <button type="button" role="tab" aria-selected={tab==="requests"} className={tab==="requests"?"active":""} onClick={()=>setTab("requests")}>Requests</button>
-     <button type="button" role="tab" aria-selected={tab==="reminders"} className={tab==="reminders"?"active":""} onClick={()=>setTab("reminders")}>Booking Reminders</button>
-    </div><span>Multiple appointments at the same time are supported</span>
+     <button type="button" role="tab" aria-selected={tab==="calendar"} className={tab==="calendar"?"active":""} onClick={()=>setTab("calendar")}><Visual name="calendar" size={16}/> Calendar</button>
+     <button type="button" role="tab" aria-selected={tab==="all"} className={tab==="all"?"active":""} onClick={()=>setTab("all")}><Visual name="list" size={16}/> All appointments</button>
+     <button type="button" role="tab" aria-selected={tab==="requests"} className={tab==="requests"?"active":""} onClick={()=>setTab("requests")}><Visual name="people" size={16}/> Requests</button>
+     <button type="button" role="tab" aria-selected={tab==="reminders"} className={tab==="reminders"?"active":""} onClick={()=>setTab("reminders")}><Visual name="bell" size={16}/> Booking Reminders</button>
+    </div><span className="ab-tabs-note"><Visual name="info" size={14}/> Multiple appointments at the same time are supported</span>
    </div>
    {tab!=="requests"&&tab!=="reminders"&&<div className="ab-filters">
     <input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/>
@@ -114,7 +139,7 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,ch
    </div>}
    {tab==="calendar"&&<div className="ab-calendar-layout">
     <aside className="ab-month">
-     <div className="ab-month-top"><strong>{new Date(month+"-01T12:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</strong>
+     <div className="ab-month-top"><strong><Visual name="calendar" size={19}/> {new Date(month+"-01T12:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</strong>
       <span><button type="button" onClick={()=>setMonth(nextMonth(month,-1))} aria-label="Previous month">‹</button>
       <button type="button" onClick={()=>{setMonth(today.slice(0,7));setDay(today);}}>Today</button>
       <button type="button" onClick={()=>setMonth(nextMonth(month,1))} aria-label="Next month">›</button></span></div>
@@ -124,16 +149,16 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,ch
      </div><p className="ab-calendar-foot">Numbers indicate actual appointments, not available slots.</p>
     </aside>
     <div className="ab-day-panel">
-     <div className="ab-day-heading"><div><h2>{displayDate(day)}</h2><p>{dayRecords.length} appointment{dayRecords.length===1?"":"s"} · {simultaneous} shared time{simultaneous===1?"":"s"}</p></div>
-      {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}>+ Book this date</button>}</div>
+     <div className="ab-day-heading"><div className="ab-day-heading-copy"><span className="ab-day-heading-icon"><Visual name="calendar" size={22}/></span><div><h2>{displayDate(day)}</h2><p>{dayRecords.length} appointment{dayRecords.length===1?"":"s"} · {simultaneous} shared time{simultaneous===1?"":"s"}</p></div></div>
+      {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}><Visual name="calendar" size={15}/> Book this date</button>}</div>
      {groups.length?<div className="ab-time-groups">{groups.map(([time,rows])=><section className="ab-time-group" key={time}>
-      <header><strong>{timeLabel(time)}</strong><span>{rows.length} appointment{rows.length===1?"":"s"}</span>
+      <header><strong><Visual name="clock" size={16}/> {timeLabel(time)}</strong><span>{rows.length} appointment{rows.length===1?"":"s"}</span>
        {canManage&&day>=today&&<button type="button" onClick={()=>showBooking(day,time)}>+ Add another</button>}</header>
       <div className="ab-customer-list">{rows.map(r=><button type="button" key={r.id} className="ab-customer-row" onClick={()=>setDetails(r)}>
-       <span className={"ab-avatar "+(kindOf(r)==="pickup"?"ab-pickup":"")}>{kindOf(r)==="pickup"?"↗":"●"}</span>
+       <span className={"ab-avatar "+(kindOf(r)==="pickup"?"ab-pickup":"")}><Visual name="user" size={21}/></span>
        <span className="ab-customer-info"><strong>{r.customer_name}</strong><small>{r.mobile} · {kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</small></span>
-       <span className="ab-reference">{r.booking_reference??"No reference"}</span>
-       <span className={"ab-status ab-"+r.status}>{r.status}</span><span className="ab-arrow">›</span>
+       <span className="ab-reference"><Visual name="badge" size={15}/>{r.booking_reference??"No reference"}</span>
+       <span className={"ab-status ab-"+r.status}><Visual name="check" size={13}/>{r.status}</span><span className="ab-arrow"><Visual name="chevron" size={17}/></span>
       </button>)}</div>
      </section>)}</div>:<div className="ab-empty"><div>📅</div><h3>No appointments for this date</h3><p>Customer bookings will appear here, even when several share the same time.</p>
       {canManage&&day>=today&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}>+ Create booking</button>}</div>}
