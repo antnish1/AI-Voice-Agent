@@ -555,3 +555,46 @@
 :root[data-theme="dark"] .bo-status-popover .bo-status-call{
  background:#304866;color:#edf3ff;border-color:#536a87;
 }
+
+
+/* Booking Reminders only: nudge the Action column to the right. */
+.bo-wrap .bo-reminder-table th:last-child,
+.bo-wrap .bo-reminder-table td.bo-reminder-actions{
+ text-align:right;
+ padding-right:24px;
+}
+.bo-wrap .bo-reminder-table td.bo-reminder-actions .bo-action-wrap{
+ justify-content:flex-end;
+ margin-left:auto;
+ width:max-content;
+ max-width:100%;
+ flex-wrap:nowrap;
+}
+.bo-wrap .bo-reminder-table td.bo-reminder-actions{min-width:252px}
+.bo-wrap .bo-reminder-table{min-width:1020px}
+/* Soft, continuous glow for both Delivery and Status values, including
+   Not Requested; status colors/text and underlying state are unchanged. */
+.bo-wrap .bo-reminder-table td:is(.bo-reminder-delivery,.bo-reminder-status) .bo-badge{
+ --bo-reminder-glow:rgba(76,127,182,.15);
+ animation:bo-reminder-badge-pulse 2.6s ease-in-out infinite;
+ will-change:box-shadow;
+}
+.bo-wrap .bo-reminder-table td.bo-reminder-delivery .bo-badge{
+ --bo-reminder-glow:rgba(106,125,149,.16);
+}
+.bo-wrap .bo-reminder-table td.bo-reminder-status .bo-badge.bo-due,
+.bo-wrap .bo-reminder-table td.bo-reminder-status .bo-badge.bo-missed{
+ --bo-reminder-glow:rgba(219,128,48,.21);
+}
+.bo-wrap .bo-reminder-table td.bo-reminder-status .bo-badge.bo-completed{
+ --bo-reminder-glow:rgba(26,145,110,.19);
+}
+@keyframes bo-reminder-badge-pulse{
+ 0%,100%{box-shadow:0 0 0 0 var(--bo-reminder-glow);filter:brightness(1)}
+ 50%{box-shadow:0 0 0 4px transparent;filter:brightness(1.035)}
+}
+@media(prefers-reduced-motion:reduce){
+ .bo-wrap .bo-reminder-table td:is(.bo-reminder-delivery,.bo-reminder-status) .bo-badge{
+  animation:none!important;will-change:auto;
+ }
+}
