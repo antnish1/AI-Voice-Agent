@@ -6,7 +6,7 @@ test("bookings require explicit consent evidence before any reservation RPC",()=
  assert.match(source,/hasExplicitApproval\(actualApproval\)/);
  assert.match(source,/EXPLICIT_APPROVAL_REQUIRED/);
  assert.match(source,/const bool=/);
- assert.ok(source.indexOf('EXPLICIT_APPROVAL_REQUIRED')<source.indexOf('admin.rpc("frontier_reserve_appointment"'));
+ assert.ok(source.indexOf('EXPLICIT_APPROVAL_REQUIRED')<source.indexOf('admin.rpc("frontvox_reserve_vehicle_appointment"'));
 });
 test("voice pickup bookings require full structured collection and return address",()=>{
  for(const key of ["pickup_premise","pickup_locality","pickup_city","drop_same_as_pickup_confirmed","drop_premise","drop_locality","drop_city"]) assert.ok(source.includes(key),key);
@@ -16,7 +16,7 @@ test("voice pickup bookings require full structured collection and return addres
  assert.match(source,/COMPLETE_PICKUP_ADDRESS_REQUIRED/);
  assert.match(source,/COMPLETE_DROP_ADDRESS_REQUIRED/);
  assert.match(source,/addressFromFields/);
- assert.ok(source.indexOf("COMPLETE_PICKUP_ADDRESS_REQUIRED")<source.indexOf('admin.rpc("frontier_reserve_appointment"'));
+ assert.ok(source.indexOf("COMPLETE_PICKUP_ADDRESS_REQUIRED")<source.indexOf('admin.rpc("frontvox_reserve_vehicle_appointment"'));
 });
 test("no invented booking references and no direct unauthenticated booking",()=>{
  assert.match(source,/if\(!authorized\(request\)\)/);

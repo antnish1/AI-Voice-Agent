@@ -10,6 +10,7 @@ const text=(v:unknown)=>typeof v==="string"?v.trim():"";
 const phone=/^[+]?[1-9][0-9]{7,14}$/;
 const datePattern=/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 const timePattern=/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
+const registration=(s:string)=>s.toUpperCase().replace(/[^A-Z0-9]/g,"");
 
 const bool=(v:unknown)=>v===true||(typeof v==="string"&&v.toLowerCase().trim()==="true");
 const hasExplicitApproval=(s:string)=>/(?:\b(?:yes|confirm|book it|go ahead|please book|please confirm|haan|hanji)\b|हाँ|हां|जी हाँ|जी हां|कन्फर्म|बुक कर|कर दीजिए|कर दो)/i.test(s)&&s.length>=3;
@@ -94,6 +95,16 @@ export async function POST(request:Request){
   const name=text(input.customer_name),mobile=text(input.mobile);
   const date=text(input.appointment_date),time=text(input.appointment_time);
   const kind=text(input.kind)||"service",notes=text(input.notes);
+  const vehicle=registration(text(input.vehicle_registration_number));
+  const separate=bool(input.separate_service_approved);
+  const separateWords=text(input.separate_service_approval_statement);
+  if(!/^[A-Z0-9]{5,20}$/.test(vehicle))
+   return reply({ok:false,booked:false,error:"VEHICLE_REGISTRATION_REQUIRED",
+    message:"Ask for the vehicle registration before booking so the CRM can check previous appointments."},422);
+  if(separate&&(!/(separate|different service|additional service|अलग|दूसरी|अतिरिक्त)/i.test(separateWords)
+      ||!hasExplicitApproval(separateWords)))
+   return reply({ok:false,booked:false,error:"SEPARATE_SERVICE_APPROVAL_REQUIRED",
+    message:"A separate confirmed service booking requires the customer's explicit statement that this is an additional service, not a reschedule."},422);
   const timestamp=istTimestamp(date,time);
   if(name.length<2||name.length>150)return reply({ok:false,booked:false,error:"CUSTOMER_NAME_REQUIRED"},422);
   if(!phone.test(mobile))return reply({ok:false,booked:false,error:"AUTHORIZED_MOBILE_REQUIRED"},422);
@@ -116,19 +127,33 @@ export async function POST(request:Request){
    if(!dropAddress)return reply({ok:false,booked:false,error:"COMPLETE_DROP_ADDRESS_REQUIRED",message:"Ask whether the vehicle return address is the same. If different, collect house/flat/building, locality/sector and city. PIN is not required."},422);
   }
   // No capacity-based slot generation or inventory lookup for free-form future appointments.
-  const requestKey=createHash("sha256").update([dealership,mobile,timestamp,kind].join("|")).digest("hex");
-  const {data,error}=await admin.rpc("frontier_reserve_appointment",{
+  // A number shared by a household may refer to more than one vehicle.
+  // Strong vehicle identity must be part of every voice booking key.
+  const requestKey=createHash("sha256").update([dealership,mobile,vehicle,timestamp,kind].join("|")).digest("hex");
+  const {data:legacy,error:legacyError}=await admin.from("crm_appointments")
+    .select("booking_reference,customer_name,vehicle_registration_number,appointment_at")
+    .eq("dealership_id",dealership).eq("mobile",mobile).eq("status","confirmed")
+    .is("vehicle_registration_number",null).gte("appointment_at",new Date(Date.now()-12*3600000).toISOString()).limit(20);
+  if(legacyError)return reply({ok:false,booked:false,error:"CONTEXT_UNAVAILABLE",message:"Cannot verify existing CRM bookings. Ask for staff assistance."},503);
+  const possible=(legacy??[]).filter(a=>a.customer_name.trim().toLowerCase()===name.toLowerCase());
+  if(possible.length&&!separate)
+   return reply({ok:false,booked:false,error:"POSSIBLE_LEGACY_BOOKING",
+    existing_bookings:possible.map(a=>({booking_reference:a.booking_reference,appointment_at:a.appointment_at})),
+    message:"Existing booking found for this customer and mobile but without a vehicle link. Mention the booking and ask whether to reschedule it, or whether this is a genuinely separate service. Do not create a duplicate."},409);
+  const {data,error}=await admin.rpc("frontvox_reserve_vehicle_appointment",{
    p_dealership_id:dealership,p_created_by:actor,p_customer_name:name,p_mobile:mobile,
    p_slot_at:timestamp,p_kind:kind,p_pickup_address:pickupAddress,p_drop_address:dropAddress,
-   p_notes:notes,p_request_key:requestKey,p_source:"voice_agent"
+   p_notes:notes,p_request_key:requestKey,p_vehicle_registration:vehicle,p_allow_separate:separate
   });
   if(error){
-   const reason=(error.message||"").match(/BOOKING_REQUEST_CONFLICT|PICKUP_ADDRESS_REQUIRED|INVALID_BOOKING_INPUT/)?.[0]??"BOOKING_UNAVAILABLE";
-   return reply({ok:false,booked:false,error:reason,message:"Appointment not saved. Verify explicit consent and complete customer details; arrange staff follow-up if needed."},409);
+   const reason=(error.message||"").match(/VEHICLE_ACTIVE_BOOKING_EXISTS|BOOKING_REQUEST_CONFLICT|PICKUP_ADDRESS_REQUIRED|INVALID_BOOKING_INPUT|VEHICLE_REGISTRATION_REQUIRED/)?.[0]??"BOOKING_UNAVAILABLE";
+   return reply({ok:false,booked:false,error:reason,message:reason==="VEHICLE_ACTIVE_BOOKING_EXISTS"
+    ?"This vehicle already has a confirmed appointment. Retrieve the CRM history and offer to retain or reschedule it. Never claim a new booking."
+    :"Appointment not saved. Verify details and ask the service team if needed."},409);
   }
   const record=Array.isArray(data)?data[0]:null;
   if(!record?.booking_reference||record.appointment_status!=="confirmed")return reply({ok:false,booked:false,error:"NO_BOOKING_CONFIRMATION"},503);
-  return reply({ok:true,booked:true,booking_reference:record.booking_reference,appointment_id:record.appointment_id,appointment_at:timestamp,kind,duplicate_request:record.duplicate_request===true,message:"Confirmed appointment saved in Frontier CRM."});
+  return reply({ok:true,booked:true,booking_reference:record.booking_reference,appointment_id:record.appointment_id,appointment_at:timestamp,kind,vehicle_registration_number:vehicle,duplicate_request:record.duplicate_request===true,message:"Confirmed appointment saved in Frontier CRM."});
  }catch{
   return reply({ok:false,booked:false,error:"BOOKING_UNAVAILABLE",message:"Appointment not saved. Offer another available slot or human follow-up."},503);
  }
