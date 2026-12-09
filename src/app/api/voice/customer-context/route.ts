@@ -33,11 +33,11 @@ export async function GET(request:Request){
   // always takes priority over fuzzy household/mobile evidence.
   const [{data:appointments,error:bookingError},{data:calls,error:callError},{data:prospects,error:prospectError}]=await Promise.all([
    db.from("crm_appointments").select("id,booking_reference,customer_name,mobile,vehicle_registration_number,appointment_at,purpose,status,pickup_address,drop_address,notes")
-    .eq("dealership_id",dealer).in("status",["confirmed","pending"]).order("appointment_at",{ascending:true}).limit(500),
+    .eq("dealership_id",dealer).eq("mobile",phone).in("status",["confirmed","pending"]).order("appointment_at",{ascending:true}).limit(150),
    db.from("voice_call_records").select("started_at,attempted_at,status,output_variables,dialed_number,duration_seconds")
-    .eq("dealership_id",dealer).order("last_synced_at",{ascending:false}).limit(120),
+    .eq("dealership_id",dealer).eq("dialed_number",phone).order("last_synced_at",{ascending:false}).limit(100),
    db.from("campaign_prospects").select("customer_name,mobile,registration_number,call_summary,interest,follow_up_at,updated_at")
-    .eq("dealership_id",dealer).order("updated_at",{ascending:false}).limit(150)
+    .eq("dealership_id",dealer).eq("mobile",phone).order("updated_at",{ascending:false}).limit(100)
   ]);
   if(bookingError||callError||prospectError)return reply({ok:false,error:"CRM context temporarily unavailable"},503);
   const now=Date.now(),samePhone=(v:string)=>normalizePhone(v)===digits;
