@@ -140,13 +140,25 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,ch
    {tab==="calendar"&&<div className="ab-calendar-layout">
     <aside className="ab-month">
      <div className="ab-month-top"><strong><Visual name="calendar" size={19}/> {new Date(month+"-01T12:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</strong>
-      <span><button type="button" onClick={()=>setMonth(nextMonth(month,-1))} aria-label="Previous month">‹</button>
+      <span className="ab-month-nav"><button type="button" onClick={()=>setMonth(nextMonth(month,-1))} aria-label="Previous month">‹</button>
       <button type="button" onClick={()=>{setMonth(today.slice(0,7));setDay(today);}}>Today</button>
       <button type="button" onClick={()=>setMonth(nextMonth(month,1))} aria-label="Next month">›</button></span></div>
      <div className="ab-month-grid">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(w=><span className="ab-weekday" key={w}>{w}</span>)}
-      {days.map((d,i)=>d?<button key={d} type="button" className={"ab-date"+(d===day?" selected":"")+(d===today?" today":"")} onClick={()=>setDay(d)}>
-       {Number(d.slice(-2))}{byDay.has(d)&&<i title={(byDay.get(d)?.length??0)+" appointments"}>{byDay.get(d)?.length}</i>}</button>:<span key={"gap"+i}/>)}
-     </div><p className="ab-calendar-foot">Numbers indicate actual appointments, not available slots.</p>
+      {days.map((d,i)=>d?<button key={d} type="button"
+       className={"ab-date"+(d===day?" selected":"")+(d===today?" today":"")+(byDay.has(d)?" has-bookings":"")}
+       aria-pressed={d===day}
+       aria-label={displayDate(d)+", "+(byDay.get(d)?.length??0)+" appointments"}
+       onClick={()=>setDay(d)}>
+       <span className="ab-date-number">{Number(d.slice(-2))}</span>
+       {byDay.has(d)&&<i className={(byDay.get(d)?.length??0)>=3?"ab-booking-many":"ab-booking-few"}>{byDay.get(d)?.length}</i>}
+       </button>:<span className="ab-date-spacer" key={"gap"+i}/>)}
+     </div>
+     <div className="ab-calendar-legend" aria-label="Calendar legend">
+       <span><i className="ab-legend-dot ab-legend-one"/> 1–2 Bookings</span>
+       <span><i className="ab-legend-dot ab-legend-many"/> 3+ Bookings</span>
+       <span><i className="ab-legend-dot ab-legend-selected"/> Selected Date</span>
+       <span className="ab-legend-explanation"><Visual name="info" size={16}/> Numbers indicate actual appointments</span>
+     </div>
     </aside>
     <div className="ab-day-panel">
      <div className="ab-day-heading"><div className="ab-day-heading-copy"><span className="ab-day-heading-icon"><Visual name="calendar" size={22}/></span><div><h2>{displayDate(day)}</h2><p>{dayRecords.length} appointment{dayRecords.length===1?"":"s"} · {simultaneous} shared time{simultaneous===1?"":"s"}</p></div></div>
