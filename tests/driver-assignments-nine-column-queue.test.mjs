@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 const driver=readFileSync("src/app/(portal)/booking-operations.tsx","utf8");
 const page=readFileSync("src/app/(portal)/driver-assignments/page.tsx","utf8");
 const css=readFileSync("src/app/(portal)/booking-operations.css","utf8");
-const queue=driver.slice(driver.indexOf('<section className="bo-redesign-panel" aria-label="Pickup assignment queue">'),driver.indexOf('<section className="bo-redesign-panel" aria-label="Driver coordination">'));
+const queue=driver.slice(driver.indexOf('<section className="bo-redesign-panel" aria-label="Pickup assignment queue">'),driver.indexOf('  {vehicleBooking&&'));
 test("nine pickup queue columns in the agreed order",()=>{
  const fields=["Customer / Reference","Vehicle Details","Pickup Date &amp; Time (IST)","Pickup Address","Driver Details","Departure Time","Customer Call Status","Pickup Status","Action"];
  assert.equal((queue.match(/<th>/g)??[]).length,9);
