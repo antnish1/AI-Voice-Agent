@@ -16,3 +16,14 @@ test("calendar supports multiple real bookings without fabricated capacity",()=>
  assert.match(ui,/new Map<string,Appointment\[\]>/);
  assert.doesNotMatch(ui,/No slots|Free places|slots\.filter/);
 });
+
+test("Requests tab uses the matching illustrated design without changing other workflow pages",()=>{
+ const page=readFileSync(base+"page.tsx","utf8");
+ const manager=readFileSync("src/app/(portal)/workflow-manager.tsx","utf8");
+ assert.match(page,/appearance="appointments"/);
+ assert.doesNotMatch(page,/<details className="aw-manual-tools"/);
+ assert.match(manager,/appointmentDesign=kind==="appointments"&&appearance==="appointments"/);
+ assert.match(manager,/crm-appointment-requests/);
+ for(const text of ["crm-appointment-person","crm-appointment-avatar","crm-ops-stats","crm-ops-toolbar","Update status","createWorkflow(form)","updateWorkflow(form)","workshop_confirmed"])assert.ok(manager.includes(text),text);
+ for(const text of [".crm-appointment-requests .crm-ops-table thead th",".crm-appointment-requests .crm-ops-stats>div",".crm-appointment-avatar"])assert.ok(css.includes(text),text);
+});
