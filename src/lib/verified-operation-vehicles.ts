@@ -91,3 +91,63 @@ export function uniqueLinkedVehicle(calls:RawCall[],known:Map<string,VerifiedVeh
  return {vehicle_number:resolved[0].vehicle_number,vehicle_model:field("vehicle_model"),service_type:field("service_type")};
 }
 export type {RawCall as VerifiedCallRecord};
+
+/** Match AI-created appointments only by the exact saved booking reference
+ * inside the originating call output, within the authenticated dealership.
+ * A coincident phone/name match is not evidence of booking ownership.
+ */
+export async function loadAppointmentCallVehicles(
+ supabase:SupabaseClient,
+ appointments:Array<{id:string;dealership_id:string;booking_reference?:string|null}>
+):Promise<Map<string,VerifiedVehicle>>{
+ const result=new Map<string,VerifiedVehicle>();
+ const dealers=new Map<string,Set<string>>();
+ for(const a of appointments){
+  if(!validRef(a.booking_reference))continue;
+  const refs=dealers.get(a.dealership_id)??new Set<string>();
+  refs.add(str(a.booking_reference));dealers.set(a.dealership_id,refs);
+ }
+ for(const [dealer,refs] of dealers){
+  const matching:RawCall[]=[];
+  for(let offset=0;offset<5000;offset+=500){
+   const {data,error}=await supabase.from("voice_call_records")
+    .select("id,dealership_id,sarvam_campaign_id,dialed_number,output_variables")
+    .eq("dealership_id",dealer).not("output_variables","is",null)
+    .order("id").range(offset,offset+499);
+   if(error)throw new Error("Unable to read linked booking call records.");
+   for(const call of data??[]){
+    const reference=str(varsFor(call.output_variables).booking_reference);
+    if(reference&&refs.has(reference))matching.push(call);
+   }
+   if((data??[]).length<500)break;
+  }
+  const verified=await resolveVerifiedCallVehicles(supabase,matching);
+  const grouped=new Map<string,RawCall[]>();
+  for(const call of matching){
+   const ref=str(varsFor(call.output_variables).booking_reference);
+   const rows=grouped.get(ref)??[];rows.push(call);grouped.set(ref,rows);
+  }
+  for(const appointment of appointments){
+   if(appointment.dealership_id!==dealer||!appointment.booking_reference)continue;
+   const linked=uniqueLinkedVehicle(grouped.get(appointment.booking_reference)??[],verified);
+   if(linked)result.set(appointment.id,linked);
+  }
+ }
+ return result;
+}
+/** Preserve an explicit, staff-verified registration and enrich only a
+ * matching call-derived vehicle; never replace it with a contradictory plate.
+ */
+export function mergeLinkedAppointmentVehicle(
+ existing:VerifiedVehicle, linked:VerifiedVehicle|undefined
+):VerifiedVehicle{
+ if(!linked)return existing;
+ const current=regKey(existing.vehicle_number);
+ const incoming=regKey(linked.vehicle_number);
+ if(current&&incoming&&current!==incoming)return existing;
+ return {
+  vehicle_number:existing.vehicle_number!=="—"?existing.vehicle_number:linked.vehicle_number,
+  vehicle_model:existing.vehicle_model!=="—"?existing.vehicle_model:linked.vehicle_model,
+  service_type:existing.service_type!=="—"?existing.service_type:linked.service_type
+ };
+}
