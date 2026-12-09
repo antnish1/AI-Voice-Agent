@@ -28,3 +28,44 @@
 .crm-callback-redesign .crm-ops-update{margin-top:12px}
 @media(max-width:920px){.crm-cb-kpis{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}}
 @media(max-width:550px){.cb-reference .crm-callback-redesign{padding:14px 10px}.crm-callback-redesign .crm-ops-heading h2{font-size:17px}.crm-cb-kpis{gap:14px 8px}.crm-cb-kpi{min-height:74px}.crm-cb-kpi-art{width:51px!important;height:50px!important}.crm-cb-kpi strong{font-size:23px}.crm-callback-redesign .crm-ops-toolbar{flex-wrap:wrap}.crm-callback-redesign .crm-ops-toolbar input{flex-basis:100%}.crm-callback-redesign .crm-ops-toolbar select{flex:1 1 100%}}
+
+
+/* Callbacks title/actions align with the unboxed Appointments page heading. */
+.cb-reference .crm-callback-page-header{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ gap:12px;padding:4px 5px 13px;margin:0;
+ background:transparent;border:0;box-shadow:none;
+}
+.cb-reference .crm-callback-page-identity{display:flex;align-items:center;gap:13px;min-width:0}
+.cb-reference .crm-callback-page-art{
+ display:block;flex:none;object-fit:contain;width:78px;height:78px;
+}
+.cb-reference .crm-callback-page-header h1{
+ margin:0;color:#182d47;font-size:clamp(24px,2.2vw,32px);
+ letter-spacing:-.7px;line-height:1.2;font-weight:760;
+}
+.cb-reference .crm-callback-page-accent{
+ display:block;width:43px;height:4px;background:#e2263a;
+ border-radius:5px;margin-top:10px;
+}
+.cb-reference .crm-callback-page-new{
+ border:0;border-radius:10px;padding:10px 16px;min-height:39px;
+ background:#193b60;color:#fff;font-size:12px;font-weight:740;
+ box-shadow:0 3px 8px #152b4c1d;cursor:pointer;
+}
+.cb-reference .crm-callback-page-new:hover{background:#2b5077}
+.cb-reference .crm-callback-page-new:focus-visible{
+ outline:2px solid #3b83cf;outline-offset:2px;
+}
+.cb-reference .crm-callback-redesign{
+ padding-top:16px;
+}
+.cb-reference .crm-callback-redesign .crm-cb-kpis{margin-top:1px}
+@media(max-width:620px){
+ .cb-reference .crm-callback-page-header{padding:5px 2px 11px}
+ .cb-reference .crm-callback-page-art{width:56px;height:56px}
+ .cb-reference .crm-callback-page-identity{gap:9px}
+ .cb-reference .crm-callback-page-header h1{font-size:23px}
+ .cb-reference .crm-callback-page-new{margin-left:auto}
+}
+:root[data-theme="dark"] .cb-reference .crm-callback-page-header h1{color:#edf4ff}
