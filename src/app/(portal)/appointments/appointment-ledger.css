@@ -975,3 +975,23 @@
 @media(max-width:550px){
  .ab-requests .crm-appointment-requests .crm-ops-toolbar .crm-appointment-add-inline{flex:1 1 100%}
 }
+
+
+/* Remove vertical divider/shadow after Vehicle Details without changing sticky layout. */
+.crm-app .crm-main.ref-main .ab-appointments-expanded th:nth-child(2),
+.crm-app .crm-main.ref-main .ab-appointments-expanded td:nth-child(2){
+ box-shadow:none!important;border-right:0!important;
+}
+.crm-app .crm-main.ref-main .ab-appointments-expanded th:nth-child(3),
+.crm-app .crm-main.ref-main .ab-appointments-expanded td:nth-child(3){border-left:0!important}
+/* Verified vehicle linking inside Appointment Details (for historical bookings). */
+.ab-vehicle-link-form{display:flex;flex-direction:column;gap:9px;padding:13px;margin-top:12px;border:1px solid #e0e8f3;border-radius:12px;background:#f8fbff}
+.ab-vehicle-link-form>label:first-child{font-size:12px;font-weight:750;color:#213e5c}
+.ab-vehicle-link-form>select{width:100%;min-width:0;min-height:38px;padding:7px 10px;border:1px solid #d9e3ef;border-radius:9px;color:#193652;background:#fff;font-size:12px}
+.ab-vehicle-link-confirmation{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#4c5e73}
+.ab-vehicle-link-confirmation input{width:15px;height:15px;flex:none;accent-color:#153d68}
+.ab-vehicle-link-form button{align-self:flex-end;background:#183a60;color:#fff;border:0;border-radius:9px;padding:9px 15px;font-size:12px;font-weight:750;cursor:pointer}
+.ab-vehicle-link-form button:disabled{opacity:.5;cursor:not-allowed}
+.ab-vehicle-link-error{font-size:11px;color:#9c2742}
+:root[data-theme="dark"] .ab-vehicle-link-form{background:#25394f;border-color:#42546b}
+:root[data-theme="dark"] .ab-vehicle-link-form>label:first-child{color:#e4efff}
