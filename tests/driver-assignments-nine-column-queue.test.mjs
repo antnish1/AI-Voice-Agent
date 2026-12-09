@@ -18,7 +18,14 @@ test("nine pickup queue columns in the agreed order",()=>{
  assert.doesNotMatch(queue,/Driver: \{r\.assignment\.driver_name\}/);
 });
 test("preserves driver operations, distinct call/pickup states and horizontal scrolling",()=>{
- for(const value of ['Call Customer','Assign Driver →','Review Booking','kind="driver"','bo-pickup-call-status','bo-redesign-pill'])assert.ok(queue.includes(value),value);
+ for(const value of ['Assign Driver →','Review Booking','bo-pickup-call-status','bo-redesign-pill'])assert.ok(queue.includes(value),value);
+ assert.match(queue,/<DriverStatusAction dealer=\{dealer\} id=\{r\.assignment!\.id\} mobile=\{r\.mobile\}\/>/);
+ assert.match(driver,/function DriverStatusAction\(/);
+ assert.match(driver,/>Update Status<\/button>/);
+ assert.match(driver,/>Call Customer<\/a>/);
+ assert.match(driver,/<Actions dealer=\{dealer\} id=\{id\} kind="driver"\/>/);
+ assert.match(driver,/function run\(action:"called"\|"cancelled"\)/);
+ assert.match(driver,/recordOperationalAction\(f\)/);
  assert.match(css,/table\.bo-pickup-expanded\{min-width:1500px/);
  assert.match(css,/position:sticky;left:190px/);
  assert.match(driver,/r\.assignment\? r\.assignment\.notice_status/);
