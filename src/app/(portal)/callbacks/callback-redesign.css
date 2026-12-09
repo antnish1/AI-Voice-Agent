@@ -69,3 +69,19 @@
  .cb-reference .crm-callback-page-new{margin-left:auto}
 }
 :root[data-theme="dark"] .cb-reference .crm-callback-page-header h1{color:#edf4ff}
+
+
+/* Callback CRM: extra data columns remain compact with horizontal scrolling. */
+.cb-reference .crm-callback-redesign .tablewrap{max-width:100%;overflow-x:auto}
+.cb-reference .crm-callback-redesign .crm-ops-table{min-width:1500px}
+.cb-reference .crm-callback-redesign .crm-ops-table th,
+.cb-reference .crm-callback-redesign .crm-ops-table td{white-space:nowrap}
+.cb-reference .crm-callback-redesign .crm-ops-table .crm-cb-reason{
+ max-width:235px;min-width:145px;overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap;color:#364c63;
+}
+.cb-reference .crm-callback-redesign .crm-ops-table th:nth-child(5),
+.cb-reference .crm-callback-redesign .crm-ops-table td:nth-child(5){min-width:146px}
+.cb-reference .crm-callback-redesign .crm-ops-table th:nth-child(6),
+.cb-reference .crm-callback-redesign .crm-ops-table td:nth-child(6){min-width:156px}
+:root[data-theme="dark"] .cb-reference .crm-callback-redesign .crm-ops-table .crm-cb-reason{color:#d4e3f5}
