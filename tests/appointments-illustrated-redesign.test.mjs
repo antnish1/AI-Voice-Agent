@@ -27,3 +27,13 @@ test("Requests tab uses the matching illustrated design without changing other w
  for(const text of ["crm-appointment-person","crm-appointment-avatar","crm-ops-stats","crm-ops-toolbar","Update status","createWorkflow(form)","updateWorkflow(form)","workshop_confirmed"])assert.ok(manager.includes(text),text);
  for(const text of [".crm-appointment-requests .crm-ops-table thead th",".crm-appointment-requests .crm-ops-stats>div",".crm-appointment-avatar"])assert.ok(css.includes(text),text);
 });
+
+test("Appointments, Requests and Reminders omit unwanted copy and visible refresh buttons",()=>{
+ const page=readFileSync(base+"booking-console.tsx","utf8");
+ const manager=readFileSync("src/app/(portal)/workflow-manager.tsx","utf8");
+ const booking=readFileSync("src/app/(portal)/booking-operations.tsx","utf8");
+ for(const label of ["Customer appointments, with unlimited bookings at any future time.","India Standard Time","Refresh"])assert.ok(!page.includes(label),label);
+ for(const label of ["Service appointments remain requests until the workshop confirms them.","Only genuine dealership callback requests are shown. AI callbacks are distinct from advisor tasks; automatic calling requires explicit server enablement and live consent checks."])assert.ok(!manager.includes(label),label);
+ for(const label of ["Scheduled customer calls, delivery outcomes and exceptions in one queue.","Default reminder: 10:00 AM IST one day before appointment. Recent bookings are queued promptly.","These records track reminder obligations. Automatic Kajal reminder dialing uses a dedicated appointment-aware agent only when enabled for authorized contacts."])assert.ok(!booking.includes(label),label);
+ assert.match(manager,/kind!=="callbacks"&&!appointmentDesign&&<button type="button" onClick=\{\(\)=>router\.refresh\(\)\}>Refresh<\/button>/);
+});
