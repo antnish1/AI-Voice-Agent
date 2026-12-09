@@ -7,7 +7,7 @@ import Image from "next/image";
 export type WorkflowRecord={
  id:string;dealership_id:string;customer_name:string;mobile:string;status:string;
  notes:string;requested_at?:string;appointment_at?:string;priority?:string;purpose?:string;
- pickup_address?:string;drop_address?:string;workshop_confirmed?:boolean;callback_mode?:string;ai_dispatch_status?:string;ai_attempt_id?:string;ai_last_outcome?:string;ai_retry_count?:number;created_at:string
+ pickup_address?:string;drop_address?:string;vehicle_registration_number?:string|null;workshop_confirmed?:boolean;callback_mode?:string;ai_dispatch_status?:string;ai_attempt_id?:string;ai_last_outcome?:string;ai_retry_count?:number;created_at:string
 };
 const config={
  callbacks:{label:"Callback",description:"Track customer-requested AI callbacks and human advisor follow-ups. AI dialing is separately gated.",date:"Callback date & time",timeField:"requested_at"},

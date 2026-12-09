@@ -1,0 +1,32 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const driver=readFileSync("src/app/(portal)/booking-operations.tsx","utf8");
+const page=readFileSync("src/app/(portal)/driver-assignments/page.tsx","utf8");
+const css=readFileSync("src/app/(portal)/booking-operations.css","utf8");
+const queue=driver.slice(driver.indexOf('<section className="bo-redesign-panel" aria-label="Pickup assignment queue">'),driver.indexOf('<section className="bo-redesign-panel" aria-label="Driver coordination">'));
+test("nine pickup queue columns in the agreed order",()=>{
+ const fields=["Customer / Reference","Vehicle Details","Pickup Date &amp; Time (IST)","Pickup Address","Driver Details","Departure Time","Customer Call Status","Pickup Status","Action"];
+ assert.equal((queue.match(/<th>/g)??[]).length,9);
+ fields.forEach(f=>assert.ok(queue.includes("<th>"+f+"</th>"),f));
+ assert.match(queue,/colSpan=\{9\}/);
+ assert.match(queue,/bo-pickup-vehicle/);
+ assert.match(queue,/vehicle\?\.vehicle_number/);
+ assert.match(queue,/vehicle\?\.vehicle_model/);
+ assert.match(queue,/r\.assignment\.driver_mobile/);
+ assert.match(queue,/r\.assignment\.departure_at/);
+ assert.doesNotMatch(queue,/Driver: \{r\.assignment\.driver_name\}/);
+});
+test("preserves driver operations, distinct call/pickup states and horizontal scrolling",()=>{
+ for(const value of ['Call Customer','Assign Driver →','Review Booking','kind="driver"','bo-pickup-call-status','bo-redesign-pill'])assert.ok(queue.includes(value),value);
+ assert.match(css,/table\.bo-pickup-expanded\{min-width:1500px/);
+ assert.match(css,/position:sticky;left:190px/);
+ assert.match(driver,/r\.assignment\? r\.assignment\.notice_status/);
+});
+test("dealer-scoped vehicle lookup reuses conservative appointment matching",()=>{
+ assert.match(page,/appointmentVehicleData\(booking,prospects\)/);
+ assert.match(page,/\.eq\("dealership_id",dealer\)\.in\("mobile"/);
+ assert.match(page,/\.eq\("dealership_id",dealer\)\.in\("registration_number"/);
+ assert.match(page,/vehicle_registration_number/);
+ assert.match(page,/vehicleByAppointment=\{vehicleByAppointment\}/);
+});

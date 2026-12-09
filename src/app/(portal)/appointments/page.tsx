@@ -6,6 +6,7 @@ import {CRM_LIVE_RECORDS_SINCE} from "@/lib/crm-live-records";
 import {requireMembership,canPrepare} from "@/lib/auth";
 import {WorkflowManager,type WorkflowRecord} from "../workflow-manager";
 import {BookingConsole} from "./booking-console";
+import {appointmentVehicleData,normalizedPhone,reminderLabel,driverLabel,type AppointmentVehicleSource} from "@/lib/appointment-table-data";
 
 export default async function Appointments(){
  const {supabase,membership}=await requireMembership();
@@ -25,15 +26,67 @@ export default async function Appointments(){
   if((data??[]).length<500)break;
  }
  const {data:reminders,error:remindersError}=await supabase.from("crm_booking_reminders")
-  .select("id,dealership_id,status,due_at,actual_contact_at,delivery_mode,dispatch_status,provider_outcome,sarvam_campaign_id,crm_appointments(id,customer_name,mobile,appointment_at,booking_reference,purpose,status)")
+  .select("id,appointment_id,dealership_id,status,due_at,actual_contact_at,delivery_mode,dispatch_status,provider_outcome,sarvam_campaign_id,crm_appointments(id,customer_name,mobile,appointment_at,booking_reference,purpose,status)")
   .eq("dealership_id",dealer).order("due_at",{ascending:true}).limit(500);
  if(remindersError)throw new Error("Unable to load booking reminders.");
+ // Only resolve metadata within the user's dealership. Phone-only matches are
+ // never used to select a vehicle: the helper also requires an exact name and
+ // a single distinct registration (or an explicit registration on the booking).
+ const mobileVariants=new Set<string>();
+ for(const appointment of records){
+  const digits=normalizedPhone(appointment.mobile);
+  if(!digits)continue;
+  mobileVariants.add(appointment.mobile.trim());
+  mobileVariants.add(digits);
+  mobileVariants.add("91"+digits);
+  mobileVariants.add("+91"+digits);
+ }
+ const prospects:AppointmentVehicleSource[]=[];
+ const phones=[...mobileVariants];
+ for(let i=0;i<phones.length;i+=100){
+  const {data,error}=await supabase.from("campaign_prospects")
+   .select("mobile,customer_name,registration_number,vehicle_model,service_type")
+   .eq("dealership_id",dealer).in("mobile",phones.slice(i,i+100)).limit(1000);
+  if(error)throw new Error("Unable to load appointment vehicle details.");
+  prospects.push(...(data??[]) as AppointmentVehicleSource[]);
+ }
+ const registrations=[...new Set(records.map(r=>r.vehicle_registration_number?.trim()).filter((v):v is string=>Boolean(v)))];
+ for(let i=0;i<registrations.length;i+=100){
+  const {data,error}=await supabase.from("campaign_prospects")
+   .select("mobile,customer_name,registration_number,vehicle_model,service_type")
+   .eq("dealership_id",dealer).in("registration_number",registrations.slice(i,i+100)).limit(1000);
+  if(error)throw new Error("Unable to load appointment registration details.");
+  prospects.push(...(data??[]) as AppointmentVehicleSource[]);
+ }
+ const {data:driverAssignments,error:driversError}=await supabase.from("crm_driver_assignments")
+  .select("appointment_id,assignment_status").eq("dealership_id",dealer).limit(5000);
+ if(driversError)throw new Error("Unable to load driver assignment statuses.");
+ const remindersByAppointment=new Map<string,{status:string;due_at:string}[]>();
+ for(const r of reminders??[]){
+  const key=r.appointment_id;
+  if(!key)continue;
+  remindersByAppointment.set(key,[...(remindersByAppointment.get(key)??[]),{status:r.status,due_at:r.due_at}]);
+ }
+ const driversByAppointment=new Map<string,{assignment_status:string}[]>();
+ for(const d of driverAssignments??[]){
+  if(!d.appointment_id)continue;
+  driversByAppointment.set(d.appointment_id,[...(driversByAppointment.get(d.appointment_id)??[]),{assignment_status:d.assignment_status}]);
+ }
+ const appointmentTable=Object.fromEntries(records.map(a=>{
+  const kind=a.purpose?.toLowerCase().includes("pickup")?"pickup":"service";
+  return [a.id,{
+   ...appointmentVehicleData(a,prospects),
+   reminder_status:reminderLabel(remindersByAppointment.get(a.id)??[]),
+   driver_status:driverLabel(kind,driversByAppointment.get(a.id)??[])
+  }];
+ }));
  const manage=["super_admin","dealership_manager"].includes(membership.role);
  return <BookingConsole
   dealershipId={dealer}
   dealershipName={membership.dealerships?.name??"Your dealership"}
   canManage={manage}
   records={records}
+  appointmentTable={appointmentTable}
   reminders={<ReminderDashboard items={(reminders??[]) as unknown as ReminderItem[]} dealer={dealer}/>}>
   <WorkflowManager kind="appointments" records={records} dealershipId={dealer} canManage={canPrepare(membership.role)} appearance="appointments"/>
  </BookingConsole>;
