@@ -9,7 +9,7 @@ test("Callbacks includes five selected fields and no fabricated vehicle or call 
  for(const heading of headings)assert.ok(ui.includes("<th>"+heading+"</th>"),heading);
  for(const key of ["registration_number","vehicle_model","callback_reason","last_called","next_callback"])assert.ok(ui.includes("callbackTable?.[r.id]?."+key),key);
  assert.match(ui,/callbackTable\?:Record<string,CallbackTableDetails>/);
- assert.match(ui,/colSpan=\{kind==="callbacks"\?11:5\}/);
+ assert.match(ui,/colSpan=\{appointmentDesign\?7:kind==="callbacks"\?11:5\}/);
 });
 test("callback metadata is linked and scoped to dealership, not guessed by phone",()=>{
  assert.match(page,/source_call_record_id/);
