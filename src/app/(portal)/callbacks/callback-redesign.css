@@ -1,0 +1,30 @@
+/* Callback Management redesign — scoped so appointments and pickup/drop retain their UI. */
+.cb-reference .crm-callback-redesign{background:#fff;border:1px solid #e4e8ee;border-radius:14px;padding:18px 16px 20px;color:#183354;box-shadow:0 2px 16px rgba(27,51,78,.035);min-width:0}
+.crm-callback-redesign .crm-ops-heading{margin:0 0 20px;align-items:center}
+.crm-callback-redesign .crm-ops-heading h2{margin:0;font-size:20px;font-weight:750;letter-spacing:-.4px;color:#152f50}
+.crm-callback-redesign .crm-ops-heading>button,.crm-callback-redesign .crm-ops-heading button{background:#d31728;color:#fff;border:0;border-radius:9px;padding:11px 17px;font-size:12px;font-weight:750;cursor:pointer}
+.crm-cb-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:6px 0 20px}
+.crm-cb-kpi{position:relative;display:flex;justify-content:space-between;align-items:center;min-width:0;min-height:83px;padding:17px 13px 8px;background:#fff;border:1px solid #e3e9ee;border-radius:13px;box-shadow:0 3px 12px rgba(28,55,81,.035)}
+.crm-cb-kpi.is-active{border:2px solid #d3182b;padding:16px 12px 7px}
+.crm-cb-kpi-title{position:absolute;top:-8px;left:50%;transform:translateX(-50%);padding:0 9px;background:#fff;color:#394454;font-size:11px;white-space:nowrap;font-weight:500;line-height:18px}
+.crm-cb-kpi-art{width:64px!important;height:60px!important;max-width:47%;object-fit:contain;align-self:flex-end}
+.crm-cb-kpi strong{margin-left:auto;color:#222a34;font-size:26px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
+.crm-callback-redesign .crm-ops-toolbar{display:flex;align-items:center;gap:9px;margin:0 0 10px;flex-wrap:nowrap}
+.crm-callback-redesign .crm-ops-toolbar input{flex:1 1 auto;min-width:150px;min-height:41px;border:1px solid #e0e4e9;background:#fff;border-radius:8px;padding:10px 13px;font-size:12px}
+.crm-callback-redesign .crm-ops-toolbar select{flex:0 0 175px;min-height:41px;border:1px solid #e0e4e9;border-radius:8px;background:#fff;color:#293a4e;padding:10px;font-size:12px}
+.crm-callback-redesign .tablewrap{border:1px solid #e2e7ec;border-radius:10px;overflow-x:auto}
+.crm-callback-redesign .crm-ops-table{width:100%;min-width:940px;border-collapse:collapse;font-size:12px}
+.crm-callback-redesign .crm-ops-table th{background:#18385b!important;color:#fff!important;text-align:center!important;padding:13px 10px;font-size:11.5px;font-weight:700}
+.crm-callback-redesign .crm-ops-table td{vertical-align:middle;padding:13px 12px;border-bottom:1px solid #e7ebef;color:#384657;line-height:1.5}
+.crm-callback-redesign .crm-ops-table tbody tr:last-child td{border-bottom:0}
+.crm-callback-redesign .crm-ops-table tbody tr:hover{background:#f9fbff}
+.crm-callback-redesign .crm-ops-table td:first-child strong{color:#20334d;font-size:12px;font-weight:700}
+.crm-callback-redesign .crm-ops-table td small{color:#7d8a98;margin-top:2px;font-size:11px}
+.crm-callback-redesign .crm-ops-table td:nth-child(4) strong{color:#20334d}
+.crm-callback-redesign .crm-ops-status{background:#e7f7f3;color:#087a70;border-radius:18px;font-size:11px;padding:6px 11px;display:inline-block}
+.crm-callback-redesign .crm-ops-table td button{border:0;background:#edf3ff;color:#1c58aa;font-size:11px;font-weight:650;border-radius:8px;padding:9px 12px;cursor:pointer}
+.crm-callback-redesign .crm-ops-table td:nth-child(5),.crm-callback-redesign .crm-ops-table td:nth-child(6){text-align:center}
+.crm-callback-redesign .crm-ops-form{margin:0 0 17px}
+.crm-callback-redesign .crm-ops-update{margin-top:12px}
+@media(max-width:920px){.crm-cb-kpis{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}}
+@media(max-width:550px){.cb-reference .crm-callback-redesign{padding:14px 10px}.crm-callback-redesign .crm-ops-heading h2{font-size:17px}.crm-cb-kpis{gap:14px 8px}.crm-cb-kpi{min-height:74px}.crm-cb-kpi-art{width:51px!important;height:50px!important}.crm-cb-kpi strong{font-size:23px}.crm-callback-redesign .crm-ops-toolbar{flex-wrap:wrap}.crm-callback-redesign .crm-ops-toolbar input{flex-basis:100%}.crm-callback-redesign .crm-ops-toolbar select{flex:1 1 100%}}
