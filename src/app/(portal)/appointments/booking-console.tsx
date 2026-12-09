@@ -7,6 +7,7 @@ import type {WorkflowRecord} from "../workflow-manager";
 
 type Appointment=WorkflowRecord & {booking_reference?:string|null;booking_source?:string|null;booking_slot_id?:string|null};
 type Kind="all"|"service"|"pickup";
+type AppointmentTableDetails={vehicle_number:string;vehicle_model:string;service_type:string;reminder_status:string;driver_status:string};
 type SummaryFilter="today"|"upcoming"|"pending"|"all";
 const zone="Asia/Kolkata";
 const pad=(n:number)=>String(n).padStart(2,"0");
@@ -21,8 +22,8 @@ function timeLabel(v:string){return new Date("2000-01-01T"+v+":00").toLocaleTime
 function kindOf(a:Appointment){return a.purpose?.toLowerCase().includes("pickup")?"pickup":"service";}
 function nextMonth(month:string,delta:number){const [y,m]=month.split("-").map(Number);const d=new Date(y,m-1+delta,1,12);return d.getFullYear()+"-"+pad(d.getMonth()+1);}
 const statusOptions=["all","confirmed","requested","pending","completed","cancelled"];
-export function BookingConsole({dealershipId,canManage,records,children,reminders}:{
- dealershipId:string;dealershipName:string;canManage:boolean;records:Appointment[];children?:ReactNode;reminders?:ReactNode;
+export function BookingConsole({dealershipId,canManage,records,appointmentTable,children,reminders}:{
+ dealershipId:string;dealershipName:string;canManage:boolean;records:Appointment[];appointmentTable:Record<string,AppointmentTableDetails>;children?:ReactNode;reminders?:ReactNode;
 }){
  const router=useRouter();
  const today=todayIST();
@@ -58,8 +59,8 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
   if(kind!=="all"&&kindOf(r)!==kind)return false;
   if(status!=="all"&&r.status!==status)return false;
   const q=search.trim().toLowerCase();
-  return !q||[r.customer_name,r.mobile,r.booking_reference,r.purpose,r.notes].some(s=>String(s??"").toLowerCase().includes(q));
- }),[real,kind,status,search,summaryFilter,today]);
+  return !q||[r.customer_name,r.mobile,r.booking_reference,r.purpose,r.notes,appointmentTable[r.id]?.vehicle_number,appointmentTable[r.id]?.vehicle_model,appointmentTable[r.id]?.service_type].some(s=>String(s??"").toLowerCase().includes(q));
+ }),[real,kind,status,search,summaryFilter,today,appointmentTable]);
  const byDay=useMemo(()=>{
   const grouped=new Map<string,Appointment[]>();
   for(const r of matched){const d=at(r.appointment_at!).date;grouped.set(d,[...(grouped.get(d)??[]),r]);}
@@ -174,12 +175,16 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
       {canManage&&day>=today&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}>+ Create booking</button>}</div>}
     </div>
    </div>}
-   {tab==="all"&&<div className="ab-table-wrap">{matched.length?<table className="ab-table"><thead><tr><th>Customer</th><th>Date & time (IST)</th><th>Type</th><th>Reference</th><th>Status</th><th/></tr></thead>
-    <tbody>{matched.map(r=><tr key={r.id}><td><div className="ab-table-customer"><span className="ab-table-avatar" aria-hidden="true">{r.customer_name?.trim().charAt(0).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong><small>{r.mobile}</small></div></div></td>
+   {tab==="all"&&<div className="ab-table-wrap">{matched.length?<table className="ab-table ab-appointments-expanded"><thead><tr><th>Customer / Reference</th><th>Vehicle Details</th><th>Appointment Date &amp; Time (IST)</th><th>Service Type</th><th>Appointment Type</th><th>Reminder Status</th><th>Driver Status</th><th>Booking Status</th><th>View</th></tr></thead>
+    <tbody>{matched.map(r=>{const detail=appointmentTable[r.id];return <tr key={r.id}><td><div className="ab-table-customer"><span className="ab-table-avatar" aria-hidden="true">{r.customer_name?.trim().charAt(0).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong><small>{r.mobile}</small><small>Ref {r.booking_reference??"—"}</small></div></div></td>
+     <td><div className="ab-vehicle-cell"><strong>{detail?.vehicle_number??"—"}</strong><small>{detail?.vehicle_model??"—"}</small></div></td>
      <td>{displayDate(at(r.appointment_at!).date)} · {timeLabel(at(r.appointment_at!).time)}</td>
-     <td>{kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</td><td>{r.booking_reference??"—"}</td>
+     <td>{detail?.service_type??"—"}</td>
+     <td>{kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</td>
+     <td><span className="ab-operation-state">{detail?.reminder_status??"—"}</span></td>
+     <td><span className="ab-operation-state">{detail?.driver_status??"—"}</span></td>
      <td><span className={"ab-status ab-"+r.status}>{r.status}</span></td>
-     <td><button type="button" className="ab-view-button" aria-label={"View booking "+(r.booking_reference??r.customer_name)} onClick={()=>setDetails(r)}>View ›</button></td></tr>)}</tbody></table>:<div className="ab-empty">No matching appointments.</div>}</div>}
+     <td><button type="button" className="ab-view-button" aria-label={"View booking "+(r.booking_reference??r.customer_name)} onClick={()=>setDetails(r)}>View ›</button></td></tr>;})}</tbody></table>:<div className="ab-empty">No matching appointments.</div>}</div>}
    {tab==="requests"&&<div className="ab-requests">{children}</div>}
    {tab==="reminders"&&<div className="ab-reminders">{reminders}</div>}
   </div>
