@@ -209,7 +209,7 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
   </div>}
   {bookingOpen&&<div className="ab-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!pending)setBookingOpen(false);}}>
    <div className="ab-dialog" role="dialog" aria-modal="true" aria-label="New appointment">
-    <div className="ab-dialog-top"><div><h2>New appointment</h2></div><button type="button" onClick={()=>setBookingOpen(false)} disabled={pending} aria-label="Close">×</button></div>
+    <div className="ab-dialog-top"><div><h2>New appointment</h2></div><button type="button" onClick={()=>setBookingOpen(false)} disabled={pending} aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     {error&&<div className="ab-error" role="alert">{error}</div>}
     <form className="ab-form" action={save}>
      <input type="hidden" name="dealership_id" value={dealershipId}/>
