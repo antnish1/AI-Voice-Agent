@@ -203,3 +203,47 @@
 :root[data-theme="dark"] .ab :is(.ab-illustrated-heading h1,.ab-stats .ab-illustrated-stat strong,.ab-stats .ab-illustrated-stat small,.ab-table-customer strong){color:#edf4ff}
 :root[data-theme="dark"] .ab .ab-illustrated-panel .ab-table td{color:#d5e1f1;border-color:#415168}
 :root[data-theme="dark"] .ab .ab-illustrated-panel .ab-table tbody tr:hover{background:#2b4059}
+
+
+/* Requests tab: customer-style visual language; shared callback and pickup managers unaffected. */
+.ab-requests{padding:14px 15px 18px;background:#fff}
+.ab-requests .crm-appointment-requests{border:0;box-shadow:none;padding:0;background:transparent;display:grid;gap:13px;color:#172d47}
+.ab-requests .crm-appointment-requests .crm-ops-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 1px;margin:0}
+.ab-requests .crm-appointment-requests .crm-ops-heading h2{font-size:16px;font-weight:750;color:#162f4d;margin:0}
+.ab-requests .crm-appointment-requests .crm-ops-heading button{background:#193b60;color:white;border:1px solid #193b60;border-radius:9px;min-height:36px;padding:8px 13px;font-size:12px;font-weight:700;cursor:pointer}
+.ab-requests .crm-appointment-requests .crm-ops-heading button:hover{background:#2c5279}
+.ab-requests .crm-appointment-requests .crm-ops-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:0}
+.ab-requests .crm-appointment-requests .crm-ops-stats>div{position:relative;display:flex;align-items:center;gap:14px;min-height:89px;border:1px solid #e0e7f1;border-radius:13px;background:#fff;box-shadow:0 3px 11px #233b5410;padding:10px 15px}
+.ab-requests .crm-appointment-requests .crm-ops-stats>div.crm-appointment-stat-first{border-color:#e63b4d}
+.ab-requests .crm-appointment-requests .crm-ops-stats img{width:70px;height:68px;flex:none;object-fit:contain;grid-row:auto}
+.ab-requests .crm-appointment-requests .crm-ops-stats span{font-size:12px;color:#213a56;font-weight:730;flex:1}
+.ab-requests .crm-appointment-requests .crm-ops-stats strong{font-size:27px;line-height:1.1;font-weight:750;color:#152d49;order:3;font-variant-numeric:tabular-nums}
+.ab-requests .crm-appointment-requests .crm-ops-toolbar{display:flex;gap:9px;padding:0;margin:0;align-items:center;flex-wrap:wrap}
+.ab-requests .crm-appointment-requests .crm-ops-toolbar input{min-height:39px;flex:1 1 270px;border:1px solid #dbe4ef;border-radius:10px;padding:9px 13px;font-size:12px;max-width:none;background:#fff;color:#1c3553}
+.ab-requests .crm-appointment-requests .crm-ops-toolbar select{min-height:39px;border:1px solid #dbe4ef;border-radius:10px;padding:8px 12px;font-size:12px;color:#263e5c;background:#fff}
+.ab-requests .crm-appointment-requests .crm-ops-toolbar button{border:1px solid #dbe4ef;background:#fff;color:#253e5a;min-height:39px;border-radius:10px;padding:8px 13px;font-size:12px;font-weight:700}
+.ab-requests .crm-appointment-requests .tablewrap{overflow:auto;margin:0;border:0;border-radius:10px}
+.ab-requests .crm-appointment-requests .crm-ops-table{min-width:780px;width:100%;border-collapse:collapse}
+.ab-requests .crm-appointment-requests .crm-ops-table thead th{background:#193b60!important;color:#fff!important;text-align:left;font-size:11px;font-weight:700;white-space:nowrap;padding:11px 13px}
+.ab-requests .crm-appointment-requests .crm-ops-table thead th:first-child{border-radius:8px 0 0 8px}
+.ab-requests .crm-appointment-requests .crm-ops-table thead th:last-child{border-radius:0 8px 8px 0}
+.ab-requests .crm-appointment-requests .crm-ops-table tbody td{border-bottom:1px solid #e6ecf4;padding:12px 13px;color:#43566e;font-size:12px;vertical-align:middle}
+.ab-requests .crm-appointment-requests .crm-ops-table tbody tr:hover{background:#f8faff}
+.ab-requests .crm-appointment-requests .crm-ops-table tbody tr:last-child td{border-bottom:0}
+.ab-requests .crm-appointment-requests .crm-ops-table tbody td strong{color:#233c59;font-size:12px}
+.ab-requests .crm-appointment-requests .crm-ops-table tbody td small{font-size:10.5px;color:#8494a9;display:block;margin-top:4px}
+.ab-requests .crm-appointment-person{display:flex;align-items:center;gap:10px}
+.ab-requests .crm-appointment-avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#3594d6;color:#fff;font-size:13px;font-weight:730;flex:none}
+.ab-requests .crm-ops-table tbody tr:nth-child(4n+2) .crm-appointment-avatar{background:#9361c6}
+.ab-requests .crm-ops-table tbody tr:nth-child(4n+3) .crm-appointment-avatar{background:#1baf89}
+.ab-requests .crm-ops-table tbody tr:nth-child(4n+4) .crm-appointment-avatar{background:#d99c39}
+.ab-requests .crm-appointment-requests .crm-ops-status{border-radius:8px;padding:6px 11px;background:#e4f3eb;color:#167c56;font-weight:730;font-size:10.5px;text-transform:capitalize}
+.ab-requests .crm-appointment-requests .crm-ops-table tbody td button{background:#f0f5fc;color:#244d82;border:1px solid #dfe8f7;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:700}
+.ab-requests .crm-appointment-requests .crm-ops-form,.ab-requests .crm-appointment-requests .crm-ops-update{border:1px solid #e0e7f1;background:#f9fbfe;border-radius:12px;padding:14px}
+.ab-requests .crm-appointment-requests .crm-ops-form button[type=submit],.ab-requests .crm-appointment-requests .crm-ops-update button[type=submit]{background:#193b60;border:1px solid #193b60;color:#fff;border-radius:8px}
+@media(max-width:850px){.ab-requests .crm-appointment-requests .crm-ops-stats{grid-template-columns:1fr}.ab-requests .crm-appointment-requests .crm-ops-stats>div{min-height:72px}.ab-requests .crm-appointment-requests .crm-ops-stats img{width:56px;height:54px}}
+@media(max-width:550px){.ab-requests{padding:10px 8px}.ab-requests .crm-appointment-requests .crm-ops-heading{align-items:flex-start;flex-wrap:wrap}.ab-requests .crm-appointment-requests .crm-ops-toolbar input{flex-basis:100%}}
+:root[data-theme="dark"] .ab-requests .crm-appointment-requests{color:#e5edf9}
+:root[data-theme="dark"] .ab-requests .crm-appointment-requests .crm-ops-stats>div{background:#25394f;border-color:#455770}
+:root[data-theme="dark"] .ab-requests .crm-appointment-requests :is(.crm-ops-heading h2,.crm-ops-stats span,.crm-ops-stats strong,.crm-ops-table tbody td strong){color:#edf5ff}
+:root[data-theme="dark"] .ab-requests .crm-appointment-requests .crm-ops-table tbody td{color:#c7d5e8;border-color:#40526b}
