@@ -57,8 +57,8 @@ test("name edits in test setup cannot bypass historical appointment matching",()
 });
 
 test("pre-call history speaks local Indian appointment times, never raw UTC",()=>{
- assert.match(context,/timeZone:"Asia\\/Kolkata"/);
- assert.match(context,/appointment_ist:inIst\\(a\\.appointment_at\\)/);
- assert.match(context,/pre_call_brief/);
- assert.match(context,/at "\\+inIst\\(a\\.appointment_at\\)/);
+ assert.ok(context.includes('timeZone:"Asia/Kolkata"'));
+ assert.ok(context.includes("appointment_ist:inIst(a.appointment_at)"));
+ assert.ok(context.includes("pre_call_brief"));
+ assert.ok(context.includes('at "+inIst(a.appointment_at)'));
 });
