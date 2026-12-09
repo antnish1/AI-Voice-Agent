@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {createHash,timingSafeEqual} from "node:crypto";
+import {BOOKING_HOURS_DESCRIPTION,openTime,withinBusinessHours,weekdayIST} from "@/lib/voice-booking-hours";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -75,14 +76,11 @@ export async function GET(request:Request){
    const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
    if(target<today)return reply({ok:false,error:"PAST_DATE"},400);
   }
-  // Flexible-booking policy: no capacity, working hours, blackout days or
-  // manually configured slot rows restrict a requested future appointment.
+  // Unlimited capacity only WITHIN the configured pickup/workshop operating hours.
   // A booking confirms a CRM entry; it does NOT guarantee a driver assignment.
-  const availability_text=target
-   ? "For "+target+" in Asia/Kolkata, any FUTURE requested time is accepted for "+kind+" booking, including Nine A M. No slot-capacity, working-hours, weekday, blackout or existing-booking restriction applies. Get explicit booking consent and collect complete pickup/drop details when relevant. A booking is not a guaranteed driver dispatch."
-   : "Any FUTURE date and time in Asia/Kolkata is accepted for service or pickup booking. Ask the customer for the preferred date and exact time. Multiple appointments at the same time are allowed. Confirm customer consent before saving.";
+  const availability_text=BOOKING_HOURS_DESCRIPTION+" "+(target?"Requested "+target+" is "+weekdayIST(target)+". ":"")+"Accept future "+kind+" appointments from "+openTime(kind)+" through 18:00 IST, subject to existing vehicle booking checks and customer consent. Never assume a previously booked vehicle is free.";
   return reply({ok:true,timezone:"Asia/Kolkata",kind,request_date:target||null,
-   capacity_unlimited:true,flexible_booking:true,slots:[],availability_text});
+   capacity_unlimited:true,flexible_booking:true,slots:[],availability_text,operating_hours:{pickup:{open:"08:00",close:"18:00"},workshop:{open:"09:00",close:"18:00"}},weekday:target?weekdayIST(target):null});
  }catch{return reply({ok:false,error:"Availability policy unavailable"},503);}
 }
 export async function POST(request:Request){
@@ -109,6 +107,15 @@ export async function POST(request:Request){
   if(name.length<2||name.length>150)return reply({ok:false,booked:false,error:"CUSTOMER_NAME_REQUIRED"},422);
   if(!phone.test(mobile))return reply({ok:false,booked:false,error:"AUTHORIZED_MOBILE_REQUIRED"},422);
   if(!timestamp||!["service","pickup"].includes(kind))return reply({ok:false,booked:false,error:"INVALID_SLOT_DATE_TIME"},422);
+  if(!withinBusinessHours(kind,time))return reply({ok:false,booked:false,error:"OUTSIDE_OPERATING_HOURS",
+    operating_hours:kind==="pickup"?"08:00–18:00 IST":"09:00–18:00 IST",
+    message:kind==="pickup"?"Pickup is available from 8 AM through 6 PM IST. Please choose a time within these hours.":"Workshop service arrivals are accepted from 9 AM through 6 PM IST. Please choose a time within these hours."},422);
+  const expectedWeekday=weekdayIST(date);
+  const spokenWeekday=text(input.customer_requested_weekday).toLowerCase();
+  if(spokenWeekday&&spokenWeekday!==expectedWeekday.toLowerCase())
+    return reply({ok:false,booked:false,error:"WEEKDAY_DATE_MISMATCH",
+      correct_weekday:expectedWeekday,correct_date:date,
+      message:"The stated weekday and requested date do not match. Confirm the intended calendar date with the customer before booking."},422);
   // Sarvam's Boolean field may reach a JSON endpoint as either true or "true".
   if(!bool(input.customer_approved))return reply({ok:false,booked:false,error:"CUSTOMER_APPROVAL_REQUIRED"},422);
   const actualApproval=text(input.customer_approval_statement);
