@@ -133,14 +133,29 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
    </div>}
    {tab==="calendar"&&<div className="ab-calendar-layout">
     <aside className="ab-month">
-     <div className="ab-month-top"><strong>{new Date(month+"-01T12:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</strong>
-      <span><button type="button" onClick={()=>setMonth(nextMonth(month,-1))} aria-label="Previous month">‹</button>
-      <button type="button" onClick={()=>{setMonth(today.slice(0,7));setDay(today);}}>Today</button>
-      <button type="button" onClick={()=>setMonth(nextMonth(month,1))} aria-label="Next month">›</button></span></div>
+     <div className="ab-month-top">
+      <div className="ab-calendar-title">
+       <span className="ab-calendar-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/><circle cx="8" cy="14" r=".9" fill="currentColor"/><circle cx="13" cy="14" r=".9" fill="currentColor"/><circle cx="8" cy="18" r=".9" fill="currentColor"/><circle cx="13" cy="18" r=".9" fill="currentColor"/></svg></span>
+       <strong>{new Date(month+"-01T12:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</strong>
+      </div>
+      <div className="ab-calendar-nav">
+       <button type="button" onClick={()=>setMonth(nextMonth(month,-1))} aria-label="Previous month">‹</button>
+       <button type="button" onClick={()=>{setMonth(today.slice(0,7));setDay(today);}}>Today</button>
+       <button type="button" onClick={()=>setMonth(nextMonth(month,1))} aria-label="Next month">›</button>
+      </div>
+     </div>
      <div className="ab-month-grid">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(w=><span className="ab-weekday" key={w}>{w}</span>)}
-      {days.map((d,i)=>d?<button key={d} type="button" className={"ab-date"+(d===day?" selected":"")+(d===today?" today":"")} onClick={()=>setDay(d)}>
-       {Number(d.slice(-2))}{byDay.has(d)&&<i title={(byDay.get(d)?.length??0)+" appointments"}>{byDay.get(d)?.length}</i>}</button>:<span key={"gap"+i}/>)}
-     </div><p className="ab-calendar-foot">Numbers indicate actual appointments, not available slots.</p>
+      {days.map((d,i)=>d?<button key={d} type="button" className={"ab-date"+(d===day?" selected":"")+(d===today?" today":"")} aria-pressed={d===day} aria-label={displayDate(d)+", "+(byDay.get(d)?.length??0)+" bookings"} onClick={()=>setDay(d)}>
+       <span className="ab-date-number">{Number(d.slice(-2))}</span>
+       {byDay.has(d)&&<i className={(byDay.get(d)?.length??0)>=3?"ab-count-many":"ab-count-few"} title={(byDay.get(d)?.length??0)+" bookings"}>{byDay.get(d)?.length}</i>}
+      </button>:<span className="ab-date-empty" key={"gap"+i}/>)}
+     </div>
+     <div className="ab-calendar-legend" aria-label="Calendar legend">
+      <span><i className="ab-legend-dot ab-legend-one"/>1 Booking</span>
+      <span><i className="ab-legend-dot ab-legend-many"/>3+ Bookings</span>
+      <span><i className="ab-legend-dot ab-legend-selected"/>Selected Date</span>
+      <span className="ab-legend-note"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Numbers indicate actual appointments</span>
+     </div>
     </aside>
     <div className="ab-day-panel">
      <div className="ab-day-heading"><div><h2>{displayDate(day)}</h2><p>{dayRecords.length} appointment{dayRecords.length===1?"":"s"} · {simultaneous} shared time{simultaneous===1?"":"s"}</p></div>
