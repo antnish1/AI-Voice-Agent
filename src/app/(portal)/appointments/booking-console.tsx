@@ -1,13 +1,14 @@
 "use client";
 import {useMemo,useState,useTransition,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
-import {bookStaffAppointment} from "./booking-actions";
+import {bookStaffAppointment,linkAppointmentVehicle} from "./booking-actions";
 import "./appointments-calendar-reference.css";
 import type {WorkflowRecord} from "../workflow-manager";
 
 type Appointment=WorkflowRecord & {booking_reference?:string|null;booking_source?:string|null;booking_slot_id?:string|null};
 type Kind="all"|"service"|"pickup";
 type AppointmentTableDetails={vehicle_number:string;vehicle_model:string;service_type:string;reminder_status:string;driver_status:string};
+type VehicleChoice={registration_number:string;vehicle_model:string;service_type:string;customer_name:string};
 type SummaryFilter="today"|"upcoming"|"pending"|"all";
 const zone="Asia/Kolkata";
 const pad=(n:number)=>String(n).padStart(2,"0");
@@ -22,8 +23,8 @@ function timeLabel(v:string){return new Date("2000-01-01T"+v+":00").toLocaleTime
 function kindOf(a:Appointment){return a.purpose?.toLowerCase().includes("pickup")?"pickup":"service";}
 function nextMonth(month:string,delta:number){const [y,m]=month.split("-").map(Number);const d=new Date(y,m-1+delta,1,12);return d.getFullYear()+"-"+pad(d.getMonth()+1);}
 const statusOptions=["all","confirmed","requested","pending","completed","cancelled"];
-export function BookingConsole({dealershipId,canManage,records,appointmentTable,children,reminders}:{
- dealershipId:string;dealershipName:string;canManage:boolean;records:Appointment[];appointmentTable:Record<string,AppointmentTableDetails>;children?:ReactNode;reminders?:ReactNode;
+export function BookingConsole({dealershipId,canManage,records,appointmentTable,vehicleOptions,children,reminders}:{
+ dealershipId:string;dealershipName:string;canManage:boolean;records:Appointment[];appointmentTable:Record<string,AppointmentTableDetails>;vehicleOptions:VehicleChoice[];children?:ReactNode;reminders?:ReactNode;
 }){
  const router=useRouter();
  const today=todayIST();
@@ -36,6 +37,9 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
  const [search,setSearch]=useState("");
  const [bookingOpen,setBookingOpen]=useState(false);
  const [details,setDetails]=useState<Appointment|null>(null);
+ const [vehicleSelection,setVehicleSelection]=useState("");
+ const [vehicleConfirmation,setVehicleConfirmation]=useState(false);
+ const [vehicleError,setVehicleError]=useState("");
  const [mode,setMode]=useState<"service"|"pickup">("service");
  const [bookingDate,setBookingDate]=useState(today);
  const [bookingTime,setBookingTime]=useState("09:00");
@@ -208,7 +212,31 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
       {details.pickup_address&&<div><dt><span className="ab-detail-row-icon blue" aria-hidden="true">⌂</span><span>Pickup Address</span></dt><dd>{details.pickup_address}</dd></div>}
       {details.drop_address&&<div><dt><span className="ab-detail-row-icon purple" aria-hidden="true">♦</span><span>Drop Address</span></dt><dd>{details.drop_address}</dd></div>}
       {details.notes&&<div><dt><span className="ab-detail-row-icon neutral" aria-hidden="true">≡</span><span>Notes</span></dt><dd>{details.notes}</dd></div>}
+      <div><dt><span className="ab-detail-row-icon blue" aria-hidden="true">▰</span><span>Vehicle Details</span></dt><dd>{appointmentTable[details.id]?.vehicle_number??"—"} · {appointmentTable[details.id]?.vehicle_model??"—"}</dd></div>
+      <div><dt><span className="ab-detail-row-icon mint" aria-hidden="true">✓</span><span>Service Type</span></dt><dd>{appointmentTable[details.id]?.service_type??"—"}</dd></div>
      </dl>
+     {canManage&&<form className="ab-vehicle-link-form" onSubmit={e=>{
+      e.preventDefault();
+      setVehicleError("");
+      const form=new FormData(e.currentTarget);
+      form.set("dealership_id",dealershipId);
+      form.set("appointment_id",details.id);
+      start(async()=>{
+       const result=await linkAppointmentVehicle(form);
+       if(result.error)setVehicleError(result.error);
+       else {setDetails(null);setVehicleSelection("");setVehicleConfirmation(false);router.refresh();}
+      });
+     }}>
+      <label htmlFor="ab-link-vehicle">Link verified vehicle to this appointment</label>
+      <select id="ab-link-vehicle" name="vehicle_registration_number" required value={vehicleSelection} onChange={e=>{setVehicleSelection(e.target.value);setVehicleConfirmation(false);}}>
+       <option value="">Select dealership vehicle</option>
+       {vehicleOptions.map(v=><option value={v.registration_number} key={v.registration_number}>{v.registration_number} · {v.vehicle_model} · {v.service_type} · {v.customer_name}</option>)}
+      </select>
+      <label className="ab-vehicle-link-confirmation"><input type="checkbox" name="vehicle_verified" required checked={vehicleConfirmation} onChange={e=>setVehicleConfirmation(e.target.checked)}/> I verified the customer's vehicle registration.</label>
+      {vehicleError&&<span role="alert" className="ab-vehicle-link-error">{vehicleError}</span>}
+      <button type="submit" disabled={pending||!vehicleSelection||!vehicleConfirmation}>{pending?"Saving…":"Link Vehicle"}</button>
+     </form>}
+
     </div>
     <footer className="ab-detail-footer"><button className="ab-detail-close-button" type="button" onClick={()=>setDetails(null)}><span aria-hidden="true">×</span> Close</button></footer>
    </div>
