@@ -22,11 +22,11 @@ function admin(){
 export async function GET(request:Request){
  if(!allowed(request))return reply({ok:false,error:"Unauthorized"},401);
  const u=new URL(request.url);
- const phone=str(u.searchParams.get("mobile")),name=str(u.searchParams.get("customer_name")).toLowerCase(),registration=norm(str(u.searchParams.get("vehicle_registration")));
+ const phone=str(u.searchParams.get("mobile")),registration=norm(str(u.searchParams.get("vehicle_registration")));
  const dealer=process.env.VOICE_BOOKING_DEALERSHIP_ID;
  if(!dealer)return reply({ok:false,error:"Dealership not configured"},503);
- if(!/^\+?[1-9][0-9]{7,14}$/.test(phone)||registration.length<5||registration.length>20||name.length<2||name.length>150)
-  return reply({ok:false,error:"Customer mobile, name and vehicle registration are required"},422);
+ if(!/^\+?[1-9][0-9]{7,14}$/.test(phone)||registration.length<5||registration.length>20)
+  return reply({ok:false,error:"Customer mobile and vehicle registration are required"},422);
  try{
   const db=admin(),digits=normalizePhone(phone);
   // Lookup by caller's authorised dealership and phone; exact vehicle identity
@@ -43,7 +43,7 @@ export async function GET(request:Request){
   const now=Date.now(),samePhone=(v:string)=>normalizePhone(v)===digits;
   const relevant=(appointments??[]).filter(a=>samePhone(a.mobile) && new Date(a.appointment_at).getTime()>now-12*3600000);
   const exact=relevant.filter(a=>norm(a.vehicle_registration_number??"")===registration);
-  const possible=relevant.filter(a=>!a.vehicle_registration_number&&a.customer_name.trim().toLowerCase()===name);
+  const possible=relevant.filter(a=>!a.vehicle_registration_number);
   const shape=(a:(typeof relevant)[number])=>({
    booking_reference:a.booking_reference,appointment_at:a.appointment_at,kind:a.pickup_address?"pickup":"service",
    status:a.status,pickup_address:a.pickup_address,
@@ -54,7 +54,7 @@ export async function GET(request:Request){
    const o=c.output_variables as Record<string,unknown>|null;
    const vehicle=norm(str(o?.vehicle_registration_number));
    if(vehicle)return vehicle===registration;
-   return str(o?.customer_name).toLowerCase()===name;
+   return false; // Do not attribute phone-only calls to a vehicle without registration.
   }).slice(0,5).map(c=>{
    const o=c.output_variables as Record<string,unknown>|null;
    return {at:c.started_at??c.attempted_at,status:c.status,duration_seconds:c.duration_seconds,
@@ -72,8 +72,8 @@ export async function GET(request:Request){
    action_guidance:exact.length
     ?"Existing confirmed booking for this vehicle: tell customer the date and reference; offer keep/reschedule. Do not create a new booking without explicit separate-service confirmation."
     :possible.length
-    ?"Legacy booking under the same customer and phone lacks a verified vehicle link: mention possible booking and ask which vehicle it belongs to before proceeding."
+    ?"Earlier booking on this phone has no verified vehicle link. Mention its actual date and reference, clarify whether it belongs to this vehicle, and never silently book again."
     :"No confirmed vehicle-linked booking found. Confirm exact pickup details and consent before creating.",
-   verification_note:"CRM booking table is authoritative. Call summaries may be incomplete or not yet synchronized. Legacy phone/name matches are not proof of vehicle identity."});
+   verification_note:"CRM booking table is authoritative. Call summaries may be incomplete or not yet synchronized. Legacy phone matches are not proof of vehicle identity. Customer name can be changed in test setup and must not be a matching key."});
  }catch{return reply({ok:false,error:"CRM context unavailable"},503);}
 }
