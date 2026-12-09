@@ -3,7 +3,6 @@ import {useEffect,useMemo,useState,useTransition} from "react";
 import {createPortal} from "react-dom";
 import {useRouter} from "next/navigation";
 import {createWorkflow,updateWorkflow,type WorkflowKind} from "./workflow-actions";
-import Image from "next/image";
 
 export type WorkflowRecord={
  id:string;dealership_id:string;customer_name:string;mobile:string;status:string;
@@ -27,7 +26,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
  const [callbackAnchor,setCallbackAnchor]=useState<{top:number;left:number}|null>(null);
  const [open,setOpen]=useState(false),[busy,start]=useTransition(),[error,setError]=useState(""),[success,setSuccess]=useState(""),[query,setQuery]=useState(""),[filter,setFilter]=useState("all"),[requestGroup,setRequestGroup]=useState<"all"|"open"|"completed">("all"),[selected,setSelected]=useState<string|null>(null),[nextStatus,setNextStatus]=useState(""),[verified,setVerified]=useState(false);
  const filtered=useMemo(()=>records.filter(r=>
-  (!(appointmentDesign||kind==="callbacks")||requestGroup==="all"||(requestGroup==="open"?!["completed","cancelled"].includes(r.status):r.status==="completed"))
+  (!appointmentDesign||requestGroup==="all"||(requestGroup==="open"?!["completed","cancelled"].includes(r.status):r.status==="completed"))
   &&(filter==="all"||r.status===filter)
   &&([r.customer_name,r.mobile,r.booking_reference,r.purpose,r.pickup_address,appointmentDrivers?.[r.id],dealershipNames?.[r.dealership_id]].filter(Boolean).join(" ").toLowerCase().includes(query.toLowerCase()))
  ),[records,filter,query,dealershipNames,appointmentDesign,kind,requestGroup,appointmentDrivers]);
@@ -46,11 +45,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
  },[kind,callbackAnchor]);
  return <section className={"crm-operations"+(kind==="callbacks"?" crm-callback-redesign":"")+(appointmentDesign?" crm-appointment-requests":"")} aria-label={cfg.label+" records"}>
   <div className="crm-ops-heading"><div><h2>{appointmentDesign?"Appointment Requests":cfg.label+" Management"}</h2>{kind!=="callbacks"&&!appointmentDesign&&cfg.description&&<p>{cfg.description}</p>}</div>{canManage?<button type="button" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New "+cfg.label}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}</div>
-  {kind==="callbacks"?<div className="crm-cb-kpis" aria-label="Callback status filters">{([
-{key:"all",name:"Total records",value:counts.all,art:"/reports/total-calls.webp"},
-{key:"open",name:"Open requests",value:counts.open,art:"/reports/callback.webp"},
-{key:"completed",name:"Completed",value:counts.completed,art:"/reports/appointment.webp"}
-] as const).map(x=><button type="button" className={"crm-cb-kpi"+(requestGroup===x.key?" is-active":"")} key={x.key} aria-pressed={requestGroup===x.key} aria-label={x.name+": "+x.value+". Filter callback records"} onClick={()=>{setRequestGroup(x.key);setFilter("all");setQuery("");setSelected(null);setCallbackAnchor(null);}}><span className="crm-cb-kpi-title">{x.name}</span><Image alt="" aria-hidden="true" src={x.art} width={70} height={65} unoptimized className="crm-cb-kpi-art"/><strong>{x.value}</strong></button>)}</div>:!appointmentDesign&&<div className="crm-ops-stats">{[{name:"Total records",value:counts.all,art:"contacts"},{name:"Open requests",value:counts.open,art:"task-schedule"},{name:"Completed",value:counts.completed,art:"checklist"}].map(x=><div key={x.name}><span>{x.name}</span><strong>{x.value}</strong></div>)}</div>}
+  {kind!=="callbacks"&&!appointmentDesign&&<div className="crm-ops-stats">{[{name:"Total records",value:counts.all},{name:"Open requests",value:counts.open},{name:"Completed",value:counts.completed}].map(x=><div key={x.name}><span>{x.name}</span><strong>{x.value}</strong></div>)}</div>}
   {error&&<p className="crm-ops-error" role="alert">{error}</p>}{success&&<p className="crm-ops-success" role="status">{success}</p>}
   {open&&canManage&&<form className="crm-ops-form" action={submit}>
     <input type="hidden" name="kind" value={kind}/><input type="hidden" name="dealership_id" value={dealershipId}/>
@@ -64,7 +59,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <p className="crm-ops-form-hint">Manual entries are human follow-ups; only verified caller-requested AI callbacks can enter the separately enabled dial queue.</p>
     <button disabled={busy} type="submit">{busy?"Saving…":"Save request"}</button>
    </form>}
- <div className="crm-ops-toolbar"><input aria-label="Search records" placeholder="Search customer, phone or address..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter status" value={filter} onChange={e=>{setFilter(e.target.value);if(kind==="callbacks")setRequestGroup("all");}}><option value="all">All statuses</option>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select>{appointmentDesign&&<select aria-label="Filter appointment request group" value={requestGroup} onChange={e=>setRequestGroup(e.target.value as "all"|"open"|"completed")}><option value="all">Total records ({counts.all})</option><option value="open">Open requests ({counts.open})</option><option value="completed">Completed ({counts.completed})</option></select>}{kind!=="callbacks"&&!appointmentDesign&&<button type="button" onClick={()=>router.refresh()}>Refresh</button>}</div>
+ <div className="crm-ops-toolbar"><input aria-label="Search records" placeholder="Search customer, phone or address..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All statuses</option>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select>{appointmentDesign&&<select aria-label="Filter appointment request group" value={requestGroup} onChange={e=>setRequestGroup(e.target.value as "all"|"open"|"completed")}><option value="all">Total records ({counts.all})</option><option value="open">Open requests ({counts.open})</option><option value="completed">Completed ({counts.completed})</option></select>}{kind!=="callbacks"&&!appointmentDesign&&<button type="button" onClick={()=>router.refresh()}>Refresh</button>}</div>
   <div className="tablewrap"><table className="crm-ops-table">
   <thead>{appointmentDesign?<tr><th>Customer</th><th>Booking Ref.</th><th>Appointment Date &amp; Time</th><th>Type</th><th>Status</th><th>Driver</th><th>Actions</th></tr>:<tr><th>Customer</th>{kind==="callbacks"&&<th>Dealership</th>}<th>Due date / time</th><th>Details</th><th>Status</th><th>Actions</th></tr>}</thead>
   <tbody>
