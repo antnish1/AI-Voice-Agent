@@ -40,3 +40,18 @@ test("database protects against same-vehicle concurrent insertions and records c
  assert.match(migration,/grant execute.*service_role/s);
  assert.match(migration,/enable row level security/);
 });
+
+test("name edits in test setup cannot bypass historical appointment matching",()=>{
+ const legacy=read("../supabase/migrations/20261209150000_voice_legacy_conflict_guard.sql");
+ assert.match(booking,/pickupAddress/);
+ assert.match(booking,/a\.pickup_address/);
+ assert.match(booking,/new Date\(a\.appointment_at\)\.getTime\(\)/);
+ assert.doesNotMatch(booking,/a\.customer_name\.trim\(\)\.toLowerCase\(\)===name\.toLowerCase\(\)/);
+ assert.match(context,/const possible=relevant\.filter\(a=>!a\.vehicle_registration_number\)/);
+ assert.doesNotMatch(context,/a\.customer_name\.trim\(\)\.toLowerCase\(\)===name/);
+ assert.match(legacy,/POSSIBLE_LEGACY_BOOKING/);
+ assert.match(legacy,/a\.mobile=p_mobile/);
+ assert.match(legacy,/a\.appointment_at=p_slot_at/);
+ assert.match(legacy,/regexp_replace\(a\.pickup_address/);
+ assert.doesNotMatch(legacy,/a\.customer_name=p_customer_name/);
+});
