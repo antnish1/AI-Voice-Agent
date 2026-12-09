@@ -6,7 +6,7 @@ import Image from "next/image";
 
 export type WorkflowRecord={
  id:string;dealership_id:string;customer_name:string;mobile:string;status:string;
- notes:string;requested_at?:string;appointment_at?:string;priority?:string;purpose?:string;
+ notes:string;requested_at?:string;appointment_at?:string;booking_reference?:string|null;priority?:string;purpose?:string;
  pickup_address?:string;drop_address?:string;vehicle_registration_number?:string|null;workshop_confirmed?:boolean;callback_mode?:string;ai_dispatch_status?:string;ai_attempt_id?:string;ai_last_outcome?:string;ai_retry_count?:number;created_at:string
 };
 const config={
@@ -20,15 +20,15 @@ const choices={
  "pickup-drop":["requested","pending","confirmed","in_progress","completed","cancelled"]
 } as const;
 function shownTime(v?:string){return v?new Date(v).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";}
-export function WorkflowManager({kind,records,dealershipId,canManage,dealershipNames,appearance}:{kind:WorkflowKind;records:WorkflowRecord[];dealershipId:string;canManage:boolean;dealershipNames?:Record<string,string>;appearance?:"appointments"}){
+export function WorkflowManager({kind,records,dealershipId,canManage,dealershipNames,appearance,appointmentDrivers}:{kind:WorkflowKind;records:WorkflowRecord[];dealershipId:string;canManage:boolean;dealershipNames?:Record<string,string>;appearance?:"appointments";appointmentDrivers?:Record<string,string>}}){
  const router=useRouter(),cfg=config[kind];
  const appointmentDesign=kind==="appointments"&&appearance==="appointments";
  const [open,setOpen]=useState(false),[busy,start]=useTransition(),[error,setError]=useState(""),[success,setSuccess]=useState(""),[query,setQuery]=useState(""),[filter,setFilter]=useState("all"),[requestGroup,setRequestGroup]=useState<"all"|"open"|"completed">("all"),[selected,setSelected]=useState<string|null>(null),[nextStatus,setNextStatus]=useState(""),[verified,setVerified]=useState(false);
  const filtered=useMemo(()=>records.filter(r=>
   (!appointmentDesign||requestGroup==="all"||(requestGroup==="open"?!["completed","cancelled"].includes(r.status):r.status==="completed"))
   &&(filter==="all"||r.status===filter)
-  &&([r.customer_name,r.mobile,r.purpose,r.pickup_address,dealershipNames?.[r.dealership_id]].filter(Boolean).join(" ").toLowerCase().includes(query.toLowerCase()))
- ),[records,filter,query,dealershipNames,appointmentDesign,requestGroup]);
+  &&([r.customer_name,r.mobile,r.booking_reference,r.purpose,r.pickup_address,appointmentDrivers?.[r.id],dealershipNames?.[r.dealership_id]].filter(Boolean).join(" ").toLowerCase().includes(query.toLowerCase()))
+ ),[records,filter,query,dealershipNames,appointmentDesign,requestGroup,appointmentDrivers]);
  const counts={all:records.length,open:records.filter(r=>!["completed","cancelled"].includes(r.status)).length,completed:records.filter(r=>r.status==="completed").length};
  function submit(form:FormData){setError("");setSuccess("");start(async()=>{const result=await createWorkflow(form);if(result.error)setError(result.error);else{setSuccess(cfg.label+" request saved to your dealership.");setOpen(false);router.refresh();}});}
  function setStatus(form:FormData){setError("");setSuccess("");start(async()=>{const result=await updateWorkflow(form);if(result.error)setError(result.error);else{setSuccess("Status updated.");setSelected(null);setNextStatus("");setVerified(false);router.refresh();}});}
@@ -53,10 +53,24 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <button disabled={busy} type="submit">{busy?"Saving…":"Save request"}</button>
    </form>}
  <div className="crm-ops-toolbar"><input aria-label="Search records" placeholder="Search customer, phone or address..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All statuses</option>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select>{appointmentDesign&&<select aria-label="Filter appointment request group" value={requestGroup} onChange={e=>setRequestGroup(e.target.value as "all"|"open"|"completed")}><option value="all">Total records ({counts.all})</option><option value="open">Open requests ({counts.open})</option><option value="completed">Completed ({counts.completed})</option></select>}{kind!=="callbacks"&&!appointmentDesign&&<button type="button" onClick={()=>router.refresh()}>Refresh</button>}</div>
-  <div className="tablewrap"><table className="crm-ops-table"><thead><tr><th>Customer</th>{kind==="callbacks"&&<th>Dealership</th>}<th>Due date / time</th><th>Details</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-   {filtered.map(r=><tr key={r.id}><td>{appointmentDesign?<div className="crm-appointment-person"><span className="crm-appointment-avatar" aria-hidden="true">{r.customer_name.trim().slice(0,1).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong><small>{r.mobile}</small></div></div>:<><strong>{r.customer_name}</strong><small>{r.mobile}</small></>}{kind!=="callbacks"&&dealershipNames&&<small>{dealershipNames[r.dealership_id]??"Assigned dealership"}</small>}</td>{kind==="callbacks"&&<td>{dealershipNames?.[r.dealership_id]??"Assigned dealership"}</td>}<td>{shownTime(r.appointment_at??r.requested_at)}</td><td>{kind==="callbacks"?<><strong>{r.callback_mode==="ai"?"AI callback":"Human follow-up"}</strong><small>{r.priority} priority{r.callback_mode==="ai"?" · "+(r.ai_dispatch_status??"none"):""}</small></>:kind==="appointments"?r.purpose:<><div>{r.pickup_address}</div><small>To: {r.drop_address}</small></>}</td><td><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td><td>{canManage?<button type="button" onClick={()=>{setSelected(selected===r.id?null:r.id);setNextStatus(r.status);setVerified(Boolean(r.workshop_confirmed));}}>Update status</button>:<span>View only</span>}</td></tr>)}
-   {!filtered.length&&<tr><td colSpan={kind==="callbacks"?6:5} className="crm-ops-empty">No {cfg.label.toLowerCase()} records found. Counts are based on actual dealership data.</td></tr>}
-   </tbody></table></div>
+  <div className="tablewrap"><table className="crm-ops-table">
+  <thead>{appointmentDesign?<tr><th>Customer</th><th>Booking Ref.</th><th>Appointment Date &amp; Time</th><th>Type</th><th>Status</th><th>Driver</th><th>Actions</th></tr>:<tr><th>Customer</th>{kind==="callbacks"&&<th>Dealership</th>}<th>Due date / time</th><th>Details</th><th>Status</th><th>Actions</th></tr>}</thead>
+  <tbody>
+   {filtered.map(r=><tr key={r.id}>
+    <td>{appointmentDesign?<div className="crm-appointment-person"><span className="crm-appointment-avatar" aria-hidden="true">{r.customer_name.trim().slice(0,1).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong><small>{r.mobile}</small></div></div>:<><strong>{r.customer_name}</strong><small>{r.mobile}</small></>}{kind!=="callbacks"&&dealershipNames&&<small>{dealershipNames[r.dealership_id]??"Assigned dealership"}</small>}</td>
+    {appointmentDesign?<><td><span className="crm-appointment-reference">{r.booking_reference?.trim()||"—"}</span></td>
+    <td>{shownTime(r.appointment_at)}</td>
+    <td><span className="crm-appointment-type">{r.purpose?.toLowerCase().includes("pickup")?"Pickup & Drop":"Self-visit"}</span></td>
+    <td><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td>
+    <td><span className="crm-appointment-driver">{r.purpose?.toLowerCase().includes("pickup")?(appointmentDrivers?.[r.id]||"Not assigned"):"N/A"}</span></td>
+    </>:<>{kind==="callbacks"&&<td>{dealershipNames?.[r.dealership_id]??"Assigned dealership"}</td>}
+    <td>{shownTime(r.appointment_at??r.requested_at)}</td>
+    <td>{kind==="callbacks"?<><strong>{r.callback_mode==="ai"?"AI callback":"Human follow-up"}</strong><small>{r.priority} priority{r.callback_mode==="ai"?" · "+(r.ai_dispatch_status??"none"):""}</small></>:<><div>{r.pickup_address}</div><small>To: {r.drop_address}</small></>}</td>
+    <td><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td></>}
+    <td>{canManage?<button type="button" onClick={()=>{setSelected(selected===r.id?null:r.id);setNextStatus(r.status);setVerified(Boolean(r.workshop_confirmed));}}>Update status</button>:<span>View only</span>}</td>
+   </tr>)}
+   {!filtered.length&&<tr><td colSpan={appointmentDesign?7:kind==="callbacks"?6:5} className="crm-ops-empty">No {cfg.label.toLowerCase()} records found. Counts are based on actual dealership data.</td></tr>}
+  </tbody></table></div>
   {selected&&canManage&&records.filter(r=>r.id===selected).map(r=><form key={r.id} action={setStatus} className="crm-ops-update">
    <input type="hidden" name="kind" value={kind}/><input type="hidden" name="dealership_id" value={r.dealership_id}/><input type="hidden" name="id" value={r.id}/><input type="hidden" name="verified" value={verified?"true":"false"}/>
    <div><strong>Update: {r.customer_name}</strong><small>Changes are recorded in the dealership database.</small></div>
