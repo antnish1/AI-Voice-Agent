@@ -11,7 +11,7 @@ test("voice booking requires precise pickup/return addresses but never PIN code"
  assert.doesNotMatch(route,/pickup_pincode|drop_pincode|postal\(/);
  assert.match(route,/COMPLETE_PICKUP_ADDRESS_REQUIRED/);
  assert.match(route,/drop_same_as_pickup_confirmed/);
- assert.ok(route.indexOf("COMPLETE_PICKUP_ADDRESS_REQUIRED")<route.indexOf('admin.rpc("frontier_reserve_appointment"'));
+ assert.ok(route.indexOf("COMPLETE_PICKUP_ADDRESS_REQUIRED")<route.indexOf('admin.rpc("frontvox_reserve_vehicle_appointment"'));
 });
 test("five digit booking references allocated atomically by database, without cycling",()=>{
  assert.match(migration,/create sequence if not exists public\.crm_booking_reference_five_digit_seq/);
