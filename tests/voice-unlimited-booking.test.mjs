@@ -15,7 +15,7 @@ test("POST accepts arbitrary future times with no 30/90 day or schedule restrict
  assert.match(api,/if\(delta<=0\)return null/);
  assert.doesNotMatch(api,/delta>90\*86400000/);
  assert.doesNotMatch(post,/frontier_generate_booking_slots|SLOT_UNAVAILABLE|SLOT_FULL|DAY_CLOSED/);
- assert.match(post,/frontier_reserve_appointment/);
+ assert.match(post,/frontvox_reserve_vehicle_appointment/);
  assert.match(post,/CONNECTIVITY_REPLY_NOT_BOOKING_CONSENT/);
  assert.match(post,/EXPLICIT_APPROVAL_REQUIRED/);
  assert.match(post,/COMPLETE_PICKUP_ADDRESS_REQUIRED/);
