@@ -25,7 +25,7 @@ export function ReminderDashboard({items,dealer}:{items:ReminderItem[];dealer:st
 }
 export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,canLinkVehicle,vehicleOptions}:{items:DriverItem[];bookings:PickupOption[];dealer:string;vehicleByAppointment:Record<string,{vehicle_number:string;vehicle_model:string}>;canLinkVehicle:boolean;vehicleOptions:{registration_number:string;vehicle_model:string;service_type:string;customer_name:string}[]}){
  const router=useRouter();
- const [search,setSearch]=useState(""),[coordination,setCoordination]=useState<"all"|"assigned"|"due"|"called">("all"),[filterDate,setFilterDate]=useState(""),[filterStatus,setFilterStatus]=useState("all");
+ const [search,setSearch]=useState(""),[filterDate,setFilterDate]=useState(""),[filterStatus,setFilterStatus]=useState("all");
  const [show,setShow]=useState(false),[selectedBooking,setSelectedBooking]=useState(""),[driverName,setDriverName]=useState(""),[driverMobile,setDriverMobile]=useState(""),[busy,start]=useTransition(),[message,setMessage]=useState("");
  const [vehicleBooking,setVehicleBooking]=useState<PickupOption|null>(null);
  const [vehicleSelection,setVehicleSelection]=useState("");
@@ -53,9 +53,7 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,canL
  const rows=[...waiting,...assigned]
   .filter(r=>[r.customer,r.mobile,r.reference,r.address,r.assignment?.driver_name,r.assignment?.driver_mobile].join(" ").toLowerCase().includes(search.trim().toLowerCase()))
   .sort((a,b)=>new Date(a.pickupAt).getTime()-new Date(b.pickupAt).getTime());
- const assignmentRows=items.filter(a=>(coordination==="all"||coordination==="assigned"&&a.assignment_status!=="cancelled"||coordination==="due"&&a.assignment_status!=="cancelled"&&["due","missed"].includes(a.notice_status)||coordination==="called"&&a.notice_status==="called")&&[a.driver_name,a.driver_mobile,a.crm_appointments?.customer_name,a.crm_appointments?.mobile,a.crm_appointments?.booking_reference].join(" ").toLowerCase().includes(search.trim().toLowerCase())).sort((a,b)=>new Date(a.departure_at).getTime()-new Date(b.departure_at).getTime());
  const filteredRows=rows.filter(r=>(filterStatus==="all"||filterStatus==="unassigned"&&!r.assignment||filterStatus==="assigned"&&!!r.assignment||filterStatus==="today"&&dateIST(r.pickupAt)===today)&&(!filterDate||dateIST(r.pickupAt)===filterDate));
- const coordTabs=[{key:"all",label:"All Assignments",count:items.length},{key:"assigned",label:"Assigned",count:items.filter(a=>a.assignment_status!=="cancelled").length},{key:"due",label:"Call Due",count:callsDue},{key:"called",label:"Called",count:items.filter(a=>a.notice_status==="called").length}] as const;
  const open=(booking?:PickupOption)=>{setSelectedBooking(booking?.id??"");setDriverName("");setDriverMobile("");setMessage("");setShow(true);};
  const close=()=>{if(!busy){setShow(false);setMessage("");}};
  return <div className="bo-wrap bo-redesign">
@@ -82,11 +80,6 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,canL
   {!filteredRows.length&&<tr><td colSpan={9} className="bo-empty">No pickup bookings match these filters.</td></tr>}
   </tbody></table></div>
  </section>
- <section className="bo-redesign-panel" aria-label="Driver coordination"><div className="bo-redesign-toolbar bo-redesign-coordination"><div className="bo-redesign-panel-heading"><span aria-hidden="true">♧</span><h2>Driver Coordination</h2></div><select className="bo-coordination-select" aria-label="Driver coordination filter" value={coordination} onChange={e=>setCoordination(e.target.value as typeof coordination)}>{coordTabs.map(t=><option key={t.key} value={t.key}>{t.label} · {t.count}</option>)}</select></div>
- <div className="bo-redesign-table-scroll"><table className="bo-redesign-table"><thead><tr><th>Customer / Booking</th><th>Driver</th><th>Planned Departure</th><th>Call Customer By</th><th>Status</th><th>Action</th></tr></thead><tbody>
- {assignmentRows.map(a=><tr key={a.id}><td><strong>{a.crm_appointments?.customer_name??"Unknown"}</strong><small>Ref {a.crm_appointments?.booking_reference??"—"} · {a.crm_appointments?.mobile??"—"}</small></td><td><strong>{a.driver_name}</strong><small>{a.driver_mobile}</small></td><td>{fmt(a.departure_at)}</td><td>{fmt(a.notice_due_at)}</td><td><Badge value={a.assignment_status==="cancelled"?"cancelled":a.notice_status}/></td><td>{a.assignment_status==="cancelled"?"—":["pending","due","missed"].includes(a.notice_status)?<div className="bo-action-wrap"><a className="bo-button" href={"tel:"+String(a.crm_appointments?.mobile??"").replace(/[^+0-9]/g,"")}>Call Customer</a><Actions dealer={dealer} id={a.id} kind="driver"/></div>:"—"}</td></tr>)}
- {!assignmentRows.length&&<tr><td colSpan={6} className="bo-empty">No driver assignments in this view.</td></tr>}
- </tbody></table></div></section>
   {vehicleBooking&&canLinkVehicle&&<div className="bo-vehicle-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget&&!vehicleBusy)setVehicleBooking(null);}}>
    <section className="bo-vehicle-modal" role="dialog" aria-modal="true" aria-labelledby="bo-link-vehicle-title">
     <div className="bo-vehicle-modal-heading"><h2 id="bo-link-vehicle-title">Link Vehicle</h2><button type="button" aria-label="Close vehicle linking" disabled={vehicleBusy} onClick={()=>setVehicleBooking(null)}>×</button></div>
