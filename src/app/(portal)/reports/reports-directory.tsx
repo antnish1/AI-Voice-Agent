@@ -48,7 +48,7 @@ const tabs:{key:ReportTab;label:string;icon:string}[]=[{key:"campaign",label:"Ca
 // Display-only customer table columns; exports retain the complete REPORT_COLUMNS schema.
 const CUSTOMER_TABLE_INDICES=[0,2,3,4,5,7,8,9,17] as const;
 const categoryColor=(r:OperationalReport)=>reportCategoryColor(r.values[5],r.callCategory??"")||callStatusBadgeColor(r.values[5]);
-const displayCallCategory=(r:OperationalReport)=>r.values[5]==="answered"?(r.callCategory||"Outcome Unclassified"):statusText(r.values[5]||"");
+const displayCallCategory=(r:OperationalReport)=>r.values[5]==="answered"?(r.callCategory||"Review Required"):statusText(r.values[5]||"");
 const statusText=(value:string)=>value.split("_").join(" ").toLowerCase().replace(/\b\w/g,m=>m.toUpperCase());
 const date=(value:string)=>new Date(value).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Kolkata"});
 const outcomeColors:Record<string,string>={answered:"#00a77b",failed:"#df3049",busy:"#2584ef",no_answer:"#9254dc",other:"#7d90ad",cancelled:"#ef9027"};

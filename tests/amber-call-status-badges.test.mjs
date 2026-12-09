@@ -18,6 +18,6 @@ test("conversation outcome badges have distinct solid colors without altering co
  const {default:ts}=await import("typescript");
  const js=ts.transpileModule(report,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
  const {reportCategoryColor}=await import("data:text/javascript;base64,"+Buffer.from(js).toString("base64"));
- for(const [label,color] of [["Incomplete Conversation","#B45309"],["Outcome Unclassified","#0E7490"],["Customer Requested Hang-up","#BE185D"],["Self-visit Confirmed","#087b55"],["Callback Requested","#315ca8"],["Escalation Required","#b33a3a"],["Identity Not Verified","#C88719"]])assert.equal(reportCategoryColor("answered",label),color);
+ for(const [label,color] of [["Incomplete Conversation","#B45309"],["Review Required","#0E7490"],["Customer Requested Hang-up","#BE185D"],["Self-visit Confirmed","#087b55"],["Callback Requested","#315ca8"],["Escalation Required","#b33a3a"],["Identity Not Verified","#C88719"]])assert.equal(reportCategoryColor("answered",label),color);
  for(const status of ["busy","no_answer","failed","other","cancelled"])assert.equal(reportCategoryColor(status,"Incomplete Conversation"),"");
 });
