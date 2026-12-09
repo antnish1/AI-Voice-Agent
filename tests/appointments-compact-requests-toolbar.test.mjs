@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 const ui=readFileSync("src/app/(portal)/workflow-manager.tsx","utf8");
 const css=readFileSync("src/app/(portal)/appointments/appointment-ledger.css","utf8");
 test("Requests removes redundant heading but leaves other managers' headings intact",()=>{
- assert.match(ui,/\{!appointmentDesign&&<div className="crm-ops-heading">/);
+ assert.match(ui,/\{kind!=="callbacks"&&!appointmentDesign&&<div className="crm-ops-heading">/);
  assert.doesNotMatch(ui,/>Appointment Requests<\/h2>/);
  assert.match(ui,/cfg\.label\+" Management"/);
 });
