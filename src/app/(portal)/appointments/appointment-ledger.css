@@ -680,3 +680,19 @@
   .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date{transition:none!important}
   .crm-app .crm-main.ref-main .ab .ab-calendar-nav button{transition:none!important}
 }
+
+/* Center the SVG cross precisely inside the New Appointment close button. */
+.ab-backdrop .ab-dialog:not(.ab-detail-dialog) .ab-dialog-top>button[aria-label="Close"]{
+  display:grid;
+  place-items:center;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  padding:0;
+  line-height:1;
+}
+.ab-backdrop .ab-dialog:not(.ab-detail-dialog) .ab-dialog-top>button[aria-label="Close"] svg{
+  display:block;
+  width:16px;
+  height:16px;
+}
