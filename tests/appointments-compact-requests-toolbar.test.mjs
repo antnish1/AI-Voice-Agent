@@ -1,0 +1,23 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const ui=readFileSync("src/app/(portal)/workflow-manager.tsx","utf8");
+const css=readFileSync("src/app/(portal)/appointments/appointment-ledger.css","utf8");
+test("Requests removes redundant heading but leaves other managers' headings intact",()=>{
+ assert.match(ui,/\{!appointmentDesign&&<div className="crm-ops-heading">/);
+ assert.doesNotMatch(ui,/>Appointment Requests<\/h2>/);
+ assert.match(ui,/cfg\.label\+" Management"/);
+});
+test("Add Appointment is next to Total records group filter and preserves form",()=>{
+ const start=ui.indexOf('<div className="crm-ops-toolbar">');
+ const end=ui.indexOf('</div>',start);
+ const toolbar=ui.slice(start,end);
+ assert.ok(toolbar.includes('Total records ({counts.all})'));
+ assert.ok(toolbar.includes('crm-appointment-add-inline'));
+ assert.ok(toolbar.indexOf('Total records ({counts.all})')<toolbar.indexOf('crm-appointment-add-inline'));
+ assert.match(toolbar,/appointmentDesign&&canManage&&<button/);
+ assert.match(toolbar,/setOpen\(v=>!v\)/);
+ assert.match(toolbar, /\+ Add Appointment/);
+ assert.match(ui,/\{open&&canManage&&<form className="crm-ops-form" action=\{submit\}>/);
+ assert.match(css,/\.crm-appointment-add-inline\{/);
+});
