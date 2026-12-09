@@ -80,7 +80,11 @@ export default async function Appointments(){
    driver_status:driverLabel(kind,driversByAppointment.get(a.id)??[])
   }];
  }));
- const vehicleOptions=[...new Map(prospects.filter(p=>p.registration_number).map(p=>[
+ const {data:dealershipVehicles,error:vehicleOptionsError}=await supabase.from("campaign_prospects")
+  .select("registration_number,vehicle_model,service_type,customer_name")
+  .eq("dealership_id",dealer).not("registration_number","is",null).limit(2000);
+ if(vehicleOptionsError)throw new Error("Unable to load dealership vehicle choices.");
+ const vehicleOptions=[...new Map((dealershipVehicles??[]).filter(p=>p.registration_number).map(p=>[
   String(p.registration_number).toUpperCase().replace(/[^A-Z0-9]/g,""),
   {registration_number:String(p.registration_number),vehicle_model:p.vehicle_model??"—",service_type:p.service_type??"—",customer_name:p.customer_name??"—"}
  ])).values()].sort((a,b)=>a.registration_number.localeCompare(b.registration_number));
