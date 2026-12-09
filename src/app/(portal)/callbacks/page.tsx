@@ -4,6 +4,7 @@ import {requireMembership,canPrepare} from "@/lib/auth";
 import {isItSuperUser} from "@/lib/it-access";
 import {WorkflowManager,type WorkflowRecord} from "../workflow-manager";
 import {CallbacksDirectory} from "./callbacks-directory";
+import {appointmentVehicleData,normalizedPhone,type AppointmentVehicleSource} from "@/lib/appointment-table-data";
 export default async function Callbacks(){
  const {supabase,membership,user,memberships}=await requireMembership();
  if(!membership)return null;
@@ -35,6 +36,47 @@ export default async function Callbacks(){
   }
  }
  if(error||actionError)throw new Error("Unable to load callbacks and service follow-ups.");
+ // Each callback stores a source call record. Resolve timestamps only from
+ // that direct record and verify the same dealership before displaying them.
+ const callbackRows=(data??[]) as WorkflowRecord[];
+ const callIds=[...new Set(callbackRows.map(r=>r.source_call_record_id).filter((id):id is string=>Boolean(id)))];
+ const sourceCalls:{id:string;dealership_id:string;started_at:string|null;attempted_at:string|null}[]=[];
+ for(let i=0;i<callIds.length;i+=100){
+  const {data:rows,error:callError}=await supabase.from("voice_call_records")
+   .select("id,dealership_id,started_at,attempted_at").in("id",callIds.slice(i,i+100)).limit(1000);
+  if(callError)throw new Error("Unable to load callback source call times.");
+  sourceCalls.push(...(rows??[]));
+ }
+ const callById=new Map(sourceCalls.map(r=>[r.id,r]));
+ // Vehicle identification must have the correct dealership, an exact name +
+ // mobile match and one distinct registration; phone alone is ambiguous.
+ const mobiles=new Set<string>();
+ for(const cb of callbackRows){
+  const digits=normalizedPhone(cb.mobile);
+  if(!digits)continue;
+  mobiles.add(cb.mobile.trim());mobiles.add(digits);mobiles.add("91"+digits);mobiles.add("+91"+digits);
+ }
+ const prospects: (AppointmentVehicleSource&{dealership_id:string})[]=[];
+ const phones=[...mobiles];
+ for(let i=0;i<phones.length;i+=100){
+  const {data:rows,error:prospectError}=await supabase.from("campaign_prospects")
+   .select("dealership_id,mobile,customer_name,registration_number,vehicle_model,service_type")
+   .in("mobile",phones.slice(i,i+100)).limit(1000);
+  if(prospectError)throw new Error("Unable to load callback vehicle details.");
+  prospects.push(...(rows??[]) as (AppointmentVehicleSource&{dealership_id:string})[]);
+ }
+ const callbackTable=Object.fromEntries(callbackRows.map(cb=>{
+  const vehicle=appointmentVehicleData(cb,prospects.filter(p=>p.dealership_id===cb.dealership_id));
+  const call=cb.source_call_record_id?callById.get(cb.source_call_record_id):undefined;
+  return [cb.id,{
+   registration_number:vehicle.vehicle_number,
+   vehicle_model:vehicle.vehicle_model,
+   callback_reason:cb.notes?.trim()||"—",
+   last_called:call?.dealership_id===cb.dealership_id?(call.attempted_at??call.started_at??null):null,
+   next_callback:cb.requested_at??null
+  }];
+ }));
+
  return <CallbacksDirectory>
   {!!actions?.length&&<section className="crm-panel" style={{marginBottom:16,padding:16}}>
    <h2 style={{fontWeight:700,fontSize:18,marginBottom:6}}>Service follow-ups needing attention</h2>
@@ -49,6 +91,6 @@ export default async function Callbacks(){
     </tr>)}</tbody></table>
    </div>
   </section>}
-  <WorkflowManager kind="callbacks" records={(data??[]) as WorkflowRecord[]} dealershipId={membership.dealership_id} canManage={canPrepare(membership.role)} dealershipNames={dealershipNames}/>
+  <WorkflowManager kind="callbacks" records={callbackRows} dealershipId={membership.dealership_id} canManage={canPrepare(membership.role)} dealershipNames={dealershipNames} callbackTable={callbackTable}/>
  </CallbacksDirectory>;
 }
