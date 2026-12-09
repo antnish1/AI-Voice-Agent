@@ -38,10 +38,11 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
   if(kind!=="callbacks"||!callbackAnchor)return;
   const dismiss=()=>{setSelected(null);setCallbackAnchor(null);};
   const onKeyDown=(e:KeyboardEvent)=>{if(e.key==="Escape")dismiss();};
+  const onScroll=(e:Event)=>{if(e.target instanceof Element&&e.target.closest(".crm-callback-status-position"))return;dismiss();};
   window.addEventListener("resize",dismiss);
-  window.addEventListener("scroll",dismiss,true);
+  window.addEventListener("scroll",onScroll,true);
   window.addEventListener("keydown",onKeyDown);
-  return()=>{window.removeEventListener("resize",dismiss);window.removeEventListener("scroll",dismiss,true);window.removeEventListener("keydown",onKeyDown);};
+  return()=>{window.removeEventListener("resize",dismiss);window.removeEventListener("scroll",onScroll,true);window.removeEventListener("keydown",onKeyDown);};
  },[kind,callbackAnchor]);
  return <section className={"crm-operations"+(kind==="callbacks"?" crm-callback-redesign":"")+(appointmentDesign?" crm-appointment-requests":"")} aria-label={cfg.label+" records"}>
   <div className="crm-ops-heading"><div><h2>{appointmentDesign?"Appointment Requests":cfg.label+" Management"}</h2>{kind!=="callbacks"&&!appointmentDesign&&cfg.description&&<p>{cfg.description}</p>}</div>{canManage?<button type="button" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New "+cfg.label}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}</div>
@@ -95,7 +96,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
    {!filtered.length&&<tr><td colSpan={appointmentDesign?7:kind==="callbacks"?6:5} className="crm-ops-empty">No {cfg.label.toLowerCase()} records found. Counts are based on actual dealership data.</td></tr>}
   </tbody></table></div>
   {kind==="callbacks"&&callbackAnchor&&selected&&canManage&&typeof document!=="undefined"&&createPortal(
-    <div className="crm-callback-status-position" style={{position:"fixed",top:callbackAnchor.top,left:callbackAnchor.left,zIndex:3000}}>
+    <div className="crm-callback-status-position" role="dialog" aria-label="Update callback status" style={{position:"fixed",top:callbackAnchor.top,left:callbackAnchor.left,zIndex:3000}}>
       {records.filter(r=>r.id===selected).map(r=><form key={r.id} action={setStatus} className={kind==="callbacks"?"crm-ops-update crm-callback-status-popover":"crm-ops-update"}>
    <input type="hidden" name="kind" value={kind}/><input type="hidden" name="dealership_id" value={r.dealership_id}/><input type="hidden" name="id" value={r.id}/><input type="hidden" name="verified" value={verified?"true":"false"}/>
    <div className="crm-ops-update-heading"><strong>Update: {r.customer_name}</strong><small>Changes are recorded in the dealership database.</small></div>
