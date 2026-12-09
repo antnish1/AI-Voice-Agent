@@ -959,3 +959,72 @@
 :root[data-theme="dark"] .ab-appointments-expanded .ab-vehicle-cell strong,
 :root[data-theme="dark"] .ab-appointments-expanded .ab-operation-state{color:#edf4ff}
 :root[data-theme="dark"] .ab-appointments-expanded .ab-vehicle-cell small{color:#adbed4}
+
+
+/* Requests tab: no redundant heading; Add Appointment beside Total records filter. */
+.ab-requests .crm-appointment-requests{gap:10px}
+.ab-requests .crm-appointment-requests .crm-ops-toolbar{justify-content:flex-end;gap:8px}
+.ab-requests .crm-appointment-requests .crm-ops-toolbar .crm-appointment-add-inline{
+ flex:0 0 auto;min-height:39px;white-space:nowrap;
+ border:1px solid #193b60;border-radius:9px;background:#193b60;color:#fff;
+ font-size:12px;font-weight:750;padding:8px 14px;
+ box-shadow:0 3px 9px #1c385121;
+}
+.ab-requests .crm-appointment-requests .crm-ops-toolbar .crm-appointment-add-inline:hover{background:#294f78}
+.ab-requests .crm-appointment-requests .crm-ops-toolbar .crm-appointment-add-inline:focus-visible{outline:2px solid #3c83d6;outline-offset:2px}
+@media(max-width:550px){
+ .ab-requests .crm-appointment-requests .crm-ops-toolbar .crm-appointment-add-inline{flex:1 1 100%}
+}
+
+
+/* Remove vertical divider/shadow after Vehicle Details without changing sticky layout. */
+.crm-app .crm-main.ref-main .ab-appointments-expanded th:nth-child(2),
+.crm-app .crm-main.ref-main .ab-appointments-expanded td:nth-child(2){
+ box-shadow:none!important;border-right:0!important;
+}
+.crm-app .crm-main.ref-main .ab-appointments-expanded th:nth-child(3),
+.crm-app .crm-main.ref-main .ab-appointments-expanded td:nth-child(3){border-left:0!important}
+/* Verified vehicle linking inside Appointment Details (for historical bookings). */
+.ab-vehicle-link-form{display:flex;flex-direction:column;gap:9px;padding:13px;margin-top:12px;border:1px solid #e0e8f3;border-radius:12px;background:#f8fbff}
+.ab-vehicle-link-form>label:first-child{font-size:12px;font-weight:750;color:#213e5c}
+.ab-vehicle-link-form>select{width:100%;min-width:0;min-height:38px;padding:7px 10px;border:1px solid #d9e3ef;border-radius:9px;color:#193652;background:#fff;font-size:12px}
+.ab-vehicle-link-confirmation{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#4c5e73}
+.ab-vehicle-link-confirmation input{width:15px;height:15px;flex:none;accent-color:#153d68}
+.ab-vehicle-link-form button{align-self:flex-end;background:#183a60;color:#fff;border:0;border-radius:9px;padding:9px 15px;font-size:12px;font-weight:750;cursor:pointer}
+.ab-vehicle-link-form button:disabled{opacity:.5;cursor:not-allowed}
+.ab-vehicle-link-error{font-size:11px;color:#9c2742}
+:root[data-theme="dark"] .ab-vehicle-link-form{background:#25394f;border-color:#42546b}
+:root[data-theme="dark"] .ab-vehicle-link-form>label:first-child{color:#e4efff}
+
+
+
+/* Four-button Appointments navigation matching the compact segmented reference. */
+.crm-app .crm-main.ref-main .ab .ab-four-view-tabs{
+ padding:12px 15px;border-bottom:1px solid #e9edf4;justify-content:flex-start;
+}
+.crm-app .crm-main.ref-main .ab .ab-four-view-tabs>div{
+ display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;
+ padding:4px;background:#f2f6fa;border-radius:12px;
+ width:max-content;max-width:100%;
+}
+.crm-app .crm-main.ref-main .ab .ab-four-view-tabs button{
+ border:0;border-radius:9px;padding:10px 15px;min-height:38px;
+ color:#5d7188;background:transparent;box-shadow:none;
+ font-size:12px;font-weight:730;white-space:nowrap;cursor:pointer;
+}
+.crm-app .crm-main.ref-main .ab .ab-four-view-tabs button.active{
+ background:#193b60;color:#fff;box-shadow:0 2px 7px #183a5e21;
+}
+.crm-app .crm-main.ref-main .ab .ab-four-view-tabs button:focus-visible{
+ outline:2px solid #3d84ca;outline-offset:2px;
+}
+@media(max-width:650px){
+ .crm-app .crm-main.ref-main .ab .ab-four-view-tabs{padding:8px}
+ .crm-app .crm-main.ref-main .ab .ab-four-view-tabs>div{display:flex;width:100%;gap:3px}
+ .crm-app .crm-main.ref-main .ab .ab-four-view-tabs button{
+  flex:1 1 auto;padding:8px 9px;font-size:11px;white-space:normal;
+ }
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-four-view-tabs>div{background:#27394f}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-four-view-tabs button{color:#c0d1e6}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-four-view-tabs button.active{background:#315c88;color:#fff}

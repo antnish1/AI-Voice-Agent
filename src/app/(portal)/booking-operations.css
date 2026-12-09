@@ -336,3 +336,52 @@
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tbody tr:hover td:nth-child(-n+2){background:#2b4059}
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded :is(.bo-pickup-vehicle,.bo-driver-detail) strong{color:#e8f2ff}
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded :is(.bo-pickup-call-status,.bo-driver-detail small,.bo-pickup-vehicle small){color:#adc3dc}
+
+
+/* Booking Reminders: compact toolbar navigation, no separate heading section. */
+.bo-wrap:has(.bo-reminder-driver-link){gap:10px}
+.bo-wrap .bo-panelhead .bo-filters:has(.bo-reminder-driver-link){display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.bo-wrap .bo-panelhead .bo-filters .bo-reminder-driver-link{
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+ min-height:37px;white-space:nowrap;border-radius:9px;padding:8px 12px;
+ background:#fff;border:1px solid #d9e3ee;color:#254461;font-size:12px;font-weight:730;
+ text-decoration:none;box-shadow:0 2px 6px #1b334e0c;
+}
+.bo-wrap .bo-panelhead .bo-filters .bo-reminder-driver-link:hover{background:#eff5fd}
+@media(max-width:650px){
+ .bo-wrap .bo-panelhead .bo-filters:has(.bo-reminder-driver-link){width:100%}
+ .bo-wrap .bo-panelhead .bo-filters .bo-reminder-driver-link{flex:1 1 100%}
+}
+:root[data-theme="dark"] .bo-wrap .bo-panelhead .bo-filters .bo-reminder-driver-link{background:#283b52;border-color:#516780;color:#e6f0ff}
+
+
+/* No visual divider after Vehicle Details in the sticky pickup queue. */
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tr>:is(th,td):nth-child(2){
+ box-shadow:none!important;border-right:0!important;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tr>:is(th,td):nth-child(3){border-left:0!important}
+/* Compact authorized vehicle linking for bookings with missing historical vehicle IDs. */
+.crm-app .crm-main.ref-main .bo-pickup-expanded .bo-link-vehicle-inline{
+ display:block;margin-top:5px;padding:3px 0;border:0;background:transparent;
+ color:#215b93;font-size:11px;font-weight:720;cursor:pointer;text-align:left;
+}
+.crm-app .crm-main.ref-main .bo-pickup-expanded .bo-link-vehicle-inline:hover{text-decoration:underline}
+.bo-vehicle-backdrop{position:fixed;inset:0;background:#101f36a8;z-index:190;display:grid;place-items:center;padding:16px}
+.bo-vehicle-modal{width:min(490px,100%);max-height:92vh;overflow:auto;background:#fff;color:#203751;border:1px solid #dce6f0;border-radius:16px;padding:18px;box-shadow:0 18px 55px #13294b3b}
+.bo-vehicle-modal-heading{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.bo-vehicle-modal-heading h2{font-size:19px;margin:0;font-weight:760}
+.bo-vehicle-modal-heading button{width:33px;height:33px;border:0;border-radius:8px;background:#f0f4f9;font-size:25px;color:#425a75;cursor:pointer}
+.bo-vehicle-modal>p{font-size:12px;color:#667991}
+.bo-vehicle-modal form{display:flex;flex-direction:column;gap:10px}
+.bo-vehicle-modal form>label:first-child{font-size:12px;font-weight:720}
+.bo-vehicle-modal select{min-height:40px;width:100%;max-width:100%;background:#fff;color:#203751;border:1px solid #d6e1ee;border-radius:9px;font-size:12px;padding:8px}
+.bo-vehicle-verification{display:flex;align-items:center;gap:9px;font-size:12px;line-height:1.35;color:#435d78}
+.bo-vehicle-verification input{width:16px;height:16px;accent-color:#163d63;flex:none}
+.bo-vehicle-error{font-size:12px;color:#a12f47;margin:0}
+.bo-vehicle-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}
+.bo-vehicle-actions button{min-height:38px;border:1px solid #d6e1ee;padding:7px 14px;border-radius:9px;background:#fff;color:#27415d;font-size:12px;font-weight:700;cursor:pointer}
+.bo-vehicle-actions button[type=submit]{background:#193b60;color:#fff;border-color:#193b60}
+.bo-vehicle-actions button:disabled{opacity:.5;cursor:not-allowed}
+:root[data-theme="dark"] .bo-vehicle-modal{background:#22364d;color:#eaf2ff;border-color:#4b617a}
+:root[data-theme="dark"] .bo-vehicle-modal select{background:#2b4059;color:#eaf2ff;border-color:#566d87}
+:root[data-theme="dark"] .bo-vehicle-verification{color:#c2d5ea}

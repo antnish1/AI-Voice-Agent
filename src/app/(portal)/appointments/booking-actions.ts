@@ -121,3 +121,35 @@ export async function unblockBookingDay(form:FormData):Promise<Result>{
   return {ok:true};
  }catch(e){return {error:e instanceof Error?e.message:"Unable to reopen date."};}
 }
+
+
+/** Explicitly link an existing dealership vehicle to one appointment.
+ * The appointment/customer identity must be verified by staff; never
+ * infer a vehicle solely from a repeated telephone number.
+ */
+export async function linkAppointmentVehicle(form:FormData):Promise<Result>{
+ try{
+  const dealer=str(form,"dealership_id");
+  const appointmentId=str(form,"appointment_id");
+  const vehicle=str(form,"vehicle_registration_number").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!/^[0-9a-f-]{36}$/i.test(appointmentId)||vehicle.length<5||vehicle.length>24){
+   return {error:"Select a valid appointment and registration number."};
+  }
+  if(form.get("vehicle_verified")!=="on")return {error:"Verify the customer and registration before linking."};
+  const {supabase}=await context(dealer);
+  const {data:appointments,error:appointmentError}=await supabase.from("crm_appointments")
+   .select("id").eq("id",appointmentId).eq("dealership_id",dealer).limit(1);
+  if(appointmentError||!appointments?.length)return {error:"Appointment not found for this dealership."};
+  const {data:prospects,error:prospectError}=await supabase.from("campaign_prospects")
+   .select("registration_number").eq("dealership_id",dealer).limit(2000);
+  if(prospectError)return {error:"Unable to verify dealership vehicle records."};
+  const matches=(prospects??[]).filter(p=>String(p.registration_number??"").toUpperCase().replace(/[^A-Z0-9]/g,"")===vehicle);
+  if(matches.length!==1)return {error:"Select a unique vehicle registered in this dealership."};
+  const {data:updated,error:updateError}=await supabase.from("crm_appointments")
+   .update({vehicle_registration_number:matches[0].registration_number})
+   .eq("id",appointmentId).eq("dealership_id",dealer).select("id");
+  if(updateError||updated?.length!==1)return {error:"Unable to link vehicle. Check booking edit permissions."};
+  revalidatePath("/appointments");revalidatePath("/driver-assignments");
+  return {ok:true};
+ }catch(e){return {error:e instanceof Error?e.message:"Unable to link vehicle."};}
+}
