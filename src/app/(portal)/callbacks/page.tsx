@@ -24,22 +24,6 @@ export default async function Callbacks(){
   actionsQuery.order("created_at",{ascending:false}).limit(50)
  ]);
  let dealershipNames:Record<string,string>={};
- // Dashboard figures are genuine CRM totals under the same dealership access scope.
- const countFor=(table:"crm_callbacks"|"crm_appointments"|"crm_pickup_drop")=>{
-  let q=supabase.from(table).select("id",{count:"exact",head:true}).gte("created_at",CRM_LIVE_RECORDS_SINCE);
-  if(!itUser)q=q.eq("dealership_id",membership.dealership_id);
-  return q;
- };
- const [callbackCount,appointmentCount,pickupDropCount]=await Promise.all([
-  countFor("crm_callbacks"),countFor("crm_appointments"),countFor("crm_pickup_drop")
- ]);
- if(callbackCount.error||appointmentCount.error||pickupDropCount.error)throw new Error("Unable to load CRM overview totals.");
- const callbackKpis={
-  callbacks:callbackCount.count??0,
-  appointments:appointmentCount.count??0,
-  pickupDrop:pickupDropCount.count??0,
-  all:(callbackCount.count??0)+(appointmentCount.count??0)+(pickupDropCount.count??0)
- };
  if(!itUser)dealershipNames[membership.dealership_id]=membership.dealerships?.name??"Your dealership";
  if(itUser){
   const ids=[...new Set([...(data??[]).map(r=>r.dealership_id),...(actions??[]).map(r=>r.dealership_id)])];
@@ -65,6 +49,6 @@ export default async function Callbacks(){
     </tr>)}</tbody></table>
    </div>
   </section>}
-  <WorkflowManager kind="callbacks" records={(data??[]) as WorkflowRecord[]} dealershipId={membership.dealership_id} canManage={canPrepare(membership.role)} dealershipNames={dealershipNames} callbackKpis={callbackKpis}/>
+  <WorkflowManager kind="callbacks" records={(data??[]) as WorkflowRecord[]} dealershipId={membership.dealership_id} canManage={canPrepare(membership.role)} dealershipNames={dealershipNames}/>
  </CallbacksDirectory>;
 }
