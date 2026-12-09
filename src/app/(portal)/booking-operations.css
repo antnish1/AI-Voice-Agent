@@ -414,3 +414,93 @@
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat span{
  background:#223348;color:#edf4ff;
 }
+
+
+/* Compact Driver Assignments status popup. It is rendered in a portal so
+   scrollable tables cannot clip the action controls. */
+.bo-wrap.bo-redesign .bo-status-trigger{
+ min-width:104px;
+ padding:7px 10px;
+ font-size:11px;
+ font-weight:700;
+ border:1px solid #dbe6f4;
+ background:#ecf3ff;
+ color:#194879;
+ border-radius:8px;
+ cursor:pointer;
+}
+.bo-status-trigger:focus-visible{outline:2px solid #377fc7;outline-offset:2px}
+.bo-status-popover{
+ width:min(260px,calc(100vw - 24px));
+ display:flex;
+ flex-direction:column;
+ gap:9px;
+ padding:12px;
+ background:#fff;
+ border:1px solid #cfdef0;
+ border-radius:12px;
+ box-shadow:0 14px 35px rgba(22,48,80,.2);
+ color:#1a3554;
+}
+.bo-status-popover-header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ border-bottom:1px solid #e8eef5;
+ padding-bottom:7px;
+}
+.bo-status-popover-header strong{font-size:12px;font-weight:750}
+.bo-status-popover-header button{
+ display:grid;
+ place-items:center;
+ flex:none;
+ width:23px;height:23px;
+ border:0;
+ border-radius:6px;
+ background:#f0f4f9;
+ color:#39536f;
+ cursor:pointer;
+ font-size:17px;
+ line-height:1;
+}
+.bo-status-popover .bo-status-call{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ width:100%;
+ min-height:32px;
+ border:1px solid #d9e5f1;
+ border-radius:7px;
+ font-size:11px;
+ font-weight:650;
+ text-decoration:none;
+ background:#f8fbff;
+ color:#254b71;
+}
+.bo-status-popover .bo-action-wrap{display:flex;gap:7px;flex-wrap:wrap}
+.bo-status-popover .bo-action-wrap .bo-button{
+ flex:1 1 0;
+ min-width:0;
+ min-height:34px;
+ margin:0;
+ border-radius:7px;
+ padding:7px 8px;
+ text-align:center;
+ font-size:11px;
+}
+.bo-status-popover .bo-action-wrap .bo-button.bo-primary{
+ background:#193e62;color:#fff;border-color:#193e62;
+}
+.bo-status-popover .bo-action-wrap small{
+ flex-basis:100%;
+ font-size:10px;
+ line-height:1.4;
+}
+.bo-status-popover :is(a,button):focus-visible{outline:2px solid #367bc6;outline-offset:2px}
+:root[data-theme="dark"] .bo-status-popover{
+ background:#24374f;color:#edf3ff;border-color:#4f6380;
+}
+:root[data-theme="dark"] .bo-status-popover .bo-status-call{
+ background:#304866;color:#edf3ff;border-color:#536a87;
+}
