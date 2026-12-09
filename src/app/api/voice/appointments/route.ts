@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {createHash,timingSafeEqual} from "node:crypto";
+import {BOOKING_HOURS_DESCRIPTION,openTime,withinBusinessHours,weekdayIST} from "@/lib/voice-booking-hours";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -75,14 +76,11 @@ export async function GET(request:Request){
    const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
    if(target<today)return reply({ok:false,error:"PAST_DATE"},400);
   }
-  // Flexible-booking policy: no capacity, working hours, blackout days or
-  // manually configured slot rows restrict a requested future appointment.
+  // Unlimited capacity only WITHIN the configured pickup/workshop operating hours.
   // A booking confirms a CRM entry; it does NOT guarantee a driver assignment.
-  const availability_text=target
-   ? "For "+target+" in Asia/Kolkata, any FUTURE requested time is accepted for "+kind+" booking, including Nine A M. No slot-capacity, working-hours, weekday, blackout or existing-booking restriction applies. Get explicit booking consent and collect complete pickup/drop details when relevant. A booking is not a guaranteed driver dispatch."
-   : "Any FUTURE date and time in Asia/Kolkata is accepted for service or pickup booking. Ask the customer for the preferred date and exact time. Multiple appointments at the same time are allowed. Confirm customer consent before saving.";
+  const availability_text=BOOKING_HOURS_DESCRIPTION+" "+(target?"Requested "+target+" is "+weekdayIST(target)+". ":"")+"Accept future "+kind+" appointments from "+openTime(kind)+" through 18:00 IST, subject to existing vehicle booking checks and customer consent. Never assume a previously booked vehicle is free.";
   return reply({ok:true,timezone:"Asia/Kolkata",kind,request_date:target||null,
-   capacity_unlimited:true,flexible_booking:true,slots:[],availability_text});
+   capacity_unlimited:true,flexible_booking:true,slots:[],availability_text,operating_hours:{pickup:{open:"08:00",close:"18:00"},workshop:{open:"09:00",close:"18:00"}},weekday:target?weekdayIST(target):null});
  }catch{return reply({ok:false,error:"Availability policy unavailable"},503);}
 }
 export async function POST(request:Request){
@@ -109,6 +107,15 @@ export async function POST(request:Request){
   if(name.length<2||name.length>150)return reply({ok:false,booked:false,error:"CUSTOMER_NAME_REQUIRED"},422);
   if(!phone.test(mobile))return reply({ok:false,booked:false,error:"AUTHORIZED_MOBILE_REQUIRED"},422);
   if(!timestamp||!["service","pickup"].includes(kind))return reply({ok:false,booked:false,error:"INVALID_SLOT_DATE_TIME"},422);
+  if(!withinBusinessHours(kind,time))return reply({ok:false,booked:false,error:"OUTSIDE_OPERATING_HOURS",
+    operating_hours:kind==="pickup"?"08:00–18:00 IST":"09:00–18:00 IST",
+    message:kind==="pickup"?"Pickup is available from 8 AM through 6 PM IST. Please choose a time within these hours.":"Workshop service arrivals are accepted from 9 AM through 6 PM IST. Please choose a time within these hours."},422);
+  const expectedWeekday=weekdayIST(date);
+  const spokenWeekday=text(input.customer_requested_weekday).toLowerCase();
+  if(spokenWeekday&&spokenWeekday!==expectedWeekday.toLowerCase())
+    return reply({ok:false,booked:false,error:"WEEKDAY_DATE_MISMATCH",
+      correct_weekday:expectedWeekday,correct_date:date,
+      message:"The stated weekday and requested date do not match. Confirm the intended calendar date with the customer before booking."},422);
   // Sarvam's Boolean field may reach a JSON endpoint as either true or "true".
   if(!bool(input.customer_approved))return reply({ok:false,booked:false,error:"CUSTOMER_APPROVAL_REQUIRED"},422);
   const actualApproval=text(input.customer_approval_statement);
@@ -131,22 +138,31 @@ export async function POST(request:Request){
   // Strong vehicle identity must be part of every voice booking key.
   const requestKey=createHash("sha256").update([dealership,mobile,vehicle,timestamp,kind].join("|")).digest("hex");
   const {data:legacy,error:legacyError}=await admin.from("crm_appointments")
-    .select("booking_reference,customer_name,vehicle_registration_number,appointment_at")
+    .select("booking_reference,vehicle_registration_number,appointment_at,pickup_address,drop_address")
     .eq("dealership_id",dealership).eq("mobile",mobile).eq("status","confirmed")
-    .is("vehicle_registration_number",null).gte("appointment_at",new Date(Date.now()-12*3600000).toISOString()).limit(20);
+    .is("vehicle_registration_number",null).gte("appointment_at",new Date(Date.now()-12*3600000).toISOString()).limit(150);
   if(legacyError)return reply({ok:false,booked:false,error:"CONTEXT_UNAVAILABLE",message:"Cannot verify existing CRM bookings. Ask for staff assistance."},503);
-  const possible=(legacy??[]).filter(a=>a.customer_name.trim().toLowerCase()===name.toLowerCase());
+  // Names are deliberately NOT identity keys: a tester can change the default
+  // name and household members can share a phone number. Same phone plus same
+  // exact pickup/drop location, or identical appointment time, is a strong
+  // possible legacy conflict but NOT proof of a vehicle match.
+  const location=(v:string|null)=>registration(v??"");
+  const possible=(legacy??[]).filter(a=>
+    new Date(a.appointment_at).getTime()===new Date(timestamp).getTime() ||
+    (kind==="pickup"&&pickupAddress&&a.pickup_address&&
+     location(a.pickup_address)===location(pickupAddress))
+  );
   if(possible.length&&!separate)
    return reply({ok:false,booked:false,error:"POSSIBLE_LEGACY_BOOKING",
-    existing_bookings:possible.map(a=>({booking_reference:a.booking_reference,appointment_at:a.appointment_at})),
-    message:"Existing booking found for this customer and mobile but without a vehicle link. Mention the booking and ask whether to reschedule it, or whether this is a genuinely separate service. Do not create a duplicate."},409);
+    existing_bookings:possible.map(a=>({booking_reference:a.booking_reference,appointment_at:a.appointment_at,vehicle_verified:false})),
+    message:"An earlier confirmed booking exists for this phone with the same pickup address or appointment time, but its vehicle registration is missing. Tell the customer its reference and date, ask if it belongs to this vehicle and offer to keep/reschedule. NEVER announce a new booking. Name spelling is not used for matching."},409);
   const {data,error}=await admin.rpc("frontvox_reserve_vehicle_appointment",{
    p_dealership_id:dealership,p_created_by:actor,p_customer_name:name,p_mobile:mobile,
    p_slot_at:timestamp,p_kind:kind,p_pickup_address:pickupAddress,p_drop_address:dropAddress,
    p_notes:notes,p_request_key:requestKey,p_vehicle_registration:vehicle,p_allow_separate:separate
   });
   if(error){
-   const reason=(error.message||"").match(/VEHICLE_ACTIVE_BOOKING_EXISTS|BOOKING_REQUEST_CONFLICT|PICKUP_ADDRESS_REQUIRED|INVALID_BOOKING_INPUT|VEHICLE_REGISTRATION_REQUIRED/)?.[0]??"BOOKING_UNAVAILABLE";
+   const reason=(error.message||"").match(/POSSIBLE_LEGACY_BOOKING|VEHICLE_ACTIVE_BOOKING_EXISTS|BOOKING_REQUEST_CONFLICT|PICKUP_ADDRESS_REQUIRED|INVALID_BOOKING_INPUT|VEHICLE_REGISTRATION_REQUIRED/)?.[0]??"BOOKING_UNAVAILABLE";
    return reply({ok:false,booked:false,error:reason,message:reason==="VEHICLE_ACTIVE_BOOKING_EXISTS"
     ?"This vehicle already has a confirmed appointment. Retrieve the CRM history and offer to retain or reschedule it. Never claim a new booking."
     :"Appointment not saved. Verify details and ask the service team if needed."},409);

@@ -30,6 +30,65 @@
 @media(max-width:550px){.cb-reference .crm-callback-redesign{padding:14px 10px}.crm-callback-redesign .crm-ops-heading h2{font-size:17px}.crm-cb-kpis{gap:14px 8px}.crm-cb-kpi{min-height:74px}.crm-cb-kpi-art{width:51px!important;height:50px!important}.crm-cb-kpi strong{font-size:23px}.crm-callback-redesign .crm-ops-toolbar{flex-wrap:wrap}.crm-callback-redesign .crm-ops-toolbar input{flex-basis:100%}.crm-callback-redesign .crm-ops-toolbar select{flex:1 1 100%}}
 
 
+/* Callbacks title/actions align with the unboxed Appointments page heading. */
+.cb-reference .crm-callback-page-header{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ gap:12px;padding:4px 5px 13px;margin:0;
+ background:transparent;border:0;box-shadow:none;
+}
+.cb-reference .crm-callback-page-identity{display:flex;align-items:center;gap:13px;min-width:0}
+.cb-reference .crm-callback-page-art{
+ display:block;flex:none;object-fit:contain;width:78px;height:78px;
+}
+.cb-reference .crm-callback-page-header h1{
+ margin:0;color:#182d47;font-size:clamp(24px,2.2vw,32px);
+ letter-spacing:-.7px;line-height:1.2;font-weight:760;
+}
+.cb-reference .crm-callback-page-accent{
+ display:block;width:43px;height:4px;background:#e2263a;
+ border-radius:5px;margin-top:10px;
+}
+.cb-reference .crm-callback-page-new{
+ border:0;border-radius:10px;padding:10px 16px;min-height:39px;
+ background:#193b60;color:#fff;font-size:12px;font-weight:740;
+ box-shadow:0 3px 8px #152b4c1d;cursor:pointer;
+}
+.cb-reference .crm-callback-page-new:hover{background:#2b5077}
+.cb-reference .crm-callback-page-new:focus-visible{
+ outline:2px solid #3b83cf;outline-offset:2px;
+}
+.cb-reference .crm-callback-redesign{
+ padding-top:16px;
+}
+.cb-reference .crm-callback-redesign .crm-cb-kpis{margin-top:1px}
+@media(max-width:620px){
+ .cb-reference .crm-callback-page-header{padding:5px 2px 11px}
+ .cb-reference .crm-callback-page-art{width:56px;height:56px}
+ .cb-reference .crm-callback-page-identity{gap:9px}
+ .cb-reference .crm-callback-page-header h1{font-size:23px}
+ .cb-reference .crm-callback-page-new{margin-left:auto}
+}
+:root[data-theme="dark"] .cb-reference .crm-callback-page-header h1{color:#edf4ff}
+
+
+/* Callback CRM: extra data columns remain compact with horizontal scrolling. */
+.cb-reference .crm-callback-redesign .tablewrap{max-width:100%;overflow-x:auto}
+.cb-reference .crm-callback-redesign .crm-ops-table{min-width:1500px}
+.cb-reference .crm-callback-redesign .crm-ops-table th,
+.cb-reference .crm-callback-redesign .crm-ops-table td{white-space:nowrap}
+.cb-reference .crm-callback-redesign .crm-ops-table .crm-cb-reason{
+ max-width:235px;min-width:145px;overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap;color:#364c63;
+}
+.cb-reference .crm-callback-redesign .crm-ops-table th:nth-child(5),
+.cb-reference .crm-callback-redesign .crm-ops-table td:nth-child(5){min-width:146px}
+.cb-reference .crm-callback-redesign .crm-ops-table th:nth-child(6),
+.cb-reference .crm-callback-redesign .crm-ops-table td:nth-child(6){min-width:156px}
+:root[data-theme="dark"] .cb-reference .crm-callback-redesign .crm-ops-table .crm-cb-reason{color:#d4e3f5}
+
+
+
+
 /* Status editor is portaled next to the clicked Callback row action.
    Fixed positioning avoids clipping by the horizontally scrollable table. */
 .crm-callback-status-position{width:min(300px,calc(100vw - 24px));}

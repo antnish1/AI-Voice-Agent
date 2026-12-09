@@ -62,8 +62,31 @@ export default async function DriverAssignmentsPage(){
   if(error)throw new Error("Unable to load pickup registration details.");
   prospects.push(...(data??[]) as AppointmentVehicleSource[]);
  }
+ // Historical bookings have no registration number and cannot be matched
+ // to campaign customers by phone. Offer an explicit, dealership-scoped lookup
+ // for authorized staff rather than guessing the customer's vehicle.
+ const canLinkVehicle=["super_admin","dealership_manager"].includes(membership.role);
+ let vehicleOptions:{registration_number:string;vehicle_model:string;service_type:string;customer_name:string}[]=[];
+ if(canLinkVehicle){
+  const {data,error}=await supabase.from("campaign_prospects")
+   .select("registration_number,vehicle_model,service_type,customer_name")
+   .eq("dealership_id",dealer).not("registration_number","is",null)
+   .order("registration_number",{ascending:true}).limit(2000);
+  if(error)throw new Error("Unable to load dealership vehicle options.");
+  const options=new Map<string,(typeof vehicleOptions)[number]>();
+  for(const p of data??[]){
+   const reg=String(p.registration_number??"").trim();
+   if(!reg)continue;
+   const normalized=reg.toUpperCase().replace(/[^A-Z0-9]/g,"");
+   if(!options.has(normalized))options.set(normalized,{
+    registration_number:reg,vehicle_model:p.vehicle_model??"—",
+    service_type:p.service_type??"—",customer_name:p.customer_name??"—"
+   });
+  }
+  vehicleOptions=[...options.values()];
+ }
  const vehicleByAppointment=Object.fromEntries(bookings.map(booking=>[
   booking.id,appointmentVehicleData(booking,prospects)
  ]));
- return <DriverDashboard items={items} bookings={bookings} dealer={dealer} vehicleByAppointment={vehicleByAppointment}/>;
+ return <DriverDashboard items={items} bookings={bookings} dealer={dealer} vehicleByAppointment={vehicleByAppointment} canLinkVehicle={canLinkVehicle} vehicleOptions={vehicleOptions}/>;
 }
