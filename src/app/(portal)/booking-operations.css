@@ -185,3 +185,58 @@
 :root[data-theme="dark"] .bo-redesign :is(.bo-redesign-title h1,.bo-redesign-stat span,.bo-redesign-stat strong,.bo-redesign-panel-heading h2,.bo-redesign-table td strong){color:#edf4ff}
 :root[data-theme="dark"] .bo-redesign .bo-redesign-table tbody td{color:#d3e1f1;border-color:#40516b}
 :root[data-theme="dark"] .bo-redesign .bo-redesign-table tbody tr:hover{background:#2b3e56}
+
+
+/* Compact Driver Assignments header and KPI sizing — mirrors Customers workspace. */
+.crm-app .crm-main.ref-main .bo-wrap.bo-redesign{padding:4px 8px 22px;gap:10px}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-hero{
+ background:transparent;border:0;box-shadow:none;border-radius:0;
+ padding:2px 8px 8px;min-height:72px;margin:0;overflow:visible;
+ display:flex;justify-content:space-between;align-items:center;gap:12px
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-title{gap:12px}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-title img{width:70px;height:68px;object-fit:contain}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-title h1{font-size:clamp(23px,2.3vw,32px);line-height:1.14;letter-spacing:-.6px;font-weight:750;color:#14263f}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-accent{width:39px;height:4px;margin-top:10px}
+.crm-app .crm-main.ref-main .bo-redesign .bo-header-actions{gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.crm-app .crm-main.ref-main .bo-redesign .bo-header-actions .bo-button{
+ min-height:38px;border-radius:10px;font-size:12px;font-weight:700;padding:8px 13px
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stats{
+ grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 2px
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat{
+ min-height:84px;gap:9px;padding:8px 11px;border-radius:13px;
+ background:#fff;box-shadow:0 3px 9px #1d416710;border-color:#e4eaf4
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat.first{border-color:#dc394d}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat img{
+ width:65px;height:64px;flex:0 0 65px;object-fit:contain
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat div{gap:5px;align-self:center}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat span{
+ font-size:11.5px;font-weight:700;color:#15243b;line-height:1.25
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat strong{
+ font-size:26px;font-weight:750;color:#15243b;line-height:1.1;margin:0
+}
+@media(max-width:1060px){
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:630px){
+ .crm-app .crm-main.ref-main .bo-wrap.bo-redesign{padding:5px 3px 18px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-hero{align-items:flex-start;flex-wrap:wrap;padding:3px 5px 7px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-title img{width:56px;height:55px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-title h1{font-size:22px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-header-actions{width:100%;justify-content:flex-start}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat{min-height:73px;padding:7px;gap:5px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat img{width:47px;height:47px;flex-basis:47px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat span{font-size:10px}
+ .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat strong{font-size:23px}
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-hero{background:transparent;border:0}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-title h1,
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat span,
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat strong{color:#edf4ff}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat{background:#223348;border-color:#40516b}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-redesign-stat.first{border-color:#d94d63}
