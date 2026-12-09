@@ -28,3 +28,78 @@
 .crm-callback-redesign .crm-ops-update{margin-top:12px}
 @media(max-width:920px){.crm-cb-kpis{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}}
 @media(max-width:550px){.cb-reference .crm-callback-redesign{padding:14px 10px}.crm-callback-redesign .crm-ops-heading h2{font-size:17px}.crm-cb-kpis{gap:14px 8px}.crm-cb-kpi{min-height:74px}.crm-cb-kpi-art{width:51px!important;height:50px!important}.crm-cb-kpi strong{font-size:23px}.crm-callback-redesign .crm-ops-toolbar{flex-wrap:wrap}.crm-callback-redesign .crm-ops-toolbar input{flex-basis:100%}.crm-callback-redesign .crm-ops-toolbar select{flex:1 1 100%}}
+
+
+/* Status editor is portaled next to the clicked Callback row action.
+   Fixed positioning avoids clipping by the horizontally scrollable table. */
+.crm-callback-status-position{width:min(300px,calc(100vw - 24px));}
+.crm-callback-status-popover.crm-ops-update{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ align-items:end;
+ width:100%;
+ max-height:min(75dvh,390px);
+ overflow-y:auto;
+ margin:0;
+ padding:14px;
+ border:1px solid #cbd9ec;
+ border-radius:12px;
+ background:#fff;
+ color:#1a3454;
+ box-shadow:0 14px 38px rgba(15,40,77,.22);
+ font-size:12px;
+}
+.crm-callback-status-popover .crm-ops-update-heading{
+ flex:1 1 100%;
+ display:flex;
+ flex-direction:column;
+ gap:3px;
+ padding-bottom:5px;
+ border-bottom:1px solid #e9eef6;
+}
+.crm-callback-status-popover .crm-ops-update-heading strong{font-size:13px;color:#193857}
+.crm-callback-status-popover .crm-ops-update-heading small{font-size:10px;color:#78889d}
+.crm-callback-status-popover label{
+ display:flex;
+ flex:1 1 100%;
+ flex-direction:column;
+ gap:5px;
+ font-size:11px;
+ font-weight:650;
+ color:#344c68;
+}
+.crm-callback-status-popover select,
+.crm-callback-status-popover input[type="datetime-local"]{
+ width:100%;
+ min-height:37px;
+ padding:7px 9px;
+ border:1px solid #d6e1f0;
+ border-radius:8px;
+ background:#fff;
+ color:#1f3a5c;
+ font-size:12px;
+}
+.crm-callback-status-popover button{
+ min-height:35px;
+ padding:8px 12px;
+ border:1px solid #d2dfee;
+ border-radius:8px;
+ background:#f7f9fd;
+ color:#27486c;
+ font-size:11px;
+ font-weight:700;
+ cursor:pointer;
+}
+.crm-callback-status-popover button[type="submit"]{
+ background:#163c65;
+ color:white;
+ border-color:#163c65;
+}
+.crm-callback-status-popover button:disabled{opacity:.55;cursor:not-allowed}
+.crm-callback-status-popover :is(button,select,input):focus-visible{
+ outline:2px solid #3986cd;outline-offset:2px;
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-callback-status-popover{animation:none!important}
+}
