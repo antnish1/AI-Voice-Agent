@@ -41,7 +41,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
   {canManage?<button type="button" className="crm-callback-page-new" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New Callback"}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}
  </header>}
  <section className={"crm-operations"+(kind==="callbacks"?" crm-callback-redesign":"")+(appointmentDesign?" crm-appointment-requests":"")} aria-label={cfg.label+" records"}>
-  {kind!=="callbacks"&&!appointmentDesign&&<div className="crm-ops-heading"><div><h2>{cfg.label+" Management"}</h2>{kind!=="callbacks"&&cfg.description&&<p>{cfg.description}</p>}</div>{canManage?<button type="button" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New "+cfg.label}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}</div>}
+  {kind!=="callbacks"&&!appointmentDesign&&<div className="crm-ops-heading"><div><h2>{cfg.label+" Management"}</h2>{cfg.description&&<p>{cfg.description}</p>}</div>{canManage?<button type="button" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New "+cfg.label}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}</div>}
   {kind==="callbacks"?<div className="crm-cb-kpis" aria-label="Callback status overview">{[
 {name:"Total records",value:counts.all,art:"/reports/total-calls.webp"},
 {name:"Open requests",value:counts.open,art:"/reports/callback.webp"},
