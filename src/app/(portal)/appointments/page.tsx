@@ -59,8 +59,17 @@ export default async function Appointments(){
   prospects.push(...(data??[]) as AppointmentVehicleSource[]);
  }
  const {data:driverAssignments,error:driversError}=await supabase.from("crm_driver_assignments")
-  .select("appointment_id,assignment_status").eq("dealership_id",dealer).limit(5000);
+  .select("appointment_id,assignment_status,driver_name,departure_at").eq("dealership_id",dealer).limit(5000);
  if(driversError)throw new Error("Unable to load driver assignment statuses.");
+ // Only dealership-scoped, active assignments can supply a driver name.
+ // For multiple assignments, use the latest planned departure; never infer from mobile.
+ const appointmentDrivers:Record<string,string>={};
+ const activeDriverRows=[...(driverAssignments??[])]
+  .filter(a=>a.appointment_id&&a.assignment_status!=="cancelled"&&a.driver_name?.trim())
+  .sort((a,b)=>new Date(b.departure_at).getTime()-new Date(a.departure_at).getTime());
+ for(const assignment of activeDriverRows){
+  if(!appointmentDrivers[assignment.appointment_id])appointmentDrivers[assignment.appointment_id]=assignment.driver_name.trim();
+ }
  const remindersByAppointment=new Map<string,{status:string;due_at:string}[]>();
  for(const r of reminders??[]){
   const key=r.appointment_id;
@@ -88,6 +97,6 @@ export default async function Appointments(){
   records={records}
   appointmentTable={appointmentTable}
   reminders={<ReminderDashboard items={(reminders??[]) as unknown as ReminderItem[]} dealer={dealer}/>}>
-  <WorkflowManager kind="appointments" records={records} dealershipId={dealer} canManage={canPrepare(membership.role)} appearance="appointments"/>
+  <WorkflowManager kind="appointments" records={records} dealershipId={dealer} canManage={canPrepare(membership.role)} appearance="appointments" appointmentDrivers={appointmentDrivers}/>
  </BookingConsole>;
 }
