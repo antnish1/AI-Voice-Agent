@@ -5,6 +5,22 @@
 ## A. Purpose and confirmed product requirements
 Build a new standalone AI Voice CRM exclusively for Frontier Group dealerships. The app is an operational frontend; Sarvam Samvaad continues as the underlying voice/telephony platform. Staff must upload CSV/Excel customer lists, create and schedule campaigns, get Dealership Manager approval, monitor calls, listen to permitted recordings, review transcripts, process callbacks/appointments/pickup-drop/complaints, and export reports without using the Sarvam website. Central admin manages both shared agents and dealership-specific agents. Pilot dealership: **Frontier MG Noida**, dedicated agent: **Kajal**.
 
+## Mandatory user approval gates for all future changes (9 December 2026)
+
+**These instructions are binding for every coding assistant and supersede any older workflow text or assumptions that imply authorization.** The user explicitly corrected a previous incident in which an "implement" request was committed directly to `main` and a production Vercel deployment was triggered without approval. Do not repeat it.
+
+1. **Interpret "implement", "build", "fix", "redesign", "update", "add" and similar requests as permission to work on a separate feature branch only.** Such wording is **not** permission to modify `main`, merge a PR, release, publish, promote, redeploy, or change any production environment.
+2. **Before coding, create a new feature/fix/docs branch from the current intended base.** Commit work only to that branch. Do not push commits directly to `main` or another protected/release branch. If work is already on `main` from an earlier unauthorized action, do not silently revert, rewrite history, or deploy a fix; explain the situation and request an explicit decision.
+3. **Test and verify changes on the feature branch.** Review scope, preserve unrelated behavior, run applicable checks, and report failures or unverified steps clearly.
+4. **Create a Pull Request targeting `main` for user review** (prefer a draft PR if validation is incomplete). Provide its URL, summary, changed files, test results, and any risks. A PR is a review artifact, **not** a merge authorization.
+5. **Never merge, squash, rebase onto `main`, update the `main` ref, or enable auto-merge without the user's explicit approval for that particular PR.** Prior permissions or general implementation instructions do not count. Ask for approval when needed.
+6. **Deployment is a separate approval gate.** Even after the user authorizes merging, **do not trigger** Vercel production/preview deployments, promotions, redeployments, releases, or other deployment operations without explicit authorization for the intended project, environment and revision. Beware of Git-connected automatic deployments: inspect the consequences before authorized merges and report any automatic deployment behavior.
+7. **Production data and integrations are separately gated.** Never modify live Supabase data, schemas, RLS, authentication, credentials, Sarvam agent settings, calling/campaign state, n8n workflows or other production resources without explicit scope-specific user approval. Read-only inspection is allowed when relevant.
+8. **No implied authorization or shortcuts.** A request to implement, complete, check, fix, or "make it work" does not waive the branch → test → PR → explicit merge approval → separately authorized deployment process. If a required action cannot be done without crossing a gate, stop at the gate, explain what is pending, and do not cross it.
+9. **Be accurate in status reports.** Distinguish implementation on a branch, PR creation, approved merge, deployment initiation, deployment READY, and live verification. Never claim changes are live based solely on a commit or deployment request.
+
+**Required default delivery:** feature branch + changes + tests + PR for review; **no merge and no deployment** unless independently and expressly approved by the user.
+
 ## B. Non-negotiable engineering controls
 - Never trigger real calls, publish a voice-agent version, deploy a website, create a paid resource or change production credentials without explicit user approval.
 - Development branch and PR first; preserve live deployment and existing agent drafts. Current live Sarvam configuration is NOT represented as fully synchronized by this repository.
