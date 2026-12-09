@@ -959,3 +959,51 @@
 :root[data-theme="dark"] .ab-appointments-expanded .ab-vehicle-cell strong,
 :root[data-theme="dark"] .ab-appointments-expanded .ab-operation-state{color:#edf4ff}
 :root[data-theme="dark"] .ab-appointments-expanded .ab-vehicle-cell small{color:#adbed4}
+
+/* Seven-column Appointment Requests table: compact and readable on desktop,
+   horizontally scrollable on narrower viewports. Scoped to Requests only. */
+.ab-requests .crm-appointment-requests .crm-ops-table{
+  min-width:980px;
+  table-layout:auto;
+}
+.ab-requests .crm-appointment-requests .crm-ops-table thead th{
+  text-align:center;
+  padding:11px 9px;
+}
+.ab-requests .crm-appointment-requests .crm-ops-table tbody td{
+  padding:10px 9px;
+}
+.ab-requests .crm-appointment-requests .crm-ops-table tbody td:nth-child(1){
+  min-width:160px;
+}
+.ab-requests .crm-appointment-requests .crm-ops-table tbody td:nth-child(n+2){
+  text-align:center;
+}
+.ab-requests .crm-appointment-requests .crm-ops-table tbody td:nth-child(3){
+  min-width:140px;
+  white-space:nowrap;
+}
+.ab-requests .crm-appointment-requests .crm-ops-table tbody td:nth-child(6){
+  min-width:105px;
+}
+.ab-requests .crm-appointment-requests .crm-appointment-reference{
+  font-variant-numeric:tabular-nums;
+  font-size:11.5px;
+  font-weight:750;
+  color:#203f6d;
+}
+.ab-requests .crm-appointment-requests .crm-appointment-type{
+  display:inline-block;
+  font-size:11px;
+  font-weight:650;
+  white-space:nowrap;
+}
+.ab-requests .crm-appointment-requests .crm-appointment-driver{
+  font-size:11px;
+  font-weight:650;
+  color:#244763;
+  overflow-wrap:anywhere;
+}
+:root[data-theme="dark"] .ab-requests .crm-appointment-requests :is(.crm-appointment-reference,.crm-appointment-driver){
+  color:#d5e7ff;
+}
