@@ -1,7 +1,6 @@
 "use client";
 import {useMemo,useState,useTransition,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
-import Link from "next/link";
 import {bookStaffAppointment} from "./booking-actions";
 import "./appointments-reference-redesign.css";
 import type {WorkflowRecord} from "../workflow-manager";
@@ -106,7 +105,6 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,ch
   });
  };
  return <section className="ab" aria-label="Appointments workspace">
-  <nav className="ab-breadcrumb" aria-label="Breadcrumb"><Link href="/dashboard">Home</Link><Visual name="chevron" size={13}/><span aria-current="page">Appointments</span></nav>
   <div className="ab-heading">
    <div><div className="ab-kicker">{dealershipName} · India Standard Time</div>
     <div className="ab-heading-title"><span className="ab-heading-icon"><Visual name="calendar" size={30}/></span><div><h1>Appointments</h1><p>Customer appointments, with unlimited bookings at any future time.</p></div></div></div>
