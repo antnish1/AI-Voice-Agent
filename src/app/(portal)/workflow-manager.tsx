@@ -32,8 +32,16 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
  const counts={all:records.length,open:records.filter(r=>!["completed","cancelled"].includes(r.status)).length,completed:records.filter(r=>r.status==="completed").length};
  function submit(form:FormData){setError("");setSuccess("");start(async()=>{const result=await createWorkflow(form);if(result.error)setError(result.error);else{setSuccess(cfg.label+" request saved to your dealership.");setOpen(false);router.refresh();}});}
  function setStatus(form:FormData){setError("");setSuccess("");start(async()=>{const result=await updateWorkflow(form);if(result.error)setError(result.error);else{setSuccess("Status updated.");setSelected(null);setNextStatus("");setVerified(false);router.refresh();}});}
- return <section className={"crm-operations"+(kind==="callbacks"?" crm-callback-redesign":"")+(appointmentDesign?" crm-appointment-requests":"")} aria-label={cfg.label+" records"}>
-  {!appointmentDesign&&<div className="crm-ops-heading"><div><h2>{cfg.label+" Management"}</h2>{kind!=="callbacks"&&cfg.description&&<p>{cfg.description}</p>}</div>{canManage?<button type="button" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New "+cfg.label}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}</div>}
+ return <>
+ {kind==="callbacks"&&<header className="crm-callback-page-header">
+  <div className="crm-callback-page-identity">
+   <Image src="/assets/robot-icons/phone-call.png" alt="" aria-hidden="true" width={78} height={78} unoptimized className="crm-callback-page-art"/>
+   <div><h1>Callbacks</h1><span className="crm-callback-page-accent" aria-hidden="true"/></div>
+  </div>
+  {canManage?<button type="button" className="crm-callback-page-new" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New Callback"}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}
+ </header>}
+ <section className={"crm-operations"+(kind==="callbacks"?" crm-callback-redesign":"")+(appointmentDesign?" crm-appointment-requests":"")} aria-label={cfg.label+" records"}>
+  {kind!=="callbacks"&&!appointmentDesign&&<div className="crm-ops-heading"><div><h2>{cfg.label+" Management"}</h2>{kind!=="callbacks"&&cfg.description&&<p>{cfg.description}</p>}</div>{canManage?<button type="button" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New "+cfg.label}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}</div>}
   {kind==="callbacks"?<div className="crm-cb-kpis" aria-label="Callback status overview">{[
 {name:"Total records",value:counts.all,art:"/reports/total-calls.webp"},
 {name:"Open requests",value:counts.open,art:"/reports/callback.webp"},
@@ -66,5 +74,6 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <label>Reviewed retry time (IST)<input type="datetime-local" name="retry_at" required/><small>Only one retry after a verified busy/no-answer result, during Mon–Sat 10 AM–6 PM.</small></label>}
    <button type="submit" disabled={busy}>{busy?"Updating…":"Save status"}</button><button type="button" onClick={()=>setSelected(null)}>Cancel</button>
    </form>)}
- </section>;
+ </section>
+ </>;
 }
