@@ -6,6 +6,7 @@ import type {WorkflowRecord} from "../workflow-manager";
 
 type Appointment=WorkflowRecord & {booking_reference?:string|null;booking_source?:string|null;booking_slot_id?:string|null};
 type Kind="all"|"service"|"pickup";
+type SummaryFilter="today"|"upcoming"|"pending"|"all";
 const zone="Asia/Kolkata";
 const pad=(n:number)=>String(n).padStart(2,"0");
 function at(value:string){
@@ -28,6 +29,7 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
  const [month,setMonth]=useState(today.slice(0,7));
  const [tab,setTab]=useState<"calendar"|"all"|"requests"|"reminders">("all");
  const [kind,setKind]=useState<Kind>("all");
+ const [summaryFilter,setSummaryFilter]=useState<SummaryFilter>("all");
  const [status,setStatus]=useState("all");
  const [search,setSearch]=useState("");
  const [bookingOpen,setBookingOpen]=useState(false);
@@ -49,11 +51,14 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
    ...Array.from({length:total},(_,i)=>month+"-"+pad(i+1))];
  },[month]);
  const matched=useMemo(()=>real.filter(r=>{
+  if(summaryFilter==="today"&&(r.status!=="confirmed"||at(r.appointment_at!).date!==today))return false;
+  if(summaryFilter==="upcoming"&&(r.status!=="confirmed"||new Date(r.appointment_at!).getTime()<Date.now()))return false;
+  if(summaryFilter==="pending"&&!["requested","pending"].includes(r.status))return false;
   if(kind!=="all"&&kindOf(r)!==kind)return false;
   if(status!=="all"&&r.status!==status)return false;
   const q=search.trim().toLowerCase();
   return !q||[r.customer_name,r.mobile,r.booking_reference,r.purpose,r.notes].some(s=>String(s??"").toLowerCase().includes(q));
- }),[real,kind,status,search]);
+ }),[real,kind,status,search,summaryFilter,today]);
  const byDay=useMemo(()=>{
   const grouped=new Map<string,Appointment[]>();
   for(const r of matched){const d=at(r.appointment_at!).date;grouped.set(d,[...(grouped.get(d)??[]),r]);}
@@ -69,6 +74,13 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
  const todayCount=real.filter(r=>at(r.appointment_at!).date===today&&r.status==="confirmed").length;
  const pendingCount=real.filter(r=>["requested","pending"].includes(r.status)).length;
  const simultaneous=groups.filter(([,rows])=>rows.length>1).length;
+ const selectSummary=(filter:SummaryFilter)=>{
+  setSummaryFilter(filter);
+  setTab("all");
+  setKind("all");
+  setStatus("all");
+  setSearch("");
+ };
  const showBooking=(date=day,time="09:00")=>{
   const target=date<today?today:date;
   setBookingDate(target);setBookingTime(time);
@@ -91,7 +103,18 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
     {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking()}>+ New booking</button>}</div>
   </div>
   <div className="ab-stats">
-   {[{label:"Today",value:todayCount,art:"calendar"},{label:"Upcoming",value:upcoming,art:"task-schedule"},{label:"Pending",value:pendingCount,art:"call-pending"},{label:"Total Appointments",value:real.length,art:"checklist"}].map((metric,i)=><div className={"ab-illustrated-stat"+(i===0?" ab-stat-featured":"")} key={metric.label}><img src={"/assets/robot-icons/"+metric.art+".png"} alt="" aria-hidden="true"/><div><small>{metric.label}</small><strong>{metric.value}</strong></div></div>)}
+   {([{label:"Today",value:todayCount,art:"calendar",filter:"today"},
+     {label:"Upcoming",value:upcoming,art:"task-schedule",filter:"upcoming"},
+     {label:"Pending",value:pendingCount,art:"call-pending",filter:"pending"},
+     {label:"Total Appointments",value:real.length,art:"checklist",filter:"all"}] as const).map(metric=>
+    <button type="button" key={metric.filter}
+      className={"ab-illustrated-stat ab-summary-button"+(summaryFilter===metric.filter?" ab-stat-featured":"")}
+      aria-pressed={summaryFilter===metric.filter}
+      aria-label={metric.label+": "+metric.value+". Show matching appointments"}
+      onClick={()=>selectSummary(metric.filter)}>
+      <img src={"/assets/robot-icons/"+metric.art+".png"} alt="" aria-hidden="true"/>
+      <span className="ab-summary-content"><small>{metric.label}</small><strong>{metric.value}</strong></span>
+    </button>)}
   </div>
   {notice&&<div className="ab-notice" role="status">{notice}<button type="button" onClick={()=>setNotice("")}>Dismiss</button></div>}
   <div className="ab-panel ab-illustrated-panel">
