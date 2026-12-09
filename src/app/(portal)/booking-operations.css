@@ -190,7 +190,7 @@
 /* Status-only gentle pulse: Driver Assignments + Booking Reminders.
    Keep badge colors, text, table sizing, and existing workflow logic unchanged. */
 .bo-redesign .bo-redesign-table .bo-redesign-pill,
-.bo-wrap .bo-table .bo-badge{
+.bo-wrap .bo-table .bo-badge:is(.bo-assigned,.bo-upcoming,.bo-scheduled,.bo-due,.bo-missed,.bo-overdue,.bo-cancelled){
   transform-origin:center;
   animation:bo-status-breathe 2.8s ease-in-out infinite;
   will-change:box-shadow;
@@ -218,5 +218,5 @@
 }
 @media(prefers-reduced-motion:reduce){
   .bo-redesign .bo-redesign-table .bo-redesign-pill,
-  .bo-wrap .bo-table .bo-badge{animation:none!important;will-change:auto}
+  .bo-wrap .bo-table .bo-badge:is(.bo-assigned,.bo-upcoming,.bo-scheduled,.bo-due,.bo-missed,.bo-overdue,.bo-cancelled){animation:none!important;will-change:auto}
 }
