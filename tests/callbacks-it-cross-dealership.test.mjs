@@ -18,7 +18,7 @@ test("recent-only history cutoff is preserved for both queries",()=>{
 });
 test("dashboard shows dealership names and uses record tenant for updates",()=>{
  assert.match(page,/dealershipNames=Object\.fromEntries/);
- assert.match(page,/dealershipNames=\{itUser\?dealershipNames:undefined\}/);
+ assert.match(page,/dealershipNames=\{dealershipNames\}/);
  assert.match(manager,/dealershipNames\?\.\[r\.dealership_id\]/);
  assert.match(manager,/name="dealership_id" value=\{r\.dealership_id\}/);
  assert.match(actions,/requireMembership\(dealerId\)/);
