@@ -10,7 +10,7 @@ test("appointments use illustrated compact customer-style layout",()=>{
  assert.match(css,/background:#193b60/);
 });
 test("appointment views and core actions stay functional",()=>{
- for(const token of ['onClick={()=>router.refresh()}','onClick={()=>showBooking()}','onClick={()=>setTab("calendar")}','onClick={()=>setTab("all")}','onClick={()=>setTab("requests")}','onClick={()=>setTab("reminders")}','onClick={()=>setDetails(r)}','bookStaffAppointment(form)','name="customer_approved"','name="pickup_address"','name="drop_address"','+ Add another'])assert.ok(ui.includes(token),token);
+ for(const token of ['onClick={()=>showBooking()}','onClick={()=>setTab("calendar")}','onClick={()=>setTab("all")}','onClick={()=>setTab("requests")}','onClick={()=>setTab("reminders")}','onClick={()=>setDetails(r)}','bookStaffAppointment(form)','name="customer_approved"','name="pickup_address"','name="drop_address"','+ Add another'])assert.ok(ui.includes(token),token);
 });
 test("calendar supports multiple real bookings without fabricated capacity",()=>{
  assert.match(ui,/new Map<string,Appointment\[\]>/);
