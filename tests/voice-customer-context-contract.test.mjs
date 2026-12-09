@@ -55,3 +55,10 @@ test("name edits in test setup cannot bypass historical appointment matching",()
  assert.match(legacy,/regexp_replace\(a\.pickup_address/);
  assert.doesNotMatch(legacy,/a\.customer_name=p_customer_name/);
 });
+
+test("pre-call history speaks local Indian appointment times, never raw UTC",()=>{
+ assert.ok(context.includes('timeZone:"Asia/Kolkata"'));
+ assert.ok(context.includes("appointment_ist:inIst(a.appointment_at)"));
+ assert.ok(context.includes("pre_call_brief"));
+ assert.ok(context.includes('at "+inIst(a.appointment_at)'));
+});
