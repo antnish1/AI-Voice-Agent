@@ -39,6 +39,16 @@ export function reportValues(input:string[],call:Record<string,unknown>|undefine
 }
 
 const managementLabels:Record<string,string>={A1:"Self-visit Confirmed",A2:"Pickup Confirmed",T1:"Tentative Service Date",C1:"CRM Callback Agreed",S1:"Serviced Elsewhere",S2:"Sold Vehicle / Wrong Number",E1:"Escalation Required",N1:"Not Interested / Opt-out",X1:"Unreachable / Silence"};
+function inferCustomerOutcome(evidence:string):string{
+ // Conservative explicit customer intent only; never infer booking from an offer.
+ if(/\b(?:does not want|doesn't want|did not want|do not want|don't want|refused|declined)\b.{0,65}\b(?:get the service|service done|service performed|servicing|the service itself)\b|\b(?:refused|declined)\s+(?:the\s+)?service\b|सर्विस नहीं करवानी/i.test(evidence))return "Service Declined";
+ if(/\b(?:declined|refused|not ready|not willing|unable)\b.{0,65}\b(?:schedule|book|confirm|fix)\b.{0,35}\b(?:date|appointment|visit|service)\b|\b(?:will|would)\s+(?:inform|contact|call|notify)\b.{0,50}\b(?:later|when ready|service cent(?:er|re)|workshop)\b/i.test(evidence))return "Appointment Deferred";
+ if(/\b(?:already (?:serviced|completed (?:the )?service|had (?:the )?service)|service (?:has been|was|is) already (?:done|completed))\b|सर्विस हो चुकी/i.test(evidence))return "Service Already Done";
+ if(/\b(?:customer|caller)\b.{0,35}\b(?:requested|asked)\b.{0,25}\b(?:a callback|to call back|another call)\b|\bcall me (?:back|later|tomorrow)\b|कल कॉल करना/i.test(evidence))return "Callback Requested";
+ if(/\b(?:customer|caller)\b.{0,35}\b(?:postponed|deferred)\b.{0,30}\bservice\b/i.test(evidence))return "Service Postponed";
+ return "";
+}
+
 export function reportCallCategory(call:Record<string,unknown>):string{
  const status=textValue(call.status);
  if(status!=="answered")return status;
@@ -49,7 +59,7 @@ export function reportCallCategory(call:Record<string,unknown>):string{
  const disposition=textValue(v.call_disposition).trim().toUpperCase();
  const legacy:Record<string,string>={IDENTITY_NOT_VERIFIED:"Identity Not Verified",CALLBACK_REQUESTED:"Callback Requested",APPOINTMENT_REQUESTED:"Appointment Requested",SERVICE_POSTPONED:"Service Postponed",SERVICE_ALREADY_DONE:"Service Already Done",CUSTOMER_UNAVAILABLE:"Customer Unavailable",VOICEMAIL_NO_ANSWER:"Voicemail / No Answer"};
  if(legacy[disposition])return legacy[disposition];
- if(disposition&&!["NONE","NULL","UNKNOWN","OUTCOME_PENDING","OUTCOME PENDING","N/A","PICKUP_REQUESTED","PICKUP_DROP_REQUESTED","PICKUP_CONFIRMED","PICKUP_DROP_CONFIRMED"].includes(disposition))return disposition.replace(/_/g," ").toLowerCase().replace(/\b\w/g,m=>m.toUpperCase());
+ if(disposition&&!/^(?:OUTCOME[ _-]*)?UNCLASSIFIED$|^REVIEW[ _-]REQUIRED$/i.test(disposition)&&!["NONE","NULL","UNKNOWN","OUTCOME_PENDING","OUTCOME PENDING","N/A","PICKUP_REQUESTED","PICKUP_DROP_REQUESTED","PICKUP_CONFIRMED","PICKUP_DROP_CONFIRMED"].includes(disposition))return disposition.replace(/_/g," ").toLowerCase().replace(/\b\w/g,m=>m.toUpperCase());
  if(textValue(v.complaint_reported).toLowerCase()==="true")return "Complaint Reported";
  if(textValue(v.do_not_call).toLowerCase()==="true")return "Opt-out";
  if(!["","none","null","n/a","unknown","undefined","-"].includes(textValue(v.callback_preferred_datetime).trim().toLowerCase())||textValue(v.callback_required).toLowerCase()==="true")return "Callback Requested";
@@ -57,11 +67,19 @@ export function reportCallCategory(call:Record<string,unknown>):string{
 
  const summary=textValue(v.call_summary).trim(),remarks=textValue(v.customer_remarks).trim();
  const evidence=summary+" "+remarks;
+ const inferred=inferCustomerOutcome(evidence);
+ if(inferred)return inferred;
  if(/\b(?:requested|asked|told)\b.{0,90}\b(?:hang up|hangup|end the call|disconnect)\b/i.test(evidence))return "Customer Requested Hang-up";
  if(textValue(v.advisor_followup_required).toLowerCase()==="true")return "Escalation Required";
  const seconds=Number(call.duration_seconds);
  if(call.ended_at&&Number.isFinite(seconds)&&seconds>0&&seconds<=10&&!summary&&!remarks)return "Incomplete Conversation";
- return "Outcome Unclassified";
+ const turns=Array.isArray(call.transcript)?call.transcript:[];
+ const customerTurns=turns.filter(t=>t&&typeof t==="object"&&t.role==="user").map(t=>textValue(t.en_text)||textValue(t.indic_text)||textValue(t.content)).filter(Boolean);
+ // Only use the latest substantive customer statement; do not infer agreement from agent speech.
+ for(const turn of customerTurns.slice(-3).reverse()){
+  if(!/^(?:yes|okay|ok|thanks|thank you|हाँ|जी|ठीक है|धन्यवाद)[.! ]*$/i.test(turn.trim())){const outcome=inferCustomerOutcome(turn);if(outcome)return outcome;break;}
+ }
+ return "Review Required";
 }
 
-export function reportCategoryColor(status:string,label:string):string{if(status!=="answered")return "";if(label==="Appointment & Pickup")return "#315ca8";if(/confirmed/i.test(label))return "#087b55";if(/hang-up/i.test(label))return "#BE185D";if(/incomplete/i.test(label))return "#B45309";if(/unclassified/i.test(label))return "#0E7490";if(/callback|tentative|requested/i.test(label))return "#315ca8";if(/escalation|complaint|opt-out|not interested/i.test(label))return "#b33a3a";return "#C88719";}
+export function reportCategoryColor(status:string,label:string):string{if(status!=="answered")return "";if(label==="Appointment & Pickup")return "#315ca8";if(/confirmed/i.test(label))return "#087b55";if(/hang-up/i.test(label))return "#BE185D";if(/incomplete/i.test(label))return "#B45309";if(/review required/i.test(label))return "#0E7490";if(/callback|tentative|requested/i.test(label))return "#315ca8";if(/escalation|complaint|opt-out|not interested|service declined/i.test(label))return "#b33a3a";return "#C88719";}
