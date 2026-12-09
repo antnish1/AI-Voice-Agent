@@ -65,7 +65,13 @@ export async function GET(request:Request){
    .slice(0,3).map(p=>({at:p.updated_at,status:p.interest??"unknown",
      summary:str(p.call_summary).slice(0,550),next_action:p.follow_up_at??null,
      history_source:"campaign_prospect"}));
-  return reply({ok:true,vehicle_registration:registration,
+  const briefLines=[
+   ...exact.slice(0,6).map(a=>"CONFIRMED VEHICLE BOOKING "+a.booking_reference+" at "+a.appointment_at+" for "+a.purpose),
+   ...possible.slice(0,8).map(a=>"POSSIBLE PRIOR BOOKING (vehicle UNVERIFIED) "+a.booking_reference+" at "+a.appointment_at+"; ask if this is the same vehicle")
+  ];
+  const pre_call_brief=briefLines.length?briefLines.join("; "):
+   "No matching vehicle-linked or possible legacy appointments found in CRM at lookup time.";
+  return reply({ok:true,vehicle_registration:registration,pre_call_brief,
    active_bookings:exact.slice(0,12).map(shape),
    possible_legacy_bookings:possible.slice(0,12).map(shape),
    recent_calls:[...history,...prospectHistory].sort((a,b)=>Date.parse(b.at??"")-Date.parse(a.at??"")).slice(0,6),
