@@ -416,3 +416,267 @@
  background:#223349;color:#edf4ff;border-color:#42546b;
 }
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-summary-content :is(small,strong){color:#edf4ff}
+
+
+/* Reference-matched Calendar: two independent cards, calendar stays LEFT.
+   Isolated to the calendar tab; no global top bar or breadcrumb changes. */
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-calendar-layout{
+  display:grid;
+  grid-template-columns:minmax(0,49fr) minmax(0,51fr);
+  gap:16px;
+  padding:16px;
+  align-items:start;
+  background:#fff;
+  border:0;
+  min-height:0;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-month{
+  min-width:0;
+  padding:0;
+  overflow:visible;
+  background:#fff;
+  border:1px solid #e3e9f8;
+  border-radius:20px;
+  box-shadow:0 8px 26px rgba(36,72,153,.1);
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-day-panel{
+  min-width:0;
+  align-self:stretch;
+  background:#fff;
+  border:1px solid #e3e9f8;
+  border-radius:18px;
+  padding:16px;
+  box-shadow:0 5px 18px rgba(36,72,153,.07);
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-month-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:0;
+  padding:16px 17px;
+  border-bottom:1px solid #e0e7f5;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-title{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-title strong{
+  color:#102858;
+  font-size:clamp(17px,1.65vw,25px);
+  line-height:1.2;
+  font-weight:800;
+  letter-spacing:-.4px;
+  white-space:nowrap;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-symbol{
+  width:48px;
+  height:48px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  color:#1259be;
+  background:#eaf2ff;
+  border-radius:13px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-symbol svg{width:32px;height:32px}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav{
+  display:flex;
+  align-items:center;
+  gap:1px;
+  background:#eaf2ff;
+  padding:4px 7px;
+  border-radius:999px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav button{
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:999px;
+  min-width:29px;
+  min-height:32px;
+  padding:4px 6px;
+  background:transparent;
+  color:#1153ab;
+  font-size:22px;
+  line-height:1;
+  font-weight:750;
+  transition:background .18s,transform .18s;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav button:nth-child(2){
+  font-size:13px;
+  padding-inline:11px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav button:hover{
+  background:#d8e9ff;
+  transform:translateY(-1px);
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:5px;
+  padding:14px 12px 9px;
+  text-align:center;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-weekday{
+  padding:5px 0 9px;
+  color:#0d2852;
+  background:transparent;
+  font-size:clamp(10px,1vw,14px);
+  font-weight:750;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date,
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-empty{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:66px;
+  min-width:0;
+  padding:6px 2px;
+  border-radius:11px;
+  border:1px solid #e8edf8;
+  box-shadow:0 1px 3px rgba(31,69,125,.03);
+  background:#fff;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-empty{
+  background:#f0f3ff;
+  border-color:#f0f3ff;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date{
+  cursor:pointer;
+  color:#0d254f;
+  transition:transform .19s ease,background .19s ease,box-shadow .19s ease,border-color .19s ease;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-number{
+  display:block;
+  font-size:clamp(17px,1.5vw,23px);
+  font-weight:750;
+  line-height:1;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date i{
+  position:static;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transform:none;
+  min-width:24px;
+  height:21px;
+  padding:0 6px;
+  border-radius:999px;
+  background:#d9eaff;
+  color:#1456b1;
+  font-size:13px;
+  font-weight:800;
+  line-height:1;
+  font-style:normal;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date i.ab-count-many{
+  background:#c9f8da;
+  color:#147b40;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.today:not(.selected){
+  background:#f5f9ff;
+  border-color:#c4dcfb;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date:hover:not(.selected){
+  transform:translateY(-2px);
+  background:#eef5ff;
+  border-color:#c4dafa;
+  box-shadow:0 5px 11px rgba(36,92,170,.12);
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.selected,
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.selected.today{
+  color:#fff;
+  background:#0e2b65;
+  border-color:#1d5aae;
+  box-shadow:0 0 0 4px #d9e9ff,0 6px 16px rgba(17,57,123,.24);
+  animation:ab-calendar-select .22s ease-out;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.selected::before{
+  content:"";
+  position:absolute;
+  top:-9px;
+  left:50%;
+  transform:translateX(-50%);
+  border-left:8px solid transparent;
+  border-right:8px solid transparent;
+  border-bottom:9px solid #1556ae;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.selected i{
+  color:#122f6b;
+  background:#fff;
+  min-width:27px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-legend{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 14px;
+  margin:5px 12px 13px;
+  padding:10px 12px;
+  background:#eef2ff;
+  border:1px solid #e3e9fb;
+  border-radius:13px;
+  color:#1e4279;
+  font-size:10.5px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-legend>span{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+}
+.crm-app .crm-main.ref-main .ab .ab-legend-dot{
+  width:12px;
+  height:12px;
+  flex:none;
+  border-radius:50%;
+  background:#a4d0ff;
+}
+.crm-app .crm-main.ref-main .ab .ab-legend-dot.ab-legend-many{background:#42cc71}
+.crm-app .crm-main.ref-main .ab .ab-legend-dot.ab-legend-selected{background:#0e2b65}
+.crm-app .crm-main.ref-main .ab .ab-legend-note{
+  border-left:1px solid #cad7f1;
+  padding-left:10px;
+  color:#294c7b;
+  white-space:normal;
+}
+.crm-app .crm-main.ref-main .ab .ab-legend-note svg{color:#1251a8;flex:none}
+@keyframes ab-calendar-select{
+  from{opacity:.85;transform:scale(.95)}
+  to{opacity:1;transform:scale(1)}
+}
+@media(max-width:1170px){
+  .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-calendar-layout{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media(max-width:580px){
+  .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-calendar-layout{padding:9px;gap:11px}
+  .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-month-top{padding:10px;gap:7px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-title{gap:7px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-title strong{font-size:17px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-symbol{width:35px;height:35px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-symbol svg{width:23px;height:23px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-nav button{min-width:23px;min-height:28px;font-size:18px;padding:3px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-nav button:nth-child(2){font-size:11px;padding:4px 5px}
+  .crm-app .crm-main.ref-main .ab .ab-month-grid{padding:9px 6px;gap:3px}
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date,
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-empty{min-height:47px;border-radius:7px;gap:3px;padding:4px 0}
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-weekday{font-size:10px}
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-number{font-size:15px}
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date i{min-width:17px;height:16px;font-size:10px;padding:0 4px}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-legend{gap:8px 11px;font-size:10px;padding:9px}
+  .crm-app .crm-main.ref-main .ab .ab-legend-note{border-left:0;padding-left:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.selected{animation:none!important}
+  .crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date{transition:none!important}
+  .crm-app .crm-main.ref-main .ab .ab-calendar-nav button{transition:none!important}
+}
