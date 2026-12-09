@@ -145,17 +145,30 @@ export function BookingConsole({dealershipId,canManage,records,children,reminder
    {tab==="reminders"&&<div className="ab-reminders">{reminders}</div>}
   </div>
   {details&&<div className="ab-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setDetails(null);}}>
-   <div className="ab-dialog" role="dialog" aria-modal="true" aria-label="Appointment details"><div className="ab-dialog-top"><h2>Appointment details</h2><button type="button" onClick={()=>setDetails(null)} aria-label="Close">×</button></div>
-    <h3>{details.customer_name}</h3><p>{details.mobile}</p><dl className="ab-details">
-     <div><dt>Date & time</dt><dd>{displayDate(at(details.appointment_at!).date)} · {timeLabel(at(details.appointment_at!).time)}</dd></div>
-     <div><dt>Type</dt><dd>{kindOf(details)==="pickup"?"Pickup & drop":"Self-visit"}</dd></div>
-     <div><dt>Booking reference</dt><dd>{details.booking_reference??"—"}</dd></div>
-     <div><dt>Status</dt><dd>{details.status}</dd></div>
-     {details.pickup_address&&<div><dt>Pickup address</dt><dd>{details.pickup_address}</dd></div>}
-     {details.drop_address&&<div><dt>Drop address</dt><dd>{details.drop_address}</dd></div>}
-     {details.notes&&<div><dt>Notes</dt><dd>{details.notes}</dd></div>}
-    </dl><div className="ab-actions"><button className="ab-button ab-primary" type="button" onClick={()=>setDetails(null)}>Close</button></div>
-   </div></div>}
+   <div className="ab-dialog ab-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="ab-details-title">
+    <header className="ab-detail-header">
+     <div className="ab-detail-header-title"><span className="ab-detail-calendar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h3M7 17h3"/><circle cx="18" cy="18" r="4" fill="#123566"/><path d="M18 16v2l1.4 1" stroke="#fff" strokeWidth="1.2"/></svg></span><span className="ab-detail-heading-divider" aria-hidden="true"/><h2 id="ab-details-title">Appointment Details</h2></div>
+     <button type="button" onClick={()=>setDetails(null)} className="ab-detail-close-icon" aria-label="Close appointment details">×</button>
+    </header>
+    <div className="ab-detail-content">
+     <section className="ab-detail-identity">
+      <span className="ab-detail-person-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4.4 3-7 7.5-7s7.5 2.6 7.5 7z"/></svg></span>
+      <div className="ab-detail-person"><h3>{details.customer_name}</h3><p>{details.mobile}</p></div>
+      <div className="ab-detail-reference"><span className="ab-detail-ref-icon" aria-hidden="true">▦</span><div><small>Booking Reference</small><strong>{details.booking_reference??"—"}</strong></div></div>
+     </section>
+     <dl className="ab-detail-rows">
+      <div><dt><span className="ab-detail-row-icon blue" aria-hidden="true">▦</span><span>Date &amp; Time</span></dt><dd>{displayDate(at(details.appointment_at!).date)} · {timeLabel(at(details.appointment_at!).time)}</dd></div>
+      <div><dt><span className="ab-detail-row-icon purple" aria-hidden="true">▰</span><span>Type</span></dt><dd>{kindOf(details)==="pickup"?"Pickup & drop":"Self-visit"}</dd></div>
+      <div><dt><span className="ab-detail-row-icon mint" aria-hidden="true">＃</span><span>Booking Reference</span></dt><dd>{details.booking_reference??"—"}</dd></div>
+      <div><dt><span className="ab-detail-row-icon green" aria-hidden="true">✓</span><span>Status</span></dt><dd><span className={"ab-detail-status ab-detail-status-"+details.status.replace(/[^a-z]/gi,"").toLowerCase()}>{details.status==="confirmed"?"✓ ":""}{details.status.replaceAll("_"," ")}</span></dd></div>
+      {details.pickup_address&&<div><dt><span className="ab-detail-row-icon blue" aria-hidden="true">⌂</span><span>Pickup Address</span></dt><dd>{details.pickup_address}</dd></div>}
+      {details.drop_address&&<div><dt><span className="ab-detail-row-icon purple" aria-hidden="true">♦</span><span>Drop Address</span></dt><dd>{details.drop_address}</dd></div>}
+      {details.notes&&<div><dt><span className="ab-detail-row-icon neutral" aria-hidden="true">≡</span><span>Notes</span></dt><dd>{details.notes}</dd></div>}
+     </dl>
+    </div>
+    <footer className="ab-detail-footer"><button className="ab-detail-close-button" type="button" onClick={()=>setDetails(null)}><span aria-hidden="true">×</span> Close</button></footer>
+   </div>
+  </div>}
   {bookingOpen&&<div className="ab-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!pending)setBookingOpen(false);}}>
    <div className="ab-dialog" role="dialog" aria-modal="true" aria-label="New appointment">
     <div className="ab-dialog-top"><div><h2>New appointment</h2><p>Any future date and time · no slot limits</p></div><button type="button" onClick={()=>setBookingOpen(false)} disabled={pending} aria-label="Close">×</button></div>
