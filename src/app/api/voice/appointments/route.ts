@@ -141,7 +141,7 @@ export async function POST(request:Request){
   // possible legacy conflict but NOT proof of a vehicle match.
   const location=(v:string|null)=>registration(v??"");
   const possible=(legacy??[]).filter(a=>
-    a.appointment_at===timestamp ||
+    new Date(a.appointment_at).getTime()===new Date(timestamp).getTime() ||
     (kind==="pickup"&&pickupAddress&&a.pickup_address&&
      location(a.pickup_address)===location(pickupAddress))
   );
@@ -155,7 +155,7 @@ export async function POST(request:Request){
    p_notes:notes,p_request_key:requestKey,p_vehicle_registration:vehicle,p_allow_separate:separate
   });
   if(error){
-   const reason=(error.message||"").match(/VEHICLE_ACTIVE_BOOKING_EXISTS|BOOKING_REQUEST_CONFLICT|PICKUP_ADDRESS_REQUIRED|INVALID_BOOKING_INPUT|VEHICLE_REGISTRATION_REQUIRED/)?.[0]??"BOOKING_UNAVAILABLE";
+   const reason=(error.message||"").match(/POSSIBLE_LEGACY_BOOKING|VEHICLE_ACTIVE_BOOKING_EXISTS|BOOKING_REQUEST_CONFLICT|PICKUP_ADDRESS_REQUIRED|INVALID_BOOKING_INPUT|VEHICLE_REGISTRATION_REQUIRED/)?.[0]??"BOOKING_UNAVAILABLE";
    return reply({ok:false,booked:false,error:reason,message:reason==="VEHICLE_ACTIVE_BOOKING_EXISTS"
     ?"This vehicle already has a confirmed appointment. Retrieve the CRM history and offer to retain or reschedule it. Never claim a new booking."
     :"Appointment not saved. Verify details and ask the service team if needed."},409);
