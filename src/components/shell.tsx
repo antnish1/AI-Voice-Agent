@@ -17,6 +17,7 @@ import {PortalBreadcrumbs} from "@/components/portal-breadcrumbs";
 import {SidebarIcon,type SidebarIconName} from "@/components/sidebar-icons";
 import {useNavigationLayout} from "@/components/navigation-layout-preference";
 import {TopMenuNavigation} from "@/components/top-menu-navigation";
+import "@/app/operations-navigation-motion.css";
 
 const dealershipHiddenRoutes=new Set(["/pickup-drop","/documents"]);
 const navigation:Array<{name:string;url:string;icon:SidebarIconName}>=[
@@ -73,7 +74,7 @@ export function Shell({children,membership,userEmail,userId,displayName,avatarPa
          onMouseLeave={hideTooltip}
          onFocus={(e:FocusEvent<HTMLAnchorElement>)=>showTooltip(item.name,e.currentTarget)}
          onBlur={hideTooltip}
-         aria-current={active&&(item.url!=="/campaigns"||collapsed||!campaignsExpanded)?"page":undefined} className={`frontier-nav-link ${active?"active":""}`}>
+         aria-current={active&&(item.url!=="/campaigns"||collapsed||!campaignsExpanded)?"page":undefined} className={`frontier-nav-link ${active?"active":""} ${["/appointments","/driver-assignments","/callbacks"].includes(item.url)?"frontier-operations-link":""}`}>
          <span className="nav-icon"><SidebarIcon name={item.icon} size={21}/></span>
          <span className="nav-label">{item.name}</span>
          {item.url==="/approvals"&&pendingApprovals>0&&<span className="frontier-approval-badge" title={`${pendingApprovals} campaigns awaiting approval`}>{pendingApprovals>99?"99+":pendingApprovals}</span>}
