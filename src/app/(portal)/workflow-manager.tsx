@@ -74,17 +74,17 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
   <thead>{appointmentDesign?<tr><th>Customer</th><th>Booking Ref.</th><th>Appointment Date &amp; Time</th><th>Type</th><th>Status</th><th>Driver</th><th>Actions</th></tr>:<tr><th>Customer</th>{kind==="callbacks"&&<th>Dealership</th>}{kind==="callbacks"&&<><th>Registration No.</th><th>Vehicle Model</th><th>Callback Reason</th><th>Last Called</th><th>Next Callback</th></>}<th>Due date / time</th><th>Details</th><th>Status</th><th>Actions</th></tr>}</thead>
   <tbody>
    {filtered.map(r=><tr key={r.id}>
-    <td>{appointmentDesign?<div className="crm-appointment-person"><span className="crm-appointment-avatar" aria-hidden="true">{r.customer_name.trim().slice(0,1).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong><small>{r.mobile}</small></div></div>:<><strong>{r.customer_name}</strong><small>{r.mobile}</small></>}{kind!=="callbacks"&&dealershipNames&&<small>{dealershipNames[r.dealership_id]??"Assigned dealership"}</small>}</td>
+    <td data-label={kind==="callbacks"?"Customer":undefined}>{appointmentDesign?<div className="crm-appointment-person"><span className="crm-appointment-avatar" aria-hidden="true">{r.customer_name.trim().slice(0,1).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong><small>{r.mobile}</small></div></div>:<><strong>{r.customer_name}</strong><small>{r.mobile}</small></>}{kind!=="callbacks"&&dealershipNames&&<small>{dealershipNames[r.dealership_id]??"Assigned dealership"}</small>}</td>
     {appointmentDesign?<><td><span className="crm-appointment-reference">{r.booking_reference?.trim()||"—"}</span></td>
     <td>{shownTime(r.appointment_at)}</td>
     <td><span className="crm-appointment-type">{r.purpose?.toLowerCase().includes("pickup")?"Pickup & Drop":"Self-visit"}</span></td>
     <td><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td>
     <td><span className="crm-appointment-driver">{r.purpose?.toLowerCase().includes("pickup")?(appointmentDrivers?.[r.id]||"Not assigned"):"N/A"}</span></td>
-    </>:<>{kind==="callbacks"&&<td>{dealershipNames?.[r.dealership_id]??"Assigned dealership"}</td>}{kind==="callbacks"&&<><td>{callbackTable?.[r.id]?.registration_number??"—"}</td><td>{callbackTable?.[r.id]?.vehicle_model??"—"}</td><td className="crm-cb-reason" title={callbackTable?.[r.id]?.callback_reason??""}>{callbackTable?.[r.id]?.callback_reason??"—"}</td><td>{shownTime(callbackTable?.[r.id]?.last_called??undefined)}</td><td>{shownTime(callbackTable?.[r.id]?.next_callback??undefined)}</td></>}
-    <td>{shownTime(r.appointment_at??r.requested_at)}</td>
-    <td>{kind==="callbacks"?<><strong>{r.callback_mode==="ai"?"AI callback":"Human follow-up"}</strong><small>{r.priority} priority{r.callback_mode==="ai"?" · "+(r.ai_dispatch_status??"none"):""}</small></>:<><div>{r.pickup_address}</div><small>To: {r.drop_address}</small></>}</td>
-    <td><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td></>}
-    <td>{canManage?<button type="button" aria-expanded={selected===r.id} onClick={e=>{
+    </>:<>{kind==="callbacks"&&<td data-label="Dealership">{dealershipNames?.[r.dealership_id]??"Assigned dealership"}</td>}{kind==="callbacks"&&<><td data-label="Registration No.">{callbackTable?.[r.id]?.registration_number??"—"}</td><td data-label="Vehicle Model">{callbackTable?.[r.id]?.vehicle_model??"—"}</td><td data-label="Callback Reason" className="crm-cb-reason" title={callbackTable?.[r.id]?.callback_reason??""}>{callbackTable?.[r.id]?.callback_reason??"—"}</td><td data-label="Last Called">{shownTime(callbackTable?.[r.id]?.last_called??undefined)}</td><td data-label="Next Callback">{shownTime(callbackTable?.[r.id]?.next_callback??undefined)}</td></>}
+    <td data-label={kind==="callbacks"?"Due date / time":undefined}>{shownTime(r.appointment_at??r.requested_at)}</td>
+    <td data-label={kind==="callbacks"?"Details":undefined}>{kind==="callbacks"?<><strong>{r.callback_mode==="ai"?"AI callback":"Human follow-up"}</strong><small>{r.priority} priority{r.callback_mode==="ai"?" · "+(r.ai_dispatch_status??"none"):""}</small></>:<><div>{r.pickup_address}</div><small>To: {r.drop_address}</small></>}</td>
+    <td data-label={kind==="callbacks"?"Status":undefined}><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td></>}
+    <td data-label={kind==="callbacks"?"Actions":undefined}>{canManage?<button type="button" aria-expanded={selected===r.id} onClick={e=>{
       const closing=selected===r.id;
       setSelected(closing?null:r.id);
       setNextStatus(r.status);setVerified(Boolean(r.workshop_confirmed));
