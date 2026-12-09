@@ -103,3 +103,32 @@
 @media(prefers-reduced-motion:reduce){
  .crm-callback-status-popover{animation:none!important}
 }
+
+/* KPI filtering preserves existing Callback card layout and artwork. */
+.crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi{
+ appearance:none;
+ width:100%;
+ color:inherit;
+ font:inherit;
+ text-align:inherit;
+ cursor:pointer;
+ transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background-color .2s ease;
+}
+.crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi:hover{
+ transform:translateY(-3px);
+ border-color:#b8cadf;
+ box-shadow:0 8px 19px rgba(32,67,107,.12);
+}
+.crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi.is-active,
+.crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi[aria-pressed="true"]{
+ border-color:#d3182b;
+ box-shadow:0 0 0 1px rgba(211,24,43,.12);
+}
+.crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi:focus-visible{
+ outline:3px solid #2f80c4;
+ outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi{transition:none!important}
+ .crm-callback-redesign .crm-cb-kpis button.crm-cb-kpi:hover{transform:none!important}
+}
