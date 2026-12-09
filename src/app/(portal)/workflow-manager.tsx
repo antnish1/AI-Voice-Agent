@@ -27,7 +27,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
  const [callbackAnchor,setCallbackAnchor]=useState<{top:number;left:number}|null>(null);
  const [open,setOpen]=useState(false),[busy,start]=useTransition(),[error,setError]=useState(""),[success,setSuccess]=useState(""),[query,setQuery]=useState(""),[filter,setFilter]=useState("all"),[requestGroup,setRequestGroup]=useState<"all"|"open"|"completed">("all"),[selected,setSelected]=useState<string|null>(null),[nextStatus,setNextStatus]=useState(""),[verified,setVerified]=useState(false);
  const filtered=useMemo(()=>records.filter(r=>
-  (!appointmentDesign||requestGroup==="all"||(requestGroup==="open"?!["completed","cancelled"].includes(r.status):r.status==="completed"))
+  (!(appointmentDesign||kind==="callbacks")||requestGroup==="all"||(requestGroup==="open"?!["completed","cancelled"].includes(r.status):r.status==="completed"))
   &&(filter==="all"||r.status===filter)
   &&([r.customer_name,r.mobile,r.booking_reference,r.purpose,r.pickup_address,appointmentDrivers?.[r.id],dealershipNames?.[r.dealership_id]].filter(Boolean).join(" ").toLowerCase().includes(query.toLowerCase()))
  ),[records,filter,query,dealershipNames,appointmentDesign,requestGroup,appointmentDrivers]);
@@ -46,11 +46,11 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
  },[kind,callbackAnchor]);
  return <section className={"crm-operations"+(kind==="callbacks"?" crm-callback-redesign":"")+(appointmentDesign?" crm-appointment-requests":"")} aria-label={cfg.label+" records"}>
   <div className="crm-ops-heading"><div><h2>{appointmentDesign?"Appointment Requests":cfg.label+" Management"}</h2>{kind!=="callbacks"&&!appointmentDesign&&cfg.description&&<p>{cfg.description}</p>}</div>{canManage?<button type="button" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New "+cfg.label}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}</div>
-  {kind==="callbacks"?<div className="crm-cb-kpis" aria-label="Callback status overview">{[
-{name:"Total records",value:counts.all,art:"/reports/total-calls.webp"},
-{name:"Open requests",value:counts.open,art:"/reports/callback.webp"},
-{name:"Completed",value:counts.completed,art:"/reports/appointment.webp"}
-].map((x,i)=><div className={"crm-cb-kpi"+(i===0?" is-active":"")} key={x.name}><span className="crm-cb-kpi-title">{x.name}</span><Image alt="" aria-hidden="true" src={x.art} width={70} height={65} unoptimized className="crm-cb-kpi-art"/><strong>{x.value}</strong></div>)}</div>:!appointmentDesign&&<div className="crm-ops-stats">{[{name:"Total records",value:counts.all,art:"contacts"},{name:"Open requests",value:counts.open,art:"task-schedule"},{name:"Completed",value:counts.completed,art:"checklist"}].map(x=><div key={x.name}><span>{x.name}</span><strong>{x.value}</strong></div>)}</div>}
+  {kind==="callbacks"?<div className="crm-cb-kpis" aria-label="Callback status filters">{([
+{key:"all",name:"Total records",value:counts.all,art:"/reports/total-calls.webp"},
+{key:"open",name:"Open requests",value:counts.open,art:"/reports/callback.webp"},
+{key:"completed",name:"Completed",value:counts.completed,art:"/reports/appointment.webp"}
+] as const).map(x=><button type="button" className={"crm-cb-kpi"+(requestGroup===x.key?" is-active":"")} key={x.key} aria-pressed={requestGroup===x.key} aria-label={x.name+": "+x.value+". Filter callback records"} onClick={()=>{setRequestGroup(x.key);setFilter("all");setQuery("");setSelected(null);setCallbackAnchor(null);}}><span className="crm-cb-kpi-title">{x.name}</span><Image alt="" aria-hidden="true" src={x.art} width={70} height={65} unoptimized className="crm-cb-kpi-art"/><strong>{x.value}</strong></button>)}</div>:!appointmentDesign&&<div className="crm-ops-stats">{[{name:"Total records",value:counts.all,art:"contacts"},{name:"Open requests",value:counts.open,art:"task-schedule"},{name:"Completed",value:counts.completed,art:"checklist"}].map(x=><div key={x.name}><span>{x.name}</span><strong>{x.value}</strong></div>)}</div>}
   {error&&<p className="crm-ops-error" role="alert">{error}</p>}{success&&<p className="crm-ops-success" role="status">{success}</p>}
   {open&&canManage&&<form className="crm-ops-form" action={submit}>
     <input type="hidden" name="kind" value={kind}/><input type="hidden" name="dealership_id" value={dealershipId}/>
