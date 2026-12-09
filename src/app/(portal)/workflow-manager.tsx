@@ -29,11 +29,10 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
  function setStatus(form:FormData){setError("");setSuccess("");start(async()=>{const result=await updateWorkflow(form);if(result.error)setError(result.error);else{setSuccess("Status updated.");setSelected(null);setNextStatus("");setVerified(false);router.refresh();}});}
  return <section className={"crm-operations"+(kind==="callbacks"?" crm-callback-redesign":"")} aria-label={cfg.label+" records"}>
   <div className="crm-ops-heading"><div><h2>{cfg.label} Management</h2>{kind!=="callbacks"&&<p>{cfg.description}</p>}</div>{canManage?<button type="button" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New "+cfg.label}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}</div>
-  {kind==="callbacks"?<div className="crm-cb-kpis" aria-label="CRM record overview">{[
-{name:"All",value:callbackKpis?.all??counts.all,art:"/reports/total-calls.webp"},
-{name:"Appointment",value:callbackKpis?.appointments??0,art:"/reports/appointment.webp"},
-{name:"Call Back",value:callbackKpis?.callbacks??counts.all,art:"/reports/callback.webp"},
-{name:"Pickup & Drop",value:callbackKpis?.pickupDrop??0,art:"/reports/pickup-drop.webp"}
+  {kind==="callbacks"?<div className="crm-cb-kpis" aria-label="Callback status overview">{[
+{name:"Total records",value:counts.all,art:"/reports/total-calls.webp"},
+{name:"Open requests",value:counts.open,art:"/reports/callback.webp"},
+{name:"Completed",value:counts.completed,art:"/reports/appointment.webp"}
 ].map((x,i)=><div className={"crm-cb-kpi"+(i===0?" is-active":"")} key={x.name}><span className="crm-cb-kpi-title">{x.name}</span><Image alt="" aria-hidden="true" src={x.art} width={70} height={65} unoptimized className="crm-cb-kpi-art"/><strong>{x.value}</strong></div>)}</div>:<div className="crm-ops-stats">{[{name:"Total records",value:counts.all},{name:"Open requests",value:counts.open},{name:"Completed",value:counts.completed}].map(x=><div key={x.name}><span>{x.name}</span><strong>{x.value}</strong></div>)}</div>}
   {error&&<p className="crm-ops-error" role="alert">{error}</p>}{success&&<p className="crm-ops-success" role="status">{success}</p>}
   {open&&canManage&&<form className="crm-ops-form" action={submit}>
