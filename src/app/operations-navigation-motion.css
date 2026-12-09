@@ -35,7 +35,7 @@
 .crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-stat,
 .crm-app .crm-main .cb-reference .crm-ops-stats>div,
 .crm-app .crm-main .cb-reference .crm-cb-kpi{
-  animation:frontier-operations-appear .4s ease-out both;
+  animation:frontier-operations-appear .4s ease-out backwards;
 }
 .crm-app .crm-main .ab .ab-stats>div:nth-child(2),
 .crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-stat:nth-child(2),
@@ -51,7 +51,7 @@
 .crm-app .crm-main .bo-wrap.bo-redesign .bo-redesign-panel,
 .crm-app .crm-main .cb-reference .crm-ops-toolbar,
 .crm-app .crm-main .cb-reference .tablewrap{
-  animation:frontier-operations-appear .43s 85ms ease-out both;
+  animation:frontier-operations-appear .43s 85ms ease-out backwards;
 }
 @keyframes frontier-operations-appear{
   from{opacity:.72;transform:translateY(8px)}
