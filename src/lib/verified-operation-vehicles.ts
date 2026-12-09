@@ -3,7 +3,7 @@ import type {SupabaseClient} from "@supabase/supabase-js";
 import {callRecipientKey,loadCallRecipientDetails} from "@/lib/sarvam/call-recipient-details";
 
 type RawCall={
- id:string;dealership_id:string;sarvam_campaign_id:string|null;dialed_number:string|null;
+ id:string;dealership_id:string;customer_id:string|null;sarvam_campaign_id:string|null;dialed_number:string|null;
  output_variables:unknown;
 };
 export type VerifiedVehicle={vehicle_number:string;vehicle_model:string;service_type:string};
@@ -21,17 +21,58 @@ export async function resolveVerifiedCallVehicles(supabase:SupabaseClient, calls
  const result=new Map<string,VerifiedVehicle>();
  if(!calls.length)return result;
  const verified=await loadCallRecipientDetails(supabase,calls);
+ const imports=new Map<string,Array<{registration_number:string;vehicle_model:string;service_type:string}>>();
+ const customerIdsByDealer=new Map<string,Set<string>>();
+ for(const call of calls){
+  if(!call.customer_id)continue;
+  const ids=customerIdsByDealer.get(call.dealership_id)??new Set<string>();
+  ids.add(call.customer_id);customerIdsByDealer.set(call.dealership_id,ids);
+ }
+ for(const [dealer,ids] of customerIdsByDealer){
+  const idsList=[...ids];
+  for(let offset=0;offset<idsList.length;offset+=100){
+   // Customer IDs come from the already linked source call. Never infer a
+   // customer association from a telephone number or display name.
+   for(let page=0;page<5000;page+=500){
+    const {data,error}=await supabase.from("customer_import_rows")
+     .select("customer_id,source_data,status")
+     .eq("dealership_id",dealer)
+     .in("customer_id",idsList.slice(offset,offset+100))
+     .neq("status","REJECTED").order("id").range(page,page+499);
+    if(error)throw new Error("Unable to read linked vehicle import records.");
+    for(const row of data??[]){
+     const data=varsFor(row.source_data);
+     const normalized=Object.fromEntries(Object.entries(data).map(([key,value])=>[key.toLowerCase().replace(/[^a-z0-9]/g,""),str(value)]));
+     const pick=(...keys:string[])=>keys.map(k=>normalized[k.toLowerCase().replace(/[^a-z0-9]/g,"")]).find(Boolean)||"";
+     const registration_number=pick("registration_number","Reg. Number","Reg. No.");
+     if(!regKey(registration_number))continue;
+     const vehicle_model=pick("vehicle_model","Model");
+     const service_type=pick("service_type","Service Type");
+     const key=dealer+"|"+row.customer_id;
+     const values=imports.get(key)??[];
+     values.push({registration_number,vehicle_model,service_type});imports.set(key,values);
+    }
+    if((data??[]).length<500)break;
+   }
+  }
+ }
+ const registrationFor=(call:RawCall,recipient: {registration_number?:string}|undefined)=>{
+  const vars=varsFor(call.output_variables);
+  const rosterReg=regKey(recipient?.registration_number);
+  const outputReg=regKey(vars.registration_number||vars.vehicle_registration_number);
+  if(rosterReg&&outputReg&&rosterReg!==outputReg)return "";
+  if(rosterReg||outputReg)return rosterReg||outputReg;
+  const registrations=[...new Set((imports.get(call.dealership_id+"|"+call.customer_id)??[]).map(r=>regKey(r.registration_number)).filter(Boolean))];
+  return registrations.length===1?registrations[0]:"";
+ };
+
  // A registration from a hashed recipient roster or direct call output is
  // authoritative enough to look up a model within the same dealership.
  const keys=new Map<string,Set<string>>();
  for(const call of calls){
   const recipient=verified.get(callRecipientKey(call));
   const vars=varsFor(call.output_variables);
-  const rosterReg=regKey(recipient?.registration_number);
-  const callReg=regKey(vars.registration_number||vars.vehicle_registration_number);
-  // Contradictory identifiers must not be silently reconciled.
-  if(rosterReg&&callReg&&rosterReg!==callReg)continue;
-  const registration=rosterReg||callReg;
+  const registration=registrationFor(call,recipient);
   if(!registration)continue;
   const set=keys.get(call.dealership_id)??new Set<string>();
   set.add(registration);keys.set(call.dealership_id,set);
@@ -59,22 +100,24 @@ export async function resolveVerifiedCallVehicles(supabase:SupabaseClient, calls
  for(const call of calls){
   const recipient=verified.get(callRecipientKey(call));
   const vars=varsFor(call.output_variables);
-  const rosterReg=regKey(recipient?.registration_number);
-  const callReg=regKey(vars.registration_number||vars.vehicle_registration_number);
-  if(rosterReg&&callReg&&rosterReg!==callReg)continue;
-  const registration=rosterReg||callReg;
+  const registration=registrationFor(call,recipient);
   if(!registration)continue;
   const records=candidates.get(call.dealership_id+"|"+registration)??[];
   const distinct=(field:"vehicle_model"|"service_type")=>{
    const values=[...new Set(records.map(r=>str(r[field])).filter(Boolean))];
    return values.length===1?values[0]:"";
   };
+  const imported=(imports.get(call.dealership_id+"|"+call.customer_id)??[]).filter(v=>regKey(v.registration_number)===registration);
+  const fromImport=(field:"vehicle_model"|"service_type")=>{
+   const values=[...new Set(imported.map(x=>str(x[field])).filter(Boolean))];
+   return values.length===1?values[0]:"";
+  };
   const rosterModel=str(recipient?.vehicle_model),modelVar=str(vars.vehicle_model);
   const rosterService=str(recipient?.service_type),serviceVar=str(vars.service_type);
   // When verified metadata conflicts with live call output, show no model.
-  const model=rosterModel&&modelVar&&rosterModel.toLowerCase()!==modelVar.toLowerCase()?"":rosterModel||modelVar||distinct("vehicle_model");
-  const service=rosterService&&serviceVar&&rosterService.toLowerCase()!==serviceVar.toLowerCase()?"":rosterService||serviceVar||distinct("service_type");
-  result.set(call.id,{vehicle_number:clean(recipient?.registration_number||vars.registration_number||vars.vehicle_registration_number),vehicle_model:model||"—",service_type:service||"—"});
+  const model=rosterModel&&modelVar&&rosterModel.toLowerCase()!==modelVar.toLowerCase()?"":rosterModel||modelVar||fromImport("vehicle_model")||distinct("vehicle_model");
+  const service=rosterService&&serviceVar&&rosterService.toLowerCase()!==serviceVar.toLowerCase()?"":rosterService||serviceVar||fromImport("service_type")||distinct("service_type");
+  result.set(call.id,{vehicle_number:clean(recipient?.registration_number||vars.registration_number||vars.vehicle_registration_number||imported[0]?.registration_number),vehicle_model:model||"—",service_type:service||"—"});
  }
  return result;
 }
@@ -111,7 +154,7 @@ export async function loadAppointmentCallVehicles(
   const matching:RawCall[]=[];
   for(let offset=0;offset<5000;offset+=500){
    const {data,error}=await supabase.from("voice_call_records")
-    .select("id,dealership_id,sarvam_campaign_id,dialed_number,output_variables")
+    .select("id,dealership_id,customer_id,sarvam_campaign_id,dialed_number,output_variables")
     .eq("dealership_id",dealer).not("output_variables","is",null)
     .order("id").range(offset,offset+499);
    if(error)throw new Error("Unable to read linked booking call records.");
