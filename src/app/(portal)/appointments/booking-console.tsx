@@ -26,7 +26,7 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,ch
  const today=todayIST();
  const [day,setDay]=useState(today);
  const [month,setMonth]=useState(today.slice(0,7));
- const [tab,setTab]=useState<"calendar"|"all"|"requests"|"reminders">("calendar");
+ const [tab,setTab]=useState<"calendar"|"all"|"requests"|"reminders">("all");
  const [kind,setKind]=useState<Kind>("all");
  const [status,setStatus]=useState("all");
  const [search,setSearch]=useState("");
@@ -85,30 +85,26 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,ch
   });
  };
  return <section className="ab" aria-label="Appointments workspace">
-  <div className="ab-heading">
-   <div><div className="ab-kicker">{dealershipName} · India Standard Time</div>
-    <h1>Appointments</h1><p>Customer appointments, with unlimited bookings at any future time.</p></div>
+  <div className="ab-heading ab-illustrated-heading">
+   <div className="ab-heading-identity"><img className="ab-heading-robot" src="/assets/robot-icons/calendar.png" alt="" aria-hidden="true"/><div><div className="ab-kicker">{dealershipName} · India Standard Time</div><h1>Appointments</h1><span className="ab-title-accent" aria-hidden="true"/></div></div>
    <div className="ab-heading-actions"><button type="button" className="ab-button" onClick={()=>router.refresh()}>Refresh</button>
     {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking()}>+ New booking</button>}</div>
   </div>
   <div className="ab-stats">
-   <div><small>Today</small><strong>{todayCount}</strong><span>Confirmed appointments</span></div>
-   <div><small>Upcoming</small><strong>{upcoming}</strong><span>Confirmed bookings</span></div>
-   <div><small>Pending</small><strong>{pendingCount}</strong><span>Requests to review</span></div>
-   <div><small>Total recorded</small><strong>{real.length}</strong><span>No capacity restriction</span></div>
+   {[{label:"Today",value:todayCount,art:"calendar"},{label:"Upcoming",value:upcoming,art:"task-schedule"},{label:"Pending",value:pendingCount,art:"call-pending"},{label:"Total Appointments",value:real.length,art:"checklist"}].map((metric,i)=><div className={"ab-illustrated-stat"+(i===0?" ab-stat-featured":"")} key={metric.label}><img src={"/assets/robot-icons/"+metric.art+".png"} alt="" aria-hidden="true"/><div><small>{metric.label}</small><strong>{metric.value}</strong></div></div>)}
   </div>
   {notice&&<div className="ab-notice" role="status">{notice}<button type="button" onClick={()=>setNotice("")}>Dismiss</button></div>}
-  <div className="ab-panel">
-   <div className="ab-tabs">
+  <div className="ab-panel ab-illustrated-panel">
+   <div className="ab-tabs ab-redesigned-tabs">
     <div role="tablist" aria-label="Appointment views">
      <button type="button" role="tab" aria-selected={tab==="calendar"} className={tab==="calendar"?"active":""} onClick={()=>setTab("calendar")}>Calendar</button>
      <button type="button" role="tab" aria-selected={tab==="all"} className={tab==="all"?"active":""} onClick={()=>setTab("all")}>All appointments</button>
      <button type="button" role="tab" aria-selected={tab==="requests"} className={tab==="requests"?"active":""} onClick={()=>setTab("requests")}>Requests</button>
      <button type="button" role="tab" aria-selected={tab==="reminders"} className={tab==="reminders"?"active":""} onClick={()=>setTab("reminders")}>Booking Reminders</button>
-    </div><span>Multiple appointments at the same time are supported</span>
+    </div>
    </div>
-   {tab!=="requests"&&tab!=="reminders"&&<div className="ab-filters">
-    <input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/>
+   {tab!=="requests"&&tab!=="reminders"&&<div className="ab-filters ab-redesigned-filters">
+    <label className="ab-search-field"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/></label>
     <select value={kind} onChange={e=>setKind(e.target.value as Kind)} aria-label="Booking type"><option value="all">All types</option><option value="service">Self-visit</option><option value="pickup">Pickup & drop</option></select>
     <select value={status} onChange={e=>setStatus(e.target.value)} aria-label="Status">{statusOptions.map(s=><option key={s} value={s}>{s==="all"?"All statuses":s[0].toUpperCase()+s.slice(1)}</option>)}</select>
    </div>}
@@ -140,11 +136,11 @@ export function BookingConsole({dealershipId,dealershipName,canManage,records,ch
     </div>
    </div>}
    {tab==="all"&&<div className="ab-table-wrap">{matched.length?<table className="ab-table"><thead><tr><th>Customer</th><th>Date & time (IST)</th><th>Type</th><th>Reference</th><th>Status</th><th/></tr></thead>
-    <tbody>{matched.map(r=><tr key={r.id}><td><strong>{r.customer_name}</strong><small>{r.mobile}</small></td>
+    <tbody>{matched.map(r=><tr key={r.id}><td><div className="ab-table-customer"><span className="ab-table-avatar" aria-hidden="true">{r.customer_name?.trim().charAt(0).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong><small>{r.mobile}</small></div></div></td>
      <td>{displayDate(at(r.appointment_at!).date)} · {timeLabel(at(r.appointment_at!).time)}</td>
      <td>{kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</td><td>{r.booking_reference??"—"}</td>
      <td><span className={"ab-status ab-"+r.status}>{r.status}</span></td>
-     <td><button type="button" className="ab-text-button" onClick={()=>setDetails(r)}>View ›</button></td></tr>)}</tbody></table>:<div className="ab-empty">No matching appointments.</div>}</div>}
+     <td><button type="button" className="ab-view-button" aria-label={"View booking "+(r.booking_reference??r.customer_name)} onClick={()=>setDetails(r)}>View ›</button></td></tr>)}</tbody></table>:<div className="ab-empty">No matching appointments.</div>}</div>}
    {tab==="requests"&&<div className="ab-requests">{children}</div>}
    {tab==="reminders"&&<div className="ab-reminders">{reminders}</div>}
   </div>
