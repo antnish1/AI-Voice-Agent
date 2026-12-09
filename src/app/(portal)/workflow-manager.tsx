@@ -20,7 +20,7 @@ const choices={
  "pickup-drop":["requested","pending","confirmed","in_progress","completed","cancelled"]
 } as const;
 function shownTime(v?:string){return v?new Date(v).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";}
-export function WorkflowManager({kind,records,dealershipId,canManage,dealershipNames,callbackKpis}:{kind:WorkflowKind;records:WorkflowRecord[];dealershipId:string;canManage:boolean;dealershipNames?:Record<string,string>;callbackKpis?:{all:number;appointments:number;callbacks:number;pickupDrop:number}}){
+export function WorkflowManager({kind,records,dealershipId,canManage,dealershipNames}:{kind:WorkflowKind;records:WorkflowRecord[];dealershipId:string;canManage:boolean;dealershipNames?:Record<string,string>}){
  const router=useRouter(),cfg=config[kind];
  const [open,setOpen]=useState(false),[busy,start]=useTransition(),[error,setError]=useState(""),[success,setSuccess]=useState(""),[query,setQuery]=useState(""),[filter,setFilter]=useState("all"),[selected,setSelected]=useState<string|null>(null),[nextStatus,setNextStatus]=useState(""),[verified,setVerified]=useState(false);
  const filtered=useMemo(()=>records.filter(r=>(filter==="all"||r.status===filter)&&([r.customer_name,r.mobile,r.purpose,r.pickup_address,dealershipNames?.[r.dealership_id]].filter(Boolean).join(" ").toLowerCase().includes(query.toLowerCase()))),[records,filter,query,dealershipNames]);
