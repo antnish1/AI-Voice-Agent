@@ -1,0 +1,52 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const src=p=>readFileSync(new URL(p,import.meta.url),"utf8");
+const migration=src("../supabase/migrations/20261210183000_voice_complaint_v96.sql");
+const outreach=src("../supabase/migrations/20261210184000_voice_outreach_gate_v96.sql");
+const complaint=src("../src/app/api/voice/service-complaint/route.ts");
+const eligibility=src("../src/app/api/voice/outreach-eligibility/route.ts");
+const routing=src("../src/lib/voice-crm-routing.ts");
+test("v96 service complaints reuse verified open cases and append each unique caller statement",()=>{
+ assert.match(migration,/frontvox_upsert_service_complaint_v96/);
+ assert.match(migration,/pg_advisory_xact_lock/);
+ assert.match(migration,/existing\.mobile=p_mobile/);
+ assert.match(migration,/existing\.vehicle_registration_number=v_vehicle/);
+ assert.match(migration,/existing\.category=p_category/);
+ assert.match(migration,/existing\.status in \('open','in_review'\)/);
+ assert.match(migration,/crm_service_complaint_statements/);
+ assert.match(migration,/on conflict do nothing/);
+ assert.match(migration,/v_callback is null/);
+ assert.match(migration,/created_at >= '2026-12-10 17:30:00\+05:30'/);
+});
+test("complaints support specific repeated reminders with medium priority and honest errors",()=>{
+ assert.match(complaint,/repeated_service_reminders/);
+ assert.match(complaint,/const casePriority=category==="repeated_service_reminders"\?"medium":priority/);
+ assert.match(complaint,/frontvox_upsert_service_complaint_v96/);
+ assert.match(complaint,/reused_case:row\.reused_case===true/);
+ assert.match(complaint,/statement_added:row\.statement_added===true/);
+ assert.match(complaint,/State this exact case reference to caller NOW/);
+ assert.match(complaint,/COMPLAINT_NOT_SAVED/);
+ assert.match(complaint,/export async function GET/);
+ assert.match(complaint,/No matching open case for this exact customer vehicle/);
+ assert.match(complaint,/timingSafeEqual/);
+});
+test("CRM campaign snapshot gate blocks routine booking reminders only",()=>{
+ assert.match(outreach,/frontvox_outreach_eligibility_v96/);
+ assert.match(outreach,/p_purpose<>'new_booking_reminder'/);
+ assert.match(outreach,/a\.status in \('pending','confirmed'\)/);
+ assert.match(outreach,/existing_vehicle_booking/);
+ assert.match(outreach,/open_vehicle_complaint/);
+ assert.match(outreach,/callback_is_followup/);
+ assert.match(outreach,/user_phone_number/);
+ assert.match(outreach,/ROUTINE_REMINDER_SUPPRESSED/);
+ assert.match(outreach,/before insert on public\.voice_campaign_input_snapshots/);
+ assert.match(eligibility,/timingSafeEqual/);
+ assert.match(eligibility,/frontvox_outreach_eligibility_v96/);
+ assert.match(eligibility,/eligible:data\[0\]\.eligible===true/);
+});
+test("protected first-time customer baseline stays untouched",()=>{
+ assert.match(routing,/case "NEW_CUSTOMER"/);
+ assert.match(routing,/UNCHANGED/);
+ assert.match(routing,/case "EXISTING_BOOKING"/);
+});
