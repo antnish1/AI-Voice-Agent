@@ -31,7 +31,7 @@ export function hindiTime(time:string):string{
  const h=Number(time.slice(0,2)),m=Number(time.slice(3,5));
  const period=h<4?"रात":h<12?"सुबह":h<16?"दोपहर":h<20?"शाम":"रात";
  const hour=h%12||12;
- return period+" "+hindiNumber(hour)+" बजे"+(m?" "+hindiNumber(m)+" मिनट":"");
+ return period+" "+hindiNumber(hour)+(m?" बजकर "+hindiNumber(m)+" मिनट":" बजे");
 }
 export function hindiIstTimestamp(iso:string):string{
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(iso));
