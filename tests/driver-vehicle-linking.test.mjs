@@ -8,7 +8,7 @@ const actions=readFileSync("src/app/(portal)/appointments/booking-actions.ts","u
 test("Driver Assignments uses actual, dealership-scoped vehicle data",()=>{
  assert.match(page,/vehicle_registration_number/);
  assert.match(page,/appointmentVehicleData\(booking,prospects\)/);
- assert.match(page,/\.eq\("dealership_id",dealer\)\.not\("registration_number","is",null\)/);
+ assert.match(page,/\.eq\("dealership_id",dealer\)\.in\("registration_number"/);
  assert.doesNotMatch(page,/canLinkVehicle=\{canLinkVehicle\}/);
  assert.doesNotMatch(page,/vehicleOptions=\{vehicleOptions\}/);
 });
