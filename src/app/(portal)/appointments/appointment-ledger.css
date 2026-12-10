@@ -1834,3 +1834,36 @@
   transform:none;
  }
 }
+
+
+/* All Appointments: 7-column table after hiding Vehicle Details and Service
+   Type. Retain Customer/Reference as the sole sticky column. Appointment
+   Details dialog and vehicle data remain available independently. */
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded{
+ min-width:1090px;
+}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded tr>:is(th,td):nth-child(2){
+ position:static;
+ left:auto;
+ z-index:auto;
+ min-width:215px;
+ width:auto;
+ max-width:none;
+ box-shadow:none!important;
+ border-right:0!important;
+}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded thead tr>th:nth-child(2){
+ background:#193b60;
+ color:#fff;
+}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td:nth-child(3){min-width:125px}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td:nth-child(4){min-width:135px}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td:nth-child(5){min-width:115px}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td:nth-child(6){min-width:120px}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td:nth-child(7){min-width:85px}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded tbody tr:hover td:nth-child(2){
+ background:transparent;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded tbody td:nth-child(2){
+ background:transparent;
+}
