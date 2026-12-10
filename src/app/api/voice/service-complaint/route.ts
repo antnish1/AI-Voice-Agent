@@ -33,8 +33,11 @@ export async function POST(req:Request){
   try{data=await req.json() as Record<string,unknown>;}catch{return respond({ok:false,error:"INVALID_JSON"},400);}
   const name=str(data.customer_name),mobile=str(data.mobile),vehicle=str(data.vehicle_registration_number).toUpperCase().replace(/[^A-Z0-9]/g,"");
   const rawCategory=str(data.category),details=str(data.customer_allegation),priority=str(data.priority)||"medium";
-  const category=rawCategory==="other"&&/(बार.?बार|दोबारा|repeated|multiple calls|reminder|फोन|फ़ोन|कॉल|call)/i.test(details)
+  const repeatedCallConcern=/(बार.?बार|दोबारा|repeated|again|multiple|reminder)/i.test(details)
+   &&/(बुकिंग|booking|service|सर्विस|phone|फ़ोन|फोन|कॉल|call)/i.test(details);
+  const category=(rawCategory==="other"||rawCategory==="service_quality")&&repeatedCallConcern
    ?"repeated_service_reminders":rawCategory;
+  const casePriority=category==="repeated_service_reminders"?"medium":priority;
   const interactionId=str(data.source_interaction_id);
   const advisor=data.advisor_followup_requested!==false&&data.advisor_followup_requested!=="false";
   const day=str(data.callback_date),time=str(data.callback_time);
@@ -52,7 +55,7 @@ export async function POST(req:Request){
   const {data:result,error}=await db().rpc("frontvox_upsert_service_complaint_v96",{
    p_dealership_id:dealer,p_created_by:actor,p_customer_name:name,p_mobile:mobile,
    p_vehicle_registration:vehicle,p_category:category,p_customer_statement:details,
-   p_priority:priority,p_request_key:requestKey,p_source_interaction_id:interactionId||null,
+   p_priority:casePriority,p_request_key:requestKey,p_source_interaction_id:interactionId||null,
    p_requested_at:at,p_need_advisor:advisor
   });
   if(error)return respond({ok:false,error:"COMPLAINT_NOT_SAVED",
