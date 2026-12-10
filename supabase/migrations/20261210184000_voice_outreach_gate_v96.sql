@@ -50,7 +50,7 @@ begin
  if jsonb_typeof(new.payload)<>'array' then return new;end if;
  for recipient in select value from jsonb_array_elements(new.payload)
  loop
-  phone=coalesce(recipient#>>'{app_variables,customer_phone}','');
+  phone=coalesce(nullif(recipient#>>'{user_phone_number}',''),recipient#>>'{app_variables,customer_phone}','');
   reg=coalesce(recipient#>>'{app_variables,vehicle_registration_number}','');
   -- Existing follow-up calls are explicitly operational, not new booking reminders.
   if upper(coalesce(recipient#>>'{app_variables,callback_is_followup}','FALSE'))='TRUE' then continue; end if;
