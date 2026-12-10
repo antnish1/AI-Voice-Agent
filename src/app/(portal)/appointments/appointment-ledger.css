@@ -1471,3 +1471,99 @@
  .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-time-slot-card,
  .crm-app .crm-main.ref-main .ab .ab-illustrated-panel :is(.ab-slot-customer,.ab-slot-add){transition:none!important;transform:none!important}
 }
+
+
+/* Compact calendar dimensions: give the daily booking cards more room.
+   Retain full-height day panel while the calendar itself stays compact. */
+@media(min-width:851px){
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-calendar-layout{
+  grid-template-columns:minmax(315px,38fr) minmax(0,62fr);
+  gap:12px;
+  padding:12px;
+ }
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-month{
+  min-height:0;
+  height:max-content;
+  align-self:start;
+ }
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-month-top{
+ padding:11px 13px;
+ gap:8px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-title{gap:8px}
+.crm-app .crm-main.ref-main .ab .ab-calendar-title strong{
+ font-size:clamp(16px,1.25vw,20px);
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-symbol{
+ width:37px;
+ height:37px;
+ border-radius:10px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-symbol svg{
+ width:25px;
+ height:25px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav{
+ padding:2px 4px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav button{
+ min-width:23px;
+ min-height:25px;
+ font-size:18px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav button:nth-child(2){
+ font-size:11px;
+ padding-inline:7px;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid{
+ padding:9px 9px 5px;
+ gap:3px;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-weekday{
+ font-size:10px;
+ padding:3px 0 5px;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date,
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-empty{
+ min-height:46px;
+ padding:4px 1px;
+ gap:3px;
+ border-radius:8px;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-number{
+ font-size:16px;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date i{
+ min-width:17px;
+ height:15px;
+ padding:0 4px;
+ font-size:10px;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.selected i{
+ min-width:19px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-legend{
+ margin:6px 9px 9px;
+ padding:8px 9px;
+ gap:7px 10px;
+ font-size:10px;
+}
+.crm-app .crm-main.ref-main .ab .ab-legend-dot{
+ width:9px;
+ height:9px;
+}
+@media(min-width:851px) and (max-width:1170px){
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-calendar-layout{
+  grid-template-columns:minmax(300px,40fr) minmax(0,60fr);
+ }
+}
+@media(max-width:850px){
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-calendar-layout{
+  grid-template-columns:minmax(0,1fr);
+ }
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-month{
+  min-height:0;
+  height:max-content;
+ }
+}
