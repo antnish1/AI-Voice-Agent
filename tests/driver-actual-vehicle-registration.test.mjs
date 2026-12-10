@@ -20,5 +20,6 @@ test("Actual plates are preferred; missing plates aren't invented from a shared 
  assert.match(helper,/regs.length===1/);
  const verified=readFileSync("src/lib/verified-operation-vehicles.ts","utf8");
  assert.match(verified,/if\(current&&incoming&&current!==incoming\)return existing/);
- assert.match(ui,/vehicle\.vehicle_number!=="—"/);
+ assert.doesNotMatch(ui,/<th>Vehicle Details<\/th>/);
+ assert.match(page,/vehicleByAppointment=\{vehicleByAppointment\}/);
 });
