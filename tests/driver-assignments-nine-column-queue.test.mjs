@@ -5,14 +5,12 @@ const driver=readFileSync("src/app/(portal)/booking-operations.tsx","utf8");
 const page=readFileSync("src/app/(portal)/driver-assignments/page.tsx","utf8");
 const css=readFileSync("src/app/(portal)/booking-operations.css","utf8");
 const queue=driver.slice(driver.indexOf('<section className="bo-redesign-panel" aria-label="Pickup assignment queue">'),driver.indexOf('  {show&&<div className="bo-drawer-backdrop"'));
-test("nine pickup queue columns in the agreed order",()=>{
- const fields=["Customer / Reference","Vehicle Details","Pickup Date &amp; Time (IST)","Pickup Address","Driver Details","Departure Time","Customer Call Status","Pickup Status","Action"];
- assert.equal((queue.match(/<th>/g)??[]).length,9);
+test("eight pickup queue columns after removing Vehicle Details",()=>{
+ const fields=["Customer / Reference","Pickup Date &amp; Time (IST)","Pickup Address","Driver Details","Departure Time","Customer Call Status","Pickup Status","Action"];
+ assert.equal((queue.match(/<th>/g)??[]).length,8);
  fields.forEach(f=>assert.ok(queue.includes("<th>"+f+"</th>"),f));
- assert.match(queue,/colSpan=\{9\}/);
- assert.match(queue,/bo-pickup-vehicle/);
- assert.match(queue,/vehicle\?\.vehicle_number/);
- assert.match(queue,/vehicle\?\.vehicle_model/);
+ assert.match(queue,/colSpan=\{8\}/);
+ assert.doesNotMatch(queue,/<th>Vehicle Details<\/th>|bo-pickup-vehicle|vehicle\?\.vehicle_number|vehicle\?\.vehicle_model/);
  assert.match(queue,/r\.assignment\.driver_mobile/);
  assert.match(queue,/r\.assignment\.departure_at/);
  assert.doesNotMatch(queue,/Driver: \{r\.assignment\.driver_name\}/);
@@ -26,8 +24,9 @@ test("preserves driver operations, distinct call/pickup states and horizontal sc
  assert.match(driver,/<Actions dealer=\{dealer\} id=\{id\} kind="driver"\/>/);
  assert.match(driver,/function run\(action:"called"\|"cancelled"\)/);
  assert.match(driver,/recordOperationalAction\(f\)/);
- assert.match(css,/table\.bo-pickup-expanded\{min-width:1500px/);
- assert.match(css,/position:sticky;left:190px/);
+ assert.match(css,/table\.bo-pickup-expanded\{\s*min-width:1230px/);
+ assert.match(css,/position:static;\s*left:auto/);
+ assert.match(css,/position:sticky;left:0/);
  assert.match(driver,/r\.assignment\? r\.assignment\.notice_status/);
 });
 test("dealer-scoped vehicle lookup reuses conservative appointment matching",()=>{
