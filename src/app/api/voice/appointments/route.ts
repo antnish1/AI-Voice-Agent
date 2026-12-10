@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {createHash,timingSafeEqual} from "node:crypto";
 import {BOOKING_HOURS_DESCRIPTION,openTime,withinBusinessHours,weekdayIST} from "@/lib/voice-booking-hours";
+import {hindiDate,hindiTime} from "@/lib/kajal-hindi-speech";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -80,7 +81,7 @@ export async function GET(request:Request){
   // A booking confirms a CRM entry; it does NOT guarantee a driver assignment.
   const availability_text=BOOKING_HOURS_DESCRIPTION+" "+(target?"Requested "+target+" is "+weekdayIST(target)+". ":"")+"Accept future "+kind+" appointments from "+openTime(kind)+" through 18:00 IST, subject to existing vehicle booking checks and customer consent. Never assume a previously booked vehicle is free.";
   return reply({ok:true,timezone:"Asia/Kolkata",kind,request_date:target||null,
-   capacity_unlimited:true,flexible_booking:true,slots:[],availability_text,operating_hours:{pickup:{open:"08:00",close:"18:00"},workshop:{open:"09:00",close:"18:00"}},weekday:target?weekdayIST(target):null});
+   capacity_unlimited:true,flexible_booking:true,slots:[],availability_text,request_date_hindi:target?hindiDate(target):null,spoken_pickup_hours:"सुबह आठ बजे से शाम छह बजे तक",spoken_workshop_hours:"सुबह नौ बजे से शाम छह बजे तक",operating_hours:{pickup:{open:"08:00",close:"18:00"},workshop:{open:"09:00",close:"18:00"}},weekday:target?weekdayIST(target):null});
  }catch{return reply({ok:false,error:"Availability policy unavailable"},503);}
 }
 export async function POST(request:Request){
@@ -169,7 +170,7 @@ export async function POST(request:Request){
   }
   const record=Array.isArray(data)?data[0]:null;
   if(!record?.booking_reference||record.appointment_status!=="confirmed")return reply({ok:false,booked:false,error:"NO_BOOKING_CONFIRMATION"},503);
-  return reply({ok:true,booked:true,booking_reference:record.booking_reference,appointment_id:record.appointment_id,appointment_at:timestamp,kind,vehicle_registration_number:vehicle,duplicate_request:record.duplicate_request===true,message:"Confirmed appointment saved in Frontier CRM."});
+  return reply({ok:true,booked:true,booking_reference:record.booking_reference,appointment_id:record.appointment_id,appointment_at:timestamp,appointment_spoken_hindi:hindiDate(date)+" "+hindiTime(time),kind,vehicle_registration_number:vehicle,duplicate_request:record.duplicate_request===true,message:"Confirmed appointment saved in Frontier CRM."});
  }catch{
   return reply({ok:false,booked:false,error:"BOOKING_UNAVAILABLE",message:"Appointment not saved. Offer another available slot or human follow-up."},503);
  }
