@@ -25,7 +25,7 @@ test("Hindi speech renders date without weekday and natural workshop hours",()=>
 });
 test("Complaint registration requires agent key and confirmed CRM RPC",()=>{
  assert.match(complaint,/timingSafeEqual/);
- assert.match(complaint,/frontvox_record_service_followup/);
+ assert.match(complaint,/frontvox_upsert_service_complaint_v96/);
  assert.match(complaint,/COMPLAINT_NOT_SAVED/);
  assert.match(complaint,/complaint_registered:true/);
  assert.match(migration,/row level security/);

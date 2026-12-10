@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
-import {createHash,timingSafeEqual} from "node:crypto";
+import {randomUUID,timingSafeEqual} from "node:crypto";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const respond=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
@@ -32,31 +32,86 @@ export async function POST(req:Request){
   let data:Record<string,unknown>;
   try{data=await req.json() as Record<string,unknown>;}catch{return respond({ok:false,error:"INVALID_JSON"},400);}
   const name=str(data.customer_name),mobile=str(data.mobile),vehicle=str(data.vehicle_registration_number).toUpperCase().replace(/[^A-Z0-9]/g,"");
-  const category=str(data.category),details=str(data.customer_allegation),priority=str(data.priority)||"high";
+  const rawCategory=str(data.category),details=str(data.customer_allegation),priority=str(data.priority)||"medium";
+  const repeatedCallConcern=/(बार.?बार|दोबारा|repeated|again|multiple|reminder)/i.test(details)
+   &&/(बुकिंग|booking|service|सर्विस|phone|फ़ोन|फोन|कॉल|call)/i.test(details);
+  const category=(rawCategory==="other"||rawCategory==="service_quality")&&repeatedCallConcern
+   ?"repeated_service_reminders":rawCategory;
+  const casePriority=category==="repeated_service_reminders"?"medium":priority;
+  const interactionId=str(data.source_interaction_id);
   const advisor=data.advisor_followup_requested!==false&&data.advisor_followup_requested!=="false";
   const day=str(data.callback_date),time=str(data.callback_time);
   if(!/^\+?[1-9][0-9]{7,14}$/.test(mobile)||name.length<2||name.length>150
-   ||vehicle.length>20||!["service_quality","parts_not_replaced","staff_conduct","vehicle_damage","other"].includes(category)
+   ||vehicle.length<5||vehicle.length>20||interactionId.length>150||!["service_quality","parts_not_replaced","staff_conduct","vehicle_damage","repeated_service_reminders","other"].includes(category)
    ||details.length<12||details.length>2000||!["low","medium","high"].includes(priority))
    return respond({ok:false,error:"INVALID_COMPLAINT_DETAILS"},422);
   if((day&&!time)||(!day&&time))return respond({ok:false,error:"INCOMPLETE_CALLBACK_TIME"},422);
   const at=day?ist(day,time):null;
   if(day&&!at)return respond({ok:false,error:"INVALID_CALLBACK_TIME"},422);
-  // Caller says what happened; we do not treat allegations as findings.
-  const digest=createHash("sha256").update([dealer,mobile,vehicle,category,details.toLowerCase().replace(/\s+/g," "),new Date().toISOString().slice(0,10)].join("|")).digest("hex");
-  const {data:result,error}=await db().rpc("frontvox_record_service_followup",{
+  // The database serializes the verified vehicle+topic, independent of LLM wording.
+  // A new record gets a unique request key, while unresolved duplicates reuse the
+  // existing case and append distinct attributed customer statements.
+  const requestKey="v96-"+randomUUID();
+  const {data:result,error}=await db().rpc("frontvox_upsert_service_complaint_v96",{
    p_dealership_id:dealer,p_created_by:actor,p_customer_name:name,p_mobile:mobile,
-   p_vehicle_registration:vehicle,p_category:category,p_details:details,p_priority:priority,
-   p_request_key:digest,p_requested_at:at,p_need_advisor:advisor
+   p_vehicle_registration:vehicle,p_category:category,p_customer_statement:details,
+   p_priority:casePriority,p_request_key:requestKey,p_source_interaction_id:interactionId||null,
+   p_requested_at:at,p_need_advisor:advisor
   });
-  if(error)return respond({ok:false,error:"COMPLAINT_NOT_SAVED",message:"Complaint was not recorded. Do not promise a registered case or callback."},503);
+  if(error)return respond({ok:false,error:"COMPLAINT_NOT_SAVED",
+   message:"CRM did not confirm the complaint. Do not say the complaint was recorded or invent a case number."},503);
   const row=Array.isArray(result)?result[0]:null;
   if(!row?.complaint_reference)return respond({ok:false,error:"COMPLAINT_NOT_CONFIRMED"},503);
-  return respond({ok:true,complaint_registered:true,complaint_reference:row.complaint_reference,
-   advisor_followup_requested:advisor,callback_recorded:!!row.callback_id,
-   callback_requested_at:row.callback_id?at:null,duplicate_request:row.duplicate_request===true,
-   message:row.callback_id
-    ?"CRM complaint and requested human advisor callback saved. Exact time is a preference, not a guaranteed outbound call."
-    :"CRM complaint registered for team review. No scheduled callback was confirmed."});
+  return respond({
+   ok:true,complaint_registered:true,complaint_reference:row.complaint_reference,
+   complaint_category:category,reused_case:row.reused_case===true,
+   duplicate_request:row.reused_case===true,statement_added:row.statement_added===true,
+   callback_recorded:row.callback_recorded===true,advisor_followup_requested:advisor,
+   callback_requested_at:row.callback_recorded?at:null,
+   message:"VERIFIED CRM CASE "+row.complaint_reference+
+    (row.reused_case?" already existed; reused.":" created.")+
+    " State this exact case reference to caller NOW. "+
+    (row.callback_recorded?"Human follow-up is queued, not guaranteed at a fixed time.":"No callback recorded.")
+  });
  }catch{return respond({ok:false,error:"COMPLAINT_UNAVAILABLE"},503);}
+}
+
+/** Trusted case lookup for mid-call memory recovery; never restart greeting. */
+export async function GET(req:Request){
+ if(!authorized(req))return respond({ok:false,error:"Unauthorized"},401);
+ const dealer=process.env.VOICE_BOOKING_DEALERSHIP_ID;
+ if(!dealer)return respond({ok:false,error:"CRM_NOT_CONFIGURED"},503);
+ const params=new URL(req.url).searchParams;
+ const mobile=str(params.get("mobile")),vehicle=str(params.get("vehicle_registration_number")).toUpperCase().replace(/[^A-Z0-9]/g,"");
+ const reference=str(params.get("complaint_reference"));
+ if(!/^\\+?[1-9][0-9]{7,14}$/.test(mobile)||vehicle.length<5||vehicle.length>20||reference.length>40)
+  return respond({ok:false,error:"INVALID_CASE_LOOKUP"},422);
+ try{
+  const client=db();
+  let query=client.from("crm_service_complaints")
+   .select("id,reference,category,priority,status,created_at,updated_at")
+   .eq("dealership_id",dealer).eq("mobile",mobile)
+   .eq("vehicle_registration_number",vehicle)
+   .in("status",["open","in_review"]).order("created_at",{ascending:false}).limit(8);
+  if(reference)query=query.eq("reference",reference);
+  const {data:cases,error}=await query;
+  if(error)return respond({ok:false,error:"CASE_LOOKUP_UNAVAILABLE"},503);
+  const newest=(cases||[])[0];
+  if(!newest)return respond({ok:true,case_found:false,complaint_reference:null,
+   message:"No matching open case for this exact customer vehicle. Do not invent a reference."});
+  const [{data:statements,error:statementError},{data:callbacks,error:callbackError}]=await Promise.all([
+   client.from("crm_service_complaint_statements").select("customer_statement,created_at")
+    .eq("complaint_id",newest.id).order("created_at",{ascending:false}).limit(5),
+   client.from("crm_callbacks").select("id,status,requested_at")
+    .eq("dealership_id",dealer).eq("mobile",mobile)
+    .like("notes","Complaint "+newest.reference+":%")
+    .order("created_at",{ascending:false}).limit(5)
+  ]);
+  if(statementError||callbackError)return respond({ok:false,error:"CASE_LOOKUP_UNAVAILABLE"},503);
+  return respond({ok:true,case_found:true,complaint_reference:newest.reference,
+   case_status:newest.status,complaint_category:newest.category,priority:newest.priority,
+   customer_statements:(statements||[]).map(v=>v.customer_statement),
+   human_followup_pending:(callbacks||[]).some(v=>["pending","scheduled","in_progress"].includes(v.status)),
+   message:"Existing verified case "+newest.reference+". Repeat this exact reference to the customer. Never create a duplicate case or claim a completed callback."});
+ }catch{return respond({ok:false,error:"CASE_LOOKUP_UNAVAILABLE"},503);}
 }
