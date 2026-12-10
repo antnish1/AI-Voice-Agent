@@ -166,14 +166,16 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
     <div className="ab-day-panel">
      <div className="ab-day-heading"><div><h2>{displayDate(day)}</h2><p>{dayRecords.length} appointment{dayRecords.length===1?"":"s"} · {simultaneous} shared time{simultaneous===1?"":"s"}</p></div>
       {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}>+ Book this date</button>}</div>
-     {groups.length?<div className="ab-time-groups">{groups.map(([time,rows])=><section className="ab-time-group" key={time}>
-      <header><strong>{timeLabel(time)}</strong><span>{rows.length} appointment{rows.length===1?"":"s"}</span>
-       {canManage&&day>=today&&<button type="button" onClick={()=>showBooking(day,time)}>+ Add another</button>}</header>
-      <div className="ab-customer-list">{rows.map(r=><button type="button" key={r.id} className="ab-customer-row" onClick={()=>setDetails(r)}>
-       <span className={"ab-avatar "+(kindOf(r)==="pickup"?"ab-pickup":"")}>{kindOf(r)==="pickup"?"↗":"●"}</span>
-       <span className="ab-customer-info"><strong>{r.customer_name}</strong><small>{r.mobile} · {kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</small></span>
-       <span className="ab-reference">{r.booking_reference??"No reference"}</span>
-       <span className={"ab-status ab-"+r.status}>{r.status}</span><span className="ab-arrow">›</span>
+     {groups.length?<div className="ab-time-groups">{groups.map(([time,rows])=><section className="ab-time-group ab-time-slot-card" key={time}>
+      <header className="ab-slot-heading">
+       <div className="ab-slot-time"><span className="ab-slot-clock" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><strong>{timeLabel(time)}</strong><span className="ab-slot-count">{rows.length} appointment{rows.length===1?"":"s"}</span></div>
+       {canManage&&day>=today&&<button type="button" className="ab-slot-add" onClick={()=>showBooking(day,time)}><span aria-hidden="true">＋</span> Add another</button>}
+      </header>
+      <div className="ab-customer-list">{rows.map(r=><button type="button" key={r.id} className="ab-customer-row ab-slot-customer" onClick={()=>setDetails(r)} aria-label={"View appointment for "+r.customer_name+" at "+timeLabel(time)}>
+       <span className={"ab-avatar ab-slot-avatar "+(kindOf(r)==="pickup"?"ab-pickup":"")} aria-hidden="true">{r.customer_name?.trim().slice(0,1).toUpperCase()||"?"}</span>
+       <span className="ab-customer-info"><strong>{r.customer_name}</strong><small>{r.mobile} <span aria-hidden="true">·</span> {kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</small></span>
+       <span className="ab-reference">{r.booking_reference?"Ref "+r.booking_reference:"No reference"}</span>
+       <span className={"ab-status ab-"+r.status}>{r.status}</span><span className="ab-arrow" aria-hidden="true">›</span>
       </button>)}</div>
      </section>)}</div>:<div className="ab-empty"><div>📅</div><h3>No appointments for this date</h3><p>Customer bookings will appear here, even when several share the same time.</p>
       {canManage&&day>=today&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}>+ Create booking</button>}</div>}
