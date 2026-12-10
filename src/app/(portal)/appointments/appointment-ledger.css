@@ -1711,10 +1711,24 @@
  color:#172c48;
 }
 .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-status{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
  border-radius:999px;
+ padding:6px 10px;
+ white-space:nowrap;
+ font-size:11px;
+ font-weight:750;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-status.ab-confirmed{
  background:#e5f9ec;
  color:#078242;
- padding:7px 11px;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-status svg{
+ width:15px;
+ height:15px;
+ flex:none;
 }
 .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-arrow{
  width:24px;
@@ -1755,4 +1769,68 @@
 }
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-reference{
  color:#eaf2ff;
+}
+
+
+/* Visual fidelity refinement: continuous angled navy time tab, compact
+   2-tier layout and clear right-aligned status/reference as in reference. */
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-time-slot-card{
+ background:#f5f8ff;
+ padding-bottom:5px;
+ border-radius:12px;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-heading{
+ min-height:43px;
+ padding-right:10px;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-clock{
+ height:43px;
+ min-height:43px;
+ align-self:stretch;
+ border-radius:0;
+ background:#193c5f;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-heading .ab-slot-time>strong{
+ min-height:43px;
+ background:linear-gradient(115deg,#193c5f,#103452);
+ margin-right:8px;
+ padding-right:24px;
+ border-radius:0;
+ clip-path:polygon(0 0,100% 0,91% 100%,0 100%);
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-heading .ab-slot-count{
+ background:#e7edf8;
+ border:0;
+ font-size:10px;
+ padding:5px 9px;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer{
+ min-height:61px;
+ padding-top:9px;
+ padding-bottom:9px;
+ border-radius:10px;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-reference{
+ min-width:80px;
+ text-align:center;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-slot-meta{
+ color:#51617a;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer:hover{
+ background:#fffafd;
+}
+@media(max-width:720px){
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-clock{
+  min-height:43px;
+ }
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-reference{
+  min-width:0;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-time-slot-card{
+  transition:none;
+  transform:none;
+ }
 }
