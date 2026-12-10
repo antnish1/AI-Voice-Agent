@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {timingSafeEqual} from "node:crypto";
+import {hindiIstTimestamp} from "@/lib/kajal-hindi-speech";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const noCache={"Cache-Control":"private, no-store"};
@@ -51,7 +52,7 @@ export async function GET(request:Request){
   const exact=relevant.filter(a=>norm(a.vehicle_registration_number??"")===registration);
   const possible=relevant.filter(a=>!a.vehicle_registration_number);
   const shape=(a:(typeof relevant)[number])=>({
-   booking_reference:a.booking_reference,appointment_at:a.appointment_at,appointment_ist:inIst(a.appointment_at),kind:a.pickup_address?"pickup":"service",
+   booking_reference:a.booking_reference,appointment_at:a.appointment_at,appointment_ist:inIst(a.appointment_at),appointment_hindi:hindiIstTimestamp(a.appointment_at),kind:a.pickup_address?"pickup":"service",
    status:a.status,pickup_address:a.pickup_address,
    vehicle_verified:!!a.vehicle_registration_number
   });
@@ -72,8 +73,8 @@ export async function GET(request:Request){
      summary:str(p.call_summary).slice(0,550),next_action:p.follow_up_at??null,
      history_source:"campaign_prospect"}));
   const briefLines=[
-   ...exact.slice(0,6).map(a=>"CONFIRMED VEHICLE BOOKING "+a.booking_reference+" at "+inIst(a.appointment_at)+" for "+a.purpose),
-   ...possible.slice(0,8).map(a=>"POSSIBLE PRIOR BOOKING (vehicle UNVERIFIED) "+a.booking_reference+" at "+inIst(a.appointment_at)+"; ask if this is the same vehicle")
+   ...exact.slice(0,6).map(a=>"CONFIRMED VEHICLE BOOKING "+a.booking_reference+" at "+hindiIstTimestamp(a.appointment_at)+" for "+a.purpose),
+   ...possible.slice(0,8).map(a=>"POSSIBLE PRIOR BOOKING (vehicle UNVERIFIED) "+a.booking_reference+" at "+hindiIstTimestamp(a.appointment_at)+"; ask if this is the same vehicle")
   ];
   const pre_call_brief=briefLines.length?briefLines.join("; "):
    "No matching vehicle-linked or possible legacy appointments found in CRM at lookup time.";
