@@ -14,3 +14,13 @@ test("natural Hindi dates include original 2026 year and never infer invalid dat
  assert.match(util,/function hindiDate\(date:string\)/);
  assert.match(route,/catch\{return "";/);
 });
+
+const context=readFileSync(new URL("../src/app/api/voice/customer-context/route.ts",import.meta.url),"utf8");
+test("pre-call context remembers verified open complaints and pending human callbacks",()=>{
+ assert.match(context,/\.from\("crm_service_complaints"\)/);
+ assert.match(context,/\.from\("crm_callbacks"\)/);
+ assert.match(context,/open_service_complaints:/);
+ assert.match(context,/pending_human_callbacks:/);
+ assert.match(context,/norm\(c\.vehicle_registration_number\?\?""\)===registration/);
+ assert.match(context,/do not pressure the customer to make a new booking/);
+});
