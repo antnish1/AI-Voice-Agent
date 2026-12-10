@@ -9,16 +9,16 @@ const css=readFileSync(dir+"appointment-ledger.css","utf8");
 const helper=readFileSync("src/lib/appointment-table-data.ts","utf8");
 const js=ts.transpileModule(helper,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const {appointmentVehicleData,reminderLabel,driverLabel}=await import("data:text/javascript;base64,"+Buffer.from(js).toString("base64"));
-test("nine columns show registration above model, reference under customer and no source",()=>{
+test("seven columns keep appointment statuses and reference under customer",()=>{
  const section=ui.slice(ui.indexOf('{tab==="all"&&'),ui.indexOf('{tab==="requests"&&'));
- const labels=["Customer / Reference","Vehicle Details","Appointment Date &amp; Time (IST)","Service Type","Appointment Type","Reminder Status","Driver Status","Booking Status","View"];
+ const labels=["Customer / Reference","Appointment Date &amp; Time (IST)","Appointment Type","Reminder Status","Driver Status","Booking Status","View"];
  for(const label of labels)assert.ok(section.includes("<th>"+label+"</th>"),label);
- assert.equal((section.match(/<th>/g)||[]).length,9);
+ assert.equal((section.match(/<th>/g)||[]).length,7);
  assert.doesNotMatch(section,/Booking Source|<th>Reference<\/th>/);
  assert.match(section,/Ref \{r.booking_reference\?\?"—"\}/);
- assert.match(section,/ab-vehicle-cell"><strong>\{detail\?\.vehicle_number/);
- assert.match(section,/<small>\{detail\?\.vehicle_model/);
- assert.match(css,/position:sticky;left:192px/);
+ assert.doesNotMatch(section,/<th>Vehicle Details<\/th>|<th>Service Type<\/th>|ab-vehicle-cell/);
+ assert.match(css,/position:sticky;left:0/);
+ assert.match(css,/min-width:1090px/);
 });
 test("vehicle fields come from scoped actual campaign data, reminders and driver assignments from appointment IDs",()=>{
  assert.match(page,/\.eq\("dealership_id",dealer\)\.in\("mobile"/);
