@@ -76,6 +76,24 @@ export function UserManagement(){
  const openReset=(account:Account,mode:"password"|"edit"|"lifecycle"="password",action:LifecycleAction="disable-login")=>{setAccountMode(mode);setEdit({name:account.name,mobile:account.mobile??"",employeeId:account.employeeId??"",post:account.post??""});clearResetFields();setLifecycleAction(action);setLifecycleConfirm("");setLifecycleExpanded(mode==="lifecycle"&&action!=="archive-user"&&action!=="archive-release-email");setRemovalExpanded(mode==="lifecycle"&&(action==="delete-user"||action==="disable-login"||action==="enable-login"));setDependencies(null);setSelectedAccount(account);setResetPassword("");setResetError("");setResetNotice("");resetDialogRef.current?.showModal();};
  const clearReset=()=>{clearResetFields();setLifecycleExpanded(false);setRemovalExpanded(false);setLifecycleConfirm("");setDependencies(null);setSelectedAccount(null);setResetPassword("");setResetError("");setResetNotice("");};
  const [dealerTarget,setDealerTarget]=useState<Dealer|null>(null),[dealerMode,setDealerMode]=useState<"edit"|"disable"|"enable"|"delete">("edit"),[dealerConfirm,setDealerConfirm]=useState(""),[dealerError,setDealerError]=useState("");
+ const [passwordDealer,setPasswordDealer]=useState<Dealer|null>(null);
+ const [passwordAccountId,setPasswordAccountId]=useState("");
+ const dealerPasswordDialog=useRef<HTMLDialogElement>(null);
+ const openDealerPassword=(dealer:Dealer)=>{
+  const linked=users.filter(u=>u.dealershipId===dealer.id&&u.accountState!=="archived");
+  if(linked.length===0)return;
+  if(linked.length===1){openReset(linked[0],"password");return;}
+  setPasswordDealer(dealer);
+  setPasswordAccountId("");
+  dealerPasswordDialog.current?.showModal();
+ };
+ const selectDealerPasswordAccount=()=>{
+  const linked=users.find(u=>u.id===passwordAccountId&&u.dealershipId===passwordDealer?.id&&u.accountState!=="archived");
+  if(!linked)return;
+  dealerPasswordDialog.current?.close();
+  setPasswordDealer(null);
+  openReset(linked,"password");
+ };
  const dealerActionDialog=useRef<HTMLDialogElement>(null);
  const openDealerAction=(d:Dealer,mode:typeof dealerMode)=>{setDealerTarget(d);setDealerMode(mode);setDealerConfirm("");setDealerError("");dealerActionDialog.current?.showModal();};
  const openDealer=()=>{setError("");dialogRef.current?.showModal();};
@@ -151,6 +169,18 @@ export function UserManagement(){
    {dealerMode==="edit"?<>{([["name","Dealership Name"],["address","Address"],["mobile","Mobile No."],["contact_person","Contact Person"],["email","Email"]] as const).map(([key,label])=><label key={key}>{label}<input required={key==="name"} type={key==="email"?"email":key==="mobile"?"tel":"text"} value={dealerTarget[key]??""} onChange={e=>setDealerTarget(v=>v?{...v,[key]:e.target.value}:v)}/></label>)}</>:<><p>{dealerTarget.name}</p><p>{dealerMode==="delete"?"Permanently delete this unused dealership. Linked records prevent deletion.":dealerMode==="disable"?"Disable this unused dealership. Linked users, records or documents prevent disabling.":"Allow new records and user assignments to this dealership."}</p><label>Type {dealerMode.toUpperCase()} DEALERSHIP to confirm<input value={dealerConfirm} onChange={e=>setDealerConfirm(e.target.value)}/></label></>}
    {dealerError&&<p role="alert" className="it-user-error">{dealerError}</p>}
    <div className="it-dealer-action-buttons"><button type="button" className="btn-outline" disabled={pending} onClick={()=>dealerActionDialog.current?.close()}>Cancel</button><button type="submit" disabled={pending||(dealerMode!=="edit"&&dealerConfirm!==dealerMode.toUpperCase()+" DEALERSHIP")}>{pending?"Saving…":dealerMode==="edit"?"Save changes":"Confirm "+dealerMode}</button></div></form></section>}
+  </dialog>
+  <dialog ref={dealerPasswordDialog} className="it-dealer-password-dialog" aria-labelledby="it-dealer-password-title" onClose={()=>{setPasswordDealer(null);setPasswordAccountId("");}}>
+   <section className="it-dealer-password-panel">
+    <div className="it-user-table-head"><h2 id="it-dealer-password-title">Set Password</h2><button type="button" aria-label="Close password account selection" onClick={()=>dealerPasswordDialog.current?.close()}>×</button></div>
+    <p>Select the user login for <strong>{passwordDealer?.name}</strong>. Each user has an individual password.</p>
+    <label htmlFor="it-dealer-password-user">User account</label>
+    <select id="it-dealer-password-user" value={passwordAccountId} onChange={e=>setPasswordAccountId(e.target.value)}>
+     <option value="">Select user</option>
+     {users.filter(u=>u.dealershipId===passwordDealer?.id&&u.accountState!=="archived").map(u=><option key={u.id} value={u.id}>{u.name||"Dealership User"} · {u.email}</option>)}
+    </select>
+    <div className="it-dealer-password-actions"><button type="button" onClick={()=>dealerPasswordDialog.current?.close()}>Cancel</button><button type="button" disabled={!passwordAccountId} onClick={selectDealerPasswordAccount}>Continue</button></div>
+   </section>
   </dialog>
   <dialog ref={dialogRef} className="it-dealer-dialog" aria-labelledby="create-dealer-title" onCancel={e=>{if(pending)e.preventDefault();}}>
    <section className="it-user-card">
@@ -257,9 +287,9 @@ export function UserManagement(){
   </section>}
   {activeTable==="dealerships"&&<section id="it-panel-dealerships" role="tabpanel" aria-labelledby="it-tab-dealerships" className="it-user-card it-user-list it-full-width">
    <div className="it-user-table-head"><h2 className="it-icon-heading"><ManagementIcon name="building"/>Dealership Accounts</h2><div className="it-directory-search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="Search dealership accounts" placeholder="Search dealerships..." value={dealerSearch} onChange={e=>setDealerSearch(e.target.value)}/></div></div>
-   <div className="tablewrap"><table><thead><tr><th>Dealership</th><th>Address</th><th>Contact Person</th><th>Mobile</th><th>Email</th><th>Linked Users</th><th>Action</th></tr></thead><tbody>
-    {filteredDealers.map(d=><tr key={d.id}><td><strong>{d.name}</strong></td><td>{d.address||"—"}</td><td>{d.contact_person||d.contact||"—"}</td><td>{d.mobile||"—"}</td><td>{d.email||"—"}</td><td>{users.filter(u=>u.dealershipId===d.id).length}</td><td><div className="it-row-actions"><button type="button" title="Edit Dealership" aria-label={"Edit "+d.name} disabled={pending} onClick={()=>openDealerAction(d,"edit")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m16 3 5 5L8 21H3v-5L16 3Zm-2 2 5 5"/></svg></button><button type="button" title={d.is_active===false?"Enable Dealership":"Disable Dealership"} aria-label={(d.is_active===false?"Enable ":"Disable ")+d.name} disabled={pending||d.is_active===undefined} onClick={()=>openDealerAction(d,d.is_active===false?"enable":"disable")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9"/>{d.is_active===false?<path d="m8 12 3 3 5-6"/>:<path d="m6 6 12 12"/>}</svg></button><button type="button" className="it-delete-icon" title="Delete Dealership" aria-label={"Delete "+d.name} disabled={pending} onClick={()=>openDealerAction(d,"delete")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></div></td></tr>)}
-    {!filteredDealers.length&&<tr><td colSpan={7} className="it-user-empty">{loading?"Loading dealerships…":error?"Dealership records could not be loaded.":<EmptyState kind="users" title={dealerSearch.trim()?"No matching dealerships":"No dealerships found"} description={dealerSearch.trim()?"No dealership matches your search.":"Create a dealership to get started."} action={dealerSearch.trim()?<button type="button" onClick={()=>setDealerSearch("")}>Clear search</button>:<button type="button" onClick={openDealer}>Create Dealership</button>}/>}</td></tr>}
+   <div className="tablewrap"><table><thead><tr><th>Dealership</th><th>Address</th><th>Contact Person</th><th>Mobile</th><th>Email</th><th>Linked Users</th><th>Set Password</th><th>Action</th></tr></thead><tbody>
+    {filteredDealers.map(d=><tr key={d.id}><td><strong>{d.name}</strong></td><td>{d.address||"—"}</td><td>{d.contact_person||d.contact||"—"}</td><td>{d.mobile||"—"}</td><td>{d.email||"—"}</td><td>{users.filter(u=>u.dealershipId===d.id).length}</td><td><button type="button" className="it-dealer-set-password" title={users.some(u=>u.dealershipId===d.id&&u.accountState!=="archived")?"Set a linked user account password":"No active user account linked"} aria-label={"Set password for a user at "+d.name} disabled={pending||!users.some(u=>u.dealershipId===d.id&&u.accountState!=="archived")} onClick={()=>openDealerPassword(d)}><ManagementIcon name="key"/> Set Password</button></td><td><div className="it-row-actions"><button type="button" title="Edit Dealership" aria-label={"Edit "+d.name} disabled={pending} onClick={()=>openDealerAction(d,"edit")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m16 3 5 5L8 21H3v-5L16 3Zm-2 2 5 5"/></svg></button><button type="button" title={d.is_active===false?"Enable Dealership":"Disable Dealership"} aria-label={(d.is_active===false?"Enable ":"Disable ")+d.name} disabled={pending||d.is_active===undefined} onClick={()=>openDealerAction(d,d.is_active===false?"enable":"disable")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9"/>{d.is_active===false?<path d="m8 12 3 3 5-6"/>:<path d="m6 6 12 12"/>}</svg></button><button type="button" className="it-delete-icon" title="Delete Dealership" aria-label={"Delete "+d.name} disabled={pending} onClick={()=>openDealerAction(d,"delete")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></div></td></tr>)}
+    {!filteredDealers.length&&<tr><td colSpan={8} className="it-user-empty">{loading?"Loading dealerships…":error?"Dealership records could not be loaded.":<EmptyState kind="users" title={dealerSearch.trim()?"No matching dealerships":"No dealerships found"} description={dealerSearch.trim()?"No dealership matches your search.":"Create a dealership to get started."} action={dealerSearch.trim()?<button type="button" onClick={()=>setDealerSearch("")}>Clear search</button>:<button type="button" onClick={openDealer}>Create Dealership</button>}/>}</td></tr>}
    </tbody></table></div>
   </section>}
  </div>;
