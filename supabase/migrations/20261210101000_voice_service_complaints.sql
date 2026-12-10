@@ -65,15 +65,17 @@ begin
     p_category,p_details,p_priority,p_need_advisor,p_created_by)
    returning * into v_complaint;
  end if;
- if p_requested_at is not null and p_need_advisor then
+ if p_need_advisor then
    select c.id into v_callback from public.crm_callbacks c
    where c.dealership_id=p_dealership_id and c.mobile=p_mobile
     and c.notes like 'Complaint '||v_complaint.reference||':%' limit 1;
    if v_callback is null then
      insert into public.crm_callbacks(dealership_id,customer_name,mobile,requested_at,status,priority,
        notes,source,created_by,callback_mode)
-     values(p_dealership_id,p_customer_name,p_mobile,p_requested_at,'pending',p_priority,
-       left('Complaint '||v_complaint.reference||': Service advisor follow-up — '||p_details,2000),
+     values(p_dealership_id,p_customer_name,p_mobile,coalesce(p_requested_at,now()),'pending',p_priority,
+       left('Complaint '||v_complaint.reference||
+       case when p_requested_at is null then ': URGENT advisor follow-up requested; time NOT agreed; contact to arrange. ' else ': Customer preferred callback time recorded; NOT guaranteed. ' end ||
+       'Customer allegation: '||p_details,2000),
        'manual',p_created_by,'human') returning id into v_callback;
    end if;
  end if;
