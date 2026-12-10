@@ -30,7 +30,7 @@ test("appointments use exact booking reference, not phone or customer guess",()=
  assert.match(appointments,/mergeLinkedAppointmentVehicle\(appointmentVehicleData\(a,prospects\)/);
 });
 test("driver assignments shares same booking lookup and explicit registration precedence",()=>{
- assert.match(drivers,/loadAppointmentCallVehicles\(supabase,bookings/);
+ assert.match(drivers,/loadAppointmentCallVehicles\(supabase,linkedAppointments/);
  assert.match(drivers,/mergeLinkedAppointmentVehicle\(appointmentVehicleData\(booking,prospects\)/);
  assert.match(resolver,/if\(current&&incoming&&current!==incoming\)return existing/);
  assert.match(resolver,/if\(!registration\)continue/);
