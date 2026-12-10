@@ -38,15 +38,21 @@ export async function GET(request:Request){
   const db=admin(),digits=normalizePhone(phone);
   // Lookup by caller's authorised dealership and phone; exact vehicle identity
   // always takes priority over fuzzy household/mobile evidence.
-  const [{data:appointments,error:bookingError},{data:calls,error:callError},{data:prospects,error:prospectError}]=await Promise.all([
+  const [{data:appointments,error:bookingError},{data:calls,error:callError},{data:prospects,error:prospectError},{data:complaints,error:complaintError},{data:callbacks,error:callbackError}]=await Promise.all([
    db.from("crm_appointments").select("id,booking_reference,customer_name,mobile,vehicle_registration_number,appointment_at,purpose,status,pickup_address,drop_address,notes")
     .eq("dealership_id",dealer).eq("mobile",phone).in("status",["confirmed","pending"]).order("appointment_at",{ascending:true}).limit(150),
    db.from("voice_call_records").select("started_at,attempted_at,status,output_variables,dialed_number,duration_seconds")
     .eq("dealership_id",dealer).eq("dialed_number",phone).order("last_synced_at",{ascending:false}).limit(100),
    db.from("campaign_prospects").select("customer_name,mobile,registration_number,call_summary,interest,follow_up_at,updated_at")
-    .eq("dealership_id",dealer).eq("mobile",phone).order("updated_at",{ascending:false}).limit(100)
+    .eq("dealership_id",dealer).eq("mobile",phone).order("updated_at",{ascending:false}).limit(100),
+   db.from("crm_service_complaints").select("reference,status,category,vehicle_registration_number,created_at")
+    .eq("dealership_id",dealer).eq("mobile",phone).in("status",["open","in_review"])
+    .order("created_at",{ascending:false}).limit(12),
+   db.from("crm_callbacks").select("id,status,requested_at,notes,priority")
+    .eq("dealership_id",dealer).eq("mobile",phone).in("status",["pending","scheduled","in_progress"])
+    .order("created_at",{ascending:false}).limit(12)
   ]);
-  if(bookingError||callError||prospectError)return reply({ok:false,error:"CRM context temporarily unavailable"},503);
+  if(bookingError||callError||prospectError||complaintError||callbackError)return reply({ok:false,error:"CRM context temporarily unavailable"},503);
   const now=Date.now(),samePhone=(v:string)=>normalizePhone(v)===digits;
   const relevant=(appointments??[]).filter(a=>samePhone(a.mobile) && new Date(a.appointment_at).getTime()>now-12*3600000);
   const exact=relevant.filter(a=>norm(a.vehicle_registration_number??"")===registration);
@@ -72,7 +78,10 @@ export async function GET(request:Request){
    .slice(0,3).map(p=>({at:p.updated_at,status:p.interest??"unknown",
      summary:str(p.call_summary).slice(0,550),next_action:p.follow_up_at??null,
      history_source:"campaign_prospect"}));
+  const relatedComplaints=(complaints??[]).filter(c=>norm(c.vehicle_registration_number??"")===registration);
   const briefLines=[
+   ...relatedComplaints.slice(0,4).map(c=>"OPEN SERVICE COMPLAINT "+c.reference+" ("+c.category+", "+c.status+") for this vehicle. Acknowledge this pending issue first; do not pressure the customer to make a new booking."),
+
    ...exact.slice(0,6).map(a=>"CONFIRMED VEHICLE BOOKING "+a.booking_reference+" at "+hindiIstTimestamp(a.appointment_at)+" for "+a.purpose),
    ...possible.slice(0,8).map(a=>"POSSIBLE PRIOR BOOKING (vehicle UNVERIFIED) "+a.booking_reference+" at "+hindiIstTimestamp(a.appointment_at)+"; ask if this is the same vehicle")
   ];
@@ -81,12 +90,14 @@ export async function GET(request:Request){
   return reply({ok:true,vehicle_registration:registration,pre_call_brief,
    active_bookings:exact.slice(0,12).map(shape),
    possible_legacy_bookings:possible.slice(0,12).map(shape),
+   open_service_complaints:relatedComplaints.slice(0,6).map(c=>({reference:c.reference,category:c.category,status:c.status,created_at:c.created_at})),
+   pending_human_callbacks:(callbacks??[]).slice(0,6).map(c=>({status:c.status,requested_at:c.requested_at,priority:c.priority,vehicle_verified:false})),
    recent_calls:[...history,...prospectHistory].sort((a,b)=>Date.parse(b.at??"")-Date.parse(a.at??"")).slice(0,6),
    action_guidance:exact.length
     ?"Existing confirmed booking for this vehicle: tell customer the date and reference; offer keep/reschedule. Do not create a new booking without explicit separate-service confirmation."
     :possible.length
     ?"Earlier booking on this phone has no verified vehicle link. Mention its actual date and reference, clarify whether it belongs to this vehicle, and never silently book again."
     :"No confirmed vehicle-linked booking found. Confirm exact pickup details and consent before creating.",
-   verification_note:"CRM booking table is authoritative. Call summaries may be incomplete or not yet synchronized. Legacy phone matches are not proof of vehicle identity. Customer name can be changed in test setup and must not be a matching key."});
+   verification_note:"Complaint records are customer allegations, not verified findings. Callback requests are NOT guaranteed to have been completed. CRM booking table is authoritative. Call summaries may be incomplete or not yet synchronized. Legacy phone matches are not proof of vehicle identity. Customer name can be changed in test setup and must not be a matching key."});
  }catch{return reply({ok:false,error:"CRM context unavailable"},503);}
 }
