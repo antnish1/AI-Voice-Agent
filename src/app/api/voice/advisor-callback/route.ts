@@ -40,21 +40,20 @@ export async function POST(request:Request){
   // Pending duplicate requests for the same caller/department/reason within a day
   // are reused, avoiding repeated call handling generating multiple callbacks.
   const {data:existing,error:readError}=await db.from("crm_callbacks")
-   .select("id,requested_at").eq("dealership_id",dealership).eq("mobile",mobile)
+   .select("id,requested_at,notes").eq("dealership_id",dealership).eq("mobile",mobile)
    .in("status",["pending","scheduled","in_progress"])
    .gte("created_at",new Date(Date.now()-24*3600000).toISOString())
    .order("created_at",{ascending:false}).limit(40);
   if(readError)return out({ok:false,error:"CALLBACK_LOOKUP_FAILED"},503);
-  const prior=(existing||[]).find(x=>!at||x.requested_at===at);
-  // Do NOT re-use merely by phone: the caller might request multiple distinct
-  // departmental follow-ups. The DB dedupe check must include notes below.
-  if(prior){
-   const {data:details}=await db.from("crm_callbacks").select("notes")
-     .eq("id",prior.id).eq("dealership_id",dealership).maybeSingle();
-   if(details?.notes?.startsWith(prefix)&&details.notes.includes(reason.slice(0,100)))
-     return out({ok:true,callback_recorded:true,callback_id:prior.id,duplicate_request:true,requested_at:prior.requested_at,
-      message:"Existing human callback request retained; time is a preference, not guaranteed dispatch."});
-  }
+  // A caller can have multiple different departmental followups. Match
+  // department, reason and the exact requested time, not phone alone.
+  const prior=(existing||[]).find(x=>
+   (!at||x.requested_at===at)&&
+   x.notes?.startsWith(prefix)&&
+   x.notes.includes(reason.slice(0,100)));
+  if(prior)return out({ok:true,callback_recorded:true,callback_id:prior.id,
+   duplicate_request:true,requested_at:at,preferred_time_set:!!at,
+   message:"Existing human callback request retained; the time is a preference, not a guaranteed outbound call."});
   const notes=(prefix+(at?"Customer preferred callback date/time requested. ":"No specific callback time agreed; ask staff to arrange. ")+reason).slice(0,2000);
   const {data:record,error}=await db.from("crm_callbacks").insert({
    dealership_id:dealership,customer_name:name,mobile,requested_at:at??new Date().toISOString(),
