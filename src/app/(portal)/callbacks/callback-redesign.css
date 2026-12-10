@@ -333,3 +333,26 @@
   min-width:1500px;
  }
 }
+
+
+/* Callbacks: use the available vertical table area rather than leaving a
+   large empty block beneath a small number of records. With many records,
+   rows remain scrollable inside the same existing table panel. */
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .tablewrap{
+ height:clamp(390px,calc(100dvh - 350px),1300px);
+}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table{
+ height:100%;
+ min-height:100%;
+}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table tbody tr{
+ height:auto;
+}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table tbody td{
+ vertical-align:middle;
+}
+@media(max-width:760px){
+ .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .tablewrap{
+  height:clamp(300px,calc(100dvh - 320px),900px);
+ }
+}
