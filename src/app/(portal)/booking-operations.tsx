@@ -103,7 +103,7 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,canL
    const pickupStatus=r.assignment?"Assigned":priority;
    return <tr key={(isPending?"pending-":"assigned-")+r.id}>
     <td><div className="bo-redesign-person"><span className="bo-redesign-avatar" aria-hidden="true">{r.customer.trim().slice(0,1).toUpperCase()||"?"}</span><div><strong>{r.customer}</strong><small>{r.mobile}</small><small>Ref {r.reference??"—"}</small></div></div></td>
-    <td><div className="bo-pickup-vehicle"><strong>{vehicle?.vehicle_number??"—"}</strong><small>{vehicle?.vehicle_model??"—"}</small>{canLinkVehicle&&r.booking&&(vehicle?.vehicle_number??"—")==="—"&&<button className="bo-link-vehicle-inline" type="button" onClick={()=>chooseVehicle(r.booking!)}>Link Vehicle</button>}</div></td>
+    <td>{((vehicle?.vehicle_number&&vehicle.vehicle_number!=="—")||(vehicle?.vehicle_model&&vehicle.vehicle_model!=="—"))?<div className="bo-pickup-vehicle">{vehicle?.vehicle_number&&vehicle.vehicle_number!=="—"&&<strong>{vehicle.vehicle_number}</strong>}{vehicle?.vehicle_model&&vehicle.vehicle_model!=="—"&&<small>{vehicle.vehicle_model}</small>}</div>:null}</td>
     <td>{fmt(r.pickupAt)}</td>
     <td className="bo-redesign-address">{r.address||"—"}</td>
     <td>{r.assignment?<div className="bo-driver-detail"><strong>{r.assignment.driver_name}</strong><small>{r.assignment.driver_mobile||"—"}</small></div>:<span className="bo-row-done">Unassigned</span>}</td>
