@@ -598,3 +598,22 @@
   animation:none!important;will-change:auto;
  }
 }
+
+/* Driver Assignments: cancelled customer-call status uses a compact badge,
+   matching the Due and Assigned labels instead of appearing as plain text. */
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-pickup-call-status.is-cancelled{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ padding:6px 9px;
+ border-radius:8px;
+ background:#f6ebef;
+ color:#9b5364;
+ font-size:11px;
+ font-weight:680;
+ white-space:nowrap;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-pickup-call-status.is-cancelled{
+ background:#513440;
+ color:#ffb9ce;
+}
