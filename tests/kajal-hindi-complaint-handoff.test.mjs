@@ -21,7 +21,7 @@ test("Hindi speech renders date without weekday and natural workshop hours",()=>
  assert.equal(words.hindiTime("18:00"),"शाम छह बजे");
  assert.equal(words.hindiTime("19:00"),"शाम सात बजे");
  assert.equal(words.hindiTime("18:30"),"शाम छह बजकर तीस मिनट");
- assert.equal(words.hindiIstTimestamp("2026-12-13T02:30:00.000Z"),"रविवार, तेरह दिसंबर दो हज़ार छब्बीस सुबह आठ बजे");
+ assert.equal(words.hindiIstTimestamp("2026-12-13T02:30:00.000Z"),"तेरह दिसंबर दो हज़ार छब्बीस सुबह आठ बजे");
 });
 test("Complaint registration requires agent key and confirmed CRM RPC",()=>{
  assert.match(complaint,/timingSafeEqual/);
