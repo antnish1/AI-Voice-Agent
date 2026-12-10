@@ -30,8 +30,10 @@ test("details popup has explicit vehicle selection, service type, and permission
  assert.match(ui,/appointmentTable\[details.id\]\?\.service_type/);
  assert.match(ui,/vehicleOptions.map/);
 });
-test("vehicle divider shadow removed while sticky column stays",()=>{
- assert.match(css,/\.ab-appointments-expanded th:nth-child\(2\),/);
- assert.match(css,/box-shadow:none!important;border-right:0!important/);
- assert.match(css,/position:sticky;left:192px/);
+test("All Appointments hides vehicle and service columns but keeps customer sticky and vehicle details in popup",()=>{
+ const table=ui.slice(ui.indexOf('{tab==="all"&&'),ui.indexOf('{tab==="requests"&&'));
+ assert.doesNotMatch(table,/<th>Vehicle Details<\/th>|<th>Service Type<\/th>|ab-vehicle-cell/);
+ assert.match(css,/position:sticky;left:0/);
+ assert.match(css,/position:static;\s*left:auto/);
+ assert.match(ui,/appointmentTable\[details.id\]\?\.service_type/);
 });

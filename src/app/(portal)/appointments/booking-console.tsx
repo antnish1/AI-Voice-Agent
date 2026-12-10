@@ -181,11 +181,9 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
       {canManage&&day>=today&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}>+ Create booking</button>}</div>}
     </div>
    </div>}
-   {tab==="all"&&<div className="ab-table-wrap">{matched.length?<table className="ab-table ab-appointments-expanded"><thead><tr><th>Customer / Reference</th><th>Vehicle Details</th><th>Appointment Date &amp; Time (IST)</th><th>Service Type</th><th>Appointment Type</th><th>Reminder Status</th><th>Driver Status</th><th>Booking Status</th><th>View</th></tr></thead>
+   {tab==="all"&&<div className="ab-table-wrap">{matched.length?<table className="ab-table ab-appointments-expanded"><thead><tr><th>Customer / Reference</th><th>Appointment Date &amp; Time (IST)</th><th>Appointment Type</th><th>Reminder Status</th><th>Driver Status</th><th>Booking Status</th><th>View</th></tr></thead>
     <tbody>{matched.map(r=>{const detail=appointmentTable[r.id];return <tr key={r.id}><td><div className="ab-table-customer"><span className="ab-table-avatar" aria-hidden="true">{r.customer_name?.trim().charAt(0).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong><small>{r.mobile}</small><small>Ref {r.booking_reference??"—"}</small></div></div></td>
-     <td><div className="ab-vehicle-cell"><strong>{detail?.vehicle_number??"—"}</strong><small>{detail?.vehicle_model??"—"}</small></div></td>
      <td>{displayDate(at(r.appointment_at!).date)} · {timeLabel(at(r.appointment_at!).time)}</td>
-     <td>{detail?.service_type??"—"}</td>
      <td>{kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</td>
      <td><span className="ab-operation-state">{detail?.reminder_status??"—"}</span></td>
      <td><span className="ab-operation-state">{detail?.driver_status??"—"}</span></td>

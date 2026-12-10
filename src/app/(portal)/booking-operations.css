@@ -639,3 +639,36 @@
  background:#244b3d;
  color:#b3f0d3;
 }
+
+
+/* Driver Assignment Queue: eight columns after removing Vehicle Details.
+   Keep customer pinned; other columns scroll normally without a second
+   sticky element covering Pickup Date & Time. */
+.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded{
+ min-width:1230px;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tr>:is(th,td):nth-child(2){
+ position:static;
+ left:auto;
+ z-index:auto;
+ min-width:170px;
+ width:auto;
+ max-width:none;
+ box-shadow:none!important;
+ border-right:0!important;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(3){
+ min-width:195px;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(5){
+ min-width:163px;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(6){
+ min-width:128px;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tbody tr:hover td:nth-child(2){
+ background:transparent;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tbody td:nth-child(2){
+ background:transparent;
+}

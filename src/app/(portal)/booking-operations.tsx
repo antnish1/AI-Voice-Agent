@@ -89,14 +89,12 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment}:{it
  <section className="bo-redesign-stats" aria-label="Pickup overview">{[{label:"Today's Pickups",value:todayTotal,art:"outgoing-call"},{label:"Today's Unassigned",value:todayPending.length,art:"checklist"},{label:"Total Unassigned",value:unassigned.length,art:"task-schedule"},{label:"Advance Calls Due",value:callsDue,art:"phone-call"}].map((k,i)=><div key={k.label} className={"bo-redesign-stat "+(i===0?"first":"")}><img src={"/assets/robot-icons/"+k.art+".png"} alt="" aria-hidden="true"/><div><span>{k.label}</span><strong>{k.value}</strong></div></div>)}</section>
  <section className="bo-redesign-panel" aria-label="Pickup assignment queue">
   <div className="bo-redesign-toolbar"><div className="bo-redesign-panel-heading"><span aria-hidden="true">♙</span><h2>Assignment Queue</h2></div><label className="bo-redesign-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search pickups and assignments" placeholder="Search customer, driver or reference..." value={search} onChange={e=>setSearch(e.target.value)}/></label><div className="bo-redesign-toolbar-spacer"/><select aria-label="Pickup status" value={filterStatus} onChange={e=>setFilterStatus(e.target.value)}><option value="all">All Status</option><option value="unassigned">Unassigned</option><option value="assigned">Assigned</option><option value="today">Today</option></select><input aria-label="Pickup date" type="date" value={filterDate} onChange={e=>setFilterDate(e.target.value)}/></div>
-  <div className="bo-redesign-table-scroll"><table className="bo-redesign-table bo-pickup-expanded"><thead><tr><th>Customer / Reference</th><th>Vehicle Details</th><th>Pickup Date &amp; Time (IST)</th><th>Pickup Address</th><th>Driver Details</th><th>Departure Time</th><th>Customer Call Status</th><th>Pickup Status</th><th>Action</th></tr></thead><tbody>
+  <div className="bo-redesign-table-scroll"><table className="bo-redesign-table bo-pickup-expanded"><thead><tr><th>Customer / Reference</th><th>Pickup Date &amp; Time (IST)</th><th>Pickup Address</th><th>Driver Details</th><th>Departure Time</th><th>Customer Call Status</th><th>Pickup Status</th><th>Action</th></tr></thead><tbody>
   {filteredRows.map(r=>{const minutes=Math.floor((new Date(r.pickupAt).getTime()-now)/60000),isPending=!r.assignment,priority=minutes<0?"Overdue":minutes<=120?"Urgent":dateIST(r.pickupAt)===today?"Today":"Upcoming",canAssign=isPending&&minutes>65;
-   const vehicle=vehicleByAppointment[r.booking?.id??r.assignment?.crm_appointments?.id??r.id];
    const callStatus=r.assignment? r.assignment.notice_status.replace(/_/g," "):"—";
    const pickupStatus=r.assignment?"Assigned":priority;
    return <tr key={(isPending?"pending-":"assigned-")+r.id}>
     <td><div className="bo-redesign-person"><span className="bo-redesign-avatar" aria-hidden="true">{r.customer.trim().slice(0,1).toUpperCase()||"?"}</span><div><strong>{r.customer}</strong><small>{r.mobile}</small><small>Ref {r.reference??"—"}</small></div></div></td>
-    <td>{((vehicle?.vehicle_number&&vehicle.vehicle_number!=="—")||(vehicle?.vehicle_model&&vehicle.vehicle_model!=="—"))?<div className="bo-pickup-vehicle">{vehicle?.vehicle_number&&vehicle.vehicle_number!=="—"&&<strong>{vehicle.vehicle_number}</strong>}{vehicle?.vehicle_model&&vehicle.vehicle_model!=="—"&&<small>{vehicle.vehicle_model}</small>}</div>:null}</td>
     <td>{fmt(r.pickupAt)}</td>
     <td className="bo-redesign-address">{r.address||"—"}</td>
     <td>{r.assignment?<div className="bo-driver-detail"><strong>{r.assignment.driver_name}</strong><small>{r.assignment.driver_mobile||"—"}</small></div>:<span className="bo-row-done">Unassigned</span>}</td>
@@ -105,7 +103,7 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment}:{it
     <td><span className={"bo-redesign-pill "+(isPending?"pending":"assigned")}>{pickupStatus}</span></td>
     <td>{isPending?(canAssign&&r.booking?<button className="bo-button bo-primary" type="button" onClick={()=>open(r.booking!)}>Assign Driver →</button>:<a className="bo-button" href="/appointments">Review Booking</a>):["pending","due","missed"].includes(r.assignment!.notice_status)?<DriverStatusAction dealer={dealer} id={r.assignment!.id} mobile={r.mobile}/>:<span className={"bo-row-done"+(r.assignment!.assignment_status==="assigned"?" bo-action-assigned":"")}>{r.assignment!.assignment_status.replace(/_/g," ")}</span>}</td>
    </tr>;})}
-  {!filteredRows.length&&<tr><td colSpan={9} className="bo-empty">No pickup bookings match these filters.</td></tr>}
+  {!filteredRows.length&&<tr><td colSpan={8} className="bo-empty">No pickup bookings match these filters.</td></tr>}
   </tbody></table></div>
  </section>
   {show&&<div className="bo-drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}>
