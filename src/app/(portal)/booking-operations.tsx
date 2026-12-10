@@ -110,7 +110,7 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,canL
     <td>{r.assignment?fmt(r.assignment.departure_at):"—"}</td>
     <td><span className={"bo-pickup-call-status"+(["due","missed"].includes(r.assignment?.notice_status??"")?" is-due":"")+(r.assignment?.notice_status==="cancelled"?" is-cancelled":"")}>{callStatus}</span></td>
     <td><span className={"bo-redesign-pill "+(isPending?"pending":"assigned")}>{pickupStatus}</span></td>
-    <td>{isPending?(canAssign&&r.booking?<button className="bo-button bo-primary" type="button" onClick={()=>open(r.booking!)}>Assign Driver →</button>:<a className="bo-button" href="/appointments">Review Booking</a>):["pending","due","missed"].includes(r.assignment!.notice_status)?<DriverStatusAction dealer={dealer} id={r.assignment!.id} mobile={r.mobile}/>:<span className="bo-row-done">{r.assignment!.assignment_status.replace(/_/g," ")}</span>}</td>
+    <td>{isPending?(canAssign&&r.booking?<button className="bo-button bo-primary" type="button" onClick={()=>open(r.booking!)}>Assign Driver →</button>:<a className="bo-button" href="/appointments">Review Booking</a>):["pending","due","missed"].includes(r.assignment!.notice_status)?<DriverStatusAction dealer={dealer} id={r.assignment!.id} mobile={r.mobile}/>:<span className={"bo-row-done"+(r.assignment!.assignment_status==="assigned"?" bo-action-assigned":"")}>{r.assignment!.assignment_status.replace(/_/g," ")}</span>}</td>
    </tr>;})}
   {!filteredRows.length&&<tr><td colSpan={9} className="bo-empty">No pickup bookings match these filters.</td></tr>}
   </tbody></table></div>
