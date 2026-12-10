@@ -20,4 +20,4 @@ export const BOOKING_HOURS_DESCRIPTION=
  "Frontier MG Noida: pickup booking 08:00 to 18:00 IST inclusive; workshop service arrivals 09:00 to 18:00 IST inclusive. " +
  "Pickup at 08:00 can happen before the workshop opens at 09:00. Pickup at 18:00 is the latest accepted pickup time; "+
  "do not promise the workshop will finish service that evening. There is no capacity restriction inside hours. "+
- "Weekday names must be calculated from the calendar: Saturday 12 December 2026, Sunday 13 December 2026.";
+ "Validate caller-stated weekdays against the calendar internally, but never include the weekday when speaking a date to the customer.";
