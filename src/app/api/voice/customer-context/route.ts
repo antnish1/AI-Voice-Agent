@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {timingSafeEqual} from "node:crypto";
 import {hindiIstTimestamp} from "@/lib/kajal-hindi-speech";
+import {classifyCrmCall,openingPolicy} from "@/lib/voice-crm-routing";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const noCache={"Cache-Control":"private, no-store"};
@@ -79,20 +80,46 @@ export async function GET(request:Request){
      summary:str(p.call_summary).slice(0,550),next_action:p.follow_up_at??null,
      history_source:"campaign_prospect"}));
   const relatedComplaints=(complaints??[]).filter(c=>norm(c.vehicle_registration_number??"")===registration);
+  // Callback notes are not vehicle-linked. Only the complaint reference in
+  // notes, verified against a complaint for THIS registration, proves scope.
+  const verifiedComplaintRefs=new Set(relatedComplaints.map(c=>c.reference));
+  const linkedCallbacks=(callbacks??[]).filter(c=>
+    Array.from(verifiedComplaintRefs).some(ref=>c.notes?.startsWith("Complaint "+ref+":"))
+  );
+  const verifiedPrevious=[...history,...prospectHistory]
+   .filter(c=>!!str(c.summary)).sort((a,b)=>Date.parse(b.at??"")-Date.parse(a.at??"")).slice(0,3);
+  const route=classifyCrmCall({
+   confirmedVehicleBookings:exact.filter(a=>a.status==="confirmed").length,
+   verifiedVehicleComplaints:relatedComplaints.length,
+   verifiedVehicleCallbacks:linkedCallbacks.length,
+   verifiedVehiclePreviousCalls:verifiedPrevious.length,
+   unverifiedPhoneBookings:possible.length
+  });
+  const routeGuidance=openingPolicy(route);
   const briefLines=[
-   ...relatedComplaints.slice(0,4).map(c=>"OPEN SERVICE COMPLAINT "+c.reference+" ("+c.category+", "+c.status+") for this vehicle. Acknowledge this pending issue first; do not pressure the customer to make a new booking."),
+   ...relatedComplaints.slice(0,3).map(c=>"OPEN SERVICE COMPLAINT "+c.reference+" ("+c.category+", "+c.status+") for this vehicle. Acknowledge this pending issue first; do not pressure the customer to make a new booking."),
+   ...linkedCallbacks.slice(0,2).map(c=>"PENDING HUMAN FOLLOWUP for a verified vehicle complaint. Status "+c.status+"; do not claim the callback happened."),
+   ...verifiedPrevious.slice(0,2).map(c=>"VERIFIED PRIOR VEHICLE CONVERSATION ("+c.history_source+"): "+str(c.summary).slice(0,220)),
 
    ...exact.slice(0,6).map(a=>"CONFIRMED VEHICLE BOOKING "+a.booking_reference+" at "+hindiIstTimestamp(a.appointment_at)+" for "+a.purpose),
-   ...possible.slice(0,8).map(a=>"POSSIBLE PRIOR BOOKING (vehicle UNVERIFIED) "+a.booking_reference+" at "+hindiIstTimestamp(a.appointment_at)+"; ask if this is the same vehicle")
+   ...possible.slice(0,5).map(a=>"POSSIBLE PRIOR BOOKING (vehicle UNVERIFIED) "+a.booking_reference+" at "+hindiIstTimestamp(a.appointment_at)+"; ask if this is the same vehicle")
   ];
-  const pre_call_brief=briefLines.length?briefLines.join("; "):
-   "No matching vehicle-linked or possible legacy appointments found in CRM at lookup time.";
+  // NEW_CUSTOMER is deliberately inert: it must not compete with the proven
+  // original first-time prompt or manufacture a previous interaction.
+  const pre_call_brief=route==="NEW_CUSTOMER"
+   ?"NEW_CUSTOMER: No verified prior vehicle history or active CRM case. KEEP ORIGINAL FIRST-TIME CUSTOMER CALL FLOW UNCHANGED."
+   :briefLines.length?briefLines.join("; "):"No verified active case. Follow the selected CRM route.";
   return reply({ok:true,vehicle_registration:registration,pre_call_brief,
+   crm_call_route:route,crm_route_guidance:routeGuidance,
+   first_time_flow_unchanged:route==="NEW_CUSTOMER",
+   reminder_should_suppress:route==="EXISTING_BOOKING"||route==="OPEN_COMPLAINT",
+   reminder_suppression_reason:route==="EXISTING_BOOKING"?"confirmed_vehicle_booking":route==="OPEN_COMPLAINT"?"open_vehicle_complaint":null,
    active_bookings:exact.slice(0,12).map(shape),
    possible_legacy_bookings:possible.slice(0,12).map(shape),
    open_service_complaints:relatedComplaints.slice(0,6).map(c=>({reference:c.reference,category:c.category,status:c.status,created_at:c.created_at})),
-   pending_human_callbacks:(callbacks??[]).slice(0,6).map(c=>({status:c.status,requested_at:c.requested_at,priority:c.priority,vehicle_verified:false})),
-   recent_calls:[...history,...prospectHistory].sort((a,b)=>Date.parse(b.at??"")-Date.parse(a.at??"")).slice(0,6),
+   pending_human_callbacks:linkedCallbacks.slice(0,6).map(c=>({status:c.status,requested_at:c.requested_at,priority:c.priority,vehicle_verified:true})),
+   unverified_phone_callback_count:(callbacks??[]).length-linkedCallbacks.length,
+   recent_calls:verifiedPrevious,
    action_guidance:exact.length
     ?"Existing confirmed booking for this vehicle: tell customer the date and reference; offer keep/reschedule. Do not create a new booking without explicit separate-service confirmation."
     :possible.length
