@@ -72,3 +72,43 @@ export async function POST(req:Request){
   });
  }catch{return respond({ok:false,error:"COMPLAINT_UNAVAILABLE"},503);}
 }
+
+/** Trusted case lookup for mid-call memory recovery; never restart greeting. */
+export async function GET(req:Request){
+ if(!authorized(req))return respond({ok:false,error:"Unauthorized"},401);
+ const dealer=process.env.VOICE_BOOKING_DEALERSHIP_ID;
+ if(!dealer)return respond({ok:false,error:"CRM_NOT_CONFIGURED"},503);
+ const params=new URL(req.url).searchParams;
+ const mobile=str(params.get("mobile")),vehicle=str(params.get("vehicle_registration_number")).toUpperCase().replace(/[^A-Z0-9]/g,"");
+ const reference=str(params.get("complaint_reference"));
+ if(!/^\\+?[1-9][0-9]{7,14}$/.test(mobile)||vehicle.length<5||vehicle.length>20||reference.length>40)
+  return respond({ok:false,error:"INVALID_CASE_LOOKUP"},422);
+ try{
+  const client=db();
+  let query=client.from("crm_service_complaints")
+   .select("id,reference,category,priority,status,created_at,updated_at")
+   .eq("dealership_id",dealer).eq("mobile",mobile)
+   .eq("vehicle_registration_number",vehicle)
+   .in("status",["open","in_review"]).order("created_at",{ascending:false}).limit(8);
+  if(reference)query=query.eq("reference",reference);
+  const {data:cases,error}=await query;
+  if(error)return respond({ok:false,error:"CASE_LOOKUP_UNAVAILABLE"},503);
+  const newest=(cases||[])[0];
+  if(!newest)return respond({ok:true,case_found:false,complaint_reference:null,
+   message:"No matching open case for this exact customer vehicle. Do not invent a reference."});
+  const [{data:statements,error:statementError},{data:callbacks,error:callbackError}]=await Promise.all([
+   client.from("crm_service_complaint_statements").select("customer_statement,created_at")
+    .eq("complaint_id",newest.id).order("created_at",{ascending:false}).limit(5),
+   client.from("crm_callbacks").select("id,status,requested_at")
+    .eq("dealership_id",dealer).eq("mobile",mobile)
+    .like("notes","Complaint "+newest.reference+":%")
+    .order("created_at",{ascending:false}).limit(5)
+  ]);
+  if(statementError||callbackError)return respond({ok:false,error:"CASE_LOOKUP_UNAVAILABLE"},503);
+  return respond({ok:true,case_found:true,complaint_reference:newest.reference,
+   case_status:newest.status,complaint_category:newest.category,priority:newest.priority,
+   customer_statements:(statements||[]).map(v=>v.customer_statement),
+   human_followup_pending:(callbacks||[]).some(v=>["pending","scheduled","in_progress"].includes(v.status)),
+   message:"Existing verified case "+newest.reference+". Repeat this exact reference to the customer. Never create a duplicate case or claim a completed callback."});
+ }catch{return respond({ok:false,error:"CASE_LOOKUP_UNAVAILABLE"},503);}
+}
