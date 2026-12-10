@@ -65,7 +65,7 @@ begin
  where existing.dealership_id=p_dealership_id and existing.mobile=p_mobile
  and existing.vehicle_registration_number=v_vehicle
  and existing.category=p_category and existing.status in ('open','in_review')
- and existing.created_at >= '2026-12-10 18:00:00+05:30'::timestamptz
+ and existing.created_at >= '2026-12-10 17:30:00+05:30'::timestamptz
  order by existing.created_at asc limit 1 for update;
  if found then
     v_reused:=true;
