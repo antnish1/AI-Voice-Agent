@@ -1268,3 +1268,302 @@
 @media(prefers-reduced-motion:reduce){
  .crm-app .crm-main.ref-main .ab .ab-four-view-tabs button[role="tab"]{transition:none}
 }
+
+
+/* Calendar appointment timeline: compact, airy slot cards.
+   Applies only to the daily Calendar view, leaving other tables unchanged. */
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-time-groups{
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+ max-height:none;
+ overflow-y:auto;
+ overflow-x:hidden;
+ padding:3px 5px 12px 2px;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-time-slot-card{
+ position:relative;
+ overflow:hidden;
+ border:1px solid #e1e8f2;
+ border-radius:13px;
+ background:#fff;
+ box-shadow:0 3px 12px rgba(29,58,99,.045);
+ transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-time-slot-card::before{
+ content:"";
+ position:absolute;
+ z-index:1;
+ top:0;
+ bottom:0;
+ left:0;
+ width:3px;
+ background:#d52a40;
+ opacity:.8;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-time-slot-card:hover{
+ border-color:#becfe5;
+ box-shadow:0 7px 20px rgba(29,58,99,.09);
+ transform:translateY(-1px);
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:8px;
+ min-height:43px;
+ padding:7px 12px 7px 15px;
+ background:#f7faff;
+ border-bottom:1px solid #e6edf6;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-time{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:9px;
+ min-width:0;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-clock{
+ display:grid;
+ place-items:center;
+ width:27px;
+ height:27px;
+ flex:none;
+ border-radius:8px;
+ background:#e8f0ff;
+ color:#174b93;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-heading .ab-slot-time>strong{
+ font-size:12.5px;
+ font-weight:770;
+ color:#1b3558;
+ font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-heading .ab-slot-count{
+ display:inline-flex;
+ align-items:center;
+ border:1px solid #e5edf6;
+ background:#fff;
+ color:#63788f;
+ padding:4px 9px;
+ border-radius:999px;
+ font-size:10px;
+ line-height:1.2;
+ font-weight:600;
+ white-space:nowrap;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-heading .ab-slot-add{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ margin-left:auto;
+ padding:5px 9px;
+ min-height:28px;
+ border:1px solid #dce7f3;
+ border-radius:8px;
+ background:#fff;
+ color:#174875;
+ font-size:10.5px;
+ font-weight:750;
+ cursor:pointer;
+ transition:background-color .18s ease,border-color .18s ease;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-heading .ab-slot-add:hover{
+ background:#ecf4ff;
+ border-color:#b5cee8;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ min-height:56px;
+ padding:9px 13px 9px 16px;
+ border:0;
+ border-radius:0;
+ background:#fff;
+ text-align:left;
+ transition:background-color .18s ease;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer:hover{background:#f6f9ff}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer+.ab-slot-customer{
+ border-top:1px solid #edf1f7;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-avatar{
+ display:grid;
+ place-items:center;
+ flex:0 0 34px;
+ width:34px;
+ height:34px;
+ border-radius:50%;
+ background:#e8f1ff;
+ color:#2367ad;
+ font-size:13px;
+ font-weight:800;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-avatar.ab-pickup{
+ background:#e8f5f1;
+ color:#158168;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-customer-info{
+ flex:1 1 auto;
+ min-width:0;
+ gap:3px;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-customer-info strong{
+ color:#1c3655;
+ font-size:12px;
+ font-weight:730;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-customer-info small{
+ color:#7c8da1;
+ font-size:10.5px;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-reference{
+ color:#5b718d;
+ font-size:10.5px;
+ font-weight:680;
+ white-space:nowrap;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-status{
+ padding:6px 10px;
+ font-size:10px;
+ font-weight:750;
+ border-radius:999px;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-arrow{
+ display:grid;
+ place-items:center;
+ width:22px;
+ height:22px;
+ flex:none;
+ border-radius:50%;
+ background:#f0f4fa;
+ color:#6885a6;
+ font-size:20px;
+ line-height:1;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel :is(.ab-slot-customer,.ab-slot-add):focus-visible{
+ outline:2px solid #286eb9;
+ outline-offset:-2px;
+}
+@media(max-width:600px){
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-heading{padding:8px 10px 8px 13px}
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer{gap:7px;padding:9px 9px 9px 13px;flex-wrap:wrap}
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-reference{margin-left:auto}
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-status{padding:4px 7px}
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-time-slot-card{
+ background:#223349;border-color:#456078;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-heading{
+ background:#283b54;border-color:#48607c;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer{
+ background:#223349;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer .ab-customer-info strong,
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-heading .ab-slot-time>strong{color:#f0f5ff}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-slot-customer :is(.ab-customer-info small,.ab-reference){color:#b6c8df}
+@media(prefers-reduced-motion:reduce){
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-time-slot-card,
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel :is(.ab-slot-customer,.ab-slot-add){transition:none!important;transform:none!important}
+}
+
+
+/* Compact calendar dimensions: give the daily booking cards more room.
+   Retain full-height day panel while the calendar itself stays compact. */
+@media(min-width:851px){
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-calendar-layout{
+  grid-template-columns:minmax(315px,38fr) minmax(0,62fr);
+  gap:12px;
+  padding:12px;
+ }
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-month{
+  min-height:0;
+  height:max-content;
+  align-self:start;
+ }
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-month-top{
+ padding:11px 13px;
+ gap:8px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-title{gap:8px}
+.crm-app .crm-main.ref-main .ab .ab-calendar-title strong{
+ font-size:clamp(16px,1.25vw,20px);
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-symbol{
+ width:37px;
+ height:37px;
+ border-radius:10px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-symbol svg{
+ width:25px;
+ height:25px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav{
+ padding:2px 4px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav button{
+ min-width:23px;
+ min-height:25px;
+ font-size:18px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-nav button:nth-child(2){
+ font-size:11px;
+ padding-inline:7px;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid{
+ padding:9px 9px 5px;
+ gap:3px;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-weekday{
+ font-size:10px;
+ padding:3px 0 5px;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date,
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-empty{
+ min-height:46px;
+ padding:4px 1px;
+ gap:3px;
+ border-radius:8px;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date-number{
+ font-size:16px;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date i{
+ min-width:17px;
+ height:15px;
+ padding:0 4px;
+ font-size:10px;
+}
+.crm-app .crm-main.ref-main .ab .ab-month-grid .ab-date.selected i{
+ min-width:19px;
+}
+.crm-app .crm-main.ref-main .ab .ab-calendar-legend{
+ margin:6px 9px 9px;
+ padding:8px 9px;
+ gap:7px 10px;
+ font-size:10px;
+}
+.crm-app .crm-main.ref-main .ab .ab-legend-dot{
+ width:9px;
+ height:9px;
+}
+@media(min-width:851px) and (max-width:1170px){
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-calendar-layout{
+  grid-template-columns:minmax(300px,40fr) minmax(0,60fr);
+ }
+}
+@media(max-width:850px){
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-calendar-layout{
+  grid-template-columns:minmax(0,1fr);
+ }
+ .crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-month{
+  min-height:0;
+  height:max-content;
+ }
+}
