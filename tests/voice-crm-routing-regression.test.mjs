@@ -37,7 +37,7 @@ test("previous verified call / callback route only when attached to exact vehicl
 test("unverified same-phone legacy history cannot be attributed as vehicle history",()=>{
  assert.equal(classifyCrmCall(scenario({unverifiedPhoneBookings:2})),"HISTORY_UNVERIFIED");
  assert.match(openingPolicy("HISTORY_UNVERIFIED"),/UNKNOWN vehicle ownership/);
- assert.match(context,/vehicle_verified:false/);
+ assert.match(context,/possible_legacy_bookings:possible/);
 });
 test("backend returns explicit suppression advice without silently mutating campaigns",()=>{
  assert.match(context,/reminder_should_suppress/);
