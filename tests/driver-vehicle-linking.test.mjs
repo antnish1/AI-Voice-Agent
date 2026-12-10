@@ -15,14 +15,13 @@ test("Driver Assignments uses actual, dealership-scoped vehicle data",()=>{
 test("Missing vehicle data remains blank; staff can link vehicles in Appointments",()=>{
  assert.doesNotMatch(ui,/bo-link-vehicle-inline/);
  assert.doesNotMatch(ui,/bo-vehicle-backdrop/);
- assert.match(ui,/vehicle\.vehicle_number!=="—"/);
- assert.match(ui,/vehicle\.vehicle_model!=="—"/);
+ assert.doesNotMatch(ui,/<th>Vehicle Details<\/th>|bo-pickup-vehicle/);
+ assert.match(page,/vehicleByAppointment=\{vehicleByAppointment\}/);
  assert.match(actions,/export async function linkAppointmentVehicle/);
 });
-test("Vehicle Details divider is removed without deleting sticky columns",()=>{
- assert.match(css,/bo-pickup-expanded tr>:is\(th,td\):nth-child\(2\)\{\s*box-shadow:none!important;border-right:0!important/);
- assert.match(css,/position:sticky;left:190px/);
- assert.match(ui,/bo-pickup-vehicle/);
- assert.match(ui,/vehicle\?\.vehicle_number/);
- assert.match(ui,/vehicle\?\.vehicle_model/);
+test("Vehicle Details column is removed while Customer column stays sticky",()=>{
+ assert.match(css,/table\.bo-pickup-expanded\{\s*min-width:1230px/);
+ assert.match(css,/position:sticky;left:0/);
+ assert.match(css,/position:static;\s*left:auto/);
+ assert.doesNotMatch(ui,/<th>Vehicle Details<\/th>|bo-pickup-vehicle/);
 });
