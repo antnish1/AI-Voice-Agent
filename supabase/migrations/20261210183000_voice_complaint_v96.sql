@@ -82,7 +82,7 @@ begin
  insert into public.crm_service_complaint_statements
  (complaint_id,statement_hash,customer_statement,source_interaction_id)
  values(c.id,v_statement_hash,btrim(p_customer_statement),nullif(p_source_interaction_id,''))
- on conflict(complaint_id,statement_hash) do nothing;
+ on conflict do nothing;
  get diagnostics v_rows=row_count;
  v_added=(v_rows>0);
  -- Do not overwrite an existing case's original alleged facts, status, or priority.
