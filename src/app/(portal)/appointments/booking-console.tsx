@@ -169,7 +169,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
      {groups.length?<div className="ab-time-groups">{groups.map(([time,rows])=><section className="ab-time-group ab-time-slot-card" key={time}>
       <header className="ab-slot-heading">
        <div className="ab-slot-time"><span className="ab-slot-clock" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><strong>{timeLabel(time)}</strong><span className="ab-slot-count">{rows.length} appointment{rows.length===1?"":"s"}</span></div>
-       {canManage&&day>=today&&<button type="button" className="ab-slot-add" onClick={()=>showBooking(day,time)}><span aria-hidden="true">＋</span> Add another</button>}
+       {canManage&&day>=today&&<button type="button" className="ab-slot-add" onClick={()=>showBooking(day,time)}>+ Add another</button>}
       </header>
       <div className="ab-customer-list">{rows.map(r=><button type="button" key={r.id} className="ab-customer-row ab-slot-customer" onClick={()=>setDetails(r)} aria-label={"View appointment for "+r.customer_name+" at "+timeLabel(time)}>
        <span className={"ab-avatar ab-slot-avatar "+(kindOf(r)==="pickup"?"ab-pickup":"")} aria-hidden="true">{r.customer_name?.trim().slice(0,1).toUpperCase()||"?"}</span>
