@@ -35,6 +35,7 @@ declare
  v_vehicle text;
  v_statement_hash text;
  v_added boolean:=false;
+ v_rows bigint:=0;
  v_reused boolean:=false;
  v_callback uuid;
 begin
@@ -77,12 +78,13 @@ begin
      p_need_advisor,p_created_by)
     returning * into c;
  end if;
- v_statement_hash=encode(extensions.digest(lower(regexp_replace(btrim(p_customer_statement),'\s+',' ','g')),'sha256'),'hex');
+ v_statement_hash=encode(sha256(convert_to(lower(regexp_replace(btrim(p_customer_statement),'\s+',' ','g')),'UTF8')),'hex');
  insert into public.crm_service_complaint_statements
  (complaint_id,statement_hash,customer_statement,source_interaction_id)
  values(c.id,v_statement_hash,btrim(p_customer_statement),nullif(p_source_interaction_id,''))
  on conflict(complaint_id,statement_hash) do nothing;
- get diagnostics v_added=row_count;
+ get diagnostics v_rows=row_count;
+ v_added=(v_rows>0);
  -- Do not overwrite an existing case's original alleged facts, status, or priority.
  if p_need_advisor then
     select cb.id into v_callback from public.crm_callbacks cb
