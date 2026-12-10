@@ -3,7 +3,6 @@ import {useEffect,useState,useTransition} from "react";
 import {createPortal} from "react-dom";
 import {useRouter} from "next/navigation";
 import {assignDriver,recordOperationalAction} from "./booking-operations-actions";
-import {linkAppointmentVehicle} from "./appointments/booking-actions";
 
 export type ReminderItem={id:string;dealership_id:string;status:string;due_at:string;actual_contact_at:string|null;delivery_mode:string;dispatch_status:string;provider_outcome:string|null;sarvam_campaign_id:string|null;crm_appointments:{id:string;customer_name:string;mobile:string;appointment_at:string;booking_reference:string|null;purpose:string;status:string}|null};
 export type DriverItem={id:string;dealership_id:string;driver_name:string;driver_mobile:string;departure_at:string;notice_due_at:string;notice_status:string;notice_called_at:string|null;assignment_status:string;crm_appointments:{id:string;dealership_id:string;customer_name:string;mobile:string;appointment_at:string;booking_reference:string|null;pickup_address:string|null;vehicle_registration_number:string|null}|null};
@@ -58,16 +57,10 @@ export function ReminderDashboard({items,dealer}:{items:ReminderItem[];dealer:st
  <div className="bo-scroll"><table className="bo-table bo-reminder-table"><thead><tr><th>Customer</th><th>Appointment</th><th>Reminder due</th><th>Mode</th><th>Delivery</th><th>Status</th><th>Action</th></tr></thead><tbody>{visible.map(x=><tr key={x.id}><td><strong>{x.crm_appointments?.customer_name??"Unknown"}</strong><small>{x.crm_appointments?.mobile??"—"}</small></td><td>{fmt(x.crm_appointments?.appointment_at??x.due_at)}<small>Ref {x.crm_appointments?.booking_reference??"—"} · {x.crm_appointments?.purpose??"Service"}</small></td><td>{fmt(x.due_at)}</td><td>{x.delivery_mode==="staff_call"?"Service team call":"Kajal AI reminder"}</td><td className="bo-reminder-delivery"><Badge value={x.dispatch_status}/>{x.provider_outcome&&<small>{x.provider_outcome}</small>}</td><td className="bo-reminder-status"><Badge value={x.status}/></td><td className="bo-reminder-actions">{["claimed","campaign_created","submitted"].includes(x.dispatch_status)?"AI call processing":["scheduled","due","missed"].includes(x.status)?<div className="bo-action-wrap"><a className="bo-button" href={"tel:"+String(x.crm_appointments?.mobile??"").replace(/[^+0-9]/g,"")}>Call customer</a><Actions id={x.id} dealer={dealer} kind="reminder"/></div>:"—"}</td></tr>)}{!visible.length&&<tr><td colSpan={7} className="bo-empty">No matching reminders. Confirmed future appointments create entries automatically.</td></tr>}</tbody></table></div></section>
  </div>;
 }
-export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,canLinkVehicle,vehicleOptions}:{items:DriverItem[];bookings:PickupOption[];dealer:string;vehicleByAppointment:Record<string,{vehicle_number:string;vehicle_model:string}>;canLinkVehicle:boolean;vehicleOptions:{registration_number:string;vehicle_model:string;service_type:string;customer_name:string}[]}){
+export function DriverDashboard({items,bookings,dealer,vehicleByAppointment}:{items:DriverItem[];bookings:PickupOption[];dealer:string;vehicleByAppointment:Record<string,{vehicle_number:string;vehicle_model:string}>}){
  const router=useRouter();
  const [search,setSearch]=useState(""),[filterDate,setFilterDate]=useState(""),[filterStatus,setFilterStatus]=useState("all");
  const [show,setShow]=useState(false),[selectedBooking,setSelectedBooking]=useState(""),[driverName,setDriverName]=useState(""),[driverMobile,setDriverMobile]=useState(""),[busy,start]=useTransition(),[message,setMessage]=useState("");
- const [vehicleBooking,setVehicleBooking]=useState<PickupOption|null>(null);
- const [vehicleSelection,setVehicleSelection]=useState("");
- const [vehicleVerified,setVehicleVerified]=useState(false);
- const [vehicleError,setVehicleError]=useState("");
- const [vehicleBusy,vehicleStart]=useTransition();
- const chooseVehicle=(booking:PickupOption)=>{setVehicleBooking(booking);setVehicleSelection("");setVehicleVerified(false);setVehicleError("");};
  const now=Date.now();
  const dateIST=(iso:string)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(iso));
  const today=dateIST(new Date(now).toISOString());
@@ -115,33 +108,6 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,canL
   {!filteredRows.length&&<tr><td colSpan={9} className="bo-empty">No pickup bookings match these filters.</td></tr>}
   </tbody></table></div>
  </section>
-  {vehicleBooking&&canLinkVehicle&&<div className="bo-vehicle-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget&&!vehicleBusy)setVehicleBooking(null);}}>
-   <section className="bo-vehicle-modal" role="dialog" aria-modal="true" aria-labelledby="bo-link-vehicle-title">
-    <div className="bo-vehicle-modal-heading"><h2 id="bo-link-vehicle-title">Link Vehicle</h2><button type="button" aria-label="Close vehicle linking" disabled={vehicleBusy} onClick={()=>setVehicleBooking(null)}>×</button></div>
-    <p><strong>{vehicleBooking.customer_name}</strong> · Ref {vehicleBooking.booking_reference??"—"}</p>
-    <form onSubmit={e=>{
-     e.preventDefault();
-     setVehicleError("");
-     const form=new FormData(e.currentTarget);
-     form.set("appointment_id",vehicleBooking.id);
-     form.set("dealership_id",dealer);
-     vehicleStart(async()=>{
-      const result=await linkAppointmentVehicle(form);
-      if(result.error)setVehicleError(result.error);
-      else {setVehicleBooking(null);router.refresh();}
-     });
-    }}>
-     <label htmlFor="bo-vehicle-picker">Select verified dealership vehicle</label>
-     <select id="bo-vehicle-picker" name="vehicle_registration_number" required value={vehicleSelection} onChange={e=>{setVehicleSelection(e.target.value);setVehicleVerified(false);}}>
-      <option value="">Select vehicle registration</option>
-      {vehicleOptions.map(v=><option key={v.registration_number} value={v.registration_number}>{v.registration_number} · {v.vehicle_model} · {v.service_type} · {v.customer_name}</option>)}
-     </select>
-     <label className="bo-vehicle-verification"><input type="checkbox" name="vehicle_verified" checked={vehicleVerified} onChange={e=>setVehicleVerified(e.target.checked)} required/> I verified the customer and vehicle registration.</label>
-     {vehicleError&&<p className="bo-vehicle-error" role="alert">{vehicleError}</p>}
-     <div className="bo-vehicle-actions"><button type="button" disabled={vehicleBusy} onClick={()=>setVehicleBooking(null)}>Cancel</button><button type="submit" disabled={vehicleBusy||!vehicleSelection||!vehicleVerified}>{vehicleBusy?"Saving…":"Link Vehicle"}</button></div>
-    </form>
-   </section>
-  </div>}
   {show&&<div className="bo-drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}>
    <aside className="bo-assignment-drawer" role="dialog" aria-modal="true" aria-label="Assign driver">
     <div className="bo-drawer-heading"><div><span className="bo-eyebrow">Pickup coordination</span><h2>Assign a driver</h2><p>Confirm an available driver and departure time.</p></div><button type="button" className="bo-drawer-close" onClick={close} disabled={busy} aria-label="Close assignment form">×</button></div>
