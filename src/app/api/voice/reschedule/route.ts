@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {createHash,timingSafeEqual} from "node:crypto";
+import {hindiDate,hindiTime} from "@/lib/kajal-hindi-speech";
 import {withinBusinessHours,weekdayIST} from "@/lib/voice-booking-hours";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -79,6 +80,6 @@ export async function POST(req:Request){
   if(!saved||saved.appointment_status!=="confirmed"||saved.booking_reference!==ref)
    return response({ok:false,error:"RESCHEDULE_NOT_CONFIRMED"},503);
   return response({ok:true,rescheduled:true,booking_reference:ref,appointment_at:at,
-   unchanged:saved.unchanged===true,message:"Existing CRM appointment rescheduled. Original reference retained."});
+   unchanged:saved.unchanged===true,appointment_spoken_hindi:hindiDate(str(data.appointment_date))+" "+hindiTime(str(data.appointment_time)),message:"Existing CRM appointment rescheduled. Original reference retained."});
  }catch{return response({ok:false,error:"RESCHEDULE_UNAVAILABLE"},503);}
 }
