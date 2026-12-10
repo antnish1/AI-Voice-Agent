@@ -11,9 +11,10 @@ const context=read("../src/app/api/voice/customer-context/route.ts");
 const migration=read("../supabase/migrations/20261210101000_voice_service_complaints.sql");
 const js=ts.transpileModule(speech,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const words=await import("data:text/javascript;base64,"+Buffer.from(js).toString("base64"));
-test("Hindi speech renders year, weekday and natural workshop hours",()=>{
- assert.equal(words.hindiDate("2026-12-13"),"रविवार, तेरह दिसंबर दो हज़ार छब्बीस");
- assert.equal(words.hindiDate("2026-12-15"),"मंगलवार, पंद्रह दिसंबर दो हज़ार छब्बीस");
+test("Hindi speech renders date without weekday and natural workshop hours",()=>{
+ assert.equal(words.hindiDate("2026-12-13"),"तेरह दिसंबर दो हज़ार छब्बीस");
+ assert.equal(words.hindiDate("2026-12-15"),"पंद्रह दिसंबर दो हज़ार छब्बीस");
+ assert.equal(words.hindiDate("2026-12-11"),"ग्यारह दिसंबर दो हज़ार छब्बीस");
  assert.equal(words.hindiTime("08:00"),"सुबह आठ बजे");
  assert.equal(words.hindiTime("09:00"),"सुबह नौ बजे");
  assert.equal(words.hindiTime("14:00"),"दोपहर दो बजे");
