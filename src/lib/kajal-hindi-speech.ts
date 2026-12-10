@@ -19,12 +19,11 @@ export function hindiNumber(n:number):string{
  return (n===2000?"दो हज़ार":hindiNumber(Math.floor(n/1000))+" हज़ार")+(n%1000?" "+hindiNumber(n%1000):"");
 }
 const months=["","जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
-const weekdays=["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
 export function hindiDate(date:string):string{
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw new Error("INVALID_DATE");
  const d=new Date(date+"T12:00:00+05:30"), day=Number(date.slice(8,10)),month=Number(date.slice(5,7)),year=Number(date.slice(0,4));
  if(!Number.isFinite(d.valueOf())||d.getUTCDate()!==day||d.getUTCMonth()!==month-1||!months[month])throw new Error("INVALID_DATE");
- return weekdays[d.getUTCDay()]+", "+hindiNumber(day)+" "+months[month]+" "+hindiNumber(year);
+ return hindiNumber(day)+" "+months[month]+" "+hindiNumber(year);
 }
 export function hindiTime(time:string):string{
  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw new Error("INVALID_TIME");
