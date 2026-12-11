@@ -47,7 +47,8 @@ export async function POST(req:Request){
   const {data:old,error:readError}=await db.from("crm_appointments")
    .select("booking_reference,mobile,pickup_address,drop_address,vehicle_registration_number,status")
    .eq("dealership_id",dealer).eq("booking_reference",ref).maybeSingle();
-  if(readError||!old||old.status!=="confirmed"||old.mobile!==mobile)
+  if(readError||!old||old.status!=="confirmed"||old.mobile!==mobile||
+    str(old.vehicle_registration_number).toUpperCase().replace(/[^A-Z0-9]/g,"")!==vehicle)
    return response({ok:false,error:"BOOKING_NOT_FOUND",message:"Unable to locate this confirmed appointment for rescheduling."},409);
   const kind=old.pickup_address?"pickup":"service";
   const time=str(data.appointment_time),date=str(data.appointment_date);
