@@ -10,8 +10,8 @@ const ctx=read("../src/app/api/voice/customer-context/route.ts");
 const crm=read("../src/lib/voice-crm-routing.ts");
 
 test("complaint lookup mobile validator accepts E.164 +91 but not an escaped literal slash",()=>{
- assert.ok(complaint.includes(String.raw`!/\^\\\+?\[1-9\]\[0-9\]\{7,14\}\$/`)===false); // no spurious code-generated pattern
- assert.ok(complaint.includes(String.raw`!/\^\+?\[1-9\]\[0-9\]\{7,14\}\$/`)===false);
+ assert.ok(complaint.includes(String.raw`!/^\+?[1-9][0-9]{7,14}$/.test(mobile)`));
+ assert.ok(!complaint.includes(String.raw`!/^\\+?[1-9][0-9]{7,14}$/.test(mobile)`));
  assert.match(complaint,/const mobile=str\(params\.get\("mobile"\)\)/);
  const phonePattern=/^\+?[1-9][0-9]{7,14}$/;
  assert.equal(phonePattern.test("+919999990878"),true);
