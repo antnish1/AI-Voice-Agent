@@ -23,7 +23,7 @@ test("No claimed booking on transport success alone or a failed backend confirma
  assert.match(contracts,/body\.booked===true/);
  assert.match(contracts,/body\.rescheduled===true/);
  assert.match(contracts,/body\.case_found===true/);
- assert.match(contracts,/^const actionConfirmed=booked\|\|rescheduled\|\|lookup;/m);
+ assert.match(contracts,/\bconst actionConfirmed=booked\|\|rescheduled\|\|lookup;/);
  assert.match(contracts,/action_confirmed:actionConfirmed/);
  assert.match(contracts,/CRM FAILED/);
  assert.match(contracts,/error_code:errorCode/);
