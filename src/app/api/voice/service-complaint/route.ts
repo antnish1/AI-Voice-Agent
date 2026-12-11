@@ -84,7 +84,7 @@ export async function GET(req:Request){
  const params=new URL(req.url).searchParams;
  const mobile=str(params.get("mobile")),vehicle=str(params.get("vehicle_registration_number")).toUpperCase().replace(/[^A-Z0-9]/g,"");
  const reference=str(params.get("complaint_reference"));
- if(!/^\\+?[1-9][0-9]{7,14}$/.test(mobile)||vehicle.length<5||vehicle.length>20||reference.length>40)
+ if(!/^\+?[1-9][0-9]{7,14}$/.test(mobile)||vehicle.length<5||vehicle.length>20||reference.length>40)
   return respond({ok:false,error:"INVALID_CASE_LOOKUP"},422);
  try{
   const client=db();
