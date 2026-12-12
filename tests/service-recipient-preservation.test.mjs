@@ -58,3 +58,28 @@ test("original date offsets are independent",()=>{
  assert.equal(followUpDate("2026-12-01",3),"2026-12-04");
  assert.equal(followUpDate("2026-12-01",7),"2026-12-08");
 });
+
+test("Frontier Kia 34-column import keeps confirmed date/warranty flags, source follow-up and authentic dealership identity",()=>{
+ const v=base();Object.assign(v,{
+  user_phone_number:"+919876543210",customer_phone:"+919876543210",
+  customer_name:"Kia Pilot Sample",vehicle_model:"SONET",service_type:"Paid Service",
+  vehicle_manufacturer:"KIA",dealership_brand:"Frontier",
+  dealership_location:"Gurugram Sector 18",dealership_official_phone:"+919654264367",
+  next_service_due_date:"2027-01-14",customer_followup_target_date:"2026-12-30",
+  service_schedule_verified:"TRUE",time_due_verified:"TRUE",
+  warranty_terms_verified:"TRUE",warranty_active:"FALSE",authorized_contact_for_crm:"TRUE"
+ });
+ const headers=[...template.RECIPIENT_TEMPLATE_HEADERS];
+ const out=enrichServiceRecipients([headers,headers.map(h=>v[h]??"")],"Frontier Kia",new Set(),new Set(),"+919654264367");
+ const [h,row]=recipientValidation.parseCSV(out.csv);const read=Object.fromEntries(h.map((k,i)=>[k,row[i]]));
+ assert.equal(read.dealership_brand,"Frontier");
+ assert.equal(read.vehicle_manufacturer,"KIA");
+ assert.equal(read.dealership_location,"Gurugram Sector 18");
+ assert.equal(read.dealership_official_phone,"+919654264367");
+ assert.equal(read.time_due_verified,"TRUE");
+ assert.equal(read.warranty_terms_verified,"TRUE");
+ assert.equal(read.service_schedule_verified,"TRUE");
+ assert.equal(read.customer_followup_target_date,"2026-12-30");
+ assert.equal(read.customer_phone,"+919876543210");
+ assert.equal(read.warranty_active,"FALSE");
+});
