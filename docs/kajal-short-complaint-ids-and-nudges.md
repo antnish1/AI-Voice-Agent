@@ -20,13 +20,32 @@ The Sarvam agent settings read-only inspection showed:
 
 The audio-timestamp report shows the caller finished approving the complaint around **92.56 seconds**, while the assistant's complaint confirmation (including the nudge) starts around **113.37 seconds** — an approximately **20.8-second gap** spanning the tool/response pipeline. Some other audio boundaries are inconsistent around interrupted turns, so treat these as approximate. The call trace does **not** expose a raw nudge timer event or an independent timestamp for the nudge within that combined assistant response. This supports the hypothesis that a 12-second inactivity timer is counting *pending response/tool time* instead of waiting only after the assistant finishes, but it does not prove the internal timer implementation.
 
-## Proposed safe QA action — not applied
+## Follow-up audit — preserve exact current timing and wording
 
-Test in the **original Kajal draft** with controlled silence, speech, barge-in and long reference readbacks:
-1. On an active turn, nudge must not interrupt agent audio, an API-tool operation, or caller speech. After a verified complaint confirmation, allow the caller enough time to hear and note the ID.
-2. After deliberate caller silence, first nudge should be short and conversational: “जी, आवाज़ आ रही है?”
-3. Offer more time before the second nudge and disconnect; avoid a long robotic disconnect sentence.
-4. If the caller responds at any time, reset the silence state. A nudge must not end the call after the caller has resumed speaking.
-5. Compare actual audio timestamps with raw vendor telemetry; don't infer timing from transcript order alone.
+User requirement: **DO NOT change the configured timeouts or either message.** Audit nudge triggering reliability only.
 
-**No Sarvam configuration was modified** by this PR. Nudge settings require a separate, explicit production-agent change authorization.
+Sarvam's original Kajal v107 and v108 draft were read back and compared. Their complete `interaction_config.nudge_config` objects match, including `enable_inactivity_nudge=true`, `end_interaction_after_consecutive_nudges=true` and the per-language template mappings. These are the exact current Hindi settings:
+
+| Order | Timeout | Existing Hindi spoken message |
+| --- | --- | --- |
+| 1 | 12 seconds | `हेलो, आवाज़ आ रही है?` |
+| 2 | 18 seconds | `आपकी तरफ से कोई रिस्पॉन्स नहीं आ रहा है, इसलिए कॉल डिस्कनेक्ट कर रही हूँ, थैंक यू।` |
+
+Read-only audio/interaction reviews on **12 December 2026**:
+- **13:38:03 IST** — interaction `20261212/5e30da49-13:38:03-aw173c4c`: first nudge appeared after the greeting, then caller ended the test. Working example.
+- **14:55:04 IST** — interaction `20261212/5e30da49-14:55:04-aw11fcbe`: first nudge appeared after verified complaint confirmation. The caller's approval ended near 92.56 seconds; agent response containing both complaint ID and nudge started near 113.37 seconds. Tool processing may affect the nudge, but a separate timer-event record is not exposed.
+- **14:57:16 IST** — interaction `20261212/5e30da49-14:57:16-aw133ef7`: assistant turn ended near 53.38 seconds, caller next spoke near 88.90 seconds, **~35.52 seconds without transcribed speech** and neither nudge appears. Another apparent ~21.74-second gap occurred between agent completion at 106.02 seconds and next caller speech at 127.76 seconds, with no nudge. The customer explicitly asked why Kajal was silent. An absence of transcribed speech is not definitive proof that voice activity detection saw continuous silence; background audio or untranscribed utterances could reset its clock.
+
+**Assessment:** the configuration is correctly enabled and nudges have fired in other calls; activation is not proven reliable for every qualifying silence interval. The vendor telemetry accessible here lacks raw voice-activity start/stop signals, inactivity-timer state, and nudge emit timestamps, so it cannot establish whether the cause is missed timer invocation, spurious VAD activity, delayed audio output, or a stale runtime instance.
+
+## Controlled acceptance test — existing timings/messages only
+
+Run one new controlled real-audio Playground test of **original Kajal v108** when a person is available to intentionally remain silent. Text-only chat/evaluation cannot validate an audio inactivity timer.
+
+1. After Kajal finishes a question, leave the microphone truly quiet. Check the **existing first nudge at 12 seconds** (no adjustment).
+2. Continue silence. Check the **existing second nudge at 18 seconds** according to Sarvam's nudge sequence and confirm the configured end-after-unanswered behavior. Keep the exact existing messages unchanged.
+3. Speak between the two nudges. Confirm the second nudge is cancelled/reset after voice activity.
+4. Repeat after one successful CRM-tool action and one slow tool response; check that timer behavior is correct and messages are not interleaved with the assistant's own speech.
+5. Capture audio playback times and ask Sarvam support for the server-side VAD/timer/emit records for the above three known interaction IDs if any expected nudge is absent. Do not interpret transcript gaps alone as proof of timer failure.
+
+**No Sarvam settings changed, no test phone call placed, and no production database/code deployed as a result of this audit.** The platform must pass the audio acceptance tests before anyone can claim the nudge triggers reliably.
