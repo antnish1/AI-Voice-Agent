@@ -14,14 +14,14 @@ test("safe default is absolutely no provider retries",()=>{
  assert.equal(config.retry_on.busy.enabled,false);
  assert.equal(config.retry_on.no_answer.enabled,false);
 });
-test("one/two retries use Sarvam native clear transport statuses, within original campaign",()=>{
+test("legacy one/two retries retain busy and no-answer behavior only",()=>{
  for(const n of [1,2]){
   const r=api.sarvamRetryConfig({max_retries:n,retry_interval_minutes:60});
   assert.equal(r.max_retries,n);
   assert.deepEqual(Array.from(r.retry_interval_minutes),Array(n).fill(60));
   assert.equal(r.retry_on.busy.enabled,true);
   assert.equal(r.retry_on.no_answer.enabled,true);
-  assert.equal(r.retry_on.failed.enabled,true);
+  assert.equal(r.retry_on.failed.enabled,false);
   assert.equal(r.retry_on.short_duration,undefined);
   assert.equal(r.retry_on.provider_error.enabled,false);
   assert.equal(r.retry_on.internal_error.enabled,false);
