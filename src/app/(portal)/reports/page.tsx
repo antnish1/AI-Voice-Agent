@@ -173,7 +173,12 @@ export default async function Reports(){
  }
  // Keep joins isolated by dealership; never join identical phone numbers across tenants.
  const reports=[];
- for(const dealerId of dealerIds)reports.push(await loadDealership(dealerId));
+ // Load a small number of dealerships concurrently so one slow tenant does not
+ // serially block every other report. Keep result order stable for existing filters.
+ for(let i=0;i<dealerIds.length;i+=3){
+  const batch=await Promise.all(dealerIds.slice(i,i+3).map(loadDealership));
+  reports.push(...batch);
+ }
  const serviceRecords=reports.flatMap(r=>r.serviceRecords).sort((a,b)=>b.date.localeCompare(a.date));
  const campaignRecords=reports.flatMap(r=>r.campaignRecords).sort((a,b)=>b.date.localeCompare(a.date));
  const campaigns=reports.flatMap(r=>r.campaigns).sort((a,b)=>b.created_at.localeCompare(a.created_at));
