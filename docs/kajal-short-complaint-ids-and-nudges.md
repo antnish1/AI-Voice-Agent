@@ -1,12 +1,25 @@
-# Kajal: short complaint IDs and v108 silence-nudge investigation
+# Kajal: verified short complaint numbers and booking/callback recovery
 
-## Requested format
+## Six-character complaint references — all cases
 
-New complaint references should contain **exactly six characters**: `C` plus five decimal digits, such as `C14526`. The migration switches the **default for future complaints only** to a monotonically increasing global sequence starting at `C10000`. No legacy `CMP-...` IDs are rewritten; existing case links, customer-facing histories, callbacks, statement records and lookup contracts must keep working.
+After the reviewed database migration and API deployment, Kajal will use a **database-verified `C` plus five digits** for every complaint (e.g. `C14526`).
 
-The database's existing unique index enforces uniqueness, and the sequence is non-cycling, with capacity through `C99999`. Sequence gaps are acceptable. At exhaustion, generation must fail closed; it must never reuse an old number. New writes stay behind existing authenticated CRM procedures.
+- New complaints have canonical `reference=C10000`, `short_reference=C10000` (sequential global, unique, no cycle).
+- Historical `CMP-...` complaints keep their original canonical `reference` internally and gain a stable, uniquely indexed `short_reference=Cxxxxx`. Original references, callbacks, case statements and database audit links are NOT rewritten.
+- All agent-facing complaint creation, lookup, correction and trusted pre-call briefing use **short_reference**, and fail closed when the alias cannot be confirmed.
+- The human callback backend resolves a six-character public ID back to the caller-scoped canonical complaint and reuses the existing unresolved task. It does not fabricate a callback from an unknown public ID.
+- Old canonical IDs remain accepted for existing audited workflows; no synthetic short number is ever invented by the LLM.
+- The maximum range is `C10000`–`C99999`. No ID is reused or wrapped at exhaustion; a future capacity expansion is a separate planned change.
 
-Production rollout requires **separate approval** for PR merge, database migration, website deployment and agent changes. Code in this branch does not affect any of them until approved.
+**Release sequence requiring separate approval:** review and merge draft PR, apply Supabase migration on the approved project, deploy the matching website revision, verify the correct Sarvam tool URLs and re-test the original Kajal v108 draft. Deploying the app before the migration must fail closed rather than silently invent IDs. None of these production release actions is authorized by preparation of this PR.
+
+## Booking/callback regressions found in latest v108 QA
+
+At the latest test the user repeatedly said `आज` and `कल`. The Sarvam adapter rejected the supplied date phrases with `EXACT_DATE_CLARIFICATION_REQUIRED` even when the requested ISO date matched the current IST date. The new guard accepts only exactly matching `आज`/`कल`/`परसों` (and English equivalents), and continues to reject mismatching dates, vague weekends and incorrect weekdays. The backend still requires future slots, business hours, full pickup/drop and explicit customer approval.
+
+The CRM recognizes explicit Hindi approval variants `करो`, `चलेगा` and `यस` (not `हम्म`). Existing booking references are preserved; failed writes never become confirmed.
+
+The call also ended with an agent claim about requesting a booking follow-up without a call to `frontier_request_advisor_callback`. Original Kajal v108 draft now instructs that no callback can be claimed without an actual affirmative tool result, and no booking may be retried repeatedly with identical invalid data.
 
 ## v108 latest Playground call — observed nudge issue
 
