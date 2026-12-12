@@ -18,7 +18,7 @@ The Sarvam agent settings read-only inspection showed:
 - End interaction after consecutive nudges: enabled.
 - The call ended by the agent in response to the caller's explicit request, **not** by an observed nudge-driven disconnect.
 
-The available interaction trace includes the spoken nudge but does **not** expose a timestamped, raw inactivity-timer event. It is not sufficient to establish that the timer was early or that the nudge subsystem failed.
+The audio-timestamp report shows the caller finished approving the complaint around **92.56 seconds**, while the assistant's complaint confirmation (including the nudge) starts around **113.37 seconds** — an approximately **20.8-second gap** spanning the tool/response pipeline. Some other audio boundaries are inconsistent around interrupted turns, so treat these as approximate. The call trace does **not** expose a raw nudge timer event or an independent timestamp for the nudge within that combined assistant response. This supports the hypothesis that a 12-second inactivity timer is counting *pending response/tool time* instead of waiting only after the assistant finishes, but it does not prove the internal timer implementation.
 
 ## Proposed safe QA action — not applied
 
