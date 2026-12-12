@@ -1,5 +1,6 @@
 "use client";
 import {useCallback,useEffect,useState,type ComponentProps} from "react";
+import {PORTAL_REFRESH_EVENT} from "@/components/portal-data";
 import {ReportsDirectory} from "./reports-directory";
 
 type ReportsData=Omit<ComponentProps<typeof ReportsDirectory>,"onRefresh">;
@@ -10,6 +11,7 @@ export default function Reports(){
  const [loading,setLoading]=useState(true);
  const [revision,setRevision]=useState(0);
  const refresh=useCallback(()=>setRevision(v=>v+1),[]);
+ useEffect(()=>{window.addEventListener(PORTAL_REFRESH_EVENT,refresh);return()=>window.removeEventListener(PORTAL_REFRESH_EVENT,refresh);},[refresh]);
  useEffect(()=>{
   const controller=new AbortController();
   setLoading(true);setError("");

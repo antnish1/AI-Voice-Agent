@@ -4,7 +4,7 @@ import {flushSync} from "react-dom";
 import {useState,useEffect,useRef,useCallback,useTransition} from "react";
 import {RobotSummaryIcon} from "@/components/robot-summary-icon";
 import Image from "next/image";
-import {useRouter} from "next/navigation";
+import {usePortalRouter as useRouter} from "@/components/portal-data";
 import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh";
 
 

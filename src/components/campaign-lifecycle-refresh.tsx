@@ -1,6 +1,6 @@
 "use client";
 import {useEffect} from "react";
-import {useRouter} from "next/navigation";
+import {usePortalRouter as useRouter} from "@/components/portal-data";
 // Refresh only at known lifecycle boundaries; no polling or provider write.
 export function CampaignLifecycleRefresh({times,onRefresh}:{times:number[];onRefresh?:()=>void}){
  const router=useRouter(),key=JSON.stringify(times);
