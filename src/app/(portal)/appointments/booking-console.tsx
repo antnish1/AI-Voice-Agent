@@ -1,6 +1,6 @@
 "use client";
 import {useMemo,useState,useTransition,type ReactNode} from "react";
-import {useRouter} from "next/navigation";
+import {usePortalRouter as useRouter} from "@/components/portal-data";
 import {bookStaffAppointment,linkAppointmentVehicle} from "./booking-actions";
 import "./appointments-calendar-reference.css";
 import type {WorkflowRecord} from "../workflow-manager";

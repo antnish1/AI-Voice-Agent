@@ -18,5 +18,5 @@ test("reporting date prefers provider timestamps and labels sync fallback",()=>{
  assert.deepEqual(callReportingDate({}),{date:null,source:null});
 });
 test("both campaign progress paths use terminal outcome predicate",()=>{
- for(const path of ["src/app/(portal)/campaigns/page.tsx","src/app/(portal)/campaigns/[id]/progress/page.tsx"])assert.match(readFileSync(path,"utf8"),/hasTerminalCallOutcome\(/);
+ for(const path of ["src/app/(portal)/campaigns/page-data.ts","src/app/(portal)/campaigns/[id]/progress/page-data.ts"])assert.match(readFileSync(path,"utf8"),/hasTerminalCallOutcome\(/);
 });

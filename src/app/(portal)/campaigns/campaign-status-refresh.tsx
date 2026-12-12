@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState,useCallback} from "react";
-import {useRouter} from "next/navigation";
+import {usePortalRouter as useRouter} from "@/components/portal-data";
 export function CampaignStatusRefresh(){
  const router=useRouter();const [busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const running=useRef(false),last=useRef(0);

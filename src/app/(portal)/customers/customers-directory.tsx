@@ -11,7 +11,7 @@ import {LoadingLink} from "@/components/loading-link";
 import {useEffect,useRef,useState,useTransition,useId,type ReactNode} from "react";
 import {createPortal} from "react-dom";
 import "./customers-reference.css";
-import {useRouter} from "next/navigation";
+import {usePortalRouter as useRouter} from "@/components/portal-data";
 import {createBrowserSupabase} from "@/lib/supabase/browser";
 import {CustomerImport} from "./customer-import";
 import {callStatusBadgeColor} from "@/lib/call-status-badge";

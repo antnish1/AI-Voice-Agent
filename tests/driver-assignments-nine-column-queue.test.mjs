@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+const pageView=readFileSync("src/app/(portal)/driver-assignments/page.tsx","utf8");
 const driver=readFileSync("src/app/(portal)/booking-operations.tsx","utf8");
-const page=readFileSync("src/app/(portal)/driver-assignments/page.tsx","utf8");
+const page=readFileSync("src/app/(portal)/driver-assignments/page-data.ts","utf8");
 const css=readFileSync("src/app/(portal)/booking-operations.css","utf8");
 const queue=driver.slice(driver.indexOf('<section className="bo-redesign-panel" aria-label="Pickup assignment queue">'),driver.indexOf('  {show&&<div className="bo-drawer-backdrop"'));
 test("eight pickup queue columns after removing Vehicle Details",()=>{
@@ -34,5 +35,5 @@ test("dealer-scoped vehicle lookup reuses conservative appointment matching",()=
  assert.match(page,/\.eq\("dealership_id",dealer\)\.in\("mobile"/);
  assert.match(page,/\.eq\("dealership_id",dealer\)\.in\("registration_number"/);
  assert.match(page,/vehicle_registration_number/);
- assert.match(page,/vehicleByAppointment=\{vehicleByAppointment\}/);
+ assert.match(pageView,/vehicleByAppointment=\{vehicleByAppointment\}/);
 });

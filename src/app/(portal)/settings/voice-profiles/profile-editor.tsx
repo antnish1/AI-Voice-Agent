@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState,useTransition} from "react";
-import {useRouter} from "next/navigation";
+import {usePortalRouter as useRouter} from "@/components/portal-data";
 import {saveVoiceProfile} from "./actions";
 type VoiceProfile={agent_id:string;app_version:number;connection_id:string;caller_number:string;active:boolean};
 

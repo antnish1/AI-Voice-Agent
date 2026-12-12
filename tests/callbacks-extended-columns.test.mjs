@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+const pageView=readFileSync("src/app/(portal)/callbacks/page.tsx","utf8");
 const ui=readFileSync("src/app/(portal)/workflow-manager.tsx","utf8");
-const page=readFileSync("src/app/(portal)/callbacks/page.tsx","utf8");
+const page=readFileSync("src/app/(portal)/callbacks/page-data.ts","utf8");
 const css=readFileSync("src/app/(portal)/callbacks/callback-redesign.css","utf8");
 test("Callbacks includes five selected fields and no fabricated vehicle or call values",()=>{
  const headings=["Registration No.","Vehicle Model","Callback Reason","Last Called","Next Callback"];
@@ -19,6 +20,6 @@ test("callback metadata is linked and scoped to dealership, not guessed by phone
  assert.match(page,/appointmentVehicleData\(cb,prospects\.filter/);
  assert.match(page,/callback_reason:cb.notes\?\.trim\(\)\|\|"—"/);
  assert.match(page,/next_callback:cb.requested_at\?\?null/);
- assert.match(page,/callbackTable=\{callbackTable\}/);
+ assert.match(pageView,/callbackTable=\{callbackTable\}/);
  assert.match(css,/overflow-x:auto/);
 });

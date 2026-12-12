@@ -1,3 +1,6 @@
+"use client";
+import {PortalData} from "@/components/portal-data";
 import {CustomersDirectory} from "./customers-directory";
-import {loadCustomers} from "./customer-data";
-export default async function Customers({searchParams}:{searchParams:Promise<{q?:string;page?:string;campaign?:string;dealer?:string;summary?:string}>}){const data=await loadCustomers(await searchParams);return data?<CustomersDirectory {...data}/>:null;}
+import type {loadCustomers} from "./customer-data";
+type Data=NonNullable<Awaited<ReturnType<typeof loadCustomers>>>;
+export default function Customers(){return <PortalData<Data> module="customers" title="Customers" query endpoint="/api/customers/page-data">{data=><CustomersDirectory {...data}/>}</PortalData>;}

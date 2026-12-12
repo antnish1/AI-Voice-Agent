@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const callback=readFileSync(new URL("../src/app/(portal)/callbacks/page.tsx",import.meta.url),"utf8");
-const appointments=readFileSync(new URL("../src/app/(portal)/appointments/page.tsx",import.meta.url),"utf8");
+const pageView=readFileSync("src/app/(portal)/appointments/page.tsx","utf8");
+const callback=readFileSync(new URL("../src/app/(portal)/callbacks/page-data.ts",import.meta.url),"utf8");
+const appointments=readFileSync(new URL("../src/app/(portal)/appointments/page-data.ts",import.meta.url),"utf8");
 const cutoff=readFileSync(new URL("../src/lib/crm-live-records.ts",import.meta.url),"utf8");
 test("legacy callbacks and historical AI request list are hidden, not deleted",()=>{
  assert.match(callback,/crm_callbacks"\)\.select\("\*"\)\s*\.gte\("created_at",CRM_LIVE_RECORDS_SINCE\)/);
@@ -16,8 +17,8 @@ test("legacy callbacks and historical AI request list are hidden, not deleted",(
 test("legacy appointments remain hidden in both calendar and manual tracker",()=>{
  assert.match(appointments,/from\("crm_appointments"\)\.select\("\*"\)/);
  assert.match(appointments,/\.gte\("created_at",CRM_LIVE_RECORDS_SINCE\)/);
- assert.match(appointments,/records=\{records\}/);
- assert.match(appointments,/WorkflowManager kind="appointments" records=\{records\}/);
+ assert.match(pageView,/records=\{records\}/);
+ assert.match(pageView,/WorkflowManager kind="appointments" records=\{records\}/);
  assert.doesNotMatch(appointments,/SarvamRequestQueue/);
 });
 test("appointment ledger does not filter or calculate legacy slot capacity",()=>{

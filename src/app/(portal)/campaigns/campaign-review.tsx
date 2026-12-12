@@ -3,7 +3,7 @@ import {UploadedExcelRecords} from "./uploaded-excel-records";
 import {ReviewArtwork} from "./review-artwork";
 import {flushSync} from "react-dom";
 import {useState,useRef,useEffect,useCallback,useTransition} from "react";
-import {useRouter} from "next/navigation";
+import {usePortalRouter as useRouter} from "@/components/portal-data";
 import {setUnlaunchedCampaignState,saveReviewSchedule,saveCampaignVoice} from "./actions";
 import "./campaign-review.css";
 import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh";

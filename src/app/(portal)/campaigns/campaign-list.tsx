@@ -2,7 +2,8 @@
 import {recordedCampaignProgress,CAMPAIGN_PROGRESS_REFRESH_MS} from "@/lib/campaign-progress";
 import {useMemo,useState,useEffect,useRef} from "react";
 import {flushSync} from "react-dom";
-import {useRouter,useSearchParams} from "next/navigation";
+import {usePortalRouter as useRouter} from "@/components/portal-data";
+import {useSearchParams} from "next/navigation";
 import Link from "next/link";
 import {LoadingLink} from "@/components/loading-link";
 import {EmptyState} from "@/components/empty-state";

@@ -1,7 +1,7 @@
 "use client";
 import {OperationProgress} from "@/components/motion/operation-progress";
 import {useState,useTransition,useEffect,useRef} from "react";
-import {useRouter} from "next/navigation";
+import {usePortalRouter as useRouter} from "@/components/portal-data";
 import {createBrowserSupabase} from "@/lib/supabase/browser";
 type Preview={row:number;name:string;phone:string;error:string};
 const cleanPhone=(v:string)=>v.trim().replace(/[() .-]/g,"");

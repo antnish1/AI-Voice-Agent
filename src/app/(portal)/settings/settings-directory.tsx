@@ -3,7 +3,7 @@ import {AnimatePresence} from "motion/react";
 import {AnimatedOverlay} from "@/components/motion/animated-overlay";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {EmptyState} from "@/components/empty-state";
-import {useRouter} from "next/navigation";
+import {usePortalRouter as useRouter} from "@/components/portal-data";
 import {createBrowserSupabase} from "@/lib/supabase/browser";
 import {SarvamConnectionCard} from "./sarvam-connection-card";
 import {MotionPreferences} from "@/components/motion/motion-preference";
