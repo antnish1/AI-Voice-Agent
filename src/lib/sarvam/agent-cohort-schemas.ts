@@ -404,6 +404,16 @@ for(const version of [76,77,78,79,80,81,82,83,84]) agentCohortSchemas["Conversat
  "last_service_date_spoken","next_service_due_date_spoken"
 ];
 
+// Kajal v108 KIA pilot: the verified source follow-up day must survive
+// recipient upload and immutable campaign launch. Preserve the existing
+// V84 CRM-compatible fields and only add declared v108 variables.
+agentCohortSchemas["Conversatio-95f7d6e8-61a2"][108]=[
+ ...agentCohortSchemas["Conversatio-95f7d6e8-61a2"][84],
+ "booking_reference","crm_previous_booking_context","crm_call_route",
+ "crm_route_guidance","crm_reminder_suppression_hint",
+ "customer_followup_target_date"
+];
+
 // Dedicated callback agent cloned from Kajal V77; retain its complete V75 input
 // mapping without first-contact-only assumptions or blocking date flags.
 agentCohortSchemas["Kajal---Ded-39fc1dd7-5b53"]={1:[
