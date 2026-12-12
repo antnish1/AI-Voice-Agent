@@ -76,6 +76,7 @@ test("cancel API uses authorized exact-scope matching, atomic compare-and-set an
 });
 test("next-call existing booking routing ignores cancelled appointments",()=>{
  const customer=src("../src/app/api/voice/customer-context/route.ts");
- assert.match(customer,/\.in\("status",\["confirmed","pending"\]\)/);
+ assert.match(customer,/\.in\("status",\["confirmed","pending","cancelled"\]\)/);
+ assert.match(customer,/a.status!=="cancelled"/);
  assert.match(customer,/norm\(a\.vehicle_registration_number\?\?""\)===registration/);
 });
