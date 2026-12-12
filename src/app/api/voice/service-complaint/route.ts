@@ -68,7 +68,7 @@ export async function POST(req:Request){
    .select("short_reference").eq("id",row.complaint_id)
    .eq("dealership_id",dealer).eq("mobile",mobile)
    .eq("vehicle_registration_number",vehicle).maybeSingle();
-  if(aliasError||!/^C[0-9]{5}$/.test(str(caseAlias?.short_reference)))
+  if(aliasError||!caseAlias||!/^C[0-9]{5}$/.test(str(caseAlias.short_reference)))
    return respond({ok:false,error:"SHORT_CASE_REFERENCE_NOT_CONFIRMED"},503);
   const spokenReference=str(caseAlias.short_reference);
   return respond({
