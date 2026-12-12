@@ -46,7 +46,7 @@ export async function GET(request:Request){
     .eq("dealership_id",dealer).eq("dialed_number",phone).order("last_synced_at",{ascending:false}).limit(100),
    db.from("campaign_prospects").select("customer_name,mobile,registration_number,call_summary,interest,follow_up_at,updated_at")
     .eq("dealership_id",dealer).eq("mobile",phone).order("updated_at",{ascending:false}).limit(100),
-   db.from("crm_service_complaints").select("reference,status,category,vehicle_registration_number,created_at")
+   db.from("crm_service_complaints").select("reference,short_reference,status,category,vehicle_registration_number,created_at")
     .eq("dealership_id",dealer).eq("mobile",phone).in("status",["open","in_review"])
     .order("created_at",{ascending:false}).limit(12),
    db.from("crm_callbacks").select("id,status,requested_at,notes,priority")
@@ -82,6 +82,8 @@ export async function GET(request:Request){
      summary:str(p.call_summary).slice(0,550),next_action:p.follow_up_at??null,
      history_source:"campaign_prospect"}));
   const relatedComplaints=(complaints??[]).filter(c=>norm(c.vehicle_registration_number??"")===registration);
+  if(relatedComplaints.some(c=>!/^C[0-9]{5}$/.test(str(c.short_reference))))
+   return reply({ok:false,error:"SHORT_CASE_REFERENCE_NOT_CONFIRMED"},503);
   // Callback notes are not vehicle-linked. Only the complaint reference in
   // notes, verified against a complaint for THIS registration, proves scope.
   const verifiedComplaintRefs=new Set(relatedComplaints.map(c=>c.reference));
@@ -103,7 +105,7 @@ export async function GET(request:Request){
   const routeGuidance=openingPolicy(route)+(route==="OPEN_COMPLAINT"&&confirmedBooking
    ?" ALSO VERIFIED ACTIVE BOOKING "+confirmedBooking.booking_reference+" on "+hindiIstTimestamp(confirmedBooking.appointment_at)+". The complaint does not cancel this booking. If asked about service date, state this existing appointment and do not suggest booking a fresh slot.": "");
   const briefLines=[
-   ...relatedComplaints.slice(0,3).map(c=>"OPEN SERVICE COMPLAINT "+c.reference+" ("+c.category+", "+c.status+") for this vehicle. Acknowledge this pending issue first; do not pressure the customer to make a new booking."),
+   ...relatedComplaints.slice(0,3).map(c=>"OPEN SERVICE COMPLAINT "+c.short_reference+" ("+c.category+", "+c.status+") for this vehicle. Acknowledge this pending issue first; do not pressure the customer to make a new booking."),
    ...linkedCallbacks.slice(0,2).map(c=>"PENDING HUMAN FOLLOWUP for a verified vehicle complaint. Status "+c.status+"; do not claim the callback happened or promise a fixed call time."),
    ...verifiedPrevious.slice(0,2).map(c=>"VERIFIED PRIOR VEHICLE CONVERSATION ("+c.history_source+"): "+str(c.summary).slice(0,220)),
 
@@ -124,7 +126,7 @@ export async function GET(request:Request){
    active_bookings:exact.slice(0,12).map(shape),
    recently_cancelled_bookings:cancelledExact.map(a=>({booking_reference:a.booking_reference,status:"cancelled",appointment_hindi:hindiIstTimestamp(a.appointment_at),cancelled_updated_at:a.updated_at})),
    possible_legacy_bookings:possible.slice(0,12).map(shape),
-   open_service_complaints:relatedComplaints.slice(0,6).map(c=>({reference:c.reference,category:c.category,status:c.status,created_at:c.created_at})),
+   open_service_complaints:relatedComplaints.slice(0,6).map(c=>({reference:c.short_reference,category:c.category,status:c.status,created_at:c.created_at})),
    pending_human_callbacks:linkedCallbacks.slice(0,6).map(c=>({status:c.status,requested_at:c.requested_at,priority:c.priority,vehicle_verified:true})),
    unverified_phone_callback_count:(callbacks??[]).length-linkedCallbacks.length,
    recent_calls:verifiedPrevious,

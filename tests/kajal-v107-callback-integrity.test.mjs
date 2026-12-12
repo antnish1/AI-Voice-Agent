@@ -15,7 +15,8 @@ test("human callbacks save a separate verified preferred time",()=>{
 test("existing manager request reuses a complaint-linked human task",()=>{
  const api=file("src/app/api/voice/advisor-callback/route.ts");
  const helper=file("src/lib/callback-integrity.ts");
- assert.match(api,/matchingCallbackTask\(x\.notes,prefix,reason,reference\)/);
+ assert.match(api,/matchingCallbackTask\(x\.notes,prefix,canonicalReason,canonicalReference\)/);
+ assert.match(api,/CALLBACK_CASE_NOT_VERIFIED/);
  assert.match(api,/\.eq\("callback_mode","human"\)/);
  assert.match(helper,/saved\.startsWith\("Complaint "\+reference\+":"\)/);
  assert.match(api,/duplicate_request:true/);
@@ -41,7 +42,7 @@ test("complaint correction is scoped to exact dealership mobile vehicle and refe
  const api=file("src/app/api/voice/service-complaint/route.ts");
  assert.match(api,/export async function PATCH/);
  assert.match(api,/\.eq\("dealership_id",dealer\)\.eq\("mobile",mobile\)/);
- assert.match(api,/\.eq\("vehicle_registration_number",vehicle\)\.eq\("reference",reference\)/);
+ assert.match(api,/\.eq\("vehicle_registration_number",vehicle\)\.eq\(\/\^C\[0-9\]\{5\}\$\/\.test\(reference\)\?"short_reference":"reference",reference\)/);
  assert.match(api,/statement_hash:hash/);
  assert.match(api,/callback_created:false/);
 });

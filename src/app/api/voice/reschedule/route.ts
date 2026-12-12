@@ -37,7 +37,7 @@ export async function POST(req:Request){
   if(!/^\d{4,30}$/.test(ref)||!/^\+?[1-9][0-9]{7,14}$/.test(mobile)
    ||!vehicle.match(/^[A-Z0-9]{5,20}$/)||!at)
    return response({ok:false,error:"INVALID_RESCHEDULE_INPUT"},422);
-  if(!yes(data.customer_approved)||!/(?:\b(?:yes|confirm|go ahead|reschedule|change it|haan|hanji)\b|हाँ|हां|जी हाँ|कन्फर्म|बदल|कर दीजिए|कर दो)/i.test(approval))
+  if(!yes(data.customer_approved)||!/(?:\b(?:yes|confirm|go ahead|reschedule|change it|haan|hanji)\b|हाँ|हां|जी हाँ|कन्फर्म|बदल|कर दीजिए|कर दो|करो|चलेगा|यस)/i.test(approval))
    return response({ok:false,error:"RESCHEDULE_APPROVAL_REQUIRED",message:"Ask for explicit consent to change the existing booking reference, date and time."},422);
   const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
   const {data:old,error:readError}=await db.from("crm_appointments")

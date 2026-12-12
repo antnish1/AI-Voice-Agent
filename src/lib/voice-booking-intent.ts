@@ -50,7 +50,21 @@ export function checkCustomerBookingDate(date:string,rawPhrase:string,now=new Da
  const statedYears=phrase.match(/\b20\d{2}\b/g)||[];
  if(statedYears.length&&statedYears.some(y=>y!==date.slice(0,4)))return fail("CUSTOMER_DATE_MISMATCH");
  if(month&&!explicitMonthDay&&!matchCalendar)return fail("CUSTOMER_DATE_MISMATCH");
- const hasExactDate=matchCalendar||explicitMonthDay;
+ // Relative expressions are unambiguous ONLY when they match the trusted
+ // current IST calendar. Never accept a guessed weekday or weekend from the LLM.
+ // "कल" means tomorrow only in this future-appointment context; the final
+ // spoken date/time still needs separate, affirmative customer consent.
+ const relative=/(?:^|[\s,।!?])(?:आज(?:\s+ही)?|today|कल|tomorrow|परसों|day after tomorrow)(?=$|[\s,।!?])/iu.exec(phrase)?.[0]?.trim()??"";
+ const tomorrowInIst=(days:number)=>{
+  const today=new Date(dayInIst(now)+"T12:00:00.000Z");
+  today.setUTCDate(today.getUTCDate()+days);
+  return today.toISOString().slice(0,10);
+ };
+ const relativeDays=/^(?:आज|today)/iu.test(relative)?0:
+  /^(?:कल|tomorrow)/iu.test(relative)?1:
+  /^(?:परसों|day after tomorrow)/iu.test(relative)?2:null;
+ if(relativeDays!==null&&tomorrowInIst(relativeDays)!==date)return fail("RELATIVE_DATE_MISMATCH");
+ const hasExactDate=matchCalendar||explicitMonthDay||relativeDays!==null;
  const genericWeekend=/\bweekend\b|वीकेंड|वीक एन्ड|सप्ताहांत/i.test(phrase);
  if(genericWeekend&&!weekday&&!hasExactDate)return fail("WEEKEND_DAY_CLARIFICATION_REQUIRED");
  if(weekday&&weekday!==dayOfWeek(date))return fail("WEEKDAY_DATE_MISMATCH");
