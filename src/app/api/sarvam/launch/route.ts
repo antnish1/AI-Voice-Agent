@@ -29,7 +29,7 @@ export async function POST(request:Request){
   ]);
   if(batchError||!batch)return NextResponse.json({error:"The locked recipient cohort is missing or unavailable."},{status:409});
   if(configError||!config)return NextResponse.json({error:"Campaign configuration is missing or unavailable."},{status:409});
-  const setup=config.configuration as {voice_override?:boolean;agent_label?:string;agent_version_label?:string;telephony_label?:string;outgoing_number_label?:string;schedule?:{start_mode?:"now"|"custom";start?:string;end?:string;days?:string[];from?:string;to?:string;max_retries?:number;retry_interval_minutes?:number}};
+  const setup=config.configuration as {voice_override?:boolean;allow_early_kia_outreach?:boolean;agent_label?:string;agent_version_label?:string;telephony_label?:string;outgoing_number_label?:string;schedule?:{start_mode?:"now"|"custom";start?:string;end?:string;days?:string[];from?:string;to?:string;max_retries?:number;retry_interval_minutes?:number}};
   const agent=String(input.agentId??""),version=Number(input.appVersion),connection=String(input.connectionId??""),sender=normalizePhone(String(input.callerNumber??""));
   if(!/^[\w.\-]{3,200}$/.test(agent)||!Number.isInteger(version)||version<1||
      !/^[\w.\-]{3,200}$/.test(connection)||!sender||
@@ -127,10 +127,12 @@ export async function POST(request:Request){
   });
   if(privacyIssues.length)return NextResponse.json({error:"The uploaded list includes recently opted-out or sold-vehicle records. Restage a screened cohort before launching; no calls initiated.",details:privacyIssues},{status:409});
   if(incompatible.size)return NextResponse.json({error:"Selected agent version does not support these populated fields: "+[...incompatible].sort().join(", ")+". Review the approved mapping or choose a compatible committed version. No remote campaign was created."},{status:400});
-  // A KIA source-row Followup Date is the EARLIEST approved outreach day.
-  // Do not silently dial customers early, or silently drop people from a
-  // manager-approved immutable cohort. Ask to schedule/re-stage instead.
-  if(agent==="Conversatio-95f7d6e8-61a2"&&version>=108){
+  // A source-row KIA Followup Date remains the default earliest outreach day.
+  // An IT-approved, campaign-scoped exception permits an earlier date only
+  // when the specific campaign is explicitly flagged in the locked configuration.
+  // Launch still requires manager approval, authenticated operator confirmation,
+  // allowed calling hours, suppression checks and an immutable launch snapshot.
+  if(agent==="Conversatio-95f7d6e8-61a2"&&version>=108&&setup.allow_early_kia_outreach!==true){
    const campaignStartDay=istDate(start);
    const earlyKiaRows=cohortUsers.flatMap((u,index)=>{
     const v=u.app_variables;
