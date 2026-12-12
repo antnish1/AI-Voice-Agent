@@ -46,7 +46,9 @@ export function checkCustomerBookingDate(date:string,rawPhrase:string,now=new Da
  const tokenDays=phrase.match(/\b([1-9]|[12]\d|3[01])\b/g)||[];
  const wordsDay=Object.entries(hindiDays).find(([word])=>new RegExp("(^|[\\s,])"+word+"(?=$|[\\s,।])","u").test(phrase))?.[1];
  const explicitMonthDay=!!month&&(tokenDays.some(t=>Number(t)===Number(date.slice(8)))||wordsDay===Number(date.slice(8)))&&month===Number(date.slice(5,7));
- if((numericIso||numericDmy)&&!matchCalendar)return fail("CUSTOMER_DATE_MISMATCH");\n const statedYears=phrase.match(/\\b20\\d{2}\\b/g)||[];\n if(statedYears.length&&statedYears.some(y=>y!==date.slice(0,4)))return fail("CUSTOMER_DATE_MISMATCH");
+ if((numericIso||numericDmy)&&!matchCalendar)return fail("CUSTOMER_DATE_MISMATCH");
+ const statedYears=phrase.match(/\b20\d{2}\b/g)||[];
+ if(statedYears.length&&statedYears.some(y=>y!==date.slice(0,4)))return fail("CUSTOMER_DATE_MISMATCH");
  if(month&&!explicitMonthDay&&!matchCalendar)return fail("CUSTOMER_DATE_MISMATCH");
  const hasExactDate=matchCalendar||explicitMonthDay;
  const genericWeekend=/\bweekend\b|वीकेंड|वीक एन्ड|सप्ताहांत/i.test(phrase);
