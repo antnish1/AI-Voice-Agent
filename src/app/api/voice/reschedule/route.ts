@@ -2,7 +2,7 @@ import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {createHash,timingSafeEqual} from "node:crypto";
 import {hindiDate,hindiTime} from "@/lib/kajal-hindi-speech";
-import {withinBusinessHours,weekdayIST} from "@/lib/voice-booking-hours";
+import {withinBusinessHours,weekdayIST} from "@/lib/voice-booking-hours";\nimport {assemblePickupAddress} from "@/lib/voice-pickup-address";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const response=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
@@ -21,11 +21,6 @@ function timestamp(day:string,time:string){
  const fmt=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d);
  const part=(key:string)=>fmt.find(p=>p.type===key)?.value;
  return part("year")+"-"+part("month")+"-"+part("day")===day&&part("hour")+":"+part("minute")===time?d.toISOString():null;
-}
-function completeAddress(p:string,l:string,c:string){
- if(p.length<1||p.length>150||l.length<4||l.length>180||c.length<3||c.length>90)return null;
- if(/^(?:sector|locality|area|city|noida)\b/i.test(p))return null;
- return [p,l,c].join(", ");
 }
 export async function POST(req:Request){
  if(!authorized(req))return response({ok:false,error:"Unauthorized"},401);
@@ -62,9 +57,9 @@ export async function POST(req:Request){
     message:"The spoken weekday does not match the proposed date; confirm the calendar date before rescheduling."},422);
   let pickup:string|null=null,drop:string|null=null;
   if(old.pickup_address){
-   pickup=completeAddress(str(data.pickup_premise),str(data.pickup_locality),str(data.pickup_city));
+   pickup=assemblePickupAddress(str(data.pickup_premise),str(data.pickup_locality),str(data.pickup_city));
    if(!pickup)return response({ok:false,error:"COMPLETE_PICKUP_ADDRESS_REQUIRED"},422);
-   drop=yes(data.drop_same_as_pickup_confirmed)?pickup:completeAddress(str(data.drop_premise),str(data.drop_locality),str(data.drop_city));
+   drop=yes(data.drop_same_as_pickup_confirmed)?pickup:assemblePickupAddress(str(data.drop_premise),str(data.drop_locality),str(data.drop_city));
    if(!drop)return response({ok:false,error:"COMPLETE_DROP_ADDRESS_REQUIRED"},422);
   }
   const requestKey=createHash("sha256").update([dealer,mobile,vehicle,at,ref,"reschedule"].join("|")).digest("hex");
