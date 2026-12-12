@@ -14,7 +14,7 @@ test("safe default is absolutely no provider retries",()=>{
  assert.equal(config.retry_on.busy.enabled,false);
  assert.equal(config.retry_on.no_answer.enabled,false);
 });
-test("one/two retries use Sarvam native busy and no-answer only, within original campaign",()=>{
+test("legacy one/two retries retain busy and no-answer behavior only",()=>{
  for(const n of [1,2]){
   const r=api.sarvamRetryConfig({max_retries:n,retry_interval_minutes:60});
   assert.equal(r.max_retries,n);
@@ -28,7 +28,15 @@ test("one/two retries use Sarvam native busy and no-answer only, within original
  }
 });
 test("reject all unsupported or unsafe retry settings",()=>{
- for(const p of [{max_retries:3,retry_interval_minutes:60},{max_retries:-1,retry_interval_minutes:60},{max_retries:1,retry_interval_minutes:1},{max_retries:1,retry_interval_minutes:5},{max_retries:"bad",retry_interval_minutes:60},null])assert.throws(()=>api.campaignRetryPolicy(p));
+ for(const p of [{max_retries:-1,retry_interval_minutes:60},{max_retries:1,retry_interval_minutes:1},{max_retries:"bad",retry_interval_minutes:60},null])assert.throws(()=>api.campaignRetryPolicy(p));
+});
+test("three five-minute retries include busy, no-answer and definitively failed non-connected calls",()=>{
+ const r=api.sarvamRetryConfig({max_retries:3,retry_interval_minutes:5});
+ assert.equal(r.max_retries,3);
+ assert.deepEqual(r.retry_interval_minutes,[5,5,5]);
+ for(const status of ["busy","no_answer","failed"])assert.equal(r.retry_on[status].enabled,true);
+ assert.equal(r.retry_on.provider_error.enabled,false);
+ assert.equal(r.retry_on.internal_error.enabled,false);
 });
 test("new wizard forwards verified operator choices into authenticated backend and DB draft",()=>{
  const wizard=text("src/app/(portal)/campaigns/wizard.tsx");
@@ -56,7 +64,7 @@ test("review preserves retry settings and campaign progress retains every attemp
  const records=text("src/app/(portal)/campaigns/campaign-call-records.tsx");
  assert.match(review,/max_retries:s\?\.max_retries\?\?0/);
  assert.match(review,/Maximum automatic retries/);
- assert.match(review,/\[0,1,2\]\.includes\(draft.max_retries\)/);
+ assert.match(review,/\[0,1,2,3\]\.includes\(draft.max_retries\)/);
  assert.match(page,/\.eq\("sarvam_campaign_id",launch.sarvam_campaign_id\)/);
  assert.match(page,/group\[i\]\.attemptNumber=i\+1/);
  assert.match(records,/Attempt<\/th>/);

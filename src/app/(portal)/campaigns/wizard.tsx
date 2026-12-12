@@ -46,7 +46,7 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
  const [preview,setPreview]=useState<Preview|null>(null),[busy,startTransition]=useTransition(),[reading,setReading]=useState(false);
  const [screening,setScreening]=useState<{eligible:number;excluded:number;unverified:number;dnc:number}|null>(null);
  const [consentCertified,setConsentCertified]=useState(false),[error,setError]=useState(""),[existingDraft,setExistingDraft]=useState("");
- const [retryCount,setRetryCount]=useState<0|1|2>(0),[retryMinutes,setRetryMinutes]=useState<30|60|120>(60);
+ const [retryCount,setRetryCount]=useState<0|1|2|3>(0),[retryMinutes,setRetryMinutes]=useState<5|30|60|120>(60);
  const dismiss=()=>{if(!submissionLock.current&&!busy)onClose(!!existingDraft);};
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!busy&&!submissionLock.current)onClose(!!existingDraft);};document.addEventListener("keydown",key);return ()=>document.removeEventListener("keydown",key);},[onClose,busy,existingDraft]);
  async function chooseFile(file:File|undefined){
@@ -149,17 +149,17 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
      <legend style={{fontWeight:700,fontSize:13,padding:"0 6px"}}>Automatic retries (optional)</legend>
      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(185px,1fr))",gap:12}}>
       <label className="campaign-form-label">Retry attempts
-       <select aria-label="Automatic retry attempts" className="campaign-pill-input" value={retryCount} disabled={busy||!!existingDraft} onChange={e=>setRetryCount(Number(e.target.value) as 0|1|2)}>
-        <option value={0}>Off — no retry</option><option value={1}>1 additional attempt</option><option value={2}>2 additional attempts</option>
+       <select aria-label="Automatic retry attempts" className="campaign-pill-input" value={retryCount} disabled={busy||!!existingDraft} onChange={e=>setRetryCount(Number(e.target.value) as 0|1|2|3)}>
+        <option value={0}>Off — no retry</option><option value={1}>1 additional attempt</option><option value={2}>2 additional attempts</option><option value={3}>3 additional attempts</option>
        </select>
       </label>
       <label className="campaign-form-label">Delay between attempts
-       <select aria-label="Retry delay" className="campaign-pill-input" value={retryMinutes} disabled={busy||!!existingDraft||retryCount===0} onChange={e=>setRetryMinutes(Number(e.target.value) as 30|60|120)}>
-        <option value={30}>30 minutes</option><option value={60}>60 minutes</option><option value={120}>120 minutes</option>
+       <select aria-label="Retry delay" className="campaign-pill-input" value={retryMinutes} disabled={busy||!!existingDraft||retryCount===0} onChange={e=>setRetryMinutes(Number(e.target.value) as 5|30|60|120)}>
+        <option value={5}>5 minutes</option><option value={30}>30 minutes</option><option value={60}>60 minutes</option><option value={120}>120 minutes</option>
        </select>
       </label>
      </div>
-     <p className="muted" style={{fontSize:12,margin:"8px 0 0"}}>Only Busy and No Answer are eligible. Sarvam schedules retries inside this campaign's approved dates and calling hours. Answered calls, voicemail, refusals, DNC and uncertain provider failures are never selected for retry. Max {retryCount+1} total attempts per eligible customer.</p>
+     <p className="muted" style={{fontSize:12,margin:"8px 0 0"}}>Busy, No Answer, and definitively Failed (not connected) are eligible. Sarvam schedules retries inside this campaign's approved dates and calling hours. Answered calls, voicemail, refusals, DNC and uncertain provider failures are never selected for retry. Max {retryCount+1} total attempts per eligible customer.</p>
     </fieldset>
     <div className="fc-compact-excel-head">
      <strong>Customer Excel / CSV</strong>

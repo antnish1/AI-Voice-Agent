@@ -13,8 +13,8 @@ async function saveWizardDraft(input:WizardInput):Promise<{error?:string;id?:str
   if(!membership||membership.dealership_id!==input.dealershipId||!canCreateCampaign(membership.role))return {error:"You may create drafts only for your assigned dealership."};
   const c=input.configuration,s=c?.schedule,r=c?.recipient_preview;
   if(!c||!s||!r||!Array.isArray(s.days)||s.days.some(d=>!["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].includes(d))||
-     !Number.isInteger(s.cps)||s.cps<1||s.cps>30||!Number.isInteger(s.max_retries)||s.max_retries<0||s.max_retries>2||
-     ![30,60,120].includes(s.retry_interval_minutes)||
+     !Number.isInteger(s.cps)||s.cps<1||s.cps>30||!Number.isInteger(s.max_retries)||s.max_retries<0||s.max_retries>3||
+     ![5,30,60,120].includes(s.retry_interval_minutes)||
      (s.start&&s.end&&s.end<s.start)||!Number.isInteger(r.total_rows)||r.total_rows<1||r.total_rows>50000||r.preview_only!==true)
      return {error:"Campaign settings are invalid."};
   const {data:global,error:globalError}=await supabase.from("global_voice_defaults").select("agent_id,app_version,connection_id,caller_number,active").eq("singleton",true).maybeSingle();
