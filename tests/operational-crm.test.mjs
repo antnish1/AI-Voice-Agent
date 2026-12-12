@@ -43,7 +43,7 @@ test("Sarvam API key never reaches the browser",()=>{
  assert.doesNotMatch(source("../src/app/(portal)/settings/sarvam-connection-card.tsx"),/SARVAM_API_KEY/);
 });
 test("Call pages never invent call records",()=>{
- const page=source("../src/app/(portal)/call-logs/page.tsx");
+ const page=source("../src/app/(portal)/call-logs/page-data.ts");
  assert.match(page,/from\("voice_call_records"\)/);
  assert.match(page,/eq\("dealership_id",membership\.dealership_id\)/);
 });
@@ -70,9 +70,9 @@ test("Sarvam connection accepts documented string IDs and reports provider diagn
 });
 
 test("IT campaign visibility is global while dealership users stay scoped",()=>{
- const page=source("../src/app/(portal)/campaigns/page.tsx");
- const dashboard=source("../src/app/(portal)/dashboard/page.tsx");
- const logs=source("../src/app/(portal)/call-logs/page.tsx");
+ const page=source("../src/app/(portal)/campaigns/page-data.ts");
+ const dashboard=source("../src/app/(portal)/dashboard/page-data.ts");
+ const logs=source("../src/app/(portal)/call-logs/page-data.ts");
  assert.match(page,/const scope=itUser\?undefined:membership\.dealership_id/);
  assert.match(page,/const itUser=isItSuperUser\(user.id,user.email/);
  const list=source("../src/app/(portal)/campaigns/campaign-list.tsx");

@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const resolver=readFileSync("src/lib/verified-operation-vehicles.ts","utf8");
-const reports=readFileSync("src/app/(portal)/reports/page.tsx","utf8");
-const callbacks=readFileSync("src/app/(portal)/callbacks/page.tsx","utf8");
-const appointments=readFileSync("src/app/(portal)/appointments/page.tsx","utf8");
-const drivers=readFileSync("src/app/(portal)/driver-assignments/page.tsx","utf8");
+const reports=readFileSync("src/app/api/reports/data/route.ts","utf8");
+const callbacks=readFileSync("src/app/(portal)/callbacks/page-data.ts","utf8");
+const appointments=readFileSync("src/app/(portal)/appointments/page-data.ts","utf8");
+const drivers=readFileSync("src/app/(portal)/driver-assignments/page-data.ts","utf8");
 test("same hash-verified recipient source powers Reports and operational pages",()=>{
  assert.match(reports,/loadCallRecipientDetails\(supabase,calls\)/);
  assert.match(resolver,/loadCallRecipientDetails\(supabase,calls\)/);

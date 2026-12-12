@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const page=readFileSync("src/app/(portal)/driver-assignments/page.tsx","utf8");
+const pageView=readFileSync("src/app/(portal)/driver-assignments/page.tsx","utf8");
+const page=readFileSync("src/app/(portal)/driver-assignments/page-data.ts","utf8");
 const ui=readFileSync("src/app/(portal)/booking-operations.tsx","utf8");
 test("Driver assignments load actual saved vehicle registration on assigned historical bookings",()=>{
  assert.match(page,/crm_appointments\(id,dealership_id,customer_name,mobile,appointment_at,booking_reference,pickup_address,vehicle_registration_number\)/);
@@ -21,5 +22,5 @@ test("Actual plates are preferred; missing plates aren't invented from a shared 
  const verified=readFileSync("src/lib/verified-operation-vehicles.ts","utf8");
  assert.match(verified,/if\(current&&incoming&&current!==incoming\)return existing/);
  assert.doesNotMatch(ui,/<th>Vehicle Details<\/th>/);
- assert.match(page,/vehicleByAppointment=\{vehicleByAppointment\}/);
+ assert.match(pageView,/vehicleByAppointment=\{vehicleByAppointment\}/);
 });

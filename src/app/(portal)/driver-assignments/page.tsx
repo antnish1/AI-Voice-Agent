@@ -6,5 +6,6 @@ import {DriverDashboard} from "../booking-operations";
 type Data=NonNullable<Awaited<ReturnType<typeof loadPageData>>>;
 export default function Page(){return <PortalData<Data> module="driver-assignments" title="Driver Assignments" >{data=><PageView data={data}/>}</PortalData>;}
 function PageView({data}:{data:Data}){
- return <DriverDashboard {...data}/>;
+ const {items,bookings,dealer,vehicleByAppointment}=data;
+ return <DriverDashboard items={items} bookings={bookings} dealer={dealer} vehicleByAppointment={vehicleByAppointment}/>;
 }
