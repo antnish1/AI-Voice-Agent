@@ -10,7 +10,7 @@ export type CallbackTimeRecord={
  callback_mode?:string|null;
 };
 export function callbackCaseReference(reason:string):string|null{
- return reason.toUpperCase().match(/\bCMP-[A-Z0-9]{6,30}\b/)?.[0]??null;
+ return reason.toUpperCase().match(/\b(?:C[0-9]{5}|CMP-[A-Z0-9]{6,30})\b/)?.[0]??null;
 }
 export function matchingCallbackTask(notes:string|null|undefined,prefix:string,reason:string,reference:string|null):boolean{
  const saved=notes??"";
