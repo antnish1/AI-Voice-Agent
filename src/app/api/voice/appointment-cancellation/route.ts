@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {timingSafeEqual} from "node:crypto";
 import {hindiIstTimestamp} from "@/lib/kajal-hindi-speech";
+import {explicitCancellation} from "@/lib/voice-cancel-consent";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -35,13 +36,6 @@ function scope(data:Record<string,unknown>):Scope|null{
  const vehicle=normaliseVehicle(str(data.vehicle_registration_number));
  const reference=str(data.booking_reference);
  return phoneOk(mobile)&&vehicleOk(vehicle)&&refOk(reference)?{mobile,vehicle,reference}:null;
-}
-function explicitCancellation(s:string){
- if(s.length<5||s.length>300)return false;
- // A statement about a previous cancellation is a request for status, NOT
- // permission for a new cancellation. Negated cancellation also fails.
- if(/(?:मत|नहीं\s*(?:करना|करिए|करो)|don't|do not|not\s+cancel|already|पहले\s*ही|अभी\s*तो\s*कैंस)/i.test(s))return false;
- return /(?:\bcancel(?:\s+it|\s+this|\s+my|\s+the|\s+kar|\s+karo|\s+kr|\b)|कैंस[ििेै]?ल|कैंसल|कैंसिल|रद्द\s*(?:कर|करो|कीजिए)|बुकिंग\s+रद्द)/i.test(s);
 }
 const select="id,status,booking_reference,appointment_at,vehicle_registration_number,mobile,pickup_address,drop_address";
 async function getMatchingBooking(s:Scope){
