@@ -41,6 +41,20 @@ export async function POST(request:Request){
   const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
   const prefix="Voice advisor request ["+department+"]: ";
   const reference=callbackCaseReference(reason);
+  // Short public case references must resolve to the SAME canonical CRM case
+  // before de-duplicating staff callbacks. Never match a different vehicle
+  // or create an orphaned callback for an invented Cxxxxx identifier.
+  let canonicalReference=reference;
+  if(reference&&/^C[0-9]{5}$/.test(reference)){
+   const {data:caseRow,error:caseError}=await db.from("crm_service_complaints")
+    .select("reference").eq("dealership_id",dealership)
+    .eq("mobile",mobile).eq("short_reference",reference).maybeSingle();
+   if(caseError||!caseRow)return out({ok:false,error:"CALLBACK_CASE_NOT_VERIFIED"},422);
+   canonicalReference=caseRow.reference;
+  }
+  const canonicalReason=reference&&canonicalReference
+   ?reason.replace(new RegExp("\\b"+reference+"\\b","i"),canonicalReference)
+   :reason;
   // Match an existing unresolved staff task by case reference AND caller. The
   // original generic complaint callback can be upgraded to manager follow-up;
   // a different complaint or department must not be silently absorbed.
@@ -51,7 +65,7 @@ export async function POST(request:Request){
    .gte("created_at",new Date(Date.now()-24*3600000).toISOString())
    .order("created_at",{ascending:false}).limit(40);
   if(readError)return out({ok:false,error:"CALLBACK_LOOKUP_FAILED"},503);
-  const prior=(existing||[]).find(x=>matchingCallbackTask(x.notes,prefix,reason,reference));
+  const prior=(existing||[]).find(x=>matchingCallbackTask(x.notes,prefix,canonicalReason,canonicalReference));
   if(prior){
    if(at&&prior.preferred_callback_at&&prior.preferred_callback_at!==at)
     return out({ok:false,callback_recorded:true,callback_id:prior.id,
@@ -60,7 +74,7 @@ export async function POST(request:Request){
    if(at&&!prior.preferred_callback_at){
     if(prior.status==="in_progress")
      return out({ok:false,error:"CALLBACK_ALREADY_IN_PROGRESS",message:"Human callback already in progress; time cannot be changed."},409);
-    const notes=(prefix+"Customer preferred callback date/time requested. "+reason).slice(0,2000);
+    const notes=(prefix+"Customer preferred callback date/time requested. "+canonicalReason).slice(0,2000);
     const {data:updated,error:updateError}=await db.from("crm_callbacks")
      .update({requested_at:at,preferred_callback_at:at,notes,
        priority:department==="general_manager"||department==="service_manager"?"high":"medium"})
@@ -79,7 +93,7 @@ export async function POST(request:Request){
     callback_mode:"human",delivery_guaranteed:false,
     message:"Existing unresolved human callback retained. If no preferred time is present, the timing is NOT arranged."});
   }
-  const notes=(prefix+(at?"Customer preferred callback date/time requested. ":"No specific callback time agreed; ask staff to arrange. ")+reason).slice(0,2000);
+  const notes=(prefix+(at?"Customer preferred callback date/time requested. ":"No specific callback time agreed; ask staff to arrange. ")+canonicalReason).slice(0,2000);
   const {data:record,error}=await db.from("crm_callbacks").insert({
    dealership_id:dealership,customer_name:name,mobile,requested_at:at??new Date().toISOString(),
    preferred_callback_at:at,
