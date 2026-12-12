@@ -44,7 +44,7 @@ export async function POST(request:Request){
   let csv=await file.text();
   let screening:{eligible:number;excluded:number;unverified:number;dnc:number}|undefined;
   if(form.get("serviceTemplate")==="yes"){
-   const {data:dealer,error:dealerError}=await supabase.from("dealerships").select("name").eq("id",campaign.dealership_id).single();
+   const {data:dealer,error:dealerError}=await supabase.from("dealerships").select("name,mobile").eq("id",campaign.dealership_id).single();
    if(dealerError||!dealer)throw Error("Recipient dealership configuration unavailable.");
    // The authorized uploader has certified consent for this batch above. Missing or unverified master consent is not an additional veto; explicit negative consent and DNC are.
    const blocked=new Set<string>(),unverified=new Set<string>(),dnc=new Set<string>();
@@ -74,7 +74,7 @@ export async function POST(request:Request){
     if(sold.length<500)break;
    }
    const rows=parseCSV(csv);
-   const result=enrichServiceRecipients(rows,dealer.name,blocked,soldVehicles);
+   const result=enrichServiceRecipients(rows,dealer.name,blocked,soldVehicles,dealer.mobile??"");
    const idx=rows[0].map(h=>h.trim()).findIndex(h=>h==="user_phone_number"||h==="phone_number");
    const seen=new Set<string>();let eligible=0,unverifiedCount=0,dncCount=0;
    const regIndex=rows[0].findIndex(h=>/^(?:vehicle_registration_number|registration_number|Reg. Number)$/i.test(h.trim()));
