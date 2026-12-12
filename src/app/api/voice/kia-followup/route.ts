@@ -71,8 +71,10 @@ export async function POST(request:Request){
   if(time&&!at)return reply({ok:false,error:"INVALID_CUSTOMER_FOLLOWUP_TIME"},422);
 
   const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
-  const [dealerLookup,customerLookup,suppressionLookup]=await Promise.all([
+  const [dealerLookup,actorLookup,customerLookup,suppressionLookup]=await Promise.all([
    db.from("dealerships").select("name,is_active,mobile").eq("id",dealer).maybeSingle(),
+   db.from("memberships").select("user_id").eq("dealership_id",dealer)
+    .eq("user_id",actor).maybeSingle(),
    db.from("customers").select("id,name,consent_status,do_not_call").eq("dealership_id",dealer)
     .in("mobile",[mobile,mobile.slice(3),mobile.slice(1)]).limit(3),
    db.from("crm_contact_suppressions").select("id").eq("dealership_id",dealer)
@@ -82,6 +84,8 @@ export async function POST(request:Request){
    !/kia/i.test(dealerLookup.data.name||"")||
    normalizePhone(dealerLookup.data.mobile||"")!=="+919654264367")
    return reply({ok:false,error:"KIA_TENANT_NOT_VERIFIED"},503);
+  if(actorLookup.error||!actorLookup.data)
+   return reply({ok:false,error:"KIA_FOLLOWUP_ACTOR_NOT_VERIFIED"},503);
   if(customerLookup.error||suppressionLookup.error)
    return reply({ok:false,error:"CUSTOMER_AUTHORIZATION_LOOKUP_FAILED"},503);
   if(suppressionLookup.data?.length)return reply({ok:false,error:"CUSTOMER_DO_NOT_CALL"},409);
