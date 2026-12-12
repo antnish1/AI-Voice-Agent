@@ -23,6 +23,10 @@ test("database allocates six-character case refs for future complaints without r
  assert.match(migration,/minvalue 10000 maxvalue 99999/);
  assert.match(migration,/start with 10000 no cycle/);
  assert.match(migration,/alter column reference set default/);
+ assert.match(migration,/add column if not exists short_reference text/);
+ assert.match(migration,/create unique index if not exists crm_service_complaints_short_reference_key/);
+ assert.match(migration,/before insert on public\.crm_service_complaints/);
+ assert.match(migration,/set short_reference=case when reference/);
  assert.match(migration,/\('C' \|\| nextval\('public\.frontvox_short_complaint_reference_seq'::regclass\)::text\)/);
  assert.match(migration,/where reference ~ '\^C\[0-9\]\{5\}\$'/);
  assert.match(migration,/owned by public\.crm_service_complaints\.reference/);
@@ -35,4 +39,8 @@ test("complaint update and Sarvam lookup accept short and historical case IDs",(
  assert.ok(complaint.includes(accepted+".test(reference)"),"PATCH needs both formats");
  assert.ok(complaint.includes("str(params.get(\"complaint_reference\")).toUpperCase()"),"GET canonicalizes case ID");
  assert.ok(sarvam.includes(accepted+".test(safe(body.complaint_reference))"),"Sarvam readback must accept both");
+ assert.match(complaint,/spokenReference=str\(caseAlias\.short_reference\)/);
+ assert.match(complaint,/complaint_reference:spokenReference/);
+ assert.match(complaint,/complaint_reference:newest\.short_reference/);
+ assert.match(complaint,/complaint_reference:caseRow\.short_reference/);
 });
