@@ -41,7 +41,7 @@ export function CampaignProgress(p:Props){
    ["busy","no_answer","failed"].includes(c.rawStatus??"")&&c.attempts<allowedRetries+1).length;
  const retriesMade=p.customers.reduce((sum,c)=>sum+Math.max(0,c.attempts-1),0);
  const completed=p.customers.filter(c=>c.ended&&!(allowedRetries>0&&!providerTerminal&&c.attempts>0&&!c.connected&&
-   ["busy","no_answer"].includes(c.rawStatus??"")&&c.attempts<allowedRetries+1)).length;
+   ["busy","no_answer","failed"].includes(c.rawStatus??"")&&c.attempts<allowedRetries+1)).length;
  const progress=recordedCampaignProgress(p.total,completed);
  const kpis=[
   {label:"Total Customers",value:p.total,filter:"All",art:"contacts"},
