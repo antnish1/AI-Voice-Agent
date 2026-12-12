@@ -3,13 +3,13 @@
  * readback and generic "haan" cannot disambiguate "this weekend".
  */
 const weekdays:Record<string,string>={
- sunday:"Sunday",sun:"Sunday","रविवार":"Sunday","इतवार":"Sunday",
- monday:"Monday",mon:"Monday","सोमवार":"Monday",
+ sunday:"Sunday",sun:"Sunday","रविवार":"Sunday","इतवार":"Sunday","संडे":"Sunday",
+ monday:"Monday",mon:"Monday","सोमवार":"Monday","मंडे":"Monday",
  tuesday:"Tuesday",tue:"Tuesday","मंगलवार":"Tuesday",
  wednesday:"Wednesday",wed:"Wednesday","बुधवार":"Wednesday",
  thursday:"Thursday",thu:"Thursday","गुरुवार":"Thursday",
  friday:"Friday",fri:"Friday","शुक्रवार":"Friday",
- saturday:"Saturday",sat:"Saturday","शनिवार":"Saturday"
+ saturday:"Saturday",sat:"Saturday","शनिवार":"Saturday","सैटरडे":"Saturday"
 };
 const monthWords:Record<string,number>={
  january:1,jan:1,"जनवरी":1,february:2,feb:2,"फरवरी":2,"फ़रवरी":2,
@@ -40,7 +40,7 @@ export function checkCustomerBookingDate(date:string,rawPhrase:string,now=new Da
    Number(numericDmy[1])===Number(date.slice(8))&&Number(numericDmy[2])===Number(date.slice(5,7))&&numericDmy[3]===date.slice(0,4):false;
  const tokenDays=phrase.match(/\b([1-9]|[12]\d|3[01])\b/g)||[];
  const explicitMonthDay=!!month&&tokenDays.some(t=>Number(t)===Number(date.slice(8)))&&month===Number(date.slice(5,7));
- if((numericIso||numericDmy)&&!matchCalendar)return fail("CUSTOMER_DATE_MISMATCH");
+ if((numericIso||numericDmy)&&!matchCalendar)return fail("CUSTOMER_DATE_MISMATCH");\n const statedYears=phrase.match(/\\b20\\d{2}\\b/g)||[];\n if(statedYears.length&&statedYears.some(y=>y!==date.slice(0,4)))return fail("CUSTOMER_DATE_MISMATCH");
  if(month&&!explicitMonthDay&&!matchCalendar)return fail("CUSTOMER_DATE_MISMATCH");
  const hasExactDate=matchCalendar||explicitMonthDay;
  const genericWeekend=/\bweekend\b|वीकेंड|वीक एन्ड|सप्ताहांत/i.test(phrase);
