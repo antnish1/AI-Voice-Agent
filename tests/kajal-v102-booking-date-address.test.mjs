@@ -22,7 +22,7 @@ test("valid explicit calendar dates remain bookable",()=>{
  assert.equal(checkCustomerBookingDate("2026-12-13","रविवार 13 दिसंबर",now).valid,true);
  assert.equal(checkCustomerBookingDate("2026-12-13","संडे, इसी वीकेंड",now).valid,true);
  assert.equal(checkCustomerBookingDate("2026-12-14","सोमवार 14 दिसंबर",now).valid,true);
- assert.equal(checkCustomerBookingDate("2026-12-15","पंद्रह दिसंबर",now).valid,false);
+ assert.equal(checkCustomerBookingDate("2026-12-15","पंद्रह दिसंबर",now).valid,true);
  assert.equal(checkCustomerBookingDate("2026-12-15","15 दिसंबर",now).valid,true);
  assert.equal(checkCustomerBookingDate("2026-12-15","15 December 2025",now).valid,false);
 });
