@@ -101,11 +101,16 @@ export async function POST(request:Request){
    .eq("dealership_id",dealer).eq("customer_followup_request_key",requestKey).maybeSingle();
   if(prior.error)return reply({ok:false,error:"FOLLOWUP_LOOKUP_FAILED"},503);
   if(prior.data){
-   if(["pending","scheduled","in_progress"].includes(prior.data.status))
-    return reply({ok:true,followup_recorded:true,followup_id:prior.data.id,duplicate_request:true,
-     followup_date:date,followup_time:time||null,callback_mode:"human",automated_call_scheduled:false,
-     message:"Existing KIA staff follow-up is on record; automatic AI calling is not scheduled."});
-   return reply({ok:false,error:"PREVIOUS_FOLLOWUP_CLOSED_REVIEW_REQUIRED"},409);
+   if(!["pending","scheduled","in_progress"].includes(prior.data.status))
+    return reply({ok:false,error:"PREVIOUS_FOLLOWUP_CLOSED_REVIEW_REQUIRED"},409);
+   if(time&&prior.data.preferred_callback_at!==at)
+    return reply({ok:false,error:"EXISTING_FOLLOWUP_TIME_CHANGE_REQUIRES_STAFF_REVIEW"},409);
+   // Never echo a newly proposed time as confirmed when an earlier record
+   // was actually saved without that time.
+   return reply({ok:true,followup_recorded:true,followup_id:prior.data.id,duplicate_request:true,
+    followup_date:date,followup_time:prior.data.preferred_callback_at?time||null:null,
+    callback_mode:"human",automated_call_scheduled:false,
+    message:"Existing KIA staff follow-up is on record; automatic AI calling is not scheduled."});
   }
   const other=await db.from("crm_callbacks").select("id,status,customer_followup_date")
    .eq("dealership_id",dealer).eq("mobile",mobile).eq("callback_mode","human")
