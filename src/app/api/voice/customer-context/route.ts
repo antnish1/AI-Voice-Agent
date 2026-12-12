@@ -86,7 +86,8 @@ export async function GET(request:Request){
   // notes, verified against a complaint for THIS registration, proves scope.
   const verifiedComplaintRefs=new Set(relatedComplaints.map(c=>c.reference));
   const linkedCallbacks=(callbacks??[]).filter(c=>
-    Array.from(verifiedComplaintRefs).some(ref=>c.notes?.startsWith("Complaint "+ref+":"))
+    Array.from(verifiedComplaintRefs).some(ref=>c.notes?.startsWith("Complaint "+ref+":")||
+      (c.notes?.startsWith("Voice advisor request [")&&c.notes.includes(ref)))
   );
   const verifiedPrevious=[...history,...prospectHistory]
    .filter(c=>!!str(c.summary)).sort((a,b)=>Date.parse(b.at??"")-Date.parse(a.at??"")).slice(0,3);
@@ -98,10 +99,12 @@ export async function GET(request:Request){
    verifiedVehicleCancellations:cancelledExact.length,
    unverifiedPhoneBookings:possible.length
   });
-  const routeGuidance=openingPolicy(route);
+  const confirmedBooking=exact.find(a=>a.status==="confirmed");
+  const routeGuidance=openingPolicy(route)+(route==="OPEN_COMPLAINT"&&confirmedBooking
+   ?" ALSO VERIFIED ACTIVE BOOKING "+confirmedBooking.booking_reference+" on "+hindiIstTimestamp(confirmedBooking.appointment_at)+". The complaint does not cancel this booking. If asked about service date, state this existing appointment and do not suggest booking a fresh slot.": "");
   const briefLines=[
    ...relatedComplaints.slice(0,3).map(c=>"OPEN SERVICE COMPLAINT "+c.reference+" ("+c.category+", "+c.status+") for this vehicle. Acknowledge this pending issue first; do not pressure the customer to make a new booking."),
-   ...linkedCallbacks.slice(0,2).map(c=>"PENDING HUMAN FOLLOWUP for a verified vehicle complaint. Status "+c.status+"; do not claim the callback happened."),
+   ...linkedCallbacks.slice(0,2).map(c=>"PENDING HUMAN FOLLOWUP for a verified vehicle complaint. Status "+c.status+"; do not claim the callback happened or promise a fixed call time."),
    ...verifiedPrevious.slice(0,2).map(c=>"VERIFIED PRIOR VEHICLE CONVERSATION ("+c.history_source+"): "+str(c.summary).slice(0,220)),
 
    ...cancelledExact.slice(0,2).map(a=>"VERIFIED CANCELLED VEHICLE BOOKING "+a.booking_reference+" for "+hindiIstTimestamp(a.appointment_at)+". Status CANCELLED, NOT active. Do not claim a fresh cancellation was performed."),
