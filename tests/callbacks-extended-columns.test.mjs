@@ -19,7 +19,7 @@ test("callback metadata is linked and scoped to dealership, not guessed by phone
  assert.match(page,/p\.dealership_id===cb.dealership_id/);
  assert.match(page,/appointmentVehicleData\(cb,prospects\.filter/);
  assert.match(page,/callback_reason:cb.notes\?\.trim\(\)\|\|"—"/);
- assert.match(page,/next_callback:cb.requested_at\?\?null/);
+ assert.match(page,/next_callback:customerPreferredCallbackAt\(cb\)/);
  assert.match(pageView,/callbackTable=\{callbackTable\}/);
  assert.match(css,/overflow-x:auto/);
 });
