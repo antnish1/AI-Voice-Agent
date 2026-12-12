@@ -54,7 +54,7 @@ export function checkCustomerBookingDate(date:string,rawPhrase:string,now=new Da
  // current IST calendar. Never accept a guessed weekday or weekend from the LLM.
  // "कल" means tomorrow only in this future-appointment context; the final
  // spoken date/time still needs separate, affirmative customer consent.
- const relative=/(?:^|[\\s,।!?])(?:आज(?:\\s+ही)?|today|कल|tomorrow|परसों|day after tomorrow)(?=$|[\\s,।!?])/iu.exec(phrase)?.[0]?.trim()??"";
+ const relative=/(?:^|[\s,।!?])(?:आज(?:\s+ही)?|today|कल|tomorrow|परसों|day after tomorrow)(?=$|[\s,।!?])/iu.exec(phrase)?.[0]?.trim()??"";
  const tomorrowInIst=(days:number)=>{
   const today=new Date(dayInIst(now)+"T12:00:00.000Z");
   today.setUTCDate(today.getUTCDate()+days);
