@@ -61,14 +61,23 @@ export async function POST(req:Request){
   if(error)return respond({ok:false,error:"COMPLAINT_NOT_SAVED",
    message:"CRM did not confirm the complaint. Do not say the complaint was recorded or invent a case number."},503);
   const row=Array.isArray(result)?result[0]:null;
-  if(!row?.complaint_reference)return respond({ok:false,error:"COMPLAINT_NOT_CONFIRMED"},503);
+  if(!row?.complaint_reference||!row?.complaint_id)return respond({ok:false,error:"COMPLAINT_NOT_CONFIRMED"},503);
+  // Never leak a long historical CRM reference to Kajal: the public short ID
+  // is a durable DB alias, not a truncated/random label invented by the model.
+  const {data:caseAlias,error:aliasError}=await db().from("crm_service_complaints")
+   .select("short_reference").eq("id",row.complaint_id)
+   .eq("dealership_id",dealer).eq("mobile",mobile)
+   .eq("vehicle_registration_number",vehicle).maybeSingle();
+  if(aliasError||!/^C[0-9]{5}$/.test(str(caseAlias?.short_reference)))
+   return respond({ok:false,error:"SHORT_CASE_REFERENCE_NOT_CONFIRMED"},503);
+  const spokenReference=str(caseAlias.short_reference);
   return respond({
-   ok:true,complaint_registered:true,complaint_reference:row.complaint_reference,
+   ok:true,complaint_registered:true,complaint_reference:spokenReference,
    complaint_category:category,reused_case:row.reused_case===true,
    duplicate_request:row.reused_case===true,statement_added:row.statement_added===true,
    callback_recorded:row.callback_recorded===true,advisor_followup_requested:advisor,
    callback_requested_at:row.callback_recorded?at:null,
-   message:"VERIFIED CRM CASE "+row.complaint_reference+
+   message:"VERIFIED CRM CASE "+spokenReference+
     (row.reused_case?" already existed; reused.":" created.")+
     " State this exact case reference to caller NOW. "+
     (row.callback_recorded?"Human follow-up is queued, not guaranteed at a fixed time.":"No callback recorded.")
@@ -89,16 +98,17 @@ export async function GET(req:Request){
  try{
   const client=db();
   let query=client.from("crm_service_complaints")
-   .select("id,reference,category,priority,status,created_at,updated_at")
+   .select("id,reference,short_reference,category,priority,status,created_at,updated_at")
    .eq("dealership_id",dealer).eq("mobile",mobile)
    .eq("vehicle_registration_number",vehicle)
    .in("status",["open","in_review"]).order("created_at",{ascending:false}).limit(8);
-  if(reference)query=query.eq("reference",reference);
+  if(reference)query=query.eq(/^C[0-9]{5}$/.test(reference)?"short_reference":"reference",reference);
   const {data:cases,error}=await query;
   if(error)return respond({ok:false,error:"CASE_LOOKUP_UNAVAILABLE"},503);
   const newest=(cases||[])[0];
   if(!newest)return respond({ok:true,case_found:false,complaint_reference:null,
    message:"No matching open case for this exact customer vehicle. Do not invent a reference."});
+  if(!/^C[0-9]{5}$/.test(str(newest.short_reference)))return respond({ok:false,error:"SHORT_CASE_REFERENCE_NOT_CONFIRMED"},503);
   const [{data:statements,error:statementError},{data:callbacks,error:callbackError}]=await Promise.all([
    client.from("crm_service_complaint_statements").select("customer_statement,created_at")
     .eq("complaint_id",newest.id).order("created_at",{ascending:false}).limit(5),
@@ -108,11 +118,11 @@ export async function GET(req:Request){
     .order("created_at",{ascending:false}).limit(5)
   ]);
   if(statementError||callbackError)return respond({ok:false,error:"CASE_LOOKUP_UNAVAILABLE"},503);
-  return respond({ok:true,case_found:true,complaint_reference:newest.reference,
+  return respond({ok:true,case_found:true,complaint_reference:newest.short_reference,
    case_status:newest.status,complaint_category:newest.category,priority:newest.priority,
    customer_statements:(statements||[]).map(v=>v.customer_statement),
    human_followup_pending:(callbacks||[]).some(v=>["pending","scheduled","in_progress"].includes(v.status)),
-   message:"Existing verified case "+newest.reference+". Repeat this exact reference to the customer. Never create a duplicate case or claim a completed callback."});
+   message:"Existing verified case "+newest.short_reference+". Repeat this exact reference to the customer. Never create a duplicate case or claim a completed callback."});
  }catch{return respond({ok:false,error:"CASE_LOOKUP_UNAVAILABLE"},503);}
 }
 
@@ -133,11 +143,12 @@ export async function PATCH(req:Request){
  try{
   const client=db();
   const {data:caseRow,error:readError}=await client.from("crm_service_complaints")
-   .select("id,reference,status").eq("dealership_id",dealer).eq("mobile",mobile)
-   .eq("vehicle_registration_number",vehicle).eq("reference",reference)
+   .select("id,reference,short_reference,status").eq("dealership_id",dealer).eq("mobile",mobile)
+   .eq("vehicle_registration_number",vehicle).eq(/^C[0-9]{5}$/.test(reference)?"short_reference":"reference",reference)
    .in("status",["open","in_review"]).maybeSingle();
   if(readError)return respond({ok:false,error:"COMPLAINT_LOOKUP_FAILED"},503);
   if(!caseRow)return respond({ok:false,error:"COMPLAINT_NOT_FOUND"},404);
+  if(!/^C[0-9]{5}$/.test(str(caseRow.short_reference)))return respond({ok:false,error:"SHORT_CASE_REFERENCE_NOT_CONFIRMED"},503);
   const normalized=statement.trim().replace(/\s+/g," ").toLowerCase();
   const hash=createHash("sha256").update(normalized,"utf8").digest("hex");
   const {error}=await client.from("crm_service_complaint_statements").insert({
@@ -145,7 +156,7 @@ export async function PATCH(req:Request){
    source_interaction_id:source||null
   });
   if(error&&error.code!=="23505")return respond({ok:false,error:"COMPLAINT_UPDATE_NOT_SAVED"},503);
-  return respond({ok:true,complaint_reference:caseRow.reference,reused_case:true,
+  return respond({ok:true,complaint_reference:caseRow.short_reference,reused_case:true,
    statement_added:!error,callback_created:false,
    message:error?"Customer clarification was already present on the existing case.":"Customer clarification appended to the same case. No callback created."});
  }catch{return respond({ok:false,error:"COMPLAINT_UPDATE_UNAVAILABLE"},503);}
