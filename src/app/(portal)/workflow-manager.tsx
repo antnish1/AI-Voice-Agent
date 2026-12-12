@@ -7,7 +7,7 @@ import Image from "next/image";
 
 export type WorkflowRecord={
  id:string;dealership_id:string;customer_name:string;mobile:string;status:string;source_call_record_id?:string|null;
- notes:string;requested_at?:string;appointment_at?:string;booking_reference?:string|null;priority?:string;purpose?:string;
+ notes:string;requested_at?:string;preferred_callback_at?:string|null;source?:string;appointment_at?:string;booking_reference?:string|null;priority?:string;purpose?:string;
  pickup_address?:string;drop_address?:string;vehicle_registration_number?:string|null;workshop_confirmed?:boolean;callback_mode?:string;ai_dispatch_status?:string;ai_attempt_id?:string;ai_last_outcome?:string;ai_retry_count?:number;created_at:string
 };
 type CallbackTableDetails={registration_number:string;vehicle_model:string;callback_reason:string;last_called:string|null;next_callback:string|null};
@@ -80,8 +80,8 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <td><span className="crm-appointment-type">{r.purpose?.toLowerCase().includes("pickup")?"Pickup & Drop":"Self-visit"}</span></td>
     <td><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td>
     <td><span className="crm-appointment-driver">{r.purpose?.toLowerCase().includes("pickup")?(appointmentDrivers?.[r.id]||"Not assigned"):"N/A"}</span></td>
-    </>:<>{kind==="callbacks"&&<td data-label="Dealership">{dealershipNames?.[r.dealership_id]??"Assigned dealership"}</td>}{kind==="callbacks"&&<><td data-label="Registration No.">{callbackTable?.[r.id]?.registration_number??"—"}</td><td data-label="Vehicle Model">{callbackTable?.[r.id]?.vehicle_model??"—"}</td><td data-label="Callback Reason" className="crm-cb-reason" title={callbackTable?.[r.id]?.callback_reason??""}>{callbackTable?.[r.id]?.callback_reason??"—"}</td><td data-label="Last Called">{shownTime(callbackTable?.[r.id]?.last_called??undefined)}</td><td data-label="Next Callback">{shownTime(callbackTable?.[r.id]?.next_callback??undefined)}</td></>}
-    <td data-label={kind==="callbacks"?"Due date / time":undefined}>{shownTime(r.appointment_at??r.requested_at)}</td>
+    </>:<>{kind==="callbacks"&&<td data-label="Dealership">{dealershipNames?.[r.dealership_id]??"Assigned dealership"}</td>}{kind==="callbacks"&&<><td data-label="Registration No.">{callbackTable?.[r.id]?.registration_number??"—"}</td><td data-label="Vehicle Model">{callbackTable?.[r.id]?.vehicle_model??"—"}</td><td data-label="Callback Reason" className="crm-cb-reason" title={callbackTable?.[r.id]?.callback_reason??""}>{callbackTable?.[r.id]?.callback_reason??"—"}</td><td data-label="Last Called">{shownTime(callbackTable?.[r.id]?.last_called??undefined)}</td><td data-label="Next Callback">{callbackTable?.[r.id]?.next_callback?shownTime(callbackTable[r.id].next_callback):"Time to be agreed"}</td></>}
+    <td data-label={kind==="callbacks"?"Due date / time":undefined}>{kind==="callbacks"?(callbackTable?.[r.id]?.next_callback?shownTime(callbackTable[r.id].next_callback):"Time to be agreed"):shownTime(r.appointment_at??r.requested_at)}</td>
     <td data-label={kind==="callbacks"?"Details":undefined}>{kind==="callbacks"?<><strong>{r.callback_mode==="ai"?"AI callback":"Human follow-up"}</strong><small>{r.priority} priority{r.callback_mode==="ai"?" · "+(r.ai_dispatch_status??"none"):""}</small></>:<><div>{r.pickup_address}</div><small>To: {r.drop_address}</small></>}</td>
     <td data-label={kind==="callbacks"?"Status":undefined}><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td></>}
     <td data-label={kind==="callbacks"?"Actions":undefined}>{canManage?<button type="button" aria-expanded={selected===r.id} onClick={e=>{

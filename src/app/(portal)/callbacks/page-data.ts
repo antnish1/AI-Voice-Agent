@@ -6,6 +6,7 @@ import {type WorkflowRecord} from "../workflow-manager";
 
 import {appointmentVehicleData,normalizedPhone,type AppointmentVehicleSource} from "@/lib/appointment-table-data";
 import {resolveVerifiedCallVehicles,type VerifiedCallRecord} from "@/lib/verified-operation-vehicles";
+import {customerPreferredCallbackAt} from "@/lib/callback-integrity";
 export async function loadPageData(){
  const {supabase,membership,user,memberships}=await requireMembership();
  if(!membership)return null;
@@ -77,7 +78,7 @@ export async function loadPageData(){
    vehicle_model:vehicle.vehicle_model,
    callback_reason:cb.notes?.trim()||"—",
    last_called:call?.dealership_id===cb.dealership_id?(call.attempted_at??call.started_at??null):null,
-   next_callback:cb.requested_at??null
+   next_callback:customerPreferredCallbackAt(cb)
   }];
  }));
 
