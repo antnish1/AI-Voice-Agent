@@ -48,4 +48,10 @@ Run one new controlled real-audio Playground test of **original Kajal v108** whe
 4. Repeat after one successful CRM-tool action and one slow tool response; check that timer behavior is correct and messages are not interleaved with the assistant's own speech.
 5. Capture audio playback times and ask Sarvam support for the server-side VAD/timer/emit records for the above three known interaction IDs if any expected nudge is absent. Do not interpret transcript gaps alone as proof of timer failure.
 
-**No Sarvam settings changed, no test phone call placed, and no production database/code deployed as a result of this audit.** The platform must pass the audio acceptance tests before anyone can claim the nudge triggers reliably.
+## v108 draft adjustment applied for the next Playground call
+
+With the user's approval to implement and re-test, the original Kajal **v108 draft** voice activity detection `interaction_config.vad_config.speech_frame_config.volume_threshold` was changed from **-40** to **-35 dB**. This is a limited sound sensitivity adjustment intended to reduce false speech detection from background noise; its effectiveness is still unverified by a new audio test. A less-sensitive VAD could also miss very quiet callers, so check that normal low-volume speech is recognized.
+
+The Sarvam update reported **only this VAD field changed**, and the version readback confirmed that the first/second nudge thresholds remain **12 / 18 seconds**, both Hindi/English messages are unchanged, and `enable_inactivity_nudge` plus end-after-consecutive-nudges remain enabled. The selected voice, greeting, language support, tools and prior prompt are unchanged. The draft was not committed, published or deployed.
+
+The new Playground call should validate both (a) silence nudges firing at the configured thresholds and (b) soft-spoken customers still being heard. **No test phone call was placed, and no production database/code deployment was performed.** A platform-level guarantee remains impossible without raw nudge/VAD telemetry and an actual audio test.
