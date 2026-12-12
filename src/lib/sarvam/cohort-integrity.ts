@@ -38,6 +38,15 @@ export function validateKajalInputs(
    if(v.free_service_eligible==="TRUE"&&v.free_service_terms_verified==="TRUE"&&!v.free_service_expiry_date?.trim())
     errors.push(prefix+"verified free-service entitlement needs its actual expiry date.");
   }
+  // KIA campaign schedule and the source Excel's approved follow-up day are
+  // distinct from the service due date and from any customer-agreed callback.
+  const plannedFollowup=v.customer_followup_target_date?.trim()??"";
+  if(plannedFollowup&&(!iso.test(plannedFollowup)||
+      !Number.isFinite(Date.parse(plannedFollowup))||
+      new Date(plannedFollowup).toISOString().slice(0,10)!==plannedFollowup))
+   errors.push(prefix+"customer_followup_target_date must be an actual YYYY-MM-DD date.");
+  if(v.vehicle_manufacturer?.trim().toUpperCase()==="KIA"&&v.service_schedule_verified!=="TRUE")
+   errors.push(prefix+"KIA verified service reminder schedule flag must be TRUE per dealership configuration. Do not invent OEM kilometre policy.");
   const due=v.service_due_km?.trim()??"";
   if(due&&!/^[1-9]\d{2,6}$/.test(due))errors.push(prefix+"service_due_km must be a positive kilometre threshold.");
   const code=v.service_type?.trim().match(/^(\d{1,3})K(?:[-_][A-Z]+)?$/i);
