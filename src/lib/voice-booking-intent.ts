@@ -18,6 +18,11 @@ const monthWords:Record<string,number>={
  september:9,sep:9,"सितंबर":9,october:10,oct:10,"अक्टूबर":10,
  november:11,nov:11,"नवंबर":11,december:12,dec:12,"दिसंबर":12
 };
+const hindiDays:Record<string,number>={
+ "एक":1,"दो":2,"तीन":3,"चार":4,"पाँच":5,"पांच":5,"छह":6,"सात":7,"आठ":8,"नौ":9,"दस":10,
+ "ग्यारह":11,"बारह":12,"तेरह":13,"चौदह":14,"पंद्रह":15,"सोलह":16,"सत्रह":17,"अठारह":18,"उन्नीस":19,
+ "बीस":20,"इक्कीस":21,"बाईस":22,"तेईस":23,"चौबीस":24,"पच्चीस":25,"छब्बीस":26,"सत्ताईस":27,"अट्ठाईस":28,"उनतीस":29,"तीस":30,"इकतीस":31
+};
 const digitToAscii=(s:string)=>s.replace(/[०-९]/g,c=>String(c.charCodeAt(0)-0x0966));
 const dayInIst=(d:Date)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
 const dayOfWeek=(date:string)=>new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Kolkata",weekday:"long"}).format(new Date(date+"T12:00:00+05:30"));
@@ -39,7 +44,8 @@ export function checkCustomerBookingDate(date:string,rawPhrase:string,now=new Da
  const matchCalendar=numericIso?numericIso[0]===date:numericDmy?
    Number(numericDmy[1])===Number(date.slice(8))&&Number(numericDmy[2])===Number(date.slice(5,7))&&numericDmy[3]===date.slice(0,4):false;
  const tokenDays=phrase.match(/\b([1-9]|[12]\d|3[01])\b/g)||[];
- const explicitMonthDay=!!month&&tokenDays.some(t=>Number(t)===Number(date.slice(8)))&&month===Number(date.slice(5,7));
+ const wordsDay=Object.entries(hindiDays).find(([word])=>new RegExp("(^|[\\s,])"+word+"(?=$|[\\s,।])","u").test(phrase))?.[1];
+ const explicitMonthDay=!!month&&(tokenDays.some(t=>Number(t)===Number(date.slice(8)))||wordsDay===Number(date.slice(8)))&&month===Number(date.slice(5,7));
  if((numericIso||numericDmy)&&!matchCalendar)return fail("CUSTOMER_DATE_MISMATCH");\n const statedYears=phrase.match(/\\b20\\d{2}\\b/g)||[];\n if(statedYears.length&&statedYears.some(y=>y!==date.slice(0,4)))return fail("CUSTOMER_DATE_MISMATCH");
  if(month&&!explicitMonthDay&&!matchCalendar)return fail("CUSTOMER_DATE_MISMATCH");
  const hasExactDate=matchCalendar||explicitMonthDay;
