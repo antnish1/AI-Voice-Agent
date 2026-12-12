@@ -26,6 +26,26 @@ test("valid explicit calendar dates remain bookable",()=>{
  assert.equal(checkCustomerBookingDate("2026-12-15","15 दिसंबर",now).valid,true);
  assert.equal(checkCustomerBookingDate("2026-12-15","15 December 2025",now).valid,false);
 });
+test("verified India-local relative dates can be booked without inventing a calendar date",()=>{
+ assert.equal(checkCustomerBookingDate("2026-12-12","आज ही",now).valid,true);
+ assert.equal(checkCustomerBookingDate("2026-12-12","today",now).valid,true);
+ assert.equal(checkCustomerBookingDate("2026-12-13","कल",now).valid,true);
+ assert.equal(checkCustomerBookingDate("2026-12-13","tomorrow",now).valid,true);
+ assert.equal(checkCustomerBookingDate("2026-12-14","परसों",now).valid,true);
+ assert.equal(checkCustomerBookingDate("2026-12-14","day after tomorrow",now).valid,true);
+ assert.equal(checkCustomerBookingDate("2026-12-14","कल",now).code,"RELATIVE_DATE_MISMATCH");
+ assert.equal(checkCustomerBookingDate("2026-12-13","आज",now).code,"RELATIVE_DATE_MISMATCH");
+ assert.equal(checkCustomerBookingDate("2026-12-14","कल",now).valid,false);
+ assert.equal(checkCustomerBookingDate("2026-12-13","कल सोमवार",now).code,"WEEKDAY_DATE_MISMATCH");
+ assert.equal(checkCustomerBookingDate("2026-12-13","इस वीकेंड",now).valid,false);
+ assert.equal(checkCustomerBookingDate("2026-12-13","हम्म",now).valid,false);
+});
+test("reschedule accepts explicit go-ahead words while retaining a backend consent gate",()=>{
+ const api=src("../src/app/api/voice/reschedule/route.ts");
+ assert.match(api,/RESCHEDULE_APPROVAL_REQUIRED/);
+ assert.match(api,/\|करो\|चलेगा\|यस\)/);
+ assert.match(api,/customer_approved/);
+});
 test("same validated premise/locality/city stays the same; full premise deduplicated",()=>{
  assert.equal(assemblePickupAddress("House Number 12","Sector 63","Noida"),"House Number 12, Sector 63, Noida");
  assert.equal(assemblePickupAddress("House Number 12, Sector 63, Noida","Sector 63","Noida"),"House Number 12, Sector 63, Noida");
