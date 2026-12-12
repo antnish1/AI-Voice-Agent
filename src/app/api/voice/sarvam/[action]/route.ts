@@ -77,7 +77,7 @@ export async function POST(req:Request,{params}:{params:Promise<{action:string}>
     unchanged:raw.unchanged===true,
     message_to_agent:"CRM SUCCESS: original matched booking was rescheduled. Read this exact date/time and reference once."});
   }
-  if(raw.case_found===true&&/^CMP-[A-Z0-9]{6,30}$/.test(str(raw.complaint_reference))){
+  if(raw.case_found===true&&/^(?:C[0-9]{5}|CMP-[A-Z0-9]{6,30})$/.test(str(raw.complaint_reference))){
    return json({ok:true,crm_success:true,case_found:true,action_confirmed:false,
     complaint_reference:str(raw.complaint_reference),case_status:str(raw.case_status),
     complaint_category:str(raw.complaint_category),priority:str(raw.priority),
