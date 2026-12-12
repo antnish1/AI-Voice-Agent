@@ -15,7 +15,7 @@ test("voice pickup bookings require full structured collection and return addres
  assert.equal(source.includes("const postal="),false);
  assert.match(source,/COMPLETE_PICKUP_ADDRESS_REQUIRED/);
  assert.match(source,/COMPLETE_DROP_ADDRESS_REQUIRED/);
- assert.match(source,/addressFromFields/);
+ assert.match(source,/assemblePickupAddress/);
  assert.ok(source.indexOf("COMPLETE_PICKUP_ADDRESS_REQUIRED")<source.indexOf('admin.rpc("frontvox_reserve_vehicle_appointment"'));
 });
 test("no invented booking references and no direct unauthenticated booking",()=>{

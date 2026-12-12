@@ -3,6 +3,7 @@ import {createClient} from "@supabase/supabase-js";
 import {createHash,timingSafeEqual} from "node:crypto";
 import {BOOKING_HOURS_DESCRIPTION,openTime,withinBusinessHours,weekdayIST} from "@/lib/voice-booking-hours";
 import {hindiDate,hindiTime} from "@/lib/kajal-hindi-speech";
+import {assemblePickupAddress} from "@/lib/voice-pickup-address";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -16,16 +17,6 @@ const registration=(s:string)=>s.toUpperCase().replace(/[^A-Z0-9]/g,"");
 
 const bool=(v:unknown)=>v===true||(typeof v==="string"&&v.toLowerCase().trim()==="true");
 const hasExplicitApproval=(s:string)=>/(?:\b(?:yes|confirm|book it|go ahead|please book|please confirm|haan|hanji)\b|हाँ|हां|जी हाँ|जी हां|कन्फर्म|बुक कर|कर दीजिए|कर दो)/i.test(s)&&s.length>=3;
-function validAddressPart(part:string,minimum:number,maximum:number){
- return part.length>=minimum&&part.length<=maximum&&/[a-zA-Z\u0900-\u097F0-9]/.test(part);
-}
-function addressFromFields(premise:string,locality:string,city:string){
- // Precise unit/building + locality/road + city are sufficient for Frontier MG pickup.
- // PIN codes are optional customer-supplied context, NEVER required for a reservation.
- if(!validAddressPart(premise,1,150)||!validAddressPart(locality,4,180)||!validAddressPart(city,3,90)||
-    /^(?:sector|locality|area|city|noida)\b/i.test(premise))return null;
- return [premise,locality,city].join(", ");
-}
 function istSlot(iso:string){
  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(iso));
  const v=(key:string)=>parts.find(p=>p.type===key)?.value||"";
@@ -128,10 +119,10 @@ export async function POST(request:Request){
   if(notes.length>1800)return reply({ok:false,booked:false,error:"NOTES_TOO_LONG"},422);
   let pickupAddress:string|null=null,dropAddress:string|null=null;
   if(kind==="pickup"){
-   pickupAddress=addressFromFields(text(input.pickup_premise),text(input.pickup_locality),text(input.pickup_city));
+   pickupAddress=assemblePickupAddress(text(input.pickup_premise),text(input.pickup_locality),text(input.pickup_city));
    if(!pickupAddress)return reply({ok:false,booked:false,error:"COMPLETE_PICKUP_ADDRESS_REQUIRED",message:"Collect the exact house/flat/building identifier, street/sector/locality and city. PIN code is NOT required. A sector and city alone are not sufficient."},422);
    if(bool(input.drop_same_as_pickup_confirmed))dropAddress=pickupAddress;
-   else dropAddress=addressFromFields(text(input.drop_premise),text(input.drop_locality),text(input.drop_city));
+   else dropAddress=assemblePickupAddress(text(input.drop_premise),text(input.drop_locality),text(input.drop_city));
    if(!dropAddress)return reply({ok:false,booked:false,error:"COMPLETE_DROP_ADDRESS_REQUIRED",message:"Ask whether the vehicle return address is the same. If different, collect house/flat/building, locality/sector and city. PIN is not required."},422);
   }
   // No capacity-based slot generation or inventory lookup for free-form future appointments.
