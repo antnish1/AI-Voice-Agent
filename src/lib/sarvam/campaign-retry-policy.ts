@@ -15,7 +15,7 @@ export function campaignRetryPolicy(value:unknown):CampaignRetryPolicy{
 export function sarvamRetryConfig(policy:CampaignRetryPolicy){
  const p=campaignRetryPolicy(policy);
  if(p.max_retries===0)return {max_retries:0,retry_interval_minutes:[],
-  retry_on:{busy:{enabled:false},no_answer:{enabled:false},failed:{enabled:p.max_retries>0},
+  retry_on:{busy:{enabled:false},no_answer:{enabled:false},failed:{enabled:false},
    provider_error:{enabled:false,max_retries:1,retry_interval_minutes:5},
    internal_error:{enabled:false,max_retries:1,retry_interval_minutes:5}}
  };
@@ -25,7 +25,7 @@ export function sarvamRetryConfig(policy:CampaignRetryPolicy){
   retry_on:{
    busy:{enabled:p.max_retries>0},
    no_answer:{enabled:p.max_retries>0},
-   failed:{enabled:false},
+   failed:{enabled:p.max_retries>0},
    provider_error:{enabled:false,max_retries:1,retry_interval_minutes:5},
    internal_error:{enabled:false,max_retries:1,retry_interval_minutes:5}
   }
