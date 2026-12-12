@@ -83,7 +83,7 @@ export async function GET(req:Request){
  if(!dealer)return respond({ok:false,error:"CRM_NOT_CONFIGURED"},503);
  const params=new URL(req.url).searchParams;
  const mobile=str(params.get("mobile")),vehicle=str(params.get("vehicle_registration_number")).toUpperCase().replace(/[^A-Z0-9]/g,"");
- const reference=str(params.get("complaint_reference"));
+ const reference=str(params.get("complaint_reference")).toUpperCase();
  if(!/^\+?[1-9][0-9]{7,14}$/.test(mobile)||vehicle.length<5||vehicle.length>20||reference.length>40)
   return respond({ok:false,error:"INVALID_CASE_LOOKUP"},422);
  try{
@@ -127,7 +127,7 @@ export async function PATCH(req:Request){
  const reference=str(body.complaint_reference).toUpperCase(),statement=str(body.customer_statement);
  const source=str(body.source_interaction_id);
  if(!/^\+?[1-9][0-9]{7,14}$/.test(mobile)||vehicle.length<5||vehicle.length>20||
-    !/^CMP-[A-Z0-9]{6,30}$/.test(reference)||statement.length<12||statement.length>2000||
+    !/^(?:C[0-9]{5}|CMP-[A-Z0-9]{6,30})$/.test(reference)||statement.length<12||statement.length>2000||
     source.length>150||body.customer_approved!==true)
   return respond({ok:false,error:"INVALID_COMPLAINT_UPDATE"},422);
  try{
