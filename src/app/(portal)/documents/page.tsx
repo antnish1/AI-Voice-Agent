@@ -1,3 +1,10 @@
-import {requireMembership,canPrepare} from "@/lib/auth";
+"use client";
+import {PortalData} from "@/components/portal-data";
+import type {loadPageData} from "./page-data";
+
 import {DocumentsClient} from "./documents-client";
-export default async function Documents(){const {membership}=await requireMembership();if(!membership)return null;return <DocumentsClient dealershipId={membership.dealership_id} canManage={canPrepare(membership.role)}/>;}
+type Data=NonNullable<Awaited<ReturnType<typeof loadPageData>>>;
+export default function Page(){return <PortalData<Data> module="documents" title="Documents" >{data=><PageView data={data}/>}</PortalData>;}
+function PageView({data}:{data:Data}){
+ return <DocumentsClient {...data}/>;
+}
