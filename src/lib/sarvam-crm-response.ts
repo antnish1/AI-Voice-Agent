@@ -14,7 +14,7 @@ export async function sarvamCrmResult(original:Response,action:CrmToolAction):Pr
  const trusted=original.ok&&body.ok===true;
  const booked=action==="book"&&trusted&&body.booked===true&&/^\d{4,30}$/.test(safe(body.booking_reference));
  const rescheduled=action==="reschedule"&&trusted&&body.rescheduled===true&&/^\d{4,30}$/.test(safe(body.booking_reference));
- const lookup=action==="complaint_lookup"&&trusted&&body.case_found===true&&/^CMP-[A-Z0-9]{8,32}$/.test(safe(body.complaint_reference));
+ const lookup=action==="complaint_lookup"&&trusted&&body.case_found===true&&/^(?:C[0-9]{5}|CMP-[A-Z0-9]{6,30})$/.test(safe(body.complaint_reference));
  const emptyLookup=action==="complaint_lookup"&&trusted&&body.case_found===false;
  const actionConfirmed=booked||rescheduled||lookup;
  const success=actionConfirmed||emptyLookup;
