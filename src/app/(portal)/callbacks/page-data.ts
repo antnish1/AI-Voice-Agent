@@ -78,7 +78,8 @@ export async function loadPageData(){
    vehicle_model:vehicle.vehicle_model,
    callback_reason:cb.notes?.trim()||"—",
    last_called:call?.dealership_id===cb.dealership_id?(call.attempted_at??call.started_at??null):null,
-   next_callback:customerPreferredCallbackAt(cb)
+   next_callback:customerPreferredCallbackAt(cb),
+   next_callback_date:cb.customer_followup_date??null
   }];
  }));
 
