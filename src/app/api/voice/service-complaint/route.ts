@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
-import {randomUUID,timingSafeEqual} from "node:crypto";
+import {createHash,randomUUID,timingSafeEqual} from "node:crypto";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const respond=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
@@ -114,4 +114,39 @@ export async function GET(req:Request){
    human_followup_pending:(callbacks||[]).some(v=>["pending","scheduled","in_progress"].includes(v.status)),
    message:"Existing verified case "+newest.reference+". Repeat this exact reference to the customer. Never create a duplicate case or claim a completed callback."});
  }catch{return respond({ok:false,error:"CASE_LOOKUP_UNAVAILABLE"},503);}
+}
+
+/** Append one customer clarification without making a second case or callback. */
+export async function PATCH(req:Request){
+ if(!authorized(req))return respond({ok:false,error:"UNAUTHORIZED"},401);
+ const dealer=process.env.VOICE_BOOKING_DEALERSHIP_ID;
+ if(!dealer)return respond({ok:false,error:"CRM_NOT_CONFIGURED"},503);
+ let body:Record<string,unknown>;
+ try{body=await req.json() as Record<string,unknown>;}catch{return respond({ok:false,error:"INVALID_JSON"},400);}
+ const mobile=str(body.mobile),vehicle=str(body.vehicle_registration_number).toUpperCase().replace(/[^A-Z0-9]/g,"");
+ const reference=str(body.complaint_reference).toUpperCase(),statement=str(body.customer_statement);
+ const source=str(body.source_interaction_id);
+ if(!/^\+?[1-9][0-9]{7,14}$/.test(mobile)||vehicle.length<5||vehicle.length>20||
+    !/^CMP-[A-Z0-9]{6,30}$/.test(reference)||statement.length<12||statement.length>2000||
+    source.length>150||body.customer_approved!==true)
+  return respond({ok:false,error:"INVALID_COMPLAINT_UPDATE"},422);
+ try{
+  const client=db();
+  const {data:caseRow,error:readError}=await client.from("crm_service_complaints")
+   .select("id,reference,status").eq("dealership_id",dealer).eq("mobile",mobile)
+   .eq("vehicle_registration_number",vehicle).eq("reference",reference)
+   .in("status",["open","in_review"]).maybeSingle();
+  if(readError)return respond({ok:false,error:"COMPLAINT_LOOKUP_FAILED"},503);
+  if(!caseRow)return respond({ok:false,error:"COMPLAINT_NOT_FOUND"},404);
+  const normalized=statement.trim().replace(/\s+/g," ").toLowerCase();
+  const hash=createHash("sha256").update(normalized,"utf8").digest("hex");
+  const {error}=await client.from("crm_service_complaint_statements").insert({
+   complaint_id:caseRow.id,statement_hash:hash,customer_statement:statement,
+   source_interaction_id:source||null
+  });
+  if(error&&error.code!=="23505")return respond({ok:false,error:"COMPLAINT_UPDATE_NOT_SAVED"},503);
+  return respond({ok:true,complaint_reference:caseRow.reference,reused_case:true,
+   statement_added:!error,callback_created:false,
+   message:error?"Customer clarification was already present on the existing case.":"Customer clarification appended to the same case. No callback created."});
+ }catch{return respond({ok:false,error:"COMPLAINT_UPDATE_UNAVAILABLE"},503);}
 }

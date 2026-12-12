@@ -31,7 +31,7 @@ export async function createWorkflow(data:FormData):Promise<{error?:string;ok?:b
   if(kind==="callbacks"){
    const priority=value(data,"priority",12);
    if(!["low","medium","high"].includes(priority))return {error:"Invalid priority."};
-   row={...base,requested_at:timestamp.toISOString(),priority,status:"pending",source:"manual"};
+   row={...base,requested_at:timestamp.toISOString(),preferred_callback_at:timestamp.toISOString(),priority,status:"pending",source:"manual"};
   }
   if(kind==="appointments"){
    const purpose=value(data,"purpose",200);
@@ -79,6 +79,7 @@ export async function updateWorkflow(data:FormData):Promise<{error?:string;ok?:b
         retry.getTime()>Date.now()+7*86400000||!inCallbackCallingWindow(retry))
       return {error:"Choose an IST business-hours retry 15 minutes to seven days from now."};
      patch.requested_at=retry.toISOString();
+     patch.preferred_callback_at=retry.toISOString();
      patch.ai_dispatch_status="queued";
      patch.ai_attempt_id=null;
      patch.ai_interaction_id=null;

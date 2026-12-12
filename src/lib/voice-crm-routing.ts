@@ -28,7 +28,7 @@ export function openingPolicy(route:CrmCallRoute){
   case "NEW_CUSTOMER":
    return "PROTECTED FIRST-TIME BASELINE: Continue the existing first-time customer greeting, service-due explanation, objection handling, consent, pickup process and closing UNCHANGED. Do not mention CRM, history, memory or a special routing check. Normal tool validations still apply.";
   case "OPEN_COMPLAINT":
-   return "OPEN COMPLAINT for this verified vehicle: acknowledge the unresolved complaint and offer appropriate management follow-up before any new service pitch. Do not invent resolution or cancel bookings.";
+   return "OPEN COMPLAINT for this verified vehicle: acknowledge the unresolved complaint before any new service pitch. A complaint may coexist with an existing CONFIRMED booking: if verified CRM lists it, state its reference/date when relevant. Do not suggest finding a new date, invent a resolution, duplicate a callback or cancel the booking.";
   case "EXISTING_BOOKING":
    return "EXISTING CONFIRMED VEHICLE BOOKING: after the normal greeting/identity check, state the existing reference/date and ask if the current appointment should be kept or changed; do not solicit another booking.";
   case "PENDING_CALLBACK":

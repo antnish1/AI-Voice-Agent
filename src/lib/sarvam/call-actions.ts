@@ -179,7 +179,7 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
   if(callbackAt){
    const {error}=await db.from("crm_callbacks").insert({
     dealership_id:call.dealership_id,customer_id:customerId,customer_name:name,mobile:phone,
-    requested_at:callbackAt.toISOString(),status:callbackAt.getTime()<=Date.now()?"missed":"scheduled",
+    requested_at:callbackAt.toISOString(),preferred_callback_at:callbackAt.toISOString(),status:callbackAt.getTime()<=Date.now()?"missed":"scheduled",
     callback_mode:mode,ai_dispatch_status:mode==="ai"&&callbackAt.getTime()>Date.now()?"queued":"none",
     priority:wantsQuote||callbackAt.getTime()<Date.now()?"high":"medium",
     notes:("Customer-requested follow-up. "+(wantsQuote?"Advisor estimate requested before booking. ":"")+
