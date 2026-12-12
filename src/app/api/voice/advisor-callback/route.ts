@@ -70,12 +70,12 @@ export async function POST(request:Request){
     if(updateError)return out({ok:false,error:"CALLBACK_TIME_NOT_SAVED"},503);
     if(!updated)return out({ok:false,error:"CALLBACK_TIME_CONFLICT"},409);
     return out({ok:true,callback_recorded:true,callback_id:prior.id,duplicate_request:true,
-     preferred_time_set:true,preferred_callback_at:at,callback_mode:"human",
+     preferred_time_set:true,preferred_callback_at:at,requested_at:at,callback_mode:"human",
      delivery_guaranteed:false,
      message:"Existing human callback was updated with the customer's preferred time. This is NOT a guaranteed completed call."});
    }
    return out({ok:true,callback_recorded:true,callback_id:prior.id,duplicate_request:true,
-    preferred_time_set:!!prior.preferred_callback_at,preferred_callback_at:prior.preferred_callback_at??null,
+    preferred_time_set:!!prior.preferred_callback_at,preferred_callback_at:prior.preferred_callback_at??null,requested_at:prior.preferred_callback_at??null,
     callback_mode:"human",delivery_guaranteed:false,
     message:"Existing unresolved human callback retained. If no preferred time is present, the timing is NOT arranged."});
   }
@@ -88,7 +88,7 @@ export async function POST(request:Request){
   }).select("id").single();
   if(error||!record)return out({ok:false,error:"CALLBACK_NOT_SAVED"},503);
   return out({ok:true,callback_recorded:true,callback_id:record.id,preferred_callback_at:at,
-   preferred_time_set:!!at,callback_mode:"human",delivery_guaranteed:false,
+   preferred_time_set:!!at,requested_at:at,callback_mode:"human",delivery_guaranteed:false,
    message:at?"Human callback request saved with preferred time; actual staff call is NOT guaranteed.":"Human callback request saved; time must still be arranged with staff."});
  }catch{return out({ok:false,error:"CALLBACK_UNAVAILABLE"},503);}
 }
