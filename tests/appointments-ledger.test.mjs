@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const base="src/app/(portal)/appointments/";
-const page=readFileSync(base+"page.tsx","utf8");
+const page=readFileSync(base+"page-data.ts","utf8");
 const consoleUI=readFileSync(base+"booking-console.tsx","utf8");
 const actions=readFileSync(base+"booking-actions.ts","utf8");
 test("appointments view uses actual customer records rather than finite slot inventory",()=>{

@@ -51,7 +51,7 @@ test("approved campaign launch sends configured retries to Sarvam and snapshots 
 });
 test("review preserves retry settings and campaign progress retains every attempt in the same campaign",()=>{
  const review=text("src/app/(portal)/campaigns/campaign-review.tsx");
- const page=text("src/app/(portal)/campaigns/[id]/progress/page.tsx");
+ const page=text("src/app/(portal)/campaigns/[id]/progress/page-data.ts");
  const progress=text("src/app/(portal)/campaigns/campaign-progress.tsx");
  const records=text("src/app/(portal)/campaigns/campaign-call-records.tsx");
  assert.match(review,/max_retries:s\?\.max_retries\?\?0/);

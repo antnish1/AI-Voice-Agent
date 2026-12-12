@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const page=readFileSync(new URL("../src/app/(portal)/callbacks/page.tsx",import.meta.url),"utf8");
+const pageView=readFileSync("src/app/(portal)/callbacks/page.tsx","utf8");
+const page=readFileSync(new URL("../src/app/(portal)/callbacks/page-data.ts",import.meta.url),"utf8");
 const manager=readFileSync(new URL("../src/app/(portal)/workflow-manager.tsx",import.meta.url),"utf8");
 const actions=readFileSync(new URL("../src/app/(portal)/workflow-actions.ts",import.meta.url),"utf8");
 test("IT super user shares the global campaign-visibility authorization pattern",()=>{
@@ -18,7 +19,7 @@ test("recent-only history cutoff is preserved for both queries",()=>{
 });
 test("dashboard shows dealership names and uses record tenant for updates",()=>{
  assert.match(page,/dealershipNames=Object\.fromEntries/);
- assert.match(page,/dealershipNames=\{dealershipNames\}/);
+ assert.match(pageView,/dealershipNames=\{dealershipNames\}/);
  assert.match(manager,/dealershipNames\?\.\[r\.dealership_id\]/);
  assert.match(manager,/name="dealership_id" value=\{r\.dealership_id\}/);
  assert.match(actions,/requireMembership\(dealerId\)/);
@@ -27,5 +28,6 @@ test("dashboard shows dealership names and uses record tenant for updates",()=>{
 test("ordinary accounts continue getting only their own callback rows",()=>{
  assert.match(page,/if\(!itUser\)\{/);
  assert.match(page,/if\(!membership\)return null/);
- assert.match(page,/canManage=\{canPrepare\(membership\.role\)\}/);
+ assert.match(pageView,/canManage=\{data.canManage\}/);
+ assert.match(page,/canManage:canPrepare\(membership.role\)/);
 });

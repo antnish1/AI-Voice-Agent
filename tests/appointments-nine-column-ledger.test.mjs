@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import ts from "typescript";
 const dir="src/app/(portal)/appointments/";
 const ui=readFileSync(dir+"booking-console.tsx","utf8");
-const page=readFileSync(dir+"page.tsx","utf8");
+const page=readFileSync(dir+"page-data.ts","utf8");
 const css=readFileSync(dir+"appointment-ledger.css","utf8");
 const helper=readFileSync("src/lib/appointment-table-data.ts","utf8");
 const js=ts.transpileModule(helper,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
