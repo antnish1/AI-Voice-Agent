@@ -2,7 +2,8 @@ import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {createHash,timingSafeEqual} from "node:crypto";
 import {BOOKING_HOURS_DESCRIPTION,openTime,withinBusinessHours,weekdayIST} from "@/lib/voice-booking-hours";
-import {hindiDate,hindiTime} from "@/lib/kajal-hindi-speech";\nimport {assemblePickupAddress} from "@/lib/voice-pickup-address";
+import {hindiDate,hindiTime} from "@/lib/kajal-hindi-speech";
+import {assemblePickupAddress} from "@/lib/voice-pickup-address";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
