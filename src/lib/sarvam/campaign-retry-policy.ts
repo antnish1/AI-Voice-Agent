@@ -25,7 +25,7 @@ export function sarvamRetryConfig(policy:CampaignRetryPolicy){
   retry_on:{
    busy:{enabled:p.max_retries>0},
    no_answer:{enabled:p.max_retries>0},
-   failed:{enabled:p.max_retries>0},
+   failed:{enabled:p.max_retries===3&&p.retry_interval_minutes===5},
    provider_error:{enabled:false,max_retries:1,retry_interval_minutes:5},
    internal_error:{enabled:false,max_retries:1,retry_interval_minutes:5}
   }
