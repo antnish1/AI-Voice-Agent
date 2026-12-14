@@ -80,7 +80,9 @@ function requestedWeekday(speech:string,base:Date,kind:"callback"|"pickup"):stri
    new RegExp(weekdayPattern+"(?:[\\s\\S]{0,18}?)(?:\\b(?:call|phone|ring)\\b|फोन|कॉल)","gi")
   ]:
   [
-   new RegExp("(?:\\b(?:pickup|pick[ -]?up|picked[ -]?up|collect)\\b|पिकअप|पिक|उठवा)(?:[\\s\\S]{0,65}?)(?:\\b(?:on|for|this|next)\\s+|को\\s*)?"+weekdayPattern,"gi")
+   new RegExp("(?:\\b(?:pickup|pick[ -]?up|picked[ -]?up|collect)\\b|पिकअप|पिक|उठवा)(?:[\\s\\S]{0,65}?)(?:\\b(?:on|for|this|next)\\s+|को\\s*)?"+weekdayPattern,"gi"),
+   new RegExp("\\b(?:pick|picked)\\b(?:[\\s\\S]{0,35}?)\\bup\\b(?:[\\s\\S]{0,35}?)"+weekdayPattern,"gi"),
+   new RegExp(weekdayPattern+"(?:[\\s\\S]{0,40}?)(?:\\b(?:pickup|pick|collect)\\b|(?:गाड़ी|गाड़ी).{0,14}(?:उठवा|पिक))","gi")
   ];
  const normalized=speech.toLowerCase();let bestIndex=-1,bestDay:string|null=null;
  for(const expression of patterns){
@@ -194,6 +196,7 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
  // must speak an actual time/relative duration before a timed callback is saved.
  const explicitTiming=/\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?|o'clock|baje)\b|\b(?:half an hour|\d+\s*(?:minutes?|hours?|hrs?))\b|\d{1,2}\s*बजे|आधे घंटे/i.test(speech);
  let callbackAt=wantsCallback&&explicitTiming?parseCallbackTime(output.callback_preferred_datetime,at):null;
+ if(callbackAt&&callbackAt.getTime()<=Date.now())callbackAt=null;
  if(callbackAt&&callbackDay){
   const p=istParts(callbackAt);
   if(p.year+"-"+String(p.month).padStart(2,"0")+"-"+String(p.day).padStart(2,"0")!==callbackDay)callbackAt=null;
