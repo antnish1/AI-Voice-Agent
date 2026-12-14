@@ -81,12 +81,22 @@ export async function POST(request:Request){
   const prepared=prepareRecipients(csv,{phoneColumn:batch.phone_column,consentColumn:batch.consent_column,dncColumn:batch.dnc_column,variableMapping:batch.variable_mapping??{}});
   if(prepared.eligible!==batch.eligible_records||prepared.excluded!==0)
    return NextResponse.json({error:"Recipient counts do not match the locked approved cohort."},{status:409});
+  // A global Kajal default must not silently replace the intended KIA agent version.
+  const isKiaKajalRecipientBatch=agent==="Conversatio-95f7d6e8-61a2"&&(
+   (Boolean(process.env.VOICE_KIA_FOLLOWUP_DEALERSHIP_ID)&&campaign.dealership_id===process.env.VOICE_KIA_FOLLOWUP_DEALERSHIP_ID)||
+   prepared.users.some(u=>String(u.app_variables.vehicle_manufacturer??"").trim().toUpperCase()==="KIA")
+  );
+  if(isKiaKajalRecipientBatch&&version<109)
+   return NextResponse.json({error:"Frontier KIA service campaigns require committed Kajal v109 or later. This draft selected an older global agent version. Save an explicit campaign-specific Kajal version override on a new unlaunched draft before approval. No Sarvam campaign was created."},{status:409});
   // Recompute after storage and validation, before the payload and its reservation hash are built.
   const submitNow=Date.now();
   start=new Date(resolveCampaignStart(approvedStart.getTime(),submitNow,schedule.start_mode));
   if(start.getTime()<earliestCampaignStart(submitNow)||start>=end||!hasCallingWindow(start,end,schedule.days,schedule.from!,schedule.to!))return NextResponse.json({error:"No valid calling window remains with the required five-minute scheduling buffer. Extend or edit the schedule before starting. No remote campaign was created."},{status:400});
   const schema=agentCohortSchemas[agent]?.[version];
-  // Manual versions are submitted to Sarvam unchanged; only known schemas receive local compatibility filtering.
+  // Unknown Kajal versions must be checked before Sarvam creates a scheduled KIA campaign.
+  if(isKiaKajalRecipientBatch&&!schema)
+   return NextResponse.json({error:"No verified cohort schema exists for this Kajal version. Have IT verify its committed agent variables before using it for Frontier KIA. No Sarvam campaign was created."},{status:409});
+  // Other manual versions retain their existing behavior; known schemas get compatibility filtering.
   if(!/^[A-Za-z0-9_ -]{1,50}$/.test(batch.cohort_name))return NextResponse.json({error:"Cohort name must contain 1–50 letters, numbers, spaces, underscores or hyphens."},{status:400});
   const allowed=new Set(schema??[]),incompatible=new Set<string>();
   const defaults:Record<string,string[]>={callback_is_followup:["FALSE"],time_due_verified:["FALSE"],authorized_contact_for_crm:["TRUE"],free_expiry_wording_approved:["FALSE"],service_schedule_verified:["FALSE"],free_service_eligible:["FALSE"],free_service_terms_verified:["FALSE"],warranty_terms_verified:["FALSE"],warranty_active:["FALSE"]};
