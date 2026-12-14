@@ -189,13 +189,23 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
  const at=when(call.ended_at)||when(call.started_at)||when(call.attempted_at)||new Date();
  // Only the explicit customer instruction can authorize a callback.
  // The model's extracted time is useful but not an authorization substitute.
- const callbackAt=wantsCallback?parseCallbackTime(output.callback_preferred_datetime,at):null;
+ const callbackDay=wantsCallback?parseCallbackDay(speech,at):null;
+ // Model-extracted timestamps cannot create invented calling hours. The caller
+ // must speak an actual time/relative duration before a timed callback is saved.
+ const explicitTiming=/\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?|o'clock|baje)\b|\b(?:half an hour|\d+\s*(?:minutes?|hours?|hrs?))\b|\d{1,2}\s*बजे|आधे घंटे/i.test(speech);
+ let callbackAt=wantsCallback&&explicitTiming?parseCallbackTime(output.callback_preferred_datetime,at):null;
+ if(callbackAt&&callbackDay){
+  const p=istParts(callbackAt);
+  if(p.year+"-"+String(p.month).padStart(2,"0")+"-"+String(p.day).padStart(2,"0")!==callbackDay)callbackAt=null;
+ }
+ const pickupRequested=human==="human"&&/\b(?:pickup|pick[ -]?up|picked[ -]?up|collect)\b|(?:गाड़ी|गाड़ी).*(?:पिक|उठवा)/i.test(speech);
+ const pickupDay=pickupRequested?parsePickupDay(speech,at):null;
  const report:Record<string,unknown>={...output};
  if(human==="voicemail")outcome.outcome="X1";
  if(optOut)outcome.outcome="N1";
  else if(sold)outcome.outcome="S2";
  else if(serviceDispute)outcome.outcome="E1";
- else if(wantsCallback&&callbackAt)outcome.outcome="C1";
+ else if(wantsCallback&&(callbackAt||callbackDay))outcome.outcome="C1";
  else if(text(output.management_outcome_code,2))outcome.outcome=text(output.management_outcome_code,2);
  if(outcome.outcome&&outcome.outcome!==text(output.management_outcome_code,2)){
   report.provider_management_outcome_code=output.management_outcome_code??"";
@@ -224,26 +234,42 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
   outcome.actions.push("explicit_dnc");
  }
  if(wantsCallback){
-  if(callbackAt){
-   const {error}=await db.from("crm_callbacks").insert({
-    dealership_id:call.dealership_id,customer_id:customerId,customer_name:name,mobile:phone,
-    requested_at:callbackAt.toISOString(),preferred_callback_at:callbackAt.toISOString(),status:callbackAt.getTime()<=Date.now()?"missed":"scheduled",
-    callback_mode:mode,ai_dispatch_status:mode==="ai"&&callbackAt.getTime()>Date.now()?"queued":"none",
-    priority:wantsQuote||callbackAt.getTime()<Date.now()?"high":"medium",
-    notes:("Customer-requested follow-up. "+(wantsQuote?"Advisor estimate requested before booking. ":"")+
-      "Original preference: "+text(output.callback_preferred_datetime,150)+". Source call: "+call.sarvam_interaction_id).slice(0,1900),
-    source:"verified_call_result",created_by:campaign.created_by,source_call_record_id:call.id
-   });
-   if(error&&error.code!=="23505")throw new Error("Could not save verified callback");
+  // A date-only follow-up is a real HUMAN CRM task, never a fake 09:00/00:00
+  // AI call. Staff must still confirm an exact call time if one is needed.
+  if(callbackAt||callbackDay){
+   const p=callbackAt?istParts(callbackAt):null;
+   const callbackDate=callbackDay||(p?p.year+"-"+String(p.month).padStart(2,"0")+"-"+String(p.day).padStart(2,"0"):null);
+   const existing=callbackDate?await db.from("crm_callbacks").select("id").eq("dealership_id",call.dealership_id)
+    .eq("mobile",phone).eq("callback_mode","human").eq("customer_followup_date",callbackDate)
+    .in("status",["pending","scheduled","in_progress"]).limit(1):{data:[],error:null};
+   if(existing.error)throw Error("Could not check for existing customer follow-up");
+   if(!existing.data?.length){
+    const saved=await db.from("crm_callbacks").insert({
+     dealership_id:call.dealership_id,customer_id:customerId,customer_name:name,mobile:phone,
+     requested_at:new Date().toISOString(),preferred_callback_at:callbackAt?.toISOString()??null,
+     customer_followup_date:callbackDate,status:callbackAt&&callbackAt.getTime()>Date.now()?"scheduled":"pending",
+     callback_mode:callbackAt?mode:"human",ai_dispatch_status:callbackAt&&mode==="ai"&&callbackAt.getTime()>Date.now()?"queued":"none",
+     priority:wantsQuote?"high":"medium",
+     notes:("Customer-requested follow-up, subject to human staff confirmation. "+
+       (callbackAt?"Verified exact time: "+callbackAt.toISOString()+". ":"Customer agreed weekday/date only; no hour confirmed. ")+
+       "Spoken preference: "+speech.slice(-500)+". Source call: "+call.sarvam_interaction_id).slice(0,1900),
+     source:"verified_call_result",created_by:campaign.created_by,source_call_record_id:call.id
+    });
+    if(saved.error&&saved.error.code!=="23505")throw new Error("Could not save verified callback");
+   }
    outcome.callback_created=true;
-   outcome.actions.push("callback_record");
-  }
-  if(!callbackAt||callbackAt.getTime()<=Date.now()){
-   await action("callback_review","Customer callback request needs staff attention. "+
-     (callbackAt?"Requested time has already passed. ":"No exact verified datetime. ")+
-     "Preference: "+text(output.callback_preferred_datetime,200),callbackAt);
+   outcome.actions.push(callbackAt?"callback_record":"callback_date_only");
+  }else{
+   await action("callback_review","Customer callback request needs staff attention: no unambiguous weekday/date and no exact verified time. "+
+      "Customer words: "+speech.slice(-500));
    outcome.actions.push("callback_review");
   }
+ }
+ if(pickupRequested){
+  await action("pickup_review",
+   "Customer requested a vehicle pickup. Preferred day: "+(pickupDay||"not explicitly settled")+
+   ". NOT a confirmed booking or pickup; workshop staff must verify availability, complete address, any pickup time and service consent. Customer words: "+speech.slice(-520));
+  outcome.actions.push("pickup_review");
  }
  if(serviceDispute){
   await action("service_record_dispute","Customer disputes a recorded service date or reports recent service. Verify workshop service history before making another due-service claim. Customer words: "+speech.slice(0,380));
