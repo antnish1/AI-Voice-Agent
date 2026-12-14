@@ -391,6 +391,73 @@ export const agentCohortSchemas:Record<string,Record<number,string[]>>={
  }
 };
 
+// Live Sarvam Kajal v65/v109 field inventories verified on 2026-12-14.
+// These provider-declared agent variables are pinned for launch preflight, so
+// incompatible CRM fields fail BEFORE a chargeable Sarvam campaign is created.
+// Review/update these lists when committing a new production Kajal version.
+const kajalV65Fields = [
+  "active_offer_description",
+  "advisor_followup_required",
+  "appointment_preference_remarks",
+  "appointment_preference_type",
+  "appointment_preferred_date",
+  "appointment_preferred_time",
+  "approved_price_range",
+  "authorized_contact_for_crm",
+  "call_plus_3_date",
+  "call_plus_7_date",
+  "call_summary",
+  "callback_preferred_datetime",
+  "complimentary_pickup_drop_available",
+  "current_mileage",
+  "customer_address",
+  "customer_identity_confirmed",
+  "customer_name",
+  "customer_remarks",
+  "dealership_brand",
+  "dealership_location",
+  "dealership_official_phone",
+  "do_not_call",
+  "free_expiry_wording_approved",
+  "free_service_eligible",
+  "free_service_expiry_date",
+  "free_service_terms_verified",
+  "last_reported_mileage",
+  "last_service_date",
+  "management_outcome_code",
+  "next_service_due_date",
+  "pickup_address",
+  "pickup_drop_requested",
+  "pickup_preferred_date",
+  "pickup_preferred_time",
+  "service_category",
+  "service_due_km",
+  "service_schedule_verified",
+  "service_type",
+  "time_due_verified",
+  "vehicle_manufacturer",
+  "vehicle_model",
+  "vehicle_registration_number",
+  "warranty_active",
+  "warranty_expiry_date",
+  "warranty_terms_verified"
+];
+const kajalV109AdditionalFields = [
+  "booking_reference",
+  "callback_context",
+  "callback_is_followup",
+  "crm_call_route",
+  "crm_previous_booking_context",
+  "crm_reminder_suppression_hint",
+  "crm_route_guidance",
+  "customer_followup_target_date",
+  "customer_phone",
+  "last_service_date_spoken",
+  "next_service_due_date_spoken"
+];
+agentCohortSchemas["Conversatio-95f7d6e8-61a2"][65]=kajalV65Fields;
+agentCohortSchemas["Conversatio-95f7d6e8-61a2"][109]=[...kajalV65Fields,...kajalV109AdditionalFields];
+
 // Current verified Kajal releases use the complete V73 campaign schema, plus
 // explicitly trusted callback-state variables. No silent partial CSV mapping.
 for(const version of [74,75]) agentCohortSchemas["Conversatio-95f7d6e8-61a2"][version]=[
