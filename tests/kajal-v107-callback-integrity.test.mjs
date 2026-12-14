@@ -33,7 +33,9 @@ test("website distinguishes missing preference from requested-at timestamp",()=>
 test("verified campaign callback extraction does not imply success",()=>{
  const actions=file("src/lib/sarvam/call-actions.ts");
  const scheduler=file("src/app/api/cron/ai-callbacks/route.ts");
- assert.match(actions,/preferred_callback_at:callbackAt\.toISOString\(\)/);
+ assert.match(actions,/preferred_callback_at:callbackAt\?\.toISOString\(\)\?\?null/);
+ assert.match(actions,/customer_followup_date:callbackDate/);
+ assert.match(actions,/source_call_record_id:call\.id/);
  assert.match(scheduler,/AI_CALLBACK_ALLOWED_NUMBERS/);
  assert.match(scheduler,/ENABLE_AI_CALLBACKS/);
  assert.match(scheduler,/AI_CALLBACK_AGENT_VERSION/);
