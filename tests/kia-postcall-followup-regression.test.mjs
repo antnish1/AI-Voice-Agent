@@ -24,3 +24,11 @@ test("automatic messages are excluded from human customer action processing",()=
  assert.match(source,/human==="human"&&callbackRequested\(speech\)/);
  assert.match(source,/human==="human"&&explicitOptOut\(speech\)/);
 });
+
+test("KIA v108 hardcoded QA version is blocked for NEW launches only",()=>{
+ const launch=readFileSync("src/app/api/sarvam/launch/route.ts","utf8");
+ assert.match(launch,/version===108/);
+ assert.match(launch,/campaign\.dealership_id===process\.env\.VOICE_KIA_FOLLOWUP_DEALERSHIP_ID/);
+ assert.match(launch,/Publish a tested personalized v109\+/);
+ assert.match(launch,/frontvox_reserve_direct_launch/);
+});
