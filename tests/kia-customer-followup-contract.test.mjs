@@ -64,3 +64,21 @@ test("KIA source follow-up dates are optional input but pre-dial checked at laun
  assert.match(launch,/blocked_recipient_rows/);
  assert.match(launch,/No calls were initiated/);
 });
+
+test("campaign-certified imported KIA customers can use the verified tool without a second consent-status update",()=>{
+ const code=source("src/app/api/voice/kia-followup/route.ts");
+ assert.match(code,/customer_import_rows/);
+ assert.match(code,/source_data\?\.entry_type==="Campaign"/);
+ assert.match(code,/customer_import_batches/);
+ assert.match(code,/campaigns"\)\.select\("id"\)/);
+ assert.match(code,/\.eq\("status","APPROVED"\)/);
+ assert.match(code,/voice_campaign_input_snapshots/);
+ assert.match(code,/consent_status\)\.toLowerCase\(\)!=="unverified"/);
+ assert.match(code,/suppressionLookup\.data\?\.length/);
+ assert.match(code,/matching\[0\]\.do_not_call/);
+});
+test("KIA future date validation uses locale-independent Asia/Kolkata formatToParts",()=>{
+ const code=source("src/app/api/voice/kia-followup/route.ts");
+ assert.match(code,/const local=part\("year"\)\+"-"\+part\("month"\)\+"-"\+part\("day"\)/);
+ assert.doesNotMatch(code,/\.format\(new Date\(\)\)/);
+});

@@ -41,7 +41,14 @@ export async function POST(request:Request){
   // Do not infer role from the latest committed Sarvam version.
   if(agent==="Conversatio-95f7d6e8-61a2"&&version===77)
    return NextResponse.json({error:"Kajal V77 is callback-only and cannot launch a normal service campaign. Select committed Kajal V76 for personalized first-contact reminders."},{status:409});
-  const {data:global,error:globalError}=await supabase.from("global_voice_defaults").select("agent_id,app_version,connection_id,caller_number,active").eq("singleton",true).maybeSingle();
+  // The committed KIA v108 contains a retired one-customer Playground
+ // fixture that overrode per-recipient vehicle models in real calls.
+ // No NEW KIA campaign may launch on v108. Existing already-submitted
+ // campaigns are not altered or re-dialed here.
+ if(agent==="Conversatio-95f7d6e8-61a2"&&version===108&&
+    campaign.dealership_id===process.env.VOICE_KIA_FOLLOWUP_DEALERSHIP_ID)
+  return NextResponse.json({error:"KIA Kajal v108 contains a retired QA vehicle example and is not approved for new live campaigns. Publish a tested personalized v109+ and select that committed version."},{status:409});
+ const {data:global,error:globalError}=await supabase.from("global_voice_defaults").select("agent_id,app_version,connection_id,caller_number,active").eq("singleton",true).maybeSingle();
   if(globalError||!global?.active)return NextResponse.json({error:"Global voice defaults are unavailable or inactive. Ask IT to check Voice Agent Defaults."},{status:409});
   if(setup.voice_override!==true&&(global.agent_id!==agent||global.app_version!==version||global.connection_id!==connection||normalizePhone(global.caller_number)!==sender))return NextResponse.json({error:"Voice defaults changed. Refresh the campaign configuration and review the latest version before starting."},{status:409});
   const schedule=setup.schedule;

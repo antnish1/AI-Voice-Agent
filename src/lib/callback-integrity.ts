@@ -4,6 +4,7 @@
  */
 export type CallbackTimeRecord={
  preferred_callback_at?:string|null;
+ customer_followup_date?:string|null;
  requested_at?:string|null;
  notes?:string|null;
  source?:string|null;
@@ -22,6 +23,9 @@ export function matchingCallbackTask(notes:string|null|undefined,prefix:string,r
 }
 export function customerPreferredCallbackAt(record:CallbackTimeRecord):string|null{
  if(record.preferred_callback_at)return record.preferred_callback_at;
+ // Date-only KIA callbacks must never appear with their record creation time
+ // falsely presented as the customer's explicitly agreed calling hour.
+ if(record.customer_followup_date)return null;
  const notes=record.notes??"";
  // Backward compatibility: only infer legacy times from explicit confirmation
  // or portal-entered scheduled human calls, NEVER from complaint-created NOW().

@@ -26,7 +26,9 @@ function validDate(value:string):boolean {
 }
 function validFutureIstDate(date:string):boolean{
  if(!validDate(date))return false;
- const local=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const part=(key:string)=>parts.find(p=>p.type===key)?.value??"";
+ const local=part("year")+"-"+part("month")+"-"+part("day");
  const days=Math.round((Date.parse(date+"T00:00:00.000Z")-Date.parse(local+"T00:00:00.000Z"))/86400000);
  return days>=0&&days<=90;
 }
@@ -90,8 +92,40 @@ export async function POST(request:Request){
    return reply({ok:false,error:"CUSTOMER_AUTHORIZATION_LOOKUP_FAILED"},503);
   if(suppressionLookup.data?.length)return reply({ok:false,error:"CUSTOMER_DO_NOT_CALL"},409);
   const matching=(customerLookup.data||[]).filter(c=>nameKey(c.name||"")===nameKey(name));
-  if(matching.length!==1||!consented(matching[0].consent_status)||matching[0].do_not_call)
+  if(matching.length!==1||matching[0].do_not_call)
    return reply({ok:false,error:"KIA_CUSTOMER_CONSENT_NOT_VERIFIED"},403);
+  // Imported dealership campaigns are certified and DNC-screened at upload;
+  // the sync RPC deliberately stores newly imported master contacts as
+  // consent_status='unverified'. Do not reject those campaign-certified
+  // contacts solely because no second manual master-consent update happened.
+  // Still reject declined/revoked consent and require an APPROVED + actually
+  // launched signed/snapshotted KIA cohort for the exact CRM customer.
+  if(!consented(matching[0].consent_status)){
+   if(str(matching[0].consent_status).toLowerCase()!=="unverified")
+    return reply({ok:false,error:"KIA_CUSTOMER_CONSENT_NOT_VERIFIED"},403);
+   const rows=await db.from("customer_import_rows").select("batch_id,status,source_data")
+    .eq("dealership_id",dealer).eq("customer_id",matching[0].id)
+    .in("status",["IMPORTED","MATCHED"]).limit(100);
+   if(rows.error)return reply({ok:false,error:"CUSTOMER_AUTHORIZATION_LOOKUP_FAILED"},503);
+   const verifiedBatchIds=[...new Set((rows.data||[])
+    .filter(row=>row.source_data?.entry_type==="Campaign").map(row=>row.batch_id as string))];
+   if(!verifiedBatchIds.length)return reply({ok:false,error:"KIA_CUSTOMER_CONSENT_NOT_VERIFIED"},403);
+   const batches=await db.from("customer_import_batches").select("id,filename")
+    .eq("dealership_id",dealer).in("id",verifiedBatchIds).limit(100);
+   if(batches.error)return reply({ok:false,error:"CUSTOMER_AUTHORIZATION_LOOKUP_FAILED"},503);
+   const approvedIds=(batches.data||[]).map(b=>String(b.filename||"").match(/^campaign-([a-f0-9-]{36})\.csv$/i)?.[1])
+    .filter((id):id is string=>!!id);
+   if(!approvedIds.length)return reply({ok:false,error:"KIA_CUSTOMER_CONSENT_NOT_VERIFIED"},403);
+   const approved=await db.from("campaigns").select("id").eq("dealership_id",dealer)
+    .eq("status","APPROVED").in("id",approvedIds);
+   if(approved.error)return reply({ok:false,error:"CUSTOMER_AUTHORIZATION_LOOKUP_FAILED"},503);
+   const ids=(approved.data||[]).map(row=>row.id);
+   if(!ids.length)return reply({ok:false,error:"KIA_CUSTOMER_CONSENT_NOT_VERIFIED"},403);
+   const snapshots=await db.from("voice_campaign_input_snapshots").select("campaign_id")
+    .eq("dealership_id",dealer).in("campaign_id",ids).limit(1);
+   if(snapshots.error)return reply({ok:false,error:"CUSTOMER_AUTHORIZATION_LOOKUP_FAILED"},503);
+   if(!snapshots.data?.length)return reply({ok:false,error:"KIA_CUSTOMER_CONSENT_NOT_VERIFIED"},403);
+  }
 
   // This tool writes a HUMAN callback-workflow task only. The AI callback cron
   // remains separately disabled/allowlisted; do not promise an automatic call.
