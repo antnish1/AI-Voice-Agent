@@ -30,6 +30,12 @@ test("website distinguishes missing preference from requested-at timestamp",()=>
  assert.match(ui,/Time to be agreed/);
  assert.doesNotMatch(loader,/next_callback:cb\.requested_at/);
 });
+test("a date-only callback does not display requested_at as an agreed calling time",()=>{
+ const source=file("src/lib/callback-integrity.ts");
+ assert.match(source,/customer_followup_date\?:string\|null/);
+ assert.match(source,/if\(record\.customer_followup_date\)return null/);
+ assert.match(source,/if\(record\.preferred_callback_at\)return record\.preferred_callback_at/);
+});
 test("verified campaign callback extraction does not imply success",()=>{
  const actions=file("src/lib/sarvam/call-actions.ts");
  const scheduler=file("src/app/api/cron/ai-callbacks/route.ts");
