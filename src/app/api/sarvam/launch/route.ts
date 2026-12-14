@@ -109,6 +109,14 @@ export async function POST(request:Request){
     else if(key==="service_due_km"&&allowed.has("next_service_due_odometer_km")&&!user.app_variables.next_service_due_odometer_km)variables.next_service_due_odometer_km=value;
     else if(batch.phone_column!=="phone_number"||!defaults[key]?.includes(value))incompatible.add(key);
    }
+   // The verified KIA source sheet stores the dealership contact as 91XXXXXXXXXX.
+   // Sarvam's earlier accepted v109 cohort used +91XXXXXXXXXX; normalize only
+   // the representation, not the number or its source. Malformed values remain
+   // unchanged so validateKajalInputs still rejects them before creating calls.
+   if(isKiaKajalRecipientBatch&&variables.dealership_official_phone){
+    const normalizedOfficialPhone=normalizePhone(variables.dealership_official_phone);
+    if(normalizedOfficialPhone)variables.dealership_official_phone=normalizedOfficialPhone;
+   }
    if(batch.phone_column==="phone_number"){
     if(allowed.has("vehicle_registration_number")&&!Object.prototype.hasOwnProperty.call(variables,"vehicle_registration_number"))variables.vehicle_registration_number="";
     // The service template clears date columns at staging so the exact dates
