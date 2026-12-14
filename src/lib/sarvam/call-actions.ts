@@ -16,7 +16,10 @@ export function classifyHumanTranscript(transcript:unknown):"unknown"|"human"|"v
  const turns=Array.isArray(transcript)?transcript as Turn[]:[];
  const customer=turns.filter(x=>x.role==="user").map(x=>text(x.en_text||x.indic_text,500)).join(" ").toLowerCase();
  if(!customer)return "unknown";
- if(/(?:when you have finished recording|please leave (?:your|a) message|after the (?:beep|tone)|voicemail|record your message|आप अपना संदेश)/i.test(customer))return "voicemail";
+ // Detect automated phone-system recordings as NON-HUMAN. Do not classify
+ // a hold announcement as a customer answer or an agreed callback.
+ const machine=/when you have finished recording|finish(?:ed)? (?:the )?recording|you may hang up|please leave (?:your|a) message|after the (?:beep|tone)|voicemail|record your message|please (?:stay|remain) on (?:the )?line|please hold|your call is important|automated (?:attendant|message)|आप अपना संदेश|रिकॉर्डिंग.*(?:खत्म|बंद)|लाइन पर बने रहिए/i;
+ if(turns.filter(x=>x.role==="user").every(x=>machine.test(text(x.en_text||x.indic_text,500))))return "voicemail";
  return "human";
 }
 function spokenCustomer(transcript:unknown){
@@ -52,6 +55,51 @@ function inIndia(year:number,month:number,day:number,hour:number,minute:number){
  const v=istParts(d);
  return v.year===year&&v.month===month&&v.day===day?d:null;
 }
+
+const weekdayNumbers:Record<string,number>={
+ sunday:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6,
+ रविवार:0,सोमवार:1,मंगलवार:2,बुधवार:3,गुरुवार:4,बृहस्पतिवार:4,शुक्रवार:5,शनिवार:6
+};
+const weekdayPattern="(sunday|monday|tuesday|wednesday|thursday|friday|saturday|रविवार|सोमवार|मंगलवार|बुधवार|गुरुवार|बृहस्पतिवार|शुक्रवार|शनिवार)";
+function nextWeekday(base:Date,word:string):string|null{
+ const n=weekdayNumbers[word.toLowerCase()];
+ if(n===undefined||!Number.isFinite(base.getTime()))return null;
+ const p=istParts(base),day=new Date(Date.UTC(p.year,p.month-1,p.day));
+ day.setUTCDate(day.getUTCDate()+(n-day.getUTCDay()+7)%7);
+ return day.toISOString().slice(0,10);
+}
+/** Infer date only from the customer's explicit callback or pickup weekday,
+ * not the model's post-call date guess; no calling hour is invented.
+ * Last instruction wins when the customer corrects Wednesday to Thursday.
+ */
+function requestedWeekday(speech:string,base:Date,kind:"callback"|"pickup"):string|null{
+ if(!Number.isFinite(base.getTime()))return null;
+ const patterns=kind==="callback"?
+  [
+   new RegExp("(?:\\b(?:call|phone|ring)\\b|फोन|कॉल)(?:[\\s\\S]{0,28}?)(?:\\b(?:on|this|next)\\s+|को\\s*)?"+weekdayPattern,"gi"),
+   new RegExp(weekdayPattern+"(?:[\\s\\S]{0,18}?)(?:\\b(?:call|phone|ring)\\b|फोन|कॉल)","gi")
+  ]:
+  [
+   new RegExp("(?:\\b(?:pickup|pick[ -]?up|picked[ -]?up|collect)\\b|पिकअप|पिक|उठवा)(?:[\\s\\S]{0,65}?)(?:\\b(?:on|for|this|next)\\s+|को\\s*)?"+weekdayPattern,"gi")
+  ];
+ const normalized=speech.toLowerCase();let bestIndex=-1,bestDay:string|null=null;
+ for(const expression of patterns){
+  let match:RegExpExecArray|null;
+  while((match=expression.exec(normalized))!==null){
+   const word=match[1];
+   if(match.index>=bestIndex){bestIndex=match.index;bestDay=nextWeekday(base,word);}
+   if(!match[0].length)expression.lastIndex++;
+  }
+ }
+ return bestDay;
+}
+export function parseCallbackDay(speech:string,base:Date):string|null{
+ return requestedWeekday(speech,base,"callback");
+}
+export function parsePickupDay(speech:string,base:Date):string|null{
+ return requestedWeekday(speech,base,"pickup");
+}
+
 export function parseCallbackTime(preference:unknown,base:Date):Date|null{
  const s=text(preference,160).toLowerCase();
  if(!s||!Number.isFinite(base.getTime()))return null;
