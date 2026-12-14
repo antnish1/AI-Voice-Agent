@@ -12,7 +12,7 @@ test("existing draft receives private cohort upload without creating a duplicate
  assert.match(upload,/form\.set\("certifyConsent","yes"\)/);
  assert.doesNotMatch(upload,/createCampaign","yes"/);
  assert.match(route,/if\(existing\.status!=="DRAFT"\)/);
- assert.match(route,/if\(!it&&/);
+ assert.match(route,/if\(!it\)campaignQuery=campaignQuery\.eq/);
  assert.match(route,/frontvox-campaign-cohorts/);
 });
 
