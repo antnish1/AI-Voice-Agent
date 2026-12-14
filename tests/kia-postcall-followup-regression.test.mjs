@@ -32,3 +32,7 @@ test("KIA v108 hardcoded QA version is blocked for NEW launches only",()=>{
  assert.match(launch,/Publish a tested personalized v109\+/);
  assert.match(launch,/frontvox_reserve_direct_launch/);
 });
+
+test("IVR and voicemail disposition X1 wins over model-extracted T1",()=>{
+ assert.match(source,/if\(human==="voicemail"\)outcome\.outcome="X1";\s*else if\(optOut\)/);
+});
