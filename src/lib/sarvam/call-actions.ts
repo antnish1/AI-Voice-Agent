@@ -205,7 +205,7 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
  const pickupDay=pickupRequested?parsePickupDay(speech,at):null;
  const report:Record<string,unknown>={...output};
  if(human==="voicemail")outcome.outcome="X1";
- if(optOut)outcome.outcome="N1";
+ else if(optOut)outcome.outcome="N1";
  else if(sold)outcome.outcome="S2";
  else if(serviceDispute)outcome.outcome="E1";
  else if(wantsCallback&&(callbackAt||callbackDay))outcome.outcome="C1";
