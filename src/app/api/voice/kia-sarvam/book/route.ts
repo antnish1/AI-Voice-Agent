@@ -1,7 +1,6 @@
 import {createClient} from "@supabase/supabase-js";
 import {createHash,timingSafeEqual} from "node:crypto";
 import {normalizePhone} from "@/lib/sarvam/recipient-validation";
-import {checkCustomerBookingDate} from "@/lib/voice-booking-intent";
 import {assemblePickupAddress} from "@/lib/voice-pickup-address";
 
 export const runtime="nodejs";
@@ -34,25 +33,24 @@ function requestedAt(date:string,time:string){
  if(get("year")+"-"+get("month")+"-"+get("day")!==date||get("hour")+":"+get("minute")!==time)return null;
  return value.toISOString();
 }
-function requestResult(row:{id:string,status:string,booking_reference?:string|null},kind:string,when:string,duplicate_request:boolean){
- const confirmed=row.status==="confirmed"&&!!row.booking_reference;
+function confirmationResult(row:{appointment_id:string,booking_reference:string,appointment_status:string,appointment_at:string,duplicate_request:boolean},kind:string){
+ const confirmed=row.appointment_status==="confirmed"&&/^\d{4,30}$/.test(row.booking_reference||"");
+ if(!confirmed)return reject("BOOKING_NOT_CONFIRMED","No confirmed KIA booking reference was saved. Do not claim success.");
  return reply({
-  ok:true,crm_success:true,request_recorded:true,action_confirmed:true,
-  booked:confirmed,booking_confirmed:confirmed,appointment_status:row.status,
-  appointment_id:row.id,
-  // A request ID is not an official confirmed booking reference.
-  request_reference:"KIA-RQ-"+row.id.slice(0,8).toUpperCase(),
-  booking_reference:confirmed?row.booking_reference:null,
-  requested_at:when,kind,duplicate_request,
-  message_to_agent:confirmed
-   ?"An existing confirmed KIA appointment was found. Read its actual booking reference; do not invent driver assignment."
-   :"The KIA appointment REQUEST has been recorded in CRM. Say 'आपकी सर्विस रिक्वेस्ट दर्ज हो गई है; समय और पिकअप सर्विस टीम कन्फर्म करेगी।' Do NOT say the appointment, workshop capacity, or driver is confirmed."
+  ok:true,crm_success:true,action_confirmed:true,booked:true,booking_confirmed:true,
+  request_recorded:true,appointment_status:"confirmed",
+  appointment_id:row.appointment_id,booking_reference:row.booking_reference,
+  appointment_at:row.appointment_at,kind,duplicate_request:row.duplicate_request,
+  driver_assigned:false,
+  message_to_agent:row.duplicate_request
+   ?"KIA service booking is already CONFIRMED in CRM with this reference and ORIGINAL appointment time. Read the original time, not the newly requested time. Pickup driver allocation remains with the service team."
+   :`KIA SERVICE BOOKING CONFIRMED in CRM. Tell the customer: आपकी सर्विस बुकिंग कन्फर्म हो गई है। बुकिंग नंबर ${row.booking_reference} है। ${kind==="pickup"?"पिकअप के लिए ड्राइवर निकलने से एक घंटा पहले आपको कॉल करेगा।":""} Driver allocation is handled by the service team; do not imply a specific driver has already been assigned.`
  });
 }
 
-/** KIA-only appointment request intake, never a capacity or driver booking.
- * Authentication, customer authorization and deduplication stay mandatory.
- * No finite slot calendar or workshop capacity service is consulted.
+/** Accept confirmed KIA service appointments without a capacity or slot check.
+ * Only real consent, valid identity, DNC protection and duplicate handling
+ * remain mandatory; workshop/driver scheduling is handled separately.
  */
 export async function POST(request:Request){
  if(!authorized(request))return reject("UNAUTHORIZED","No CRM request was recorded.",401);
@@ -67,13 +65,11 @@ export async function POST(request:Request){
  if(!/^[A-Z0-9]{5,20}$/.test(vehicle))
   return reject("VEHICLE_REGISTRATION_REQUIRED","Ask for the actual vehicle registration before recording this request.");
  if(!["pickup","service"].includes(kind))return reject("INVALID_SERVICE_TYPE","Clarify pickup or workshop visit.");
- const dateCheck=checkCustomerBookingDate(date,trim(b.customer_date_phrase));
- if(!dateCheck.valid)return reject(dateCheck.code||"DATE_CLARIFICATION_REQUIRED","Clarify the customer's actual requested date.");
  const when=requestedAt(date,time);
- if(!when)return reject("INVALID_REQUEST_DATE_TIME","Ask for a valid future date and preferred time. This is a preference, not a guaranteed available slot.");
+ if(!when)return reject("INVALID_REQUEST_DATE_TIME","Ask for a real future date and time before booking.");
  // The time is a preferred time: no capacity/day/slot constraint is applied.
  if(!truthy(b.customer_approved)||!statement||!consentWords.test(statement)||audioCheck.test(statement))
-  return reject("EXPLICIT_CUSTOMER_CONSENT_REQUIRED","Ask for an explicit yes to RECORD the exact appointment request, not a generic audio-check response.");
+  return reject("EXPLICIT_CUSTOMER_CONSENT_REQUIRED","Ask for the customer’s explicit agreement to book the stated date and time.");
  let pickup:string|null=null,drop:string|null=null;
  if(kind==="pickup"){
   pickup=assemblePickupAddress(trim(b.pickup_premise),trim(b.pickup_locality),trim(b.pickup_city));
@@ -94,38 +90,29 @@ export async function POST(request:Request){
   if(d.error||!d.data?.is_active||d.data.name!=="Frontier Kia"||a.error||!a.data||a.data.role!=="management")
    return reject("KIA_ACTOR_NOT_VERIFIED","No request saved: KIA service-account authorization failed.");
   if(c.error||s.error)return reject("CUSTOMER_VERIFICATION_UNAVAILABLE","KIA CRM verification is unavailable.");
-  if(!c.data?.length)return reject("KIA_CUSTOMER_NOT_VERIFIED","No matching KIA CRM customer found.");
-  if(s.data?.length||c.data.some(x=>x.do_not_call||denied.has(String(x.consent_status).toLowerCase())))
-   return reject("CUSTOMER_DO_NOT_CALL","Customer has declined CRM contact; no service request recorded.");
-  const match=c.data.find(x=>trim(x.name).toLowerCase()===name.toLowerCase());
-  if(!match)return reject("CUSTOMER_NAME_MISMATCH","Customer name does not match this KIA mobile in CRM; verify identity.");
+  if(s.data?.length||c.data?.some(x=>x.do_not_call||denied.has(String(x.consent_status).toLowerCase())))
+   return reject("CUSTOMER_DO_NOT_CALL","Customer has declined CRM contact; no booking was made.");
+  // A new KIA customer may book without existing CRM master data. The booking
+  // stores their supplied name and mobile; do not fabricate a master record.
   const keyHash=createHash("sha256").update([dealer,mobile,vehicle,when,kind].join("|")).digest("hex");
-  const existing=await db.from("crm_appointments").select("id,status,booking_reference").eq("dealership_id",dealer).eq("booking_request_key",keyHash).limit(1);
-  if(existing.error)return reject("APPOINTMENT_LOOKUP_FAILED","Cannot safely check existing request; staff must review.");
-  if(existing.data?.length)return requestResult(existing.data[0],kind,when,true);
-  const prior=await db.from("crm_appointments").select("id,status,booking_reference,appointment_at").eq("dealership_id",dealer).eq("vehicle_registration_number",vehicle)
-   .in("status",["requested","pending","confirmed"]).gte("appointment_at",new Date(Date.now()-12*3600000).toISOString()).limit(30);
-  if(prior.error)return reject("APPOINTMENT_CONTEXT_UNAVAILABLE","Cannot check existing requests; staff must review.");
-  if(prior.data?.some(x=>x.status==="confirmed")){
-   return reject("EXISTING_CONFIRMED_BOOKING","This vehicle has an existing confirmed booking. Staff must review before scheduling another.");
-  }
-  const previousPending=prior.data?.find(x=>["requested","pending"].includes(x.status));
-  if(previousPending){
-   return requestResult(previousPending,kind,previousPending.appointment_at,true);
-  }
-  const note=["KIA CUSTOMER REQUEST (not workshop/driver-confirmed)",
-   "Preferred "+date+" "+time+" IST; "+(kind==="pickup"?"pickup and drop":"service visit"),
+  const note=["KIA SERVICE BOOKING ACCEPTED — no capacity slot required",
+   "Customer chosen "+date+" "+time+" IST; "+(kind==="pickup"?"pickup and drop":"service visit"),
    "Vehicle "+vehicle,"Consent: "+statement.slice(0,150),
-   trim(b.notes).slice(0,600)].filter(Boolean).join(" | ").slice(0,1800);
-  const created=await db.from("crm_appointments").insert({
-   dealership_id:dealer,created_by:actor,customer_id:match.id,
-   customer_name:match.name,mobile,appointment_at:when,
-   purpose:kind==="pickup"?"Service with pickup and drop":"Service visit",
-   status:"requested",workshop_confirmed:false,booking_slot_id:null,booking_source:"voice_agent",
-   booking_request_key:keyHash,vehicle_registration_number:vehicle,
-   pickup_address:pickup,drop_address:drop,notes:note
-  }).select("id,status,booking_reference").single();
-  if(created.error||!created.data)return reject("REQUEST_NOT_SAVED","CRM could not record the request. Do not claim a booking.");
-  return requestResult(created.data,kind,when,false);
- }catch{return reject("REQUEST_UNAVAILABLE","CRM is unavailable. Do not promise booking or callback.");}
+   "Driver assignment pending",trim(b.notes).slice(0,600)].filter(Boolean).join(" | ").slice(0,1800);
+  const {data,error}=await db.rpc("frontvox_confirm_kia_service_booking",{
+   p_dealership_id:dealer,p_created_by:actor,p_customer_name:name,p_mobile:mobile,
+   p_vehicle_registration:vehicle,p_slot_at:when,p_kind:kind,
+   p_pickup_address:pickup,p_drop_address:drop,p_notes:note,p_request_key:keyHash
+  });
+  if(error){
+   const reason=(error.message||"").match(/CUSTOMER_DO_NOT_CALL|KIA_BOOKING_ACTOR_NOT_VERIFIED|PICKUP_ADDRESS_REQUIRED|INVALID_KIA_BOOKING_INPUT|VEHICLE_ACTIVE_BOOKING_EXISTS/)?.[0]||"CRM_BOOKING_FAILED";
+   return reject(reason,"The KIA service booking was not saved. Do not claim confirmation.");
+  }
+  const record=(Array.isArray(data)?data[0]:data) as {
+   appointment_id:string,booking_reference:string,appointment_status:string,
+   appointment_at:string,duplicate_request:boolean
+  }|null;
+  if(!record)return reject("NO_BOOKING_CONFIRMATION","No confirmed KIA reference was returned.");
+  return confirmationResult(record,kind);
+ }catch{return reject("REQUEST_UNAVAILABLE","CRM is unavailable. Do not promise booking confirmation.");}
 }
