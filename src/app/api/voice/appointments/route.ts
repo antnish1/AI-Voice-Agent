@@ -72,7 +72,7 @@ export async function getAvailabilityForTenant(request:Request,tenant:"mg"|"kia"
   // A booking confirms a CRM entry; it does NOT guarantee a driver assignment.
   const availability_text=(tenant==="kia"?"Frontier KIA CRM service scheduling intake. Customer-requested pickup/drop is a CRM request, not proof of driver assignment. Actual Kia workshop availability still requires staff coordination.":BOOKING_HOURS_DESCRIPTION)+" "+(target?"Requested date "+hindiDate(target)+". ":"")+"Accept future "+kind+" appointments from "+openTime(kind)+" through 18:00 IST, subject to existing vehicle booking checks and customer consent. Never assume a previously booked vehicle is free.";
   return reply({ok:true,timezone:"Asia/Kolkata",kind,request_date:target||null,
-   capacity_unlimited:true,flexible_booking:true,slots:[],availability_text,request_date_hindi:target?hindiDate(target):null,spoken_pickup_hours:"सुबह आठ बजे से शाम छह बजे तक",spoken_workshop_hours:"सुबह नौ बजे से शाम छह बजे तक",operating_hours:{pickup:{open:"08:00",close:"18:00"},workshop:{open:"09:00",close:"18:00"}},weekday:target?weekdayIST(target):null});
+   capacity_unlimited:tenant==="mg",flexible_booking:tenant==="mg",slots:[],availability_text,request_date_hindi:target?hindiDate(target):null,spoken_pickup_hours:"सुबह आठ बजे से शाम छह बजे तक",spoken_workshop_hours:"सुबह नौ बजे से शाम छह बजे तक",operating_hours:{pickup:{open:"08:00",close:"18:00"},workshop:{open:"09:00",close:"18:00"}},weekday:target?weekdayIST(target):null});
  }catch{return reply({ok:false,error:"Availability policy unavailable"},503);}
 }
 export async function bookAppointmentForTenant(request:Request,tenant:"mg"|"kia"){
