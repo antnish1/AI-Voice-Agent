@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const api=readFileSync("src/app/api/voice/appointments/route.ts","utf8");
 const sql=readFileSync("supabase/migrations/20261205190000_voice_unlimited_future_booking.sql","utf8");
-const get=api.slice(api.indexOf("export async function GET("),api.indexOf("export async function POST("));
-const post=api.slice(api.indexOf("export async function POST("));
+const get=api.slice(api.indexOf("export async function getAvailabilityForTenant("),api.indexOf("export async function bookAppointmentForTenant("));
+const post=api.slice(api.indexOf("export async function bookAppointmentForTenant("),api.indexOf("// The legacy MG endpoint"));
 test("read-only lookup keeps unlimited capacity within workshop and pickup hours on any weekday",()=>{
  assert.match(get,/capacity_unlimited:true/);
  assert.match(get,/flexible_booking:true/);
