@@ -60,7 +60,7 @@ begin
  perform pg_advisory_xact_lock(hashtextextended(p_dealership_id::text||':'||v_reg,0));
  select * into v_old from public.crm_appointments a
  where a.dealership_id=p_dealership_id and a.booking_request_key=p_request_key
- for update limit 1;
+ limit 1 for update;
  if found and v_old.status='confirmed' and v_old.booking_reference is not null then
   return query select v_old.id,v_old.booking_reference,v_old.status,v_old.appointment_at,true;
   return;
