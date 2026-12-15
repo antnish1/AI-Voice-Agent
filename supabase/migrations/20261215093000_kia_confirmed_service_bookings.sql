@@ -117,7 +117,7 @@ begin
   ) values(
    p_dealership_id,v_customer_id,trim(p_customer_name),p_mobile,
    trim(p_pickup_address),trim(p_drop_address),p_slot_at,
-   'requested',false,'Service booking '||v_ref||' — driver allocation pending',p_created_by
+   'requested',false,'Service booking '||v_ref||' — driver allocation pending. Service team must instruct assigned driver to call customer 1 hour before leaving for pickup; this call is not automatically dispatched.',p_created_by
   );
  end if;
  return query select v_inserted.id,v_inserted.booking_reference,
