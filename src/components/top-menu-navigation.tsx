@@ -49,7 +49,7 @@ const menus:Record<string,Menu>={
  "/reports":{intro:"Explore business and service reporting",featured:[
   link("Reports","View business summaries and service records","/reports","chart")],secondary:[]},
  "/settings":{intro:"Configure your personal CRM workspace",featured:[
-  link("Settings","Profile and appearance preferences","/settings","settings")],secondary:[]},
+  link("Settings","Profile and appearance preferences","/settings","settings")],secondary:[link("Voice","Manage voice agents and calling defaults","/settings?tab=voice","wave")]},
  "/users":{intro:"Manage authorized staff access",featured:[
   link("User Management","Manage CRM users and access","/users","users"),
   link("Settings","Manage your own preferences","/settings","settings")],secondary:[]}
@@ -84,7 +84,7 @@ export function TopMenuNavigation({items,pendingApprovals,isItAdmin}:{items:Item
  const active=items.find(x=>x.url===open);
  const menu=open?menus[open]:undefined;
  const secondary=menu?.secondary??[];
- const selected=isItAdmin?secondary:secondary.filter(x=>x.href!=="/users");
+ const selected=isItAdmin?secondary:secondary.filter(x=>x.href!=="/users"&&x.href!=="/settings?tab=voice");
  const featured=isItAdmin?(menu?.featured??[]):(menu?.featured??[]).filter(x=>x.href!=="/approvals");
  const close=()=>setOpen(null);
  return <nav ref={root} className="frontier-top-navigation frontier-mega-navigation" aria-label="Main navigation"

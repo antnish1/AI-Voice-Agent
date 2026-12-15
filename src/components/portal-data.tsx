@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState,useCallback,useMemo,type ReactNode} from "react";
 import {useParams,useSearchParams,useRouter} from "next/navigation";
+import {PortalSkeleton} from "./portal-skeleton";
 export const PORTAL_REFRESH_EVENT="frontier:portal-data-refresh";
 export function refreshPortalData(){window.dispatchEvent(new Event(PORTAL_REFRESH_EVENT));}
 export function usePortalRouter(){const router=useRouter();return useMemo(()=>({...router,refresh:()=>{refreshPortalData();router.refresh();}}),[router]);}
@@ -27,5 +28,5 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
   }
   void load();return()=>controller.abort();
  },[url,revision,title,scope]);
- return <>{!data&&<section className="crm-panel" aria-busy={loading}><h1>{title}</h1>{loading&&<p role="status">Loading data…</p>}</section>}{error&&<p role="alert">{error} <button type="button" className="btn-outline" onClick={reload}>Retry</button></p>}{data&&<>{loading&&<span className="sr-only" role="status">Refreshing {title}…</span>}{children(data)}</>}</>;
+ return <>{!data&&(error?<section className="crm-panel"><h1>{title}</h1></section>:<PortalSkeleton module={module} title={title}/>)}{error&&<p role="alert">{error} <button type="button" className="btn-outline" onClick={reload}>Retry</button></p>}{data&&<>{loading&&<span className="sr-only" role="status">Refreshing {title}…</span>}{children(data)}</>}</>;
 }
