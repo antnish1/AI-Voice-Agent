@@ -38,7 +38,8 @@ test("KIA booking refuses missing test customer phone before any DB write",async
   "@/app/api/voice/appointments/route":{bookAppointmentForTenant:async()=>{booked++;throw new Error("Must not book")}},
   "@/lib/sarvam-crm-response":{sarvamCrmResult:async r=>r},
   "@/lib/voice-booking-intent":{checkCustomerBookingDate:()=>({valid:true,weekday:"Tuesday"})},
-  "@supabase/supabase-js":{createClient:()=>{dbUsed++;throw new Error("Must not open DB")}}
+  "@supabase/supabase-js":{createClient:()=>{dbUsed++;throw new Error("Must not open DB")}},
+  "@/lib/sarvam/recipient-validation":{normalizePhone:(v)=>/^[6-9]\\d{9}$/.test(v)?"+91"+v:/^\\+91[6-9]\\d{9}$/.test(v)?v:null}
  });
  const r=await rt.POST(new Request("https://localhost/api/voice/kia-sarvam/book",{method:"POST",
   headers:{"content-type":"application/json"},body:JSON.stringify({mobile:"",customer_name:"Sample User",appointment_date:"2026-12-16",customer_date_phrase:"tomorrow"})}));
@@ -63,7 +64,8 @@ test("KIA staff-callback rejects missing phone with no false CRM confirmation",a
   const rt=loadRoute(callback,{
    "next/server":{NextResponse:{json:(body,{status})=>Response.json(body,{status})}},
    "@supabase/supabase-js":{createClient:()=>{dbUsed++;throw new Error("No DB should be accessed")}},
-   "node:crypto":{timingSafeEqual}
+   "node:crypto":{timingSafeEqual},
+   "@/lib/sarvam/recipient-validation":{normalizePhone:(v)=>/^[6-9]\\d{9}$/.test(v)?"+91"+v:/^\\+91[6-9]\\d{9}$/.test(v)?v:null}
   });
   const r=await rt.POST(new Request("https://localhost/api/voice/kia-sarvam/advisor-callback",{method:"POST",
    headers:{"content-type":"application/json","x-agent-booking-key":process.env.VOICE_BOOKING_AGENT_KEY},
@@ -97,4 +99,48 @@ test("only the active KIA tenant gets a service-role-gated management booking pe
  assert.match(migration,/VEHICLE_ACTIVE_BOOKING_EXISTS/);
  assert.match(migration,/UNAUTHORIZED_BOOKING_ACTOR/);
  assert.doesNotMatch(migration,/cc0ea652|a5e3b4ad/i);
+});
+
+
+test("KIA booking normalizes valid ten-digit Playground mobile before CRM verification and forwarded booking",async()=>{
+ const previous=Object.fromEntries(["VOICE_KIA_FOLLOWUP_DEALERSHIP_ID","VOICE_KIA_FOLLOWUP_ACTOR_ID","NEXT_PUBLIC_SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY"].map(k=>[k,process.env[k]]));
+ try{
+  process.env.VOICE_KIA_FOLLOWUP_DEALERSHIP_ID="11111111-1111-4111-8111-111111111111";
+  process.env.VOICE_KIA_FOLLOWUP_ACTOR_ID="22222222-2222-4222-8222-222222222222";
+  process.env.NEXT_PUBLIC_SUPABASE_URL="https://example.invalid";
+  process.env.SUPABASE_SERVICE_ROLE_KEY="synthetic-test-not-real";
+  let forwarded=null,queried=null;
+  const mk=(table)=>({
+   select(){return this},eq(){return this},
+   maybeSingle:async()=>({data:table==="dealerships"?{name:"Frontier Kia",is_active:true}:{user_id:process.env.VOICE_KIA_FOLLOWUP_ACTOR_ID,role:"management"}}),
+   in(field,values){if(table==="customers")queried=values;return this},
+   limit:async()=>({data:table==="customers"?[{id:"synthetic",do_not_call:false,consent_status:"consented"}]:[]})
+  });
+  const norm=(s)=>/^[6-9]\d{9}$/.test(s)?"+91"+s:/^\+91[6-9]\d{9}$/.test(s)?s:null;
+  const rt=loadRoute(wrapper,{
+   "@/app/api/voice/appointments/route":{bookAppointmentForTenant:async(req,tenant)=>{forwarded={tenant,body:await req.json()};return Response.json({ok:true,booked:true,booking_reference:"12345"})}},
+   "@/lib/sarvam-crm-response":{sarvamCrmResult:async r=>r},
+   "@/lib/voice-booking-intent":{checkCustomerBookingDate:()=>({valid:true,weekday:"Tuesday"})},
+   "@supabase/supabase-js":{createClient:()=>({from:mk})},
+   "@/lib/sarvam/recipient-validation":{normalizePhone:norm}
+  });
+  const resp=await rt.POST(new Request("https://example.invalid/api/voice/kia-sarvam/book",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({
+   mobile:"9873288509",customer_name:"Synthetic User",vehicle_registration_number:"AB12CD3456",
+   appointment_date:"2026-12-16",appointment_time:"12:00",customer_date_phrase:"16 December"
+  })}));
+  assert.equal(resp.status,200);
+  assert.equal((await resp.json()).booked,true);
+  assert.equal(forwarded.tenant,"kia");
+  assert.equal(forwarded.body.mobile,"+919873288509");
+  assert.deepEqual(queried,["+919873288509","919873288509","9873288509"]);
+ }finally{
+  for(const [k,v] of Object.entries(previous))if(v===undefined)delete process.env[k];else process.env[k]=v;
+ }
+});
+
+test("KIA callback safely normalizes a ten-digit Indian mobile but never invents a missing one",()=>{
+ assert.match(callback,/normalizePhone\(asText\(b\.mobile\)\)/);
+ assert.match(callback,/!mobile\|\|!/);
+ assert.match(callback,/KIA_CUSTOMER_NOT_VERIFIED/);
+ assert.match(callback,/CUSTOMER_DO_NOT_CALL/);
 });

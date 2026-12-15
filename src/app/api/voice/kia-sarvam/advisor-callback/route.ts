@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {timingSafeEqual} from "node:crypto";
+import {normalizePhone} from "@/lib/sarvam/recipient-validation";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -27,9 +28,9 @@ export async function POST(req:Request){
   const key=process.env.SUPABASE_SERVICE_ROLE_KEY||"";
   if(!/^[\da-f-]{36}$/i.test(dealer)||!/^[\da-f-]{36}$/i.test(actor)||!url||!key)return failure("KIA_CALLBACK_NOT_CONFIGURED");
   const b=await req.json() as Record<string,unknown>;
-  const name=asText(b.customer_name),mobile=asText(b.mobile),reason=asText(b.reason);
+  const name=asText(b.customer_name),mobile=normalizePhone(asText(b.mobile)),reason=asText(b.reason);
   const department=asText(b.department)||"service_advisor";
-  if(name.length<2||name.length>150||!(/^\+91[6-9]\d{9}$/).test(mobile))
+  if(name.length<2||name.length>150||!mobile||!(/^\+91[6-9]\d{9}$/).test(mobile))
    return failure("VERIFIED_CUSTOMER_PHONE_REQUIRED");
   if(reason.length<8||reason.length>1200||!["service_advisor","service_manager"].includes(department))
    return failure("INVALID_CALLBACK_DETAILS");
