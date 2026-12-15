@@ -35,9 +35,9 @@ function db(){
  if(!url||!key)throw new Error("BOOKING_DATABASE_NOT_CONFIGURED");
  return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
 }
-function configured(){
- const dealership=process.env.VOICE_BOOKING_DEALERSHIP_ID;
- const actor=process.env.VOICE_BOOKING_ACTOR_ID;
+function configured(tenant:"mg"|"kia"="mg"){
+ const dealership=tenant==="kia"?process.env.VOICE_KIA_FOLLOWUP_DEALERSHIP_ID:process.env.VOICE_BOOKING_DEALERSHIP_ID;
+ const actor=tenant==="kia"?process.env.VOICE_KIA_FOLLOWUP_ACTOR_ID:process.env.VOICE_BOOKING_ACTOR_ID;
  if(!dealership||!actor||!/^[0-9a-f-]{36}$/i.test(dealership)||!/^[0-9a-f-]{36}$/i.test(actor))throw new Error("BOOKING_ACTOR_NOT_CONFIGURED");
  return {dealership,actor};
 }
@@ -52,10 +52,10 @@ function istTimestamp(date:string,time:string){
  if(delta<=0)return null; // Any valid FUTURE time, without fixed horizon or business-hours limit.
  return value.toISOString();
 }
-export async function GET(request:Request){
+export async function getAvailabilityForTenant(request:Request,tenant:"mg"|"kia"){
  if(!authorized(request))return reply({ok:false,error:"Unauthorized"},401);
  try{
-  configured(); // Keep dealership binding validation, but do not consult finite slot inventory.
+  configured(tenant); // Keep dealership binding validation; no finite slot inventory is assumed.
   const url=new URL(request.url),kind=text(url.searchParams.get("kind"))||"service";
   if(!["service","pickup"].includes(kind))return reply({ok:false,error:"Invalid booking type"},400);
   const target=text(url.searchParams.get("date"));
@@ -70,15 +70,15 @@ export async function GET(request:Request){
   }
   // Unlimited capacity only WITHIN the configured pickup/workshop operating hours.
   // A booking confirms a CRM entry; it does NOT guarantee a driver assignment.
-  const availability_text=BOOKING_HOURS_DESCRIPTION+" "+(target?"Requested date "+hindiDate(target)+". ":"")+"Accept future "+kind+" appointments from "+openTime(kind)+" through 18:00 IST, subject to existing vehicle booking checks and customer consent. Never assume a previously booked vehicle is free.";
+  const availability_text=(tenant==="kia"?"Frontier KIA CRM service scheduling intake. Customer-requested pickup/drop is a CRM request, not proof of driver assignment. Actual Kia workshop availability still requires staff coordination.":BOOKING_HOURS_DESCRIPTION)+" "+(target?"Requested date "+hindiDate(target)+". ":"")+"Accept future "+kind+" appointments from "+openTime(kind)+" through 18:00 IST, subject to existing vehicle booking checks and customer consent. Never assume a previously booked vehicle is free.";
   return reply({ok:true,timezone:"Asia/Kolkata",kind,request_date:target||null,
-   capacity_unlimited:true,flexible_booking:true,slots:[],availability_text,request_date_hindi:target?hindiDate(target):null,spoken_pickup_hours:"सुबह आठ बजे से शाम छह बजे तक",spoken_workshop_hours:"सुबह नौ बजे से शाम छह बजे तक",operating_hours:{pickup:{open:"08:00",close:"18:00"},workshop:{open:"09:00",close:"18:00"}},weekday:target?weekdayIST(target):null});
+   capacity_unlimited:tenant==="mg",flexible_booking:tenant==="mg",slots:[],availability_text,request_date_hindi:target?hindiDate(target):null,spoken_pickup_hours:"सुबह आठ बजे से शाम छह बजे तक",spoken_workshop_hours:"सुबह नौ बजे से शाम छह बजे तक",operating_hours:{pickup:{open:"08:00",close:"18:00"},workshop:{open:"09:00",close:"18:00"}},weekday:target?weekdayIST(target):null});
  }catch{return reply({ok:false,error:"Availability policy unavailable"},503);}
 }
-export async function POST(request:Request){
+export async function bookAppointmentForTenant(request:Request,tenant:"mg"|"kia"){
  if(!authorized(request))return reply({ok:false,booked:false,error:"Unauthorized"},401);
  try{
-  const {dealership,actor}=configured(),admin=db();
+  const {dealership,actor}=configured(tenant),admin=db();
   let input:Record<string,unknown>;
   try{input=await request.json() as Record<string,unknown>;}
   catch{return reply({ok:false,booked:false,error:"INVALID_JSON"},400);}
@@ -166,3 +166,9 @@ export async function POST(request:Request){
   return reply({ok:false,booked:false,error:"BOOKING_UNAVAILABLE",message:"Appointment not saved. Offer another available slot or human follow-up."},503);
  }
 }
+
+// The legacy MG endpoint is unchanged. KIA calls must use a server-bound KIA route.
+export async function POST(request:Request){return bookAppointmentForTenant(request,"mg");}
+
+// Preserve the existing MG availability endpoint.
+export async function GET(request:Request){return getAvailabilityForTenant(request,"mg");}

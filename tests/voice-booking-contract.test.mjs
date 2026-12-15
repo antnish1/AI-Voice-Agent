@@ -27,8 +27,9 @@ test("no invented booking references and no direct unauthenticated booking",()=>
 test("flexible availability and booking preserve exact Indian dates and times without finite slots",()=>{
  assert.match(source,/timeZone:"Asia\/Kolkata"/);
  assert.match(source,/const timestamp=istTimestamp\(date,time\)/);
- assert.match(source,/capacity_unlimited:true/);
- assert.match(source,/flexible_booking:true/);
+ assert.match(source,/capacity_unlimited:tenant==="mg"/);
+ assert.match(source,/flexible_booking:tenant==="mg"/);
+ assert.match(source,/getAvailabilityForTenant\(request,"mg"\)/);
  assert.match(source,/availability_text/);
  assert.doesNotMatch(source,/ist_date:istSlot\(s\.slot_at\)\.date/);
 });
