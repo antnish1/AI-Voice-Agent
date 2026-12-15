@@ -42,7 +42,7 @@ export async function POST(req:Request){
     return failure("INVALID_CALLBACK_TIME");
    const at=new Date(date+"T"+time+":00+05:30");
    if(!Number.isFinite(at.getTime())||at<=new Date()||
-      new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(at)!==date+", "+time)
+      ((parts)=>{const get=(k:string)=>parts.find(p=>p.type===k)?.value||"";return get("year")+"-"+get("month")+"-"+get("day")!==date||get("hour")+":"+get("minute")!==time;})(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(at)))
     return failure("INVALID_CALLBACK_TIME");
    preferredAt=at.toISOString();
   }
