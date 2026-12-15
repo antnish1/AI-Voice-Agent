@@ -35,9 +35,9 @@ function db(){
  if(!url||!key)throw new Error("BOOKING_DATABASE_NOT_CONFIGURED");
  return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
 }
-function configured(){
- const dealership=process.env.VOICE_BOOKING_DEALERSHIP_ID;
- const actor=process.env.VOICE_BOOKING_ACTOR_ID;
+function configured(tenant:"mg"|"kia"="mg"){
+ const dealership=tenant==="kia"?process.env.VOICE_KIA_FOLLOWUP_DEALERSHIP_ID:process.env.VOICE_BOOKING_DEALERSHIP_ID;
+ const actor=tenant==="kia"?process.env.VOICE_KIA_FOLLOWUP_ACTOR_ID:process.env.VOICE_BOOKING_ACTOR_ID;
  if(!dealership||!actor||!/^[0-9a-f-]{36}$/i.test(dealership)||!/^[0-9a-f-]{36}$/i.test(actor))throw new Error("BOOKING_ACTOR_NOT_CONFIGURED");
  return {dealership,actor};
 }
@@ -75,10 +75,10 @@ export async function GET(request:Request){
    capacity_unlimited:true,flexible_booking:true,slots:[],availability_text,request_date_hindi:target?hindiDate(target):null,spoken_pickup_hours:"सुबह आठ बजे से शाम छह बजे तक",spoken_workshop_hours:"सुबह नौ बजे से शाम छह बजे तक",operating_hours:{pickup:{open:"08:00",close:"18:00"},workshop:{open:"09:00",close:"18:00"}},weekday:target?weekdayIST(target):null});
  }catch{return reply({ok:false,error:"Availability policy unavailable"},503);}
 }
-export async function POST(request:Request){
+export async function bookAppointmentForTenant(request:Request,tenant:"mg"|"kia"){
  if(!authorized(request))return reply({ok:false,booked:false,error:"Unauthorized"},401);
  try{
-  const {dealership,actor}=configured(),admin=db();
+  const {dealership,actor}=configured(tenant),admin=db();
   let input:Record<string,unknown>;
   try{input=await request.json() as Record<string,unknown>;}
   catch{return reply({ok:false,booked:false,error:"INVALID_JSON"},400);}
@@ -166,3 +166,6 @@ export async function POST(request:Request){
   return reply({ok:false,booked:false,error:"BOOKING_UNAVAILABLE",message:"Appointment not saved. Offer another available slot or human follow-up."},503);
  }
 }
+
+// The legacy MG endpoint is unchanged. KIA calls must use a server-bound KIA route.
+export async function POST(request:Request){return bookAppointmentForTenant(request,"mg");}
