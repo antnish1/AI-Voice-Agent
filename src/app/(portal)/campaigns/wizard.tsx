@@ -145,9 +145,9 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
      <div className="campaign-form-label fc-reference-period">Campaign Month &amp; Year <span>*</span><div className="fc-period-fields"><label>Month<select aria-label="Campaign month" className="campaign-pill-input" value={month} disabled={busy||!!existingDraft} onChange={e=>setMonth(e.target.value)}>{months.map((m,i)=><option key={m} value={String(i+1).padStart(2,"0")}>{m}</option>)}</select></label><label>Year<select aria-label="Campaign year" className="campaign-pill-input" value={year} disabled={busy||!!existingDraft} onChange={e=>setYear(e.target.value)}>{Array.from({length:currentYear-1899},(_,i)=>currentYear-i).map(y=><option key={y} value={y}>{y}</option>)}</select></label></div></div>
      
     </div>
-    <fieldset style={{border:"1px solid var(--border,#dfe4eb)",borderRadius:12,padding:"12px 14px",margin:"4px 0 14px",minWidth:0}}>
-     <legend style={{fontWeight:700,fontSize:13,padding:"0 6px"}}>Automatic retries (optional)</legend>
-     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(185px,1fr))",gap:12}}>
+    <fieldset className="fc-create-retry-fields">
+     <legend>Automatic retries (optional)</legend>
+     <div className="fc-create-retry-grid">
       <label className="campaign-form-label">Retry attempts
        <select aria-label="Automatic retry attempts" className="campaign-pill-input" value={retryCount} disabled={busy||!!existingDraft} onChange={e=>setRetryCount(Number(e.target.value) as 0|1|2|3)}>
         <option value={0}>Off — no retry</option><option value={1}>1 additional attempt</option><option value={2}>2 additional attempts</option><option value={3}>3 additional attempts</option>
@@ -159,7 +159,6 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
        </select>
       </label>
      </div>
-     <p className="muted" style={{fontSize:12,margin:"8px 0 0"}}>Busy, No Answer, and definitively Failed (not connected) are eligible. Sarvam schedules retries inside this campaign's approved dates and calling hours. Answered calls, voicemail, refusals, DNC and uncertain provider failures are never selected for retry. Max {retryCount+1} total attempts per eligible customer.</p>
     </fieldset>
     <div className="fc-compact-excel-head">
      <strong>Customer Excel / CSV</strong>
