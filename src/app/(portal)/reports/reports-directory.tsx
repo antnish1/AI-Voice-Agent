@@ -15,7 +15,7 @@ import {SarvamImport} from "./sarvam-import";
 import {TestCallReports,type TestCallReport} from "./test-call-reports";
 import {DETAIL_HEADERS,detailedRows,exportDateTime} from "@/lib/detailed-campaign-report";
 import {makeDetailedCampaignWorkbook,makeServiceReport} from "@/lib/campaign-excel";
-import {reportCategoryColor,REPORT_COLUMNS,type OperationalReport} from "@/lib/report-fields";
+import {matchesReportCallback,reportCategoryColor,REPORT_COLUMNS,type OperationalReport} from "@/lib/report-fields";
 import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh";
 
 import {campaignTransitionTimes} from "@/lib/campaign-display-status";
@@ -23,7 +23,7 @@ import {reportCampaignSummary,type ReportCampaign as Campaign} from "@/lib/campa
 type Metrics={customers:number;campaigns:number;imports:number;pending:number};
 type Category="all"|"appointment"|"callback"|"pickup";
 const categories:{key:Category;label:string;icon:string;tone:string}[]=[{key:"all",label:"All",icon:"users",tone:"blue"},{key:"appointment",label:"Appointment",icon:"calendar",tone:"green"},{key:"callback",label:"Call Back",icon:"phone",tone:"purple"},{key:"pickup",label:"Pickup & Drop",icon:"truck",tone:"amber"}];
-const matchesCategory=(r:OperationalReport,k:Category)=>k==="all"||(k==="pickup"?["Pickup Requested","Appointment & Pickup"].includes(r.callCategory??""):k==="appointment"?r.callCategory==="Appointment & Pickup"||Boolean(r.values[7]):Boolean(r.values[8]));
+const matchesCategory=(r:OperationalReport,k:Category)=>k==="all"||(k==="pickup"?["Pickup Requested","Appointment & Pickup"].includes(r.callCategory??""):k==="appointment"?r.callCategory==="Appointment & Pickup"||Boolean(r.values[7]):matchesReportCallback(r));
 type ReportTab="campaign"|"agent"|"customer"|"detailed"|"test";
 function Glyph({name,size=18}:{name:string;size?:number}){
  const paths:Record<string,React.ReactNode>={
