@@ -6,8 +6,9 @@ const sql=readFileSync("supabase/migrations/20261205190000_voice_unlimited_futur
 const get=api.slice(api.indexOf("export async function getAvailabilityForTenant("),api.indexOf("export async function bookAppointmentForTenant("));
 const post=api.slice(api.indexOf("export async function bookAppointmentForTenant("),api.indexOf("// The legacy MG endpoint"));
 test("read-only lookup keeps unlimited capacity within workshop and pickup hours on any weekday",()=>{
- assert.match(get,/capacity_unlimited:true/);
- assert.match(get,/flexible_booking:true/);
+ assert.match(get,/capacity_unlimited:tenant==="mg"/);
+ assert.match(get,/flexible_booking:tenant==="mg"/);
+ assert.match(api,/getAvailabilityForTenant\(request,"mg"\)/);
  assert.match(get,/BOOKING_HOURS_DESCRIPTION/);
  assert.match(get,/operating_hours/);
  assert.doesNotMatch(get,/crm_booking_slots|crm_booking_blackouts|frontier_generate_booking_slots|places_left|SLOT_FULL|s\.capacity/);
