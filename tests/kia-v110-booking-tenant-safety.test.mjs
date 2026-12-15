@@ -25,8 +25,8 @@ test("the original MG booking routes remain MG-bound and the new KIA endpoints s
  assert.match(booking,/getAvailabilityForTenant\(request,"mg"\)/);
  assert.match(booking,/tenant==="kia"\?process\.env\.VOICE_KIA_FOLLOWUP_DEALERSHIP_ID/);
  assert.match(booking,/tenant==="kia"\?process\.env\.VOICE_KIA_FOLLOWUP_ACTOR_ID/);
- assert.match(wrapper,/status:"requested",workshop_confirmed:false/);
- assert.match(wrapper,/booking_slot_id:null/);
+ assert.match(wrapper,/frontvox_confirm_kia_service_booking/);
+ assert.match(wrapper,/booking_confirmed:true/);
  assert.doesNotMatch(wrapper,/bookAppointmentForTenant\(/);
  assert.match(context,/getCustomerContextForTenant\(request,"mg"\)/);
  assert.match(kiaContext,/getCustomerContextForTenant\(request,"kia"\)/);
