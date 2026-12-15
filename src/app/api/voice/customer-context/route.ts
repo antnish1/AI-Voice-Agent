@@ -27,11 +27,11 @@ function admin(){
  if(!url||!key)throw new Error("Database unavailable");
  return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
 }
-export async function GET(request:Request){
+export async function getCustomerContextForTenant(request:Request,tenant:"mg"|"kia"){
  if(!allowed(request))return reply({ok:false,error:"Unauthorized"},401);
  const u=new URL(request.url);
  const phone=str(u.searchParams.get("mobile")),registration=norm(str(u.searchParams.get("vehicle_registration")));
- const dealer=process.env.VOICE_BOOKING_DEALERSHIP_ID;
+ const dealer=tenant==="kia"?process.env.VOICE_KIA_FOLLOWUP_DEALERSHIP_ID:process.env.VOICE_BOOKING_DEALERSHIP_ID;
  if(!dealer)return reply({ok:false,error:"Dealership not configured"},503);
  if(!/^\+?[1-9][0-9]{7,14}$/.test(phone)||registration.length<5||registration.length>20)
   return reply({ok:false,error:"Customer mobile and vehicle registration are required"},422);
@@ -140,3 +140,6 @@ export async function GET(request:Request){
    verification_note:"Complaint records are customer allegations, not verified findings. Callback requests are NOT guaranteed to have been completed. CRM booking table is authoritative. Call summaries may be incomplete or not yet synchronized. Legacy phone matches are not proof of vehicle identity. Customer name can be changed in test setup and must not be a matching key."});
  }catch{return reply({ok:false,error:"CRM context unavailable"},503);}
 }
+
+// Preserve original MG customer context behavior; KIA has its own server-bound route.
+export async function GET(request:Request){return getCustomerContextForTenant(request,"mg");}
