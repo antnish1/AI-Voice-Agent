@@ -44,7 +44,7 @@ function confirmationResult(row:{appointment_id:string,booking_reference:string,
   driver_assigned:false,
   message_to_agent:row.duplicate_request
    ?"KIA service booking is already CONFIRMED in CRM with this reference and ORIGINAL appointment time. Read the original time, not the newly requested time. Pickup driver allocation remains with the service team."
-   :"KIA SERVICE BOOKING CONFIRMED in CRM. Tell the customer 'आपकी सर्विस बुकिंग कन्फर्म हो गई है। बुकिंग नंबर '+row.booking_reference+' है। पिकअप की व्यवस्था सर्विस टीम करेगी।' Do not claim that a driver is assigned."
+   :"KIA SERVICE BOOKING CONFIRMED in CRM. Tell the customer 'आपकी सर्विस बुकिंग कन्फर्म हो गई है। बुकिंग नंबर '+row.booking_reference+' है। ' +(kind==="pickup"?"पिकअप के लिए ड्राइवर निकलने से एक घंटा पहले आपको कॉल करेगा।":"") +'' Driver allocation is still handled by the service team; do not claim a specific driver is already assigned."
  });
 }
 
