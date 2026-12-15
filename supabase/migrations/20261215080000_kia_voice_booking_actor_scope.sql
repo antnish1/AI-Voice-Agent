@@ -1,8 +1,8 @@
 -- Frontier KIA v110 service appointment integration. Scoped actor permission ONLY.
 -- Existing MG permissions, duplicate prevention, time and vehicle guards are preserved.
 -- KIA's dedicated CRM service account has 'management', not 'dealership_manager'.
--- Additional eligibility is restricted to the exact KIA dealership, exact KIA
--- staff account, and service-role backend JWT; it does NOT grant broader UI rights.
+-- Additional eligibility is restricted to the active Frontier Kia dealership, existing
+-- management membership, and service-role backend JWT; it does NOT grant broader UI rights.
 -- Two existing SECURITY DEFINER functions retained verbatim apart from the guard.
 CREATE OR REPLACE FUNCTION public.frontier_reserve_appointment(p_dealership_id uuid, p_created_by uuid, p_customer_name text, p_mobile text, p_slot_at timestamp with time zone, p_kind text, p_pickup_address text, p_drop_address text, p_notes text, p_request_key text, p_source text DEFAULT 'voice_agent'::text)
  RETURNS TABLE(appointment_id uuid, booking_reference text, appointment_status text, duplicate_request boolean)
@@ -18,7 +18,7 @@ BEGIN
  IF p_dealership_id IS NULL OR p_created_by IS NULL OR NOT EXISTS (
   SELECT 1 FROM public.memberships m
   WHERE m.user_id=p_created_by AND m.dealership_id=p_dealership_id
-  AND (m.role IN ('super_admin','dealership_manager') OR (p_dealership_id='a5e3b4ad-896f-4651-b81b-5e8daa299a4f'::uuid and p_created_by='cc0ea652-aa6d-4f3f-abcd-d6402f56b8f3'::uuid and m.role='management' and current_setting('request.jwt.claim.role',true)='service_role'))
+  AND (m.role IN ('super_admin','dealership_manager') OR (p_dealership_id in (select id from public.dealerships where name='Frontier Kia' and is_active=true) and m.role='management' and current_setting('request.jwt.claim.role',true)='service_role'))
  ) THEN RAISE EXCEPTION 'UNAUTHORIZED_BOOKING_ACTOR'; END IF;
  IF p_kind NOT IN ('service','pickup') OR trim(coalesce(p_customer_name,''))=''
   OR trim(coalesce(p_mobile,'')) !~ '^[+]?[1-9][0-9]{7,14}$'
@@ -90,7 +90,7 @@ begin
   raise exception 'VEHICLE_REGISTRATION_REQUIRED';
  end if;
  if not exists(select 1 from public.memberships m where m.user_id=p_created_by
-   and m.dealership_id=p_dealership_id and (m.role in ('super_admin','dealership_manager') OR (p_dealership_id='a5e3b4ad-896f-4651-b81b-5e8daa299a4f'::uuid and p_created_by='cc0ea652-aa6d-4f3f-abcd-d6402f56b8f3'::uuid and m.role='management' and current_setting('request.jwt.claim.role',true)='service_role'))) then
+   and m.dealership_id=p_dealership_id and (m.role in ('super_admin','dealership_manager') OR (p_dealership_id in (select id from public.dealerships where name='Frontier Kia' and is_active=true) and m.role='management' and current_setting('request.jwt.claim.role',true)='service_role'))) then
   raise exception 'UNAUTHORIZED_BOOKING_ACTOR';
  end if;
  perform pg_advisory_xact_lock(hashtextextended(p_dealership_id::text||':'||v_reg,0));
