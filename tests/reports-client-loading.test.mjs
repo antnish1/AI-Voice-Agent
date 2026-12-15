@@ -6,7 +6,8 @@ test("reports load after browser mount and retain authenticated no-store API",()
  const page=read("src/app/(portal)/reports/page.tsx"),api=read("src/app/api/reports/data/route.ts");
  assert.match(page,/^"use client"/);
  assert.match(page,/useEffect\(/);
- assert.match(page,/fetch\("\/api\/reports\/data"/);
+ assert.match(page,/fetch\("\/api\/reports\/data\?mode=summary"/);
+ assert.match(page,/cache:"no-store"/);
  assert.match(page,/controller\.abort\(\)/);
  assert.match(page,/onClick=\{refresh\}/);
  assert.doesNotMatch(page,/requireMembership|SERVICE_ROLE_KEY|server-only/);
