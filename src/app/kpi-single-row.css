@@ -1,0 +1,89 @@
+/* Shared portal KPI strip: one row at every viewport and browser zoom.
+   Explicit KPI containers only; do not change record grids, forms or charts. */
+:root:root .crm-app.crm-app :is(
+ .metric-grid,
+ .ref-kpi-grid,
+ .ref-kpi-joined,
+ .dashboard-separated-kpis,
+ .fc-campaign-stats,
+ .cp-kpis,
+ .agent-stats-grid,
+ .customers-stats,
+ .calllogs-stats,
+ .appointments-metrics,
+ .aw-stats,
+ .ab-stats,
+ .bo-stats,
+ .bo-redesign-stats,
+ .bo-metrics,
+ .crm-cb-kpis,
+ .cb-stat-grid,
+ .pd-metrics,
+ .reports-ref-kpis,
+ .reports-ref-operational-stats,
+ .it-user-stats,
+ .crm-ops-stats,
+ .approvals-stats,
+ .docs-stats
+){
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:stretch!important;
+ justify-content:flex-start!important;
+ min-width:0!important;
+ max-width:100%!important;
+ box-sizing:border-box!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ overscroll-behavior-x:contain;
+ scrollbar-width:thin;
+ -webkit-overflow-scrolling:touch;
+ /* Border labels sit above their cards; reserve room for labels, shadows and focus. */
+ padding-block-start: max(12px, var(--kpi-strip-top, 12px))!important;
+ padding-block-end:8px!important;
+ padding-inline:3px!important;
+}
+:root:root .crm-app.crm-app :is(
+ .metric-grid,
+ .ref-kpi-grid,
+ .ref-kpi-joined,
+ .dashboard-separated-kpis,
+ .fc-campaign-stats,
+ .cp-kpis,
+ .agent-stats-grid,
+ .customers-stats,
+ .calllogs-stats,
+ .appointments-metrics,
+ .aw-stats,
+ .ab-stats,
+ .bo-stats,
+ .bo-redesign-stats,
+ .bo-metrics,
+ .crm-cb-kpis,
+ .cb-stat-grid,
+ .pd-metrics,
+ .reports-ref-kpis,
+ .reports-ref-operational-stats,
+ .it-user-stats,
+ .crm-ops-stats,
+ .approvals-stats,
+ .docs-stats
+) > *{
+ flex:1 0 var(--kpi-card-min-width, 174px)!important;
+ min-width:var(--kpi-card-min-width, 174px)!important;
+ max-width:none!important;
+ box-sizing:border-box!important;
+ scroll-margin-inline:4px;
+}
+/* Keep compact inline count strips readable without imposing full card widths. */
+:root:root .crm-app.crm-app :is(.bo-metrics,.reports-ref-operational-stats,.appointments-metrics,.pd-metrics){
+ --kpi-card-min-width:145px;
+}
+/* Legacy joined strips must not retain the old second-row separators. */
+:root:root .crm-app.crm-app :is(.ref-kpi-joined,.bo-metrics,.it-user-stats)>*{
+ border-top-width:0!important;
+}
+:root:root .crm-app.crm-app :is(.ref-kpi-joined,.bo-metrics)>*+*{
+ border-inline-start:1px solid var(--line,#e0e7ef)!important;
+}
