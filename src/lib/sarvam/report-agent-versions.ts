@@ -8,7 +8,7 @@ export function reportAgentVersionKey(row:Row){return JSON.stringify([str(row.de
 const groupKey=(row:Row)=>JSON.stringify([str(row.dealership_id),str(row.sarvam_campaign_id),str(row.agent_id)]);
 // The page supplies only tenant-scoped, RLS-authorized call records, links and launch snapshots.
 // Historical provider reads are GET-only and verify both campaign and agent identity.
-export async function resolveReportAgentVersions(calls:Row[],links:Row[],launches:Row[],configs:Row[]){
+export async function resolveReportAgentVersions(calls:Row[],links:Row[],launches:Row[],configs:Row[],allowRemote=true){
  const resolved=new Map<string,string>(),missing=new Map<string,Row[]>();
  const linkMap=new Map(links.map(l=>[str(l.sarvam_campaign_id),str(l.campaign_id)]));
  const launchMap=new Map(launches.map(l=>[str(l.campaign_id),l]));
@@ -25,6 +25,7 @@ export async function resolveReportAgentVersions(calls:Row[],links:Row[],launche
  }
  // One request per unresolved campaign/agent, bounded to avoid slow/unbounded report loads.
  // If a provider request fails, keep those versions unknown rather than inventing a value.
+ if(!allowRemote)return resolved;
  const groups=Array.from(missing.values()).slice(0,12);
  for(let i=0;i<groups.length;i+=6)await Promise.all(groups.slice(i,i+6).map(async group=>{
   const first=group[0],external=str(first.sarvam_campaign_id),agent=str(first.agent_id);

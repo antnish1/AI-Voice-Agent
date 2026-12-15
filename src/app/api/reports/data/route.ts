@@ -11,7 +11,12 @@ import {NextResponse} from "next/server";
 import type {TestCallReport} from "@/app/(portal)/reports/test-call-reports";
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"private, no-store"};
-export async function GET(){
+export async function GET(request:Request){
+ const params=new URL(request.url).searchParams;
+ const mode=params.get("mode")??"full";
+ if(!["full","summary","agent","export"].includes(mode))return NextResponse.json({error:"Invalid report mode"},{status:400,headers});
+ const exportCampaignId=params.get("campaignId")??"";
+ const exportDealerId=params.get("dealershipId")??"";
  const {supabase,membership,user,memberships}=await requireMembership();if(!membership)return NextResponse.json({error:"Not authorized"},{status:403,headers});
  const id=membership.dealership_id;
  const dealershipView=!isItSuperUser(user.id,user.email??"",memberships.some(m=>m.role==="super_admin")?"super_admin":"");
@@ -39,22 +44,10 @@ export async function GET(){
   }
   return options.sort((a,b)=>a.name.localeCompare(b.name));
  })();
- const dealerIds=dealershipView?[id]:dealershipOptions.map(d=>d.id);
- async function loadDealership(dealerId:string){
- const [customers,campaigns,imports,pending]=await Promise.all([
-  supabase.from("customers").select("id",{count:"exact",head:true}).eq("dealership_id",dealerId),
-  supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",dealerId),
-  supabase.from("customer_import_batches").select("id",{count:"exact",head:true}).eq("dealership_id",dealerId),
-  supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",dealerId).eq("status","PENDING_MANAGER_APPROVAL")
- ]);
- if([customers,campaigns,imports,pending].some(x=>x.error))throw Error("Could not load dealership report records.");
- const listed:ReportCampaign[]=[];
- for(let offset=0;;offset+=500){
-  const {data,error}=await supabase.from("campaigns").select("id,name,status,created_at,dealership_id,historical_read_only").eq("dealership_id",dealerId).order("id").range(offset,offset+499);
-  if(error)throw Error("Could not load campaigns.");
-  listed.push(...(data??[]).map(c=>({...c,historical:c.historical_read_only})));if((data??[]).length<500)break;
- }
- const all=async (table:string,columns:string,orderColumn="id")=>{
+ const authorizedDealerIds=dealershipView?[id]:dealershipOptions.map(d=>d.id);
+ if(mode==="export"&&(!exportCampaignId||!authorizedDealerIds.includes(exportDealerId)))return NextResponse.json({error:"Not authorized"},{status:403,headers});
+ const dealerIds=mode==="export"?[exportDealerId]:authorizedDealerIds;
+ const all=async (dealerId:string,table:string,columns:string,orderColumn="id")=>{
   const rows:Record<string,unknown>[]=[];
   for(let offset=0;;offset+=500){
    const {data,error}=await supabase.from(table).select(columns).eq("dealership_id",dealerId).order(orderColumn).range(offset,offset+499);
@@ -64,20 +57,60 @@ export async function GET(){
   }
   return rows;
  };
- const [people,history,prospects,batches,calls,links,appointments,callbacks,pickups,recipientBatches,launches,configs]=await Promise.all([
-  all("customers","id,name,mobile,created_at"),
-  all("customer_import_rows","id,customer_id,batch_id,row_number,source_data,status"),
-  all("campaign_prospects","id,campaign_id,customer_name,mobile,vehicle_model,registration_number,service_type,service_due,last_service,follow_up_at,call_summary,next_action,created_at,updated_at"),
-  all("customer_import_batches","id,created_at"),
-  all("voice_call_records","id,dealership_id,customer_id,sarvam_campaign_id,sarvam_attempt_id,sarvam_interaction_id,agent_id,dialed_number,status,duration_seconds,started_at,attempted_at,ended_at,last_synced_at,output_variables,transcript,human_status"),
-  all("voice_campaign_links","id,campaign_id,sarvam_campaign_id"),
-  all("crm_appointments","id,customer_id,status,appointment_at,updated_at"),
-  all("crm_callbacks","id,customer_id,status,requested_at,updated_at"),
-  all("crm_pickup_drop","id,customer_id,status,requested_at,pickup_address,drop_address,updated_at"),
-  all("campaign_recipient_batches","id,campaign_id,eligible_records,total_records"),
-  all("voice_campaign_launches","campaign_id,sarvam_campaign_id,state,provider_status","campaign_id"),
-  all("campaign_draft_configs","campaign_id,configuration","campaign_id")
+ // Agent-version enrichment must not block the default report. Fetch only the
+ // tenant-scoped fields needed by the agent tab, without storage downloads.
+ if(mode==="agent"){
+  const testAttemptIds=new Set(testReports.map(t=>t.sarvam_attempt_id).filter(Boolean));
+  const agentVersions:{callId:string;version:string}[]=[];
+  for(let i=0;i<dealerIds.length;i+=3){
+   const groups=await Promise.all(dealerIds.slice(i,i+3).map(async dealerId=>{
+    const [calls,links,launches,configs]=await Promise.all([
+     all(dealerId,"voice_call_records","id,dealership_id,sarvam_campaign_id,sarvam_attempt_id,agent_id,output_variables"),
+     all(dealerId,"voice_campaign_links","id,campaign_id,sarvam_campaign_id"),
+     all(dealerId,"voice_campaign_launches","campaign_id,sarvam_campaign_id,state,provider_status","campaign_id"),
+     all(dealerId,"campaign_draft_configs","campaign_id,configuration","campaign_id")
+    ]);
+    const customerCalls=calls.filter(c=>!testAttemptIds.has(String(c.sarvam_attempt_id??"")));
+    const versions=await resolveReportAgentVersions(customerCalls,links,launches,configs);
+    return customerCalls.map(c=>({callId:String(c.id),version:versions.get(reportAgentVersionKey(c))??""}));
+   }));
+   agentVersions.push(...groups.flat());
+  }
+  return NextResponse.json({agentVersions},{headers});
+ }
+ async function loadDealership(dealerId:string){
+ const countsPromise=Promise.all([
+  supabase.from("customers").select("id",{count:"exact",head:true}).eq("dealership_id",dealerId),
+  supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",dealerId),
+  supabase.from("customer_import_batches").select("id",{count:"exact",head:true}).eq("dealership_id",dealerId),
+  supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",dealerId).eq("status","PENDING_MANAGER_APPROVAL")
  ]);
+ const listedPromise=(async()=>{
+ const listed:ReportCampaign[]=[];
+ for(let offset=0;;offset+=500){
+  const {data,error}=await supabase.from("campaigns").select("id,name,status,created_at,dealership_id,historical_read_only").eq("dealership_id",dealerId).order("id").range(offset,offset+499);
+  if(error)throw Error("Could not load campaigns.");
+  listed.push(...(data??[]).map(c=>({...c,historical:c.historical_read_only})));if((data??[]).length<500)break;
+ }
+ return listed;
+ })();
+ const scopedAll=(table:string,columns:string,orderColumn="id")=>all(dealerId,table,columns,orderColumn);
+ const recordsPromise=Promise.all([
+  scopedAll("customers","id,name,mobile,created_at"),
+  scopedAll("customer_import_rows","id,customer_id,batch_id,row_number,source_data,status"),
+  scopedAll("campaign_prospects","id,campaign_id,customer_name,mobile,vehicle_model,registration_number,service_type,service_due,last_service,follow_up_at,call_summary,next_action,created_at,updated_at"),
+  scopedAll("customer_import_batches","id,created_at"),
+  scopedAll("voice_call_records","id,dealership_id,customer_id,sarvam_campaign_id,sarvam_attempt_id,sarvam_interaction_id,agent_id,dialed_number,status,duration_seconds,started_at,attempted_at,ended_at,last_synced_at,output_variables,transcript,human_status"),
+  scopedAll("voice_campaign_links","id,campaign_id,sarvam_campaign_id"),
+  scopedAll("crm_appointments","id,customer_id,status,appointment_at,updated_at"),
+  scopedAll("crm_callbacks","id,customer_id,status,requested_at,updated_at"),
+  scopedAll("crm_pickup_drop","id,customer_id,status,requested_at,pickup_address,drop_address,updated_at"),
+  scopedAll("campaign_recipient_batches","id,campaign_id,eligible_records,total_records"),
+  scopedAll("voice_campaign_launches","campaign_id,sarvam_campaign_id,state,provider_status","campaign_id"),
+  scopedAll("campaign_draft_configs","campaign_id,configuration","campaign_id")
+ ]);
+ const [[customers,campaigns,imports,pending],listed,[people,history,prospects,batches,calls,links,appointments,callbacks,pickups,recipientBatches,launches,configs]]=await Promise.all([countsPromise,listedPromise,recordsPromise]);
+ if([customers,campaigns,imports,pending].some(x=>x.error))throw Error("Could not load dealership report records.");
  const str=(x:unknown)=>typeof x==="string"||typeof x==="number"?String(x):"";
  const normalize=(x:string)=>x.toLowerCase().replace(/[^a-z0-9]/g,"");
  const byId=new Map(people.map(x=>[str(x.id),x]));
@@ -111,7 +144,7 @@ export async function GET(){
  const verified=await loadCallRecipientDetails(supabase,calls);
  const matched=new Set<string>();
  const testAttemptIds=new Set(testReports.map(t=>t.sarvam_attempt_id).filter(Boolean));
- const agentVersions=await resolveReportAgentVersions(calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))),links,launches,configs);
+ const agentVersions=await resolveReportAgentVersions(calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))),links,launches,configs,mode==="full");
  const serviceRecords:OperationalReport[]=calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))).map(c=>{
   const phone=phoneKey(c.dialed_number);
   const external=str(c.sarvam_campaign_id);
@@ -141,9 +174,10 @@ export async function GET(){
  // Keep campaign-specific records separate even when the same customer appears in several campaigns.
  const campaignRecords:OperationalReport[]=serviceRecords.filter(r=>!!r.callId);
  // Keep a separate recipient roster for Excel; do not change call-level report metrics.
- const verifiedRosters=await loadExportRecipientRosters(supabase,dealerId);
- const exportRecipientRecords:OperationalReport[]=prospects.filter(p=>!verifiedRosters.has(str(p.campaign_id))).map(p=>({id:"export-prospect:"+str(p.id),campaignId:str(p.campaign_id),date:str(p.created_at),exportFields:detailedFields(undefined,undefined,p),values:[]}));
- for(const [campaignId,roster] of verifiedRosters)for(const [mobile,recipient] of roster)exportRecipientRecords.push({id:"verified-export-recipient:"+campaignId+":"+mobile,campaignId,date:"",exportFields:detailedFields(undefined,recipient,{mobile}),values:[]});
+ const includeExport=mode==="full"||mode==="export";
+ const verifiedRosters:Awaited<ReturnType<typeof loadExportRecipientRosters>>=includeExport&&!(mode==="export"&&exportCampaignId.startsWith("historical:"))?await loadExportRecipientRosters(supabase,dealerId,mode==="export"?exportCampaignId:undefined):new Map();
+ const exportRecipientRecords:OperationalReport[]=prospects.filter(p=>includeExport&&(mode!=="export"||str(p.campaign_id)===exportCampaignId)&&!verifiedRosters.has(str(p.campaign_id))).map(p=>({id:"export-prospect:"+str(p.id),campaignId:str(p.campaign_id),date:str(p.created_at),exportFields:detailedFields(undefined,undefined,p),values:[]}));
+ for(const [campaignId,roster] of verifiedRosters)if(mode!=="export"||campaignId===exportCampaignId)for(const [mobile,recipient] of roster)exportRecipientRecords.push({id:"verified-export-recipient:"+campaignId+":"+mobile,campaignId,date:"",exportFields:detailedFields(undefined,recipient,{mobile}),values:[]});
  for(const prospect of prospects){
   const campaignId=str(prospect.campaign_id),mobile=phoneKey(prospect.mobile);
   if(campaignRecords.some(r=>r.campaignId===campaignId&&phoneKey(r.values[1])===mobile&&(normalize(r.values[2]??"")===normalize(str(prospect.registration_number))||(!str(prospect.registration_number)&&!!r.callId&&prospects.filter(x=>str(x.campaign_id)===campaignId&&phoneKey(x.mobile)===mobile).length===1))))continue;
@@ -182,8 +216,10 @@ export async function GET(){
   reports.push(...batch);
  }
  const serviceRecords=reports.flatMap(r=>r.serviceRecords).sort((a,b)=>b.date.localeCompare(a.date));
- const campaignRecords=reports.flatMap(r=>r.campaignRecords).sort((a,b)=>b.date.localeCompare(a.date));
+ const campaignRecords=reports.flatMap(r=>r.campaignRecords).filter(r=>mode!=="export"||r.campaignId===exportCampaignId).sort((a,b)=>b.date.localeCompare(a.date));
  const campaigns=reports.flatMap(r=>r.campaigns).sort((a,b)=>b.created_at.localeCompare(a.created_at));
+ if(mode==="export"&&!campaigns.some(c=>c.id===exportCampaignId&&c.dealership_id===exportDealerId))return NextResponse.json({error:"Campaign unavailable"},{status:404,headers});
+ if(mode==="export")return NextResponse.json({campaigns:campaigns.filter(c=>c.id===exportCampaignId),campaignRecords,exportRecipientRecords:reports.flatMap(r=>r.exportRecipientRecords)},{headers});
  const metrics=reports.reduce((a,r)=>({customers:a.customers+r.metrics.customers,campaigns:a.campaigns+r.metrics.campaigns,imports:a.imports+r.metrics.imports,pending:a.pending+r.metrics.pending}),{customers:0,campaigns:0,imports:0,pending:0});
  return NextResponse.json({testReports,testLoadError,dealershipView,dealershipOptions,dealershipMetrics:reports.map(r=>({dealershipId:r.dealershipId,...r.metrics})),campaignRecords,exportRecipientRecords:reports.flatMap(r=>r.exportRecipientRecords),serviceRecords,metrics,campaigns},{headers});
 }

@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+const page=read("src/app/(portal)/reports/page.tsx");
+const directory=read("src/app/(portal)/reports/reports-directory.tsx");
+const route=read("src/app/api/reports/data/route.ts");
+const versions=read("src/lib/sarvam/report-agent-versions.ts");
+const roster=read("src/lib/sarvam/call-recipient-details.ts");
+test("default page defers provider lookups and export rosters",()=>{
+ assert.ok(page.includes('fetch("/api/reports/data?mode=summary"'));
+ assert.ok(route.includes('links,launches,configs,mode==="full"'));
+ assert.ok(versions.indexOf("if(!allowRemote)return resolved")<versions.indexOf("await Promise.all(groups"));
+ assert.ok(route.includes('const includeExport=mode==="full"||mode==="export"'));
+ assert.ok(route.includes("includeExport&&"));
+});
+test("agent tab and campaign export request separate data on demand",()=>{
+ assert.ok(directory.includes('tab!=="agent"||agentReady'));
+ assert.ok(directory.includes('fetch("/api/reports/data?mode=agent"'));
+ assert.ok(directory.includes('mode:"export",dealershipId:c.dealership_id,campaignId:c.id'));
+ assert.ok(directory.includes('detailedRows([...payload.exportRecipientRecords,...payload.campaignRecords.filter(r=>r.callId)]'));
+});
+test("export mode keeps dealership and campaign scope",()=>{
+ assert.ok(route.includes("!authorizedDealerIds.includes(exportDealerId)"));
+ assert.ok(route.includes("c.dealership_id===exportDealerId"));
+ assert.ok(roster.includes('campaignId?query.eq("campaign_id",campaignId):query'));
+ assert.ok(route.includes('mode!=="export"||r.campaignId===exportCampaignId'));
+});
+test("loading shows honest placeholders and recovers from timeout",()=>{
+ assert.ok(page.includes('aria-label="Loading reports"'));
+ assert.ok(page.includes('Reports took too long to respond. Please retry.'));
+ assert.ok(page.includes("window.clearTimeout(timeout);controller.abort()"));
+});

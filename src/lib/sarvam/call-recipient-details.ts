@@ -49,13 +49,14 @@ export async function loadCallRecipientDetails(supabase:SupabaseClient,rows:Row[
 
 /** Read only authenticated dealership-scoped, hash-verified campaign cohorts.
  * An incomplete or ambiguous roster is not treated as authoritative. */
-export async function loadExportRecipientRosters(supabase:SupabaseClient,dealerId:string):Promise<Map<string,Map<string,Details>>>{
+export async function loadExportRecipientRosters(supabase:SupabaseClient,dealerId:string,campaignId?:string):Promise<Map<string,Map<string,Details>>>{
  const result=new Map<string,Map<string,Details>>();
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
  if(!url||!key)return result;
  const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
  for(let offset=0;;offset+=100){
-  const {data,error}=await supabase.from("campaign_recipient_batches").select("campaign_id,dealership_id,object_path,csv_sha256,phone_column,eligible_records,variable_mapping").eq("dealership_id",dealerId).order("id").range(offset,offset+99);
+  const query=supabase.from("campaign_recipient_batches").select("campaign_id,dealership_id,object_path,csv_sha256,phone_column,eligible_records,variable_mapping").eq("dealership_id",dealerId);
+  const {data,error}=await (campaignId?query.eq("campaign_id",campaignId):query).order("id").range(offset,offset+99);
   if(error)break;
   const rows=data??[];
   for(let i=0;i<rows.length;i+=6)await Promise.all(rows.slice(i,i+6).map(async (b:Batch)=>{
