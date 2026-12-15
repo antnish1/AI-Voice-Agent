@@ -25,30 +25,40 @@ test("the original MG booking routes remain MG-bound and the new KIA endpoints s
  assert.match(booking,/getAvailabilityForTenant\(request,"mg"\)/);
  assert.match(booking,/tenant==="kia"\?process\.env\.VOICE_KIA_FOLLOWUP_DEALERSHIP_ID/);
  assert.match(booking,/tenant==="kia"\?process\.env\.VOICE_KIA_FOLLOWUP_ACTOR_ID/);
- assert.match(wrapper,/bookAppointmentForTenant\(forwarded,"kia"\)/);
+ assert.match(wrapper,/status:"requested",workshop_confirmed:false/);
+ assert.match(wrapper,/booking_slot_id:null/);
+ assert.doesNotMatch(wrapper,/bookAppointmentForTenant\(/);
  assert.match(context,/getCustomerContextForTenant\(request,"mg"\)/);
  assert.match(kiaContext,/getCustomerContextForTenant\(request,"kia"\)/);
  assert.match(availability,/getAvailabilityForTenant\(request,"kia"\)/);
  assert.doesNotMatch(wrapper,/VOICE_BOOKING_DEALERSHIP_ID/);
 });
 
-test("KIA booking refuses missing test customer phone before any DB write",async()=>{
- let booked=0,dbUsed=0;
- const rt=loadRoute(wrapper,{
-  "@/app/api/voice/appointments/route":{bookAppointmentForTenant:async()=>{booked++;throw new Error("Must not book")}},
-  "@/lib/sarvam-crm-response":{sarvamCrmResult:async r=>r},
-  "@/lib/voice-booking-intent":{checkCustomerBookingDate:()=>({valid:true,weekday:"Tuesday"})},
-  "@supabase/supabase-js":{createClient:()=>{dbUsed++;throw new Error("Must not open DB")}}
- });
- const r=await rt.POST(new Request("https://localhost/api/voice/kia-sarvam/book",{method:"POST",
-  headers:{"content-type":"application/json"},body:JSON.stringify({mobile:"",customer_name:"Sample User",appointment_date:"2026-12-16",customer_date_phrase:"tomorrow"})}));
- const data=await r.json();
- assert.equal(r.status,200);
- assert.equal(data.crm_success,false);
- assert.equal(data.booked,false);
- assert.equal(data.error_code,"VERIFIED_CUSTOMER_PHONE_REQUIRED");
- assert.equal(booked,0);
- assert.equal(dbUsed,0);
+test("KIA appointment intake rejects missing mobile before opening CRM or creating any request",async()=>{
+ const prior=process.env.VOICE_BOOKING_AGENT_KEY;
+ process.env.VOICE_BOOKING_AGENT_KEY="synthetic-test-key-for-no-network-calls";
+ try{
+  let dbUsed=0;
+  const rt=loadRoute(wrapper,{
+   "node:crypto":{createHash:()=>{throw Error("Not needed")},timingSafeEqual},
+   "@/lib/sarvam/recipient-validation":{normalizePhone:()=>null},
+   "@/lib/voice-booking-intent":{checkCustomerBookingDate:()=>({valid:true})},
+   "@/lib/voice-pickup-address":{assemblePickupAddress:()=>null},
+   "@supabase/supabase-js":{createClient:()=>{dbUsed++;throw new Error("Must not open DB")}}
+  });
+  const r=await rt.POST(new Request("https://localhost/api/voice/kia-sarvam/book",{method:"POST",
+   headers:{"content-type":"application/json","x-agent-booking-key":process.env.VOICE_BOOKING_AGENT_KEY},
+   body:JSON.stringify({mobile:"",customer_name:"Sample User",appointment_date:"2026-12-16",customer_date_phrase:"tomorrow"})}));
+  const data=await r.json();
+  assert.equal(r.status,200);
+  assert.equal(data.crm_success,false);
+  assert.equal(data.request_recorded,false);
+  assert.equal(data.error_code,"VERIFIED_CUSTOMER_REQUIRED");
+  assert.equal(dbUsed,0);
+ }finally{
+  if(prior===undefined)delete process.env.VOICE_BOOKING_AGENT_KEY;
+  else process.env.VOICE_BOOKING_AGENT_KEY=prior;
+ }
 });
 
 test("KIA staff-callback rejects missing phone with no false CRM confirmation",async()=>{
