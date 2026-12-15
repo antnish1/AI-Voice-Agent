@@ -38,7 +38,8 @@ test("KIA booking refuses missing test customer phone before any DB write",async
   "@/app/api/voice/appointments/route":{bookAppointmentForTenant:async()=>{booked++;throw new Error("Must not book")}},
   "@/lib/sarvam-crm-response":{sarvamCrmResult:async r=>r},
   "@/lib/voice-booking-intent":{checkCustomerBookingDate:()=>({valid:true,weekday:"Tuesday"})},
-  "@supabase/supabase-js":{createClient:()=>{dbUsed++;throw new Error("Must not open DB")}}
+  "@supabase/supabase-js":{createClient:()=>{dbUsed++;throw new Error("Must not open DB")}},
+  "@/lib/sarvam/recipient-validation":{normalizePhone:(v)=>/^[6-9]\\d{9}$/.test(v)?"+91"+v:/^\\+91[6-9]\\d{9}$/.test(v)?v:null}
  });
  const r=await rt.POST(new Request("https://localhost/api/voice/kia-sarvam/book",{method:"POST",
   headers:{"content-type":"application/json"},body:JSON.stringify({mobile:"",customer_name:"Sample User",appointment_date:"2026-12-16",customer_date_phrase:"tomorrow"})}));
@@ -63,7 +64,8 @@ test("KIA staff-callback rejects missing phone with no false CRM confirmation",a
   const rt=loadRoute(callback,{
    "next/server":{NextResponse:{json:(body,{status})=>Response.json(body,{status})}},
    "@supabase/supabase-js":{createClient:()=>{dbUsed++;throw new Error("No DB should be accessed")}},
-   "node:crypto":{timingSafeEqual}
+   "node:crypto":{timingSafeEqual},
+   "@/lib/sarvam/recipient-validation":{normalizePhone:(v)=>/^[6-9]\\d{9}$/.test(v)?"+91"+v:/^\\+91[6-9]\\d{9}$/.test(v)?v:null}
   });
   const r=await rt.POST(new Request("https://localhost/api/voice/kia-sarvam/advisor-callback",{method:"POST",
    headers:{"content-type":"application/json","x-agent-booking-key":process.env.VOICE_BOOKING_AGENT_KEY},
