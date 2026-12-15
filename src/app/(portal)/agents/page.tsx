@@ -1,12 +1,9 @@
-"use client";
-import {PortalData} from "@/components/portal-data";
-import type {loadPageData} from "./page-data";
-
-import {AgentsDirectory} from "./agents-directory";
-import {AgentTestCall} from "./agent-test-call";
-type Data=NonNullable<Awaited<ReturnType<typeof loadPageData>>>;
-export default function Page(){return <PortalData<Data> module="agents" title="AI Voice Agents" query >{data=><PageView data={data}/>}</PortalData>;}
-function PageView({data}:{data:Data}){
- const {header,...props}=data;
- return <AgentsDirectory {...props} headerAction={<AgentTestCall {...header}/>}/>;
+import {redirect} from "next/navigation";
+import {requireItSuperUser} from "@/lib/it-access";
+export default async function Page({searchParams}:{searchParams:Promise<{campaign?:string}>}){
+ await requireItSuperUser();
+ const {campaign}=await searchParams;
+ const params=new URLSearchParams({tab:"voice"});
+ if(campaign)params.set("campaign",campaign);
+ redirect("/settings?"+params.toString());
 }

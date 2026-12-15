@@ -23,7 +23,6 @@ const dealershipHiddenRoutes=new Set(["/pickup-drop","/documents"]);
 const navigation:Array<{name:string;url:string;icon:SidebarIconName}>=[
  {name:"Dashboard",url:"/dashboard",icon:"home"},
  {name:"Campaigns",url:"/campaigns",icon:"megaphone"},
- {name:"AI Voice Agents",url:"/agents",icon:"wave"},
  {name:"Customers",url:"/customers",icon:"user-square"},
  {name:"Call Logs",url:"/call-logs",icon:"phone"},
  {name:"Appointments",url:"/appointments",icon:"calendar"},
