@@ -34,7 +34,7 @@ function requestedAt(date:string,time:string){
  return value.toISOString();
 }
 function confirmationResult(row:{appointment_id:string,booking_reference:string,appointment_status:string,appointment_at:string,duplicate_request:boolean},kind:string){
- const confirmed=row.appointment_status==="confirmed"&&/^\\d{4,30}$/.test(row.booking_reference||"");
+ const confirmed=row.appointment_status==="confirmed"&&/^\d{4,30}$/.test(row.booking_reference||"");
  if(!confirmed)return reject("BOOKING_NOT_CONFIRMED","No confirmed KIA booking reference was saved. Do not claim success.");
  return reply({
   ok:true,crm_success:true,action_confirmed:true,booked:true,booking_confirmed:true,
