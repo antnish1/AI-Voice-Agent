@@ -750,7 +750,7 @@
 /* Compact customer identity and vehicle columns; retain readable left-aligned identity text. */
 :root .crm-app .customers-reference .customers-list-panel table.customers-records-table > thead > tr > th:first-child{text-align:center!important;vertical-align:middle!important}
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table tr > :is(th,td):is(:first-child,:nth-child(2)){padding-inline:6px!important}
-:root .crm-app .customers-reference .customers-list-panel .customers-records-table td:first-child .customers-name-cell{justify-content:center!important;width:fit-content;max-width:100%;margin-inline:auto!important}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table td:first-child .customers-name-cell{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;justify-content:start!important;width:100%;max-width:100%;margin-inline:0!important;gap:8px;padding-inline:4px;box-sizing:border-box}
 
 /* Keep the customer summary numbers and secondary table identifiers legible. */
 :root[data-theme="dark"] .crm-app .customers-reference .customers-stats .customers-stat :is(div>span,strong){
@@ -763,3 +763,7 @@
 /* Center the customer column heading independently of its left-aligned identity cells. */
 :root .crm-app .customers-reference .customers-list-panel table.customers-records-table > thead > tr > th.customers-identity-heading{ text-align:center!important;vertical-align:middle!important; }
 :root .crm-app .customers-reference .customers-list-panel table.customers-records-table > thead > tr > th.customers-identity-heading > span{display:block;width:100%;text-align:center!important;}
+
+/* Keep the identity grid aligned across every customer row, including wrapped names. */
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table td:first-child .customers-name-cell>.customers-list-avatar{justify-self:start;width:30px;height:30px;flex-shrink:0;margin:0}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table td:first-child .customers-name-cell>.customer-cell-stack{width:100%;min-width:0;margin:0!important;align-items:flex-start!important;text-align:left!important}

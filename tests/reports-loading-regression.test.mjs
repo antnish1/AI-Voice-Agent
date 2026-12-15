@@ -27,7 +27,11 @@ test("export mode keeps dealership and campaign scope",()=>{
  assert.ok(route.includes('mode!=="export"||r.campaignId===exportCampaignId'));
 });
 test("loading shows honest placeholders and recovers from timeout",()=>{
- assert.ok(page.includes('aria-label="Loading reports"'));
+ const skeleton=read("src/components/portal-skeleton.tsx");
+ assert.ok(page.includes('!data&&loading&&<PortalSkeleton module="reports" title="Reports"/>'));
+ assert.ok(skeleton.includes('role="status" aria-live="polite" aria-busy="true" aria-label={"Loading "+(title??"page")}'));
+ assert.ok(skeleton.includes('aria-hidden="true" className="ps-content"'));
+ assert.ok(skeleton.includes('kind==="reports"?<ReportsSkeleton/>'));
  assert.ok(page.includes('Reports took too long to respond. Please retry.'));
  assert.ok(page.includes("window.clearTimeout(timeout);controller.abort()"));
 });

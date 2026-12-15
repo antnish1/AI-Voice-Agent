@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState,type ComponentProps} from "react";
 import {PORTAL_REFRESH_EVENT} from "@/components/portal-data";
+import {PortalSkeleton} from "@/components/portal-skeleton";
 import {ReportsDirectory} from "./reports-directory";
 
 type ReportsData=Omit<ComponentProps<typeof ReportsDirectory>,"onRefresh">;
@@ -34,8 +35,9 @@ export default function Reports(){
   return ()=>{window.clearTimeout(timeout);controller.abort();};
  },[revision]);
  return <>
-  {!data&&<div className="reports-ref"><header className="reports-ref-heading"><div className="reports-ref-heading-left"><span className="reports-ref-heading-icon reports-heading-distinct-robot"><span className="reports-reference-robot reports-reference-robot-heading" aria-hidden="true"/></span><div><h1>Reports</h1><p>Track performance and get detailed insights</p></div></div></header>{loading&&<div aria-busy="true" aria-label="Loading reports" style={{display:"grid",gap:12}}><div className="reports-ref-kpis">{["All","Appointment","Call Back","Pickup & Drop"].map(label=><div key={label} className="reports-ref-kpi" style={{minHeight:80,opacity:.75}}><div><span>{label}</span><strong aria-hidden="true">—</strong></div></div>)}</div><div className="reports-ref-chart-grid">{["Campaign Performance","Call Outcomes"].map(label=><section key={label} className="reports-ref-chart" style={{minHeight:180}}><div className="reports-ref-panel-head"><h2>{label}</h2></div><div className="reports-ref-plot-empty">Loading…</div></section>)}</div><section className="reports-ref-table-card" style={{minHeight:140}}><div className="reports-ref-plot-empty">Loading customer reports…</div></section></div>}</div>}
-  {loading&&<p className="reports-action-message" role="status">{data?"Refreshing reports…":"Loading report data…"}</p>}
+  {!data&&loading&&<PortalSkeleton module="reports" title="Reports"/>}
+  {!data&&!loading&&<h1>Reports</h1>}
+  {data&&loading&&<span className="sr-only" role="status">Refreshing reports…</span>}
   {error&&<div className="reports-action-message" role="alert">{error} <button type="button" className="btn-outline" onClick={refresh}>Retry</button></div>}
   {data&&<ReportsDirectory {...data} onRefresh={refresh}/>}
  </>;
