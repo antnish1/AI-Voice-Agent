@@ -132,7 +132,7 @@ test("KIA booking normalizes valid ten-digit Playground mobile before CRM verifi
   assert.equal((await resp.json()).booked,true);
   assert.equal(forwarded.tenant,"kia");
   assert.equal(forwarded.body.mobile,"+919873288509");
-  assert.deepEqual(queried,["+919873288509","9873288509","873288509"]);
+  assert.deepEqual(queried,["+919873288509","919873288509","9873288509"]);
  }finally{
   for(const [k,v] of Object.entries(previous))if(v===undefined)delete process.env[k];else process.env[k]=v;
  }
