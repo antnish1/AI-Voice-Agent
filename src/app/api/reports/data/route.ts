@@ -103,7 +103,7 @@ export async function GET(request:Request){
   scopedAll("voice_call_records","id,dealership_id,customer_id,sarvam_campaign_id,sarvam_attempt_id,sarvam_interaction_id,agent_id,dialed_number,status,duration_seconds,started_at,attempted_at,ended_at,last_synced_at,output_variables,transcript,human_status"),
   scopedAll("voice_campaign_links","id,campaign_id,sarvam_campaign_id"),
   scopedAll("crm_appointments","id,customer_id,status,appointment_at,updated_at"),
-  scopedAll("crm_callbacks","id,customer_id,status,requested_at,updated_at"),
+  scopedAll("crm_callbacks","id,customer_id,status,source,source_call_record_id,preferred_callback_at,customer_followup_date,updated_at"),
   scopedAll("crm_pickup_drop","id,customer_id,status,requested_at,pickup_address,drop_address,updated_at"),
   scopedAll("campaign_recipient_batches","id,campaign_id,eligible_records,total_records"),
   scopedAll("voice_campaign_launches","campaign_id,sarvam_campaign_id,state,provider_status","campaign_id"),
@@ -140,7 +140,8 @@ export async function GET(request:Request){
  const linkMap=new Map(links.map(l=>[str(l.sarvam_campaign_id),str(l.campaign_id)]));
  const unique=<T,>(xs:T[])=>xs.length===1?xs[0]:undefined;
  const latest=(xs:Record<string,unknown>[],customerId:string)=>customerId?xs.filter(x=>str(x.customer_id)===customerId).sort((a,b)=>str(b.updated_at).localeCompare(str(a.updated_at)))[0]:undefined;
- const operations=(customerId:string)=>({appointment:latest(appointments,customerId),callback:latest(callbacks,customerId),pickup:latest(pickups,customerId)});
+ const callbacksByCall=new Map(callbacks.filter(x=>str(x.source_call_record_id)).map(x=>[str(x.source_call_record_id),x]));
+ const operations=(customerId:string,callId?:string)=>({appointment:latest(appointments,customerId),callback:callId?callbacksByCall.get(callId):undefined,pickup:latest(pickups,customerId)});
  const verified=await loadCallRecipientDetails(supabase,calls);
  const matched=new Set<string>();
  const testAttemptIds=new Set(testReports.map(t=>t.sarvam_attempt_id).filter(Boolean));
@@ -162,7 +163,7 @@ export async function GET(request:Request){
   const base=match?.[1].values??[];
   const person=byId.get(str(c.customer_id));
   const input=[recipient?.customer_name||str(p?.customer_name)||base[0]||str(person?.name),str(c.dialed_number)||base[1]||"",recipient?.vehicle_model||str(p?.vehicle_model)||base[2]||"",recipient?.registration_number||str(p?.registration_number)||base[3]||"",recipient?.service_type||str(p?.service_type)||base[4]||"",str(p?.service_due)||base[5]||"",str(p?.last_service)||base[6]||"",base[7]||"",base[8]||"",base[9]||"",base[10]||""];
-  return {id:"call:"+str(c.id),callId:str(c.id),recordingLinked:!!str(c.agent_id)&&/^\d{8}\/[A-Za-z0-9._:-]{1,180}$/.test(str(c.sarvam_interaction_id)),callCategory:reportCallCategory(c),agentId:str(c.agent_id),agentName:str(vars.agent_name)||(str(c.agent_id)==="Conversatio-95f7d6e8-61a2"?"Kajal":""),agentVersion:agentVersions.get(reportAgentVersionKey(c))||"",date:callReportingDate(c).date??"",dateSource:callReportingDate(c).source,campaignId:campaign,exportFields:detailedFields(c,recipient,p),values:reportValues(input,c,p,operations(str(c.customer_id)),recipient)};
+  return {id:"call:"+str(c.id),callId:str(c.id),recordingLinked:!!str(c.agent_id)&&/^\d{8}\/[A-Za-z0-9._:-]{1,180}$/.test(str(c.sarvam_interaction_id)),callCategory:reportCallCategory(c),agentId:str(c.agent_id),agentName:str(vars.agent_name)||(str(c.agent_id)==="Conversatio-95f7d6e8-61a2"?"Kajal":""),agentVersion:agentVersions.get(reportAgentVersionKey(c))||"",date:callReportingDate(c).date??"",dateSource:callReportingDate(c).source,campaignId:campaign,exportFields:detailedFields(c,recipient,p),values:reportValues(input,c,p,operations(str(c.customer_id),str(c.id)),recipient)};
  });
  for(const [k,row] of inputs)if(!matched.has(k)){
   const phone=phoneKey(row.values[1]);

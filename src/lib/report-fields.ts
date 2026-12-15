@@ -22,6 +22,23 @@ export function hasAppointmentRequest(vars:Record<string,unknown>):boolean{
  ["APPOINTMENT_REQUESTED","APPOINTMENT_CONFIRMED","APPOINTMENT_AND_PICKUP","APPOINTMENT & PICKUP"].includes(norm("call_disposition"))||
  norm("management_outcome_code")==="A1";
 }
+// A callback belongs to an answered call, not every row for the same customer.
+export function reportCallbackValue(call:Record<string,unknown>|undefined,linked?:Record<string,unknown>):string{
+ if(!call||!textValue(call.id)||textValue(call.status)!=="answered")return "";
+ const label=reportCallCategory(call);
+ if(/service declined|not interested|opt.out|do not call|serviced elsewhere|service already done|sold vehicle|wrong number|voicemail|unreachable/i.test(label))return "";
+ const vars=call.output_variables&&typeof call.output_variables==="object"&&!Array.isArray(call.output_variables)?call.output_variables as Record<string,unknown>:{};
+ if(textValue(vars.do_not_call).trim().toLowerCase()==="true")return "";
+ const valid=(v:unknown)=>{const s=textValue(v).trim();return ["","none","null","n/a","unknown","undefined","-","—","false"].includes(s.toLowerCase())?"":s;};
+ const exact=linked&&textValue(linked.source_call_record_id)===textValue(call.id)&&textValue(linked.source)==="verified_call_result"&&textValue(linked.status)!=="cancelled"?linked:undefined;
+ const preferred=valid(vars.callback_preferred_datetime);
+ const requested=textValue(vars.callback_required).trim().toLowerCase()==="true"||/^(CRM Callback Agreed|Callback Requested)$/i.test(label);
+ if(!exact&&!requested&&!preferred)return "";
+ return valid(exact?.preferred_callback_at)||valid(exact?.customer_followup_date)||preferred||"Requested";
+}
+export function matchesReportCallback(row:OperationalReport):boolean{
+ return !!row.callId&&row.values[5]==="answered"&&!!row.values[8]?.trim()&&!/^(?:-|—|none|null|n\/a|unknown|undefined|false)$/i.test(row.values[8].trim());
+}
 export function reportValues(input:string[],call:Record<string,unknown>|undefined,prospect:Record<string,unknown>|undefined,ops?:{appointment?:Record<string,unknown>;callback?:Record<string,unknown>;pickup?:Record<string,unknown>},verified?:{registration_number:string;vehicle_model:string;service_type:string}):string[]{
  const p=prospect??{},c=call??{};
  const t=textValue;
@@ -30,12 +47,12 @@ export function reportValues(input:string[],call:Record<string,unknown>|undefine
  const get=(key:string)=>t(vars[key]);
  const yes=(key:string)=>get(key).toLowerCase()==="true";
  const appointment=get("appointment_confirmation_status")||(yes("appointment_requested")?"Requested":"");
- const callback=get("callback_preferred_datetime")||(yes("callback_required")?"Requested":"");
+ const callback=reportCallbackValue(call,b);
  const pickupRequested=hasPickupRequest(vars);
  const pickup=pickupRequested?[get("pickup_drop_request_status"),"Requested",get("pickup_preferred_date"),get("pickup_preferred_time"),get("pickup_address"),get("drop_address")].filter(Boolean).join(" | "):"";
  const complaint=[yes("complaint_reported")?"Reported":"",get("complaint_category"),get("complaint_description")].filter(Boolean).join(" | ");
  const cost=[get("usage_cost")&&"Usage: "+get("usage_cost"),get("telephony_cost")&&"Telephony: "+get("telephony_cost")].filter(Boolean).join(" | ");
- return [get("customer_name")||input[0]||"",t(c.dialed_number)||input[1]||get("phone_number"),verified?.registration_number||get("registration_number")||get("vehicle_registration_number")||input[3]||"",verified?.vehicle_model||get("vehicle_model")||input[2]||"",verified?.service_type||get("service_type")||input[4]||"",t(c.status),get("call_disposition"),t(a.status)||appointment,t(b.requested_at)||callback,get("next_sales_followup_action")||t(p.next_action),get("next_service_due_date")||input[5]||"",t(c.started_at),get("duration_exact_seconds")||t(c.duration_seconds),get("current_mileage"),t(a.appointment_at)||[get("appointment_preferred_date"),get("appointment_preferred_time")].filter(Boolean).join(" "),[t(d.status),t(d.requested_at),t(d.pickup_address),t(d.drop_address)].filter(Boolean).join(" | ")||pickup,complaint,get("call_summary")||t(p.call_summary),cost,get("last_service_date")||input[6]||"",get("last_reported_mileage")||input[8]||"",get("last_followup_date")||input[9]||"",get("last_followup_remarks")||input[10]||""];
+ return [get("customer_name")||input[0]||"",t(c.dialed_number)||input[1]||get("phone_number"),verified?.registration_number||get("registration_number")||get("vehicle_registration_number")||input[3]||"",verified?.vehicle_model||get("vehicle_model")||input[2]||"",verified?.service_type||get("service_type")||input[4]||"",t(c.status),get("call_disposition"),t(a.status)||appointment,callback,get("next_sales_followup_action")||t(p.next_action),get("next_service_due_date")||input[5]||"",t(c.started_at),get("duration_exact_seconds")||t(c.duration_seconds),get("current_mileage"),t(a.appointment_at)||[get("appointment_preferred_date"),get("appointment_preferred_time")].filter(Boolean).join(" "),[t(d.status),t(d.requested_at),t(d.pickup_address),t(d.drop_address)].filter(Boolean).join(" | ")||pickup,complaint,get("call_summary")||t(p.call_summary),cost,get("last_service_date")||input[6]||"",get("last_reported_mileage")||input[8]||"",get("last_followup_date")||input[9]||"",get("last_followup_remarks")||input[10]||""];
 }
 
 const managementLabels:Record<string,string>={A1:"Self-visit Confirmed",A2:"Pickup Confirmed",T1:"Tentative Service Date",C1:"CRM Callback Agreed",S1:"Serviced Elsewhere",S2:"Sold Vehicle / Wrong Number",E1:"Escalation Required",N1:"Not Interested / Opt-out",X1:"Unreachable / Silence"};
