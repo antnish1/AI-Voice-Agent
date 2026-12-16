@@ -53,3 +53,14 @@
 @media(max-width:650px){.frontier-advanced-health{grid-template-columns:1fr;gap:9px}.frontier-advanced-health>small{border-inline-start:0;padding-inline-start:0}.frontier-advanced-card-head:has(.frontier-advanced-head-action){flex-wrap:wrap}.frontier-advanced-card-head:has(.frontier-advanced-head-action) .frontier-advanced-section-toggle{padding-right:0!important}.frontier-advanced-head-action{position:static;transform:none;margin-left:37px}.frontier-advanced-result{flex-wrap:wrap}.frontier-advanced-checked{max-width:none;margin-left:28px;text-align:left}.frontier-advanced-tool{flex-wrap:wrap}.frontier-advanced-tools,.frontier-advanced-health,.frontier-advanced-connection{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){.frontier-advanced-panel *{transition:none!important;animation:none!important}}
 [data-motion-preference="off"] .frontier-advanced-panel *{transition:none!important;animation:none!important}
+
+/* Advanced Settings: compact headings after removing decorative helper copy. */
+.frontier-advanced-card-head{min-height:42px;padding-block:6px}
+.frontier-advanced-title{display:flex;align-items:center;gap:0}
+.frontier-advanced-tools{padding-block:10px}
+.frontier-advanced-tool strong{margin-bottom:0}
+.frontier-advanced-health{display:block;padding-block:10px}
+.frontier-advanced-browser{justify-content:space-between}
+.frontier-advanced-result{min-height:44px}
+/* Dynamic connection checks, errors, status and timestamps remain readable. */
+.frontier-advanced-result small{display:block}
