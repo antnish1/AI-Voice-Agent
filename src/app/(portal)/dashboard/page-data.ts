@@ -85,12 +85,19 @@ export async function loadPageData({searchParams}:{searchParams:Promise<{days?:s
   for(const dealer of data??[])dealerNames.set(dealer.id,dealer.name);
  }else if(!itUser&&membership.dealerships?.name){dealerNames.set(id,membership.dealerships.name);}
  // Per-campaign lifetime totals, constrained to the authorized recent campaign and its tenant.
+ const recentIds=recent.map(c=>c.id);
+ const recentTenants=Array.from(new Set(recent.map(c=>c.dealership_id)));
+ const [configs,batches,links]=await Promise.all([
+  recent.length?supabase.from("campaign_draft_configs").select("campaign_id,dealership_id,configuration").in("campaign_id",recentIds).in("dealership_id",recentTenants):Promise.resolve({data:[],error:null}),
+  recent.length?supabase.from("campaign_recipient_batches").select("campaign_id,dealership_id,eligible_records").in("campaign_id",recentIds).in("dealership_id",recentTenants):Promise.resolve({data:[],error:null}),
+  recent.length?supabase.from("voice_campaign_links").select("campaign_id,dealership_id,sarvam_campaign_id,agent_id").in("campaign_id",recentIds).in("dealership_id",recentTenants):Promise.resolve({data:[],error:null})
+ ]);
  const recentDetails=new Map(await Promise.all(recent.map(async c=>{
-  const [config,batch,link]=await Promise.all([
-   supabase.from("campaign_draft_configs").select("configuration").eq("campaign_id",c.id).eq("dealership_id",c.dealership_id).maybeSingle(),
-   supabase.from("campaign_recipient_batches").select("eligible_records").eq("campaign_id",c.id).eq("dealership_id",c.dealership_id).maybeSingle(),
-   supabase.from("voice_campaign_links").select("sarvam_campaign_id,agent_id").eq("campaign_id",c.id).eq("dealership_id",c.dealership_id).maybeSingle()
-  ]);
+  const match=<T extends {campaign_id:string;dealership_id:string}>(r:{data:T[]|null;error:unknown})=>{
+   const rows=(r.data??[]).filter(row=>row.campaign_id===c.id&&row.dealership_id===c.dealership_id);
+   return {data:!r.error&&rows.length===1?rows[0]:null,error:r.error||rows.length>1};
+  };
+  const config=match(configs),batch=match(batches),link=match(links);
   const setup=config.data?.configuration as {agent_label?:string}|null|undefined;
   const agentId=link.data?.agent_id||setup?.agent_label||"";
   const agent=agentId==="Conversatio-95f7d6e8-61a2"?"Kajal":agentId||"Not configured";
