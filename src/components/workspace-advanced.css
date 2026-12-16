@@ -11,7 +11,7 @@
 @media(max-width:480px){.crm-app .ref-topbar-right .frontier-fullscreen-button{min-height:32px;padding:0 8px;font-size:11px}}
 
 /* Reference-style Advanced Settings. Scoped to this tab, not shared workspace controls. */
-.crm-app .settings-ref .settings-ref-advanced-panel{--adv-ink:#172332;--adv-muted:#647181;--adv-border:#e4e7eb;--adv-surface:#fff;--adv-header:#f8f9fa;--adv-accent:#b8112e;--adv-soft:#fff1f3;min-height:0!important;align-self:start;padding:14px!important;background:var(--adv-surface)!important}
+.crm-app .settings-ref .settings-ref-advanced-panel{--adv-ink:#172332;--adv-muted:#647181;--adv-border:#e4e7eb;--adv-surface:#fff;--adv-header:#f8f9fa;--adv-accent:#b8112e;--adv-soft:#fff1f3;min-height:0!important;align-self:stretch;width:100%;min-width:0;box-sizing:border-box;padding:14px!important;background:var(--adv-surface)!important}
 .crm-app .settings-ref-advanced-panel .settings-ref-other-heading{padding:0 0 12px!important;margin:0 0 10px!important;min-height:0;border-bottom:1px solid var(--adv-border)}
 .crm-app .settings-ref-advanced-panel .settings-ref-other-heading>span{width:42px;height:42px;border-radius:50%;background:var(--adv-soft)!important;color:var(--adv-accent)!important}
 .crm-app .settings-ref-advanced-panel .settings-ref-other-heading h2{font-size:19px;color:var(--adv-ink);margin:0}
