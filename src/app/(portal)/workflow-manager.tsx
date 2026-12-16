@@ -28,6 +28,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
  const router=useRouter(),cfg=config[kind];
  const appointmentDesign=kind==="appointments"&&appearance==="appointments";
  const [callbackAnchor,setCallbackAnchor]=useState<{top:number;left:number}|null>(null);
+ const appointmentStatusDialog=useRef<HTMLDialogElement>(null);
  const [open,setOpen]=useState(false),[busy,start]=useTransition(),[error,setError]=useState(""),[success,setSuccess]=useState(""),[query,setQuery]=useState(""),[filter,setFilter]=useState("all"),[requestGroup,setRequestGroup]=useState<"all"|"open"|"completed">("all"),[selected,setSelected]=useState<string|null>(null),[nextStatus,setNextStatus]=useState(""),[verified,setVerified]=useState(false);
  const filtered=useMemo(()=>records.filter(r=>
   (!appointmentDesign||requestGroup==="all"||(requestGroup==="open"?!["completed","cancelled"].includes(r.status):r.status==="completed"))
@@ -54,6 +55,11 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
   window.addEventListener("keydown",onKeyDown);
   return()=>{window.removeEventListener("resize",dismiss);window.removeEventListener("scroll",onScroll,true);window.removeEventListener("keydown",onKeyDown);};
  },[kind,callbackAnchor]);
+ useEffect(()=>{
+  const dialog=appointmentStatusDialog.current;
+  if(appointmentDesign&&selected&&canManage&&dialog&&!dialog.open)dialog.showModal();
+ },[appointmentDesign,selected,canManage]);
+ function dismissAppointmentStatus(){if(!busy){setSelected(null);setError("");setNextStatus("");setVerified(false);}}
  const operationsToolbar=<div className="crm-ops-toolbar"><input aria-label="Search records" placeholder="Search customer, phone or address..." value={query} onChange={e=>{setQuery(e.target.value);}}/><select aria-label="Filter status" value={filter} onChange={e=>{setFilter(e.target.value);}}><option value="all">All statuses</option>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select>{appointmentDesign&&<select aria-label="Filter appointment request group" value={requestGroup} onChange={e=>setRequestGroup(e.target.value as "all"|"open"|"completed")}><option value="all">Total records ({counts.all})</option><option value="open">Open requests ({counts.open})</option><option value="completed">Completed ({counts.completed})</option></select>}{appointmentDesign&&canManage&&<button type="button" className="crm-appointment-add-inline" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ Add Appointment"}</button>}{!appointmentDesign&&<button type="button" onClick={()=>router.refresh()}>Refresh</button>}</div>;
  return <>
  <section className={"crm-operations"+(kind==="callbacks"?" crm-callback-redesign":"")+(appointmentDesign?" crm-appointment-requests":"")} aria-label={cfg.label+" records"}>
@@ -63,7 +69,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
   </div><div className="crm-callback-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input aria-label="Search records" placeholder="Search customer, phone or address..." value={query} onChange={e=>{setQuery(e.target.value);if(kind==="callbacks")changeCallbackPage(1);}}/></div><div className="crm-callback-toolbar-actions"><select aria-label="Filter status" value={filter} onChange={e=>{setFilter(e.target.value);if(kind==="callbacks")changeCallbackPage(1);}}><option value="all">All statuses</option>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select>{canManage?<button type="button" className="crm-callback-page-new" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New Callback"}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}</div></header>}
   {kind!=="callbacks"&&!appointmentDesign&&<div className="crm-ops-heading"><div><h2>{cfg.label+" Management"}</h2>{cfg.description&&<p>{cfg.description}</p>}</div>{canManage?<button type="button" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ New "+cfg.label}</button>:<span className="crm-ops-readonly">View only · Your dealership</span>}</div>}
   {kind!=="callbacks"&&!appointmentDesign&&<div className="crm-ops-stats">{[{name:"Total records",value:counts.all},{name:"Open requests",value:counts.open},{name:"Completed",value:counts.completed}].map(x=><div key={x.name}><span>{x.name}</span><strong>{x.value}</strong></div>)}</div>}
-  {error&&<p className="crm-ops-error" role="alert">{error}</p>}{success&&<p className="crm-ops-success" role="status">{success}</p>}
+  {error&&!(appointmentDesign&&selected)&&<p className="crm-ops-error" role="alert">{error}</p>}{success&&<p className="crm-ops-success" role="status">{success}</p>}
   {open&&canManage&&<form className="crm-ops-form" action={submit}>
     <input type="hidden" name="kind" value={kind}/><input type="hidden" name="dealership_id" value={dealershipId}/>
     <label>Customer name<input name="customer_name" required minLength={2} maxLength={150} autoComplete="name" placeholder="Customer's full name"/></label>
@@ -94,6 +100,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <td data-label={kind==="callbacks"?"Actions":undefined}>{canManage?<button type="button" aria-expanded={selected===r.id} onClick={e=>{
       const closing=selected===r.id;
       setSelected(closing?null:r.id);
+      if(appointmentDesign)setError("");
       setNextStatus(r.status);setVerified(Boolean(r.workshop_confirmed));
       if(kind==="callbacks"&&!closing){
        const rect=e.currentTarget.getBoundingClientRect();
@@ -120,7 +127,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
    <button type="submit" disabled={busy}>{busy?"Updating…":"Save status"}</button><button type="button" onClick={()=>{setSelected(null);setCallbackAnchor(null);}}>Cancel</button>
    </form>)}
     </div>,document.body)}
-  {kind!=="callbacks"&&records.filter(r=>r.id===selected).map(r=><form key={r.id} action={setStatus} className="crm-ops-update">
+  {kind!=="callbacks"&&!appointmentDesign&&records.filter(r=>r.id===selected).map(r=><form key={r.id} action={setStatus} className="crm-ops-update">
    <input type="hidden" name="kind" value={kind}/><input type="hidden" name="dealership_id" value={r.dealership_id}/><input type="hidden" name="id" value={r.id}/><input type="hidden" name="verified" value={verified?"true":"false"}/>
    <div className="crm-ops-update-heading"><strong>Update: {r.customer_name}</strong><small>Changes are recorded in the dealership database.</small></div>
    <label>New status<select name="status" value={nextStatus} onChange={e=>setNextStatus(e.target.value)}>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select></label>
@@ -128,6 +135,17 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
    <button type="submit" disabled={busy}>{busy?"Updating…":"Save status"}</button><button type="button" onClick={()=>{setSelected(null);setCallbackAnchor(null);}}>Cancel</button>
    </form>)}
  </section>
+ {appointmentDesign&&selected&&canManage&&records.filter(r=>r.id===selected).map(r=><dialog key={r.id} ref={appointmentStatusDialog} className="crm-appointment-status-dialog" aria-labelledby="crm-appointment-status-title" onCancel={e=>{e.preventDefault();dismissAppointmentStatus();}}>
+   <header className="crm-appointment-status-header"><div><h2 id="crm-appointment-status-title">Update status</h2><small>Booking reference: {r.booking_reference??"—"}</small></div><button type="button" aria-label="Close status popup" disabled={busy} onClick={dismissAppointmentStatus}>×</button></header>
+   <form action={setStatus} className="crm-appointment-status-form">
+    <input type="hidden" name="kind" value={kind}/><input type="hidden" name="dealership_id" value={r.dealership_id}/><input type="hidden" name="id" value={r.id}/><input type="hidden" name="verified" value={verified?"true":"false"}/>
+    <div className="crm-appointment-status-customer"><strong>{r.customer_name}</strong><small>{shownTime(r.appointment_at)}</small></div>
+    <label>New status<select name="status" value={nextStatus} disabled={busy} onChange={e=>setNextStatus(e.target.value)}>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select></label>
+    <label className="crm-appointment-status-verify"><input type="checkbox" checked={verified} disabled={busy} onChange={e=>setVerified(e.target.checked)}/> Workshop has confirmed this booking</label>
+    {error&&<p className="crm-appointment-status-error" role="alert">{error}</p>}
+    <footer><button type="button" disabled={busy} onClick={dismissAppointmentStatus}>Cancel</button><button type="submit" disabled={busy}>{busy?"Updating…":"Save status"}</button></footer>
+   </form>
+  </dialog>)}
  </>;
 }
 

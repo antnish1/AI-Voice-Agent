@@ -29,3 +29,11 @@ test("Requests controls render in the shared tab header without duplicate toolba
  assert.match(ui,/createPortal\(operationsToolbar,appointmentToolbarTarget\)/);
  assert.match(css,/\.ab-request-toolbar-slot \.crm-ops-toolbar\{[^}]*flex-wrap:nowrap/);
 });
+
+test("Appointment request status opens a native modal instead of an inline form",()=>{
+ assert.match(ui,/appointmentDesign&&selected&&canManage&&dialog&&!dialog.open\)dialog.showModal\(\)/);
+ assert.match(ui,/kind!=="callbacks"&&!appointmentDesign&&records.filter/);
+ const dialog=ui.slice(ui.indexOf('<dialog key={r.id} ref={appointmentStatusDialog}'),ui.indexOf('</dialog>',ui.indexOf('<dialog key={r.id} ref={appointmentStatusDialog}')));
+ for(const token of ['action={setStatus}','name="verified"','name="dealership_id"','name="id"','Workshop has confirmed this booking','Save status','dismissAppointmentStatus','role="alert"'])assert.ok(dialog.includes(token),token);
+ assert.match(css,/\.crm-appointment-status-dialog\{position:fixed;inset:0;margin:auto/);
+});
