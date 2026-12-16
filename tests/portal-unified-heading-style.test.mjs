@@ -11,9 +11,9 @@ test("portal loads Reports-sized main heading tokens scoped to page headers",()=
 });
 test("Customers keeps its previously approved no-hero layout and standardizes existing list title",()=>{
  const ui=readFileSync("src/app/(portal)/customers/customers-directory.tsx","utf8");
- assert.doesNotMatch(ui,/<h1>Customers<\\/h1>|className="customers-ref-header"|portal-standard-heading/);
+ for(const unwanted of ["<h1>Customers</h1>",'className="customers-ref-header"',"portal-standard-heading"])assert.ok(!ui.includes(unwanted),unwanted);
  assert.match(ui,/<h2 id="customers-list-heading">/);
- assert.match(css,/customers-list-title h2\\{font-size:21px!important/);
+ assert.ok(css.includes("customers-list-title h2{font-size:21px!important"));
 });
 test("Agents gains a compact page title while keeping the existing banner",()=>{
  const ui=readFileSync("src/app/(portal)/agents/agents-directory.tsx","utf8");
