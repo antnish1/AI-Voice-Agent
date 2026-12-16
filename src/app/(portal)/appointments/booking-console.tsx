@@ -21,7 +21,7 @@ function todayIST(){return at(new Date().toISOString()).date;}
 function displayDate(day:string){return new Date(day+"T12:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short",year:"numeric"});}
 function timeLabel(v:string){return new Date("2000-01-01T"+v+":00").toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});}
 function kindOf(a:Appointment){return a.purpose?.toLowerCase().includes("pickup")?"pickup":"service";}
-function nextMonth(month:string,delta:number){const [y,m]=month.split("-").map(Number);const d=new Date(y,m-1+delta,1,12);return d.getFullYear()+"-"+pad(d.getMonth()+1);}
+const calendarMonths=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const APPOINTMENTS_PAGE_SIZE=10;
 const statusOptions=["all","confirmed","requested","pending","completed","cancelled"];
 export function BookingConsole({dealershipId,canManage,records,appointmentTable,vehicleOptions,children,reminders,dealershipNames,isGlobalView}:{
@@ -31,6 +31,32 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
  const today=todayIST();
  const [day,setDay]=useState(today);
  const [month,setMonth]=useState(today.slice(0,7));
+ const [calendarPicker,setCalendarPicker]=useState<"month"|"year"|null>(null);
+ const calendarPickerRef=useRef<HTMLDivElement>(null);
+ const calendarMenuRef=useRef<HTMLDivElement>(null);
+ const calendarYear=Number(month.slice(0,4));
+ const calendarMonth=Number(month.slice(5,7));
+ const yearOptions=useMemo(()=>Array.from({length:61},(_,i)=>Number(today.slice(0,4))-30+i),[today]);
+ const selectCalendarPeriod=(year:number,monthNumber:number)=>{
+  const targetMonth=year+"-"+pad(monthNumber);
+  const maxDay=new Date(year,monthNumber,0,12).getDate();
+  setMonth(targetMonth);
+  setDay(targetMonth+"-"+pad(Math.min(Number(day.slice(-2)),maxDay)));
+  setCalendarPicker(null);
+ };
+ useEffect(()=>{
+  if(!calendarPicker)return;
+  const closeOutside=(event:PointerEvent)=>{
+   if(event.target instanceof Node&&!calendarPickerRef.current?.contains(event.target))setCalendarPicker(null);
+  };
+  const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==="Escape")setCalendarPicker(null);};
+  document.addEventListener("pointerdown",closeOutside);
+  document.addEventListener("keydown",closeOnEscape);
+  const menu=calendarMenuRef.current;
+  const selected=menu?.querySelector<HTMLElement>('[aria-selected="true"]');
+  if(menu&&selected)menu.scrollTop=selected.offsetTop-menu.offsetTop-menu.clientHeight/2+selected.offsetHeight/2;
+  return()=>{document.removeEventListener("pointerdown",closeOutside);document.removeEventListener("keydown",closeOnEscape);};
+ },[calendarPicker]);
  const [tab,setTab]=useState<"calendar"|"all"|"requests"|"reminders">("all");
  const [requestToolbarTarget,setRequestToolbarTarget]=useState<HTMLDivElement|null>(null);
  const [reminderToolbarTarget,setReminderToolbarTarget]=useState<HTMLDivElement|null>(null);
@@ -142,12 +168,19 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
      <div className="ab-month-top">
       <div className="ab-calendar-title">
        <span className="ab-calendar-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/><circle cx="8" cy="14" r=".9" fill="currentColor"/><circle cx="13" cy="14" r=".9" fill="currentColor"/><circle cx="8" cy="18" r=".9" fill="currentColor"/><circle cx="13" cy="18" r=".9" fill="currentColor"/></svg></span>
-       <strong>{new Date(month+"-01T12:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</strong>
+       <div className="ab-calendar-period-pickers" ref={calendarPickerRef}>
+        <div className="ab-calendar-picker">
+         <button type="button" className="ab-calendar-period-trigger" aria-label="Choose calendar month" aria-haspopup="listbox" aria-expanded={calendarPicker==="month"} onClick={()=>setCalendarPicker(p=>p==="month"?null:"month")}>{calendarMonths[calendarMonth-1]}</button>
+         {calendarPicker==="month"&&<div className="ab-calendar-picker-menu" role="listbox" aria-label="Choose month" ref={calendarMenuRef}>{calendarMonths.map((name,index)=><button key={name} type="button" role="option" aria-selected={calendarMonth===index+1} onClick={()=>selectCalendarPeriod(calendarYear,index+1)}>{name}</button>)}</div>}
+        </div>
+        <div className="ab-calendar-picker">
+         <button type="button" className="ab-calendar-period-trigger" aria-label="Choose calendar year" aria-haspopup="listbox" aria-expanded={calendarPicker==="year"} onClick={()=>setCalendarPicker(p=>p==="year"?null:"year")}>{calendarYear}</button>
+         {calendarPicker==="year"&&<div className="ab-calendar-picker-menu ab-calendar-year-menu" role="listbox" aria-label="Choose year" ref={calendarMenuRef}>{yearOptions.map(y=><button key={y} type="button" role="option" aria-selected={calendarYear===y} onClick={()=>selectCalendarPeriod(y,calendarMonth)}>{y}</button>)}</div>}
+        </div>
+       </div>
       </div>
       <div className="ab-calendar-nav">
-       <button type="button" onClick={()=>setMonth(nextMonth(month,-1))} aria-label="Previous month">‹</button>
-       <button type="button" onClick={()=>{setMonth(today.slice(0,7));setDay(today);}}>Today</button>
-       <button type="button" onClick={()=>setMonth(nextMonth(month,1))} aria-label="Next month">›</button>
+       <button type="button" onClick={()=>{setMonth(today.slice(0,7));setDay(today);setCalendarPicker(null);}}>Today</button>
       </div>
      </div>
      <div className="ab-month-grid">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(w=><span className="ab-weekday" key={w}>{w}</span>)}

@@ -1942,3 +1942,43 @@
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-reminder-toolbar-slot :is(input,select,a){background:#2b4059;color:#edf5ff;border-color:#455a74}
 @media(max-width:1250px){.crm-app .crm-main.ref-main .ab .ab-reminder-toolbar-slot{flex:1 1 100%;padding:6px 0 8px}}
 @media(max-width:650px){.crm-app .crm-main.ref-main .ab .ab-reminder-toolbar-slot .bo-filters{flex-wrap:wrap}.crm-app .crm-main.ref-main .ab .ab-reminder-toolbar-slot input{flex:1 1 100%;width:100%}.crm-app .crm-main.ref-main .ab .ab-reminder-toolbar-slot :is(select,a){flex:1 1 auto;max-width:100%}}
+
+/* Only Calendar tab: fill available portal height and width with tighter spacing. */
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"]{display:flex;flex-direction:column;width:100%!important;max-width:none!important;padding:6px 6px 8px!important;margin:0!important;min-height:calc(100dvh - 135px)}
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"]>.ab-heading{flex:none;margin-bottom:6px!important}
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"]>.ab-illustrated-panel{display:flex;flex-direction:column;flex:1 1 auto;min-height:calc(100dvh - 220px)!important;max-height:none!important;width:100%}
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-four-view-tabs{flex:none}
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-calendar-layout{flex:1 1 auto;display:grid;width:100%;min-width:0;grid-template-columns:minmax(0,38fr) minmax(0,62fr);min-height:calc(100dvh - 290px)!important;gap:8px!important;padding:6px!important;align-items:stretch}
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-month{min-height:0;height:100%;align-self:stretch;display:flex;flex-direction:column;overflow:visible}
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-month-grid{flex:1 1 auto;align-content:stretch;grid-auto-rows:minmax(45px,1fr)}
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-day-panel{min-height:100%;height:100%;align-self:stretch;padding:10px}
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-month-top{padding:9px 10px;flex-wrap:wrap}
+/* Separate arrow-free month and year triggers; scrollable menus. */
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-title{overflow:visible}
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-period-pickers{display:flex;align-items:center;gap:5px;min-width:0}
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-picker{position:relative;min-width:0}
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-period-trigger{border:0;background:transparent;color:#102858;cursor:pointer;border-radius:7px;padding:5px 7px;font-size:clamp(15px,1.25vw,20px);font-weight:800;letter-spacing:-.3px;line-height:1.2;white-space:nowrap}
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-period-trigger:hover,
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-period-trigger[aria-expanded="true"]{background:#edf4ff}
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-period-trigger:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-picker-menu{position:absolute;left:0;top:calc(100% + 5px);z-index:60;width:142px;max-width:min(142px,calc(100vw - 35px));max-height:215px;overflow-y:auto;overscroll-behavior:contain;border:1px solid #d6e0ee;border-radius:11px;background:#fff;padding:5px;box-shadow:0 10px 24px #17385e22}
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-year-menu{width:94px}
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-picker-menu button[role="option"]{display:block;width:100%;padding:8px 10px;text-align:left;border:0;border-radius:7px;background:transparent;color:#193b60;font-size:12px;font-weight:600;cursor:pointer}
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-picker-menu button[aria-selected="true"]{color:#c91626;background:#fff0f2;font-weight:800}
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-picker-menu button:hover,
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-picker-menu button:focus-visible{background:#edf4ff;outline:none}
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-nav{padding:2px 4px}
+:root .crm-app .crm-main.ref-main .ab .ab-calendar-nav button{min-width:0;min-height:30px;font-size:11px!important;padding:5px 10px!important}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-calendar-period-trigger{color:#edf4ff}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-calendar-period-trigger:hover,
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-calendar-period-trigger[aria-expanded="true"]{background:#30465f}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-calendar-picker-menu{background:#223348;border-color:#455a74}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-calendar-picker-menu button[role="option"]{color:#edf4ff}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-calendar-picker-menu button[aria-selected="true"]{background:#493244;color:#ff9ca8}
+@media(max-width:850px){
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-calendar-layout{grid-template-columns:minmax(0,1fr);min-height:0!important;padding:5px!important}
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-month{height:auto}
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-month-grid{grid-auto-rows:minmax(44px,auto)}
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-day-panel{height:auto;min-height:300px}
+}
+@media(max-width:480px){:root .crm-app .crm-main.ref-main .ab .ab-calendar-period-pickers{gap:1px}:root .crm-app .crm-main.ref-main .ab .ab-calendar-period-trigger{font-size:15px;padding:5px}:root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-month-top{padding:7px}}
