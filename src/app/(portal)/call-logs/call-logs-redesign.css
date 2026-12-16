@@ -774,3 +774,20 @@
 @media(prefers-reduced-motion:reduce){
  .crm-app .calllogs-reference .calllogs-analytics-disclosure,.crm-app .calllogs-reference .calllogs-analytics-chevron{transition:none!important}
 }
+
+/* Analytics action belongs to the records toolbar; collapsed charts take no separate row. */
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-table-top>.calllogs-analytics-toggle{
+ margin-inline-start:auto;flex:0 0 auto;min-height:34px;white-space:nowrap;
+}
+:root .crm-app .calllogs-reference .calllogs-records-card>.calllogs-analytics{
+ margin:0;min-width:0;
+}
+:root .crm-app .calllogs-reference .calllogs-records-card>.calllogs-analytics[data-expanded=true]{
+ padding:0 12px 8px;
+}
+:root .crm-app .calllogs-reference .calllogs-records-card>.calllogs-analytics[data-expanded=false]{
+ padding:0;min-height:0;
+}
+@media(max-width:480px){
+ :root .crm-app .calllogs-reference .calllogs-records-card .calllogs-table-top>.calllogs-analytics-toggle{margin-inline-start:auto;}
+}

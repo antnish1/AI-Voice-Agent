@@ -28,7 +28,15 @@ test("call logs analytics starts collapsed and toggles both existing charts",()=
  assert.match(ui,/analyticsExpanded\?"Hide Analytics":"Show Analytics"/);
  assert.match(ui,/onClick=\{\(\)=>setAnalyticsExpanded\(v=>!v\)\}/);
  assert.match(ui,/id="calllogs-analytics-charts"[^\n]*aria-hidden=\{!analyticsExpanded\} inert=\{!analyticsExpanded\}/);
- const section=ui.slice(ui.indexOf('<section className="calllogs-analytics"'),ui.indexOf('<div className="calllogs-records-card"'));
+ const toolbarStart=ui.indexOf('<div className="calllogs-table-top"');
+ const analyticsStart=ui.indexOf('<section className="calllogs-analytics"');
+ const tableStart=ui.indexOf('<section className="calllogs-table-card"');
+ assert.ok(toolbarStart>=0&&toolbarStart<analyticsStart&&analyticsStart<tableStart);
+ const toolbar=ui.slice(toolbarStart,analyticsStart);
+ assert.match(toolbar,/calllogs-search-controls[^]*className="calllogs-analytics-toggle"/);
+ assert.equal((ui.match(/className="calllogs-analytics-toggle"/g)??[]).length,1);
+ assert.match(css,/\.calllogs-table-top>\.calllogs-analytics-toggle\{[^}]*margin-inline-start:auto/);
+ const section=ui.slice(analyticsStart,tableStart);
  assert.match(section,/Call Overview/);
  assert.match(section,/Call Status Distribution/);
  assert.match(section,/Avg\. Call Duration/);
