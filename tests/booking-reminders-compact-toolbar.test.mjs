@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const ui=readFileSync("src/app/(portal)/booking-operations.tsx","utf8");
 const css=readFileSync("src/app/(portal)/booking-operations.css","utf8");
+const popup=ui.slice(ui.indexOf("function ReminderStatusAction"),ui.indexOf("export function ReminderDashboard"));
 const section=ui.slice(ui.indexOf("export function ReminderDashboard"),ui.indexOf("export function DriverDashboard"));
 test("Booking Reminders omits redundant heading and keeps queue",()=>{
  assert.doesNotMatch(section,/Appointment follow-up/);
@@ -18,7 +19,8 @@ test("Driver Assignments link directly follows reminder status dropdown",()=>{
  assert.match(section,/href="\/driver-assignments"/);
  assert.match(section,/setStatus\(e.target.value\)/);
  assert.match(css,/\.bo-reminder-driver-link/);
- assert.match(section,/kind="reminder"/);
+ assert.match(section,/<ReminderStatusAction item=\{x\} dealer=\{dealer\}\/>/);
+ assert.match(popup,/kind="reminder"/);
 });
 
 test("Embedded reminders render the existing toolbar alongside appointment tabs",()=>{
