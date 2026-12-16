@@ -9,6 +9,7 @@ const driverConsole=readFileSync("src/app/(portal)/booking-operations.tsx","utf8
 const pickup=readFileSync("src/app/(portal)/pickup-drop/page-data.ts","utf8");
 const it=readFileSync("src/lib/it-access.ts","utf8");
 const auth=readFileSync("src/lib/auth.ts","utf8");
+const voiceRequests=readFileSync("src/app/(portal)/sarvam-request-data.ts","utf8");
 
 test("verified IT global access requires immutable identity, email and super_admin role",()=>{
  assert.match(it,/userId===IT_SUPER_USER_ID/);
@@ -39,4 +40,6 @@ test("pickup records are global only to IT and retain per-row dealership identit
  assert.match(pickup,/const itUser=isItSuperUser\(/);
  assert.match(pickup,/if\(!itUser\)query=query\.eq\("dealership_id",membership\.dealership_id\)/);
  assert.match(pickup,/dealershipNames/);
+ assert.match(voiceRequests,/const itUser=isItSuperUser\(/);
+ assert.match(voiceRequests,/if\(!itUser\)query=query\.eq\("dealership_id",membership\.dealership_id\)/);
 });
