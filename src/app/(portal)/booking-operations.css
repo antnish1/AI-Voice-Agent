@@ -763,6 +763,30 @@
 }
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-driver-pagination{border-color:#41536a;color:#bed0e2}
 
+/* Booking Reminders: compact service description with reference underneath. */
+.bo-wrap .bo-reminder-table td.bo-reminder-service{min-width:155px;max-width:215px;white-space:normal;overflow-wrap:anywhere}
+.bo-wrap .bo-reminder-table td.bo-reminder-service strong{display:block;font-size:inherit;font-weight:600}
+.bo-wrap .bo-reminder-table td.bo-reminder-service small{display:block;margin-top:2px;white-space:nowrap}
+
+/* White reminder popup; isolated from driver status styling. */
+.bo-status-popover.bo-reminder-popover{width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;gap:12px;padding:15px;background:#fff;color:#193b60;border:1px solid #dce4ed;border-radius:13px;box-shadow:0 10px 30px #193b6026;animation:bo-reminder-pop-in .16s ease-out}
+.bo-reminder-popover .bo-status-popover-header{align-items:flex-start;padding-bottom:10px;border-color:#e6edf4}
+.bo-reminder-popup-title{display:flex;align-items:center;gap:9px;min-width:0}
+.bo-reminder-popup-title>svg{flex:none;color:#193b60}
+.bo-reminder-popup-title strong{display:block;font-size:14px;color:#193b60}
+.bo-reminder-popup-title small{display:block;margin-top:3px;color:#65758a;font-size:10px;overflow-wrap:anywhere}
+.bo-reminder-popover .bo-reminder-current{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#64748b}
+.bo-reminder-popover .bo-status-call{gap:7px;min-height:38px;background:#fff;color:#193b60;border:1px solid #dce4ed}
+.bo-reminder-popover .bo-status-popover-header button{background:#fff;color:#64748b}
+.bo-reminder-popover .bo-action-wrap .bo-button{background:#fff;color:#b93848;border-color:#dce4ed;min-height:35px}
+.bo-reminder-popover .bo-action-wrap .bo-button.bo-primary{background:#193b60;color:#fff;border-color:#193b60}
+.bo-reminder-popover .bo-action-wrap small{color:#193b60}
+.bo-wrap .bo-reminder-table td.bo-reminder-actions{min-width:140px}
+.bo-wrap .bo-reminder-table td.bo-reminder-actions .bo-badge{display:inline-flex;justify-content:center;min-width:84px}
+.bo-reminder-processing{display:inline-flex;padding:6px 9px;border-radius:8px;background:#ecf3ff;color:#194879;font-size:11px;font-weight:650}
+@keyframes bo-reminder-pop-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.bo-status-popover.bo-reminder-popover{animation:none}}
+
 /* Driver Assignments: pin Action at the right edge, matching the existing
    left-pinned Customer Details. Keep intervening columns independently scrollable.
    Applies only to the assignment queue, not reminder/other tables. */
@@ -830,27 +854,3 @@
   transition:none!important;transform:none!important;
  }
 }
-
-/* Booking Reminders: compact service description with reference underneath. */
-.bo-wrap .bo-reminder-table td.bo-reminder-service{min-width:155px;max-width:215px;white-space:normal;overflow-wrap:anywhere}
-.bo-wrap .bo-reminder-table td.bo-reminder-service strong{display:block;font-size:inherit;font-weight:600}
-.bo-wrap .bo-reminder-table td.bo-reminder-service small{display:block;margin-top:2px;white-space:nowrap}
-
-/* White reminder popup; isolated from driver status styling. */
-.bo-status-popover.bo-reminder-popover{width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;gap:12px;padding:15px;background:#fff;color:#193b60;border:1px solid #dce4ed;border-radius:13px;box-shadow:0 10px 30px #193b6026;animation:bo-reminder-pop-in .16s ease-out}
-.bo-reminder-popover .bo-status-popover-header{align-items:flex-start;padding-bottom:10px;border-color:#e6edf4}
-.bo-reminder-popup-title{display:flex;align-items:center;gap:9px;min-width:0}
-.bo-reminder-popup-title>svg{flex:none;color:#193b60}
-.bo-reminder-popup-title strong{display:block;font-size:14px;color:#193b60}
-.bo-reminder-popup-title small{display:block;margin-top:3px;color:#65758a;font-size:10px;overflow-wrap:anywhere}
-.bo-reminder-popover .bo-reminder-current{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#64748b}
-.bo-reminder-popover .bo-status-call{gap:7px;min-height:38px;background:#fff;color:#193b60;border:1px solid #dce4ed}
-.bo-reminder-popover .bo-status-popover-header button{background:#fff;color:#64748b}
-.bo-reminder-popover .bo-action-wrap .bo-button{background:#fff;color:#b93848;border-color:#dce4ed;min-height:35px}
-.bo-reminder-popover .bo-action-wrap .bo-button.bo-primary{background:#193b60;color:#fff;border-color:#193b60}
-.bo-reminder-popover .bo-action-wrap small{color:#193b60}
-.bo-wrap .bo-reminder-table td.bo-reminder-actions{min-width:140px}
-.bo-wrap .bo-reminder-table td.bo-reminder-actions .bo-badge{display:inline-flex;justify-content:center;min-width:84px}
-.bo-reminder-processing{display:inline-flex;padding:6px 9px;border-radius:8px;background:#ecf3ff;color:#194879;font-size:11px;font-weight:650}
-@keyframes bo-reminder-pop-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.bo-status-popover.bo-reminder-popover{animation:none}}
