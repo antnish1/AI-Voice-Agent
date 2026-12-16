@@ -9,11 +9,11 @@ const css=readFileSync(dir+"appointment-ledger.css","utf8");
 const helper=readFileSync("src/lib/appointment-table-data.ts","utf8");
 const js=ts.transpileModule(helper,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const {appointmentVehicleData,reminderLabel,driverLabel}=await import("data:text/javascript;base64,"+Buffer.from(js).toString("base64"));
-test("eight columns keep appointment statuses and dedicated reference, nine for global users",()=>{
+test("seven columns keep appointment statuses and dedicated reference, eight for global users",()=>{
  const section=ui.slice(ui.indexOf('{tab==="all"&&'),ui.indexOf('{tab==="requests"&&<div className="ab-requests">'));
- const labels=["Customer","Appointment Date &amp; Time (IST)","Appointment Type","Reminder Status","Driver Status","Booking Status","View"];
+ const labels=["Customer","Appointment Date &amp; Time (IST)","Appointment Type","Reminder Status","Driver Status","Booking Status"];
  for(const label of labels)assert.ok(section.includes("<th>"+label+"</th>"),label);
- assert.equal((section.match(/<th(?:\s[^>]*)?>/g)||[]).length,9);
+ assert.equal((section.match(/<th(?:\s[^>]*)?>/g)||[]).length,8);
  assert.match(section,/isGlobalView&&<th className="ab-dealership-heading">Dealership<\/th>/);
  assert.match(css,/thead th\.ab-dealership-heading\{\s*top:0!important/);
  assert.doesNotMatch(section,/Booking Source|<th>Reference<\/th>/);
@@ -21,14 +21,19 @@ test("eight columns keep appointment statuses and dedicated reference, nine for 
  assert.match(section,/<small>\{r.mobile\}<\/small><\/div><\/div><\/td><td className="ab-reference-column">\{r.booking_reference\?\.trim\(\)\|\|"—"\}<\/td>/);
  assert.doesNotMatch(section,/<small>Ref |Customer \/ Reference/);
  assert.match(css,/\.ab-reference-column\{\s*width:90px;min-width:90px;max-width:90px;text-align:center!important/);
- assert.match(css,/\.ab-appointments-expanded:has\(\.ab-dealership-heading\)\{min-width:1180px\}/);
- for(const name of ["dealership","date","type","reminder","driver","status","view"]) {
+ assert.match(css,/\.ab-appointments-expanded:has\(\.ab-dealership-heading\)\{min-width:1080px\}/);
+ for(const name of ["dealership","date","type","reminder","driver","status"]) {
   assert.ok(section.includes('className="ab-'+name+'-column"'),name);
   assert.match(css,new RegExp('td\\.ab-'+name+'-column\\{min-width:'));
  }
- assert.doesNotMatch(section,/<th>Vehicle Details<\/th>|<th>Service Type<\/th>|ab-vehicle-cell/);
+ assert.doesNotMatch(section,/<th>View<\/th>|ab-view-column|ab-view-button/);
+ assert.match(section,/className="ab-customer-details-trigger"/);
+ assert.match(section,/aria-label=\{"View appointment details for "\+r.customer_name\}/);
+ assert.match(section,/onClick=\{\(\)=>setDetails\(r\)\}/);
+ assert.match(css,/\.ab-customer-details-trigger:focus-visible\{/);
+  assert.doesNotMatch(section,/<th>Vehicle Details<\/th>|<th>Service Type<\/th>|ab-vehicle-cell/);
  assert.match(css,/position:sticky;left:0/);
- assert.match(css,/min-width:1090px/);
+ assert.match(css,/min-width:990px/);
 });
 test("vehicle fields come from scoped actual campaign data, reminders and driver assignments from appointment IDs",()=>{
  assert.match(page,/if\(!itUser\)query=query\.eq\("dealership_id",dealer\)/);

@@ -15,6 +15,6 @@ test("All Appointments register and table fill the workspace with compact gutter
  assert.match(scoped,/\.ab\[data-appointment-view="all"\]>\.ab-illustrated-panel\{[^}]*width:100%;max-width:none[^}]*align-self:stretch/);
  assert.match(scoped,/\.ab-paginated-table\{[^}]*width:100%;max-width:100%[^}]*padding-inline:6px!important/);
  assert.match(scoped,/\.ab-appointments-expanded\{[^}]*width:100%;max-width:none/);
- assert.match(css,/\.ab-appointments-expanded:has\(\.ab-dealership-heading\)\{min-width:1180px\}/);
+ assert.match(css,/\.ab-appointments-expanded:has\(\.ab-dealership-heading\)\{min-width:1080px\}/);
  assert.match(css,/\.ab-paginated-table\{[^}]*overflow-x:auto!important;overflow-y:hidden!important/);
 });
