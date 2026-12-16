@@ -393,3 +393,39 @@ dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:
 .crm-app .it-user-page .it-account-table-tabs button[aria-selected="true"] .it-account-tab-count{background:#fff;color:#d71920}
 :root[data-theme="dark"] .crm-app .it-user-page .it-account-table-tabs button[aria-selected="false"] .it-account-tab-count{background:#344b67;color:#e5eefb}
 @media(max-width:540px){.crm-app .it-user-page .it-account-table-tabs .it-account-tab-count{min-width:21px;height:20px;padding:0 5px}}
+
+/* Account register: match the Appointments text-tab and inline-search toolbar. */
+:root .crm-app .it-user-page .it-account-register{display:flex;flex-direction:column;min-width:0;gap:0;padding:8px!important}
+:root .crm-app .it-user-page .it-account-register .it-account-tab-section{
+ display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;padding:0 0 5px!important;margin:0;
+ border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;
+}
+:root .crm-app .it-user-page .it-account-register .it-account-table-tabs{
+ display:flex;align-items:stretch;gap:4px;flex:0 1 auto;width:auto;max-width:100%;padding:0;margin:0;
+ border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;
+}
+:root .crm-app .it-user-page .it-account-register .it-account-table-tabs button{
+ position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ min-height:43px;padding:8px 11px!important;border:0!important;border-bottom:3px solid transparent!important;
+ border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;
+ color:#183354!important;font-size:12px;font-weight:650;white-space:nowrap;
+}
+:root .crm-app .it-user-page .it-account-register .it-account-table-tabs button[aria-selected="true"]{
+ border-bottom-color:#d71928!important;color:#d71928!important;
+}
+:root .crm-app .it-user-page .it-account-register .it-account-table-tabs button:hover{color:#d71928!important}
+:root .crm-app .it-user-page .it-account-register .it-account-table-tabs .it-account-tab-count{
+ background:transparent!important;color:inherit!important;min-width:0;height:auto;padding:0;font-size:11px;
+}
+:root .crm-app .it-user-page .it-account-register .it-account-tab-count:before{content:"("}
+:root .crm-app .it-user-page .it-account-register .it-account-tab-count:after{content:")"}
+:root .crm-app .it-user-page .it-account-register .it-directory-search{flex:1 1 230px;min-width:160px;width:auto;min-height:38px;margin:0}
+:root .crm-app .it-user-page .it-account-register-panel{flex:1;display:flex;flex-direction:column;min-width:0}
+:root .crm-app .it-user-page .it-account-register-panel>.tablewrap{flex:1;min-width:0;margin:0;overflow-x:auto}
+:root[data-theme="dark"] .crm-app .it-user-page .it-account-register .it-account-table-tabs button{color:#e5eefb!important}
+:root[data-theme="dark"] .crm-app .it-user-page .it-account-register .it-account-table-tabs button[aria-selected="true"]{color:#ff8b98!important;border-bottom-color:#ff8b98!important}
+@media(max-width:540px){
+ :root .crm-app .it-user-page .it-account-register .it-account-table-tabs{flex:1 1 100%}
+ :root .crm-app .it-user-page .it-account-register .it-account-table-tabs button{flex:1;min-width:0;white-space:normal;padding:7px 5px!important;font-size:11px}
+ :root .crm-app .it-user-page .it-account-register .it-directory-search{flex:1 1 100%;min-width:0}
+}
