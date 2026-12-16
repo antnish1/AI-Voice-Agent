@@ -24,7 +24,7 @@ test("only dealership-authorized and customer-verified vehicle linking can write
  assert.match(actions,/revalidatePath\("\/appointments"\)/);
 });
 test("details popup has explicit vehicle selection, service type, and permission gating",()=>{
- assert.match(ui,/canManage&&<form className="ab-vehicle-link-form"/);
+ assert.match(ui,/canManage&&\(!isGlobalView\|\|details\.dealership_id===dealershipId\)&&<form className="ab-vehicle-link-form"/);
  assert.match(ui,/linkAppointmentVehicle\(form\)/);
  assert.match(ui,/name="vehicle_registration_number"/);
  assert.match(ui,/name="vehicle_verified"/);

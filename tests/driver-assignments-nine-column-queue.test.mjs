@@ -31,9 +31,9 @@ test("preserves driver operations, distinct call/pickup states and horizontal sc
  assert.match(driver,/r\.assignment\? r\.assignment\.notice_status/);
 });
 test("dealer-scoped vehicle lookup reuses conservative appointment matching",()=>{
- assert.match(page,/appointmentVehicleData\(booking,prospects\)/);
- assert.match(page,/\.eq\("dealership_id",dealer\)\.in\("mobile"/);
- assert.match(page,/\.eq\("dealership_id",dealer\)\.in\("registration_number"/);
+ assert.match(page,/appointmentVehicleData\(booking,prospects\.filter\(p=>p\.dealership_id===booking\.dealership_id\)\)/);
+ assert.match(page,/if\(!itUser\)query=query\.eq\("dealership_id",dealer\)/);
+ assert.match(page,/dealership_id:a\.dealership_id/);
  assert.match(page,/vehicle_registration_number/);
  assert.match(pageView,/vehicleByAppointment=\{vehicleByAppointment\}/);
 });

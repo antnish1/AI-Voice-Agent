@@ -23,8 +23,8 @@ function timeLabel(v:string){return new Date("2000-01-01T"+v+":00").toLocaleTime
 function kindOf(a:Appointment){return a.purpose?.toLowerCase().includes("pickup")?"pickup":"service";}
 function nextMonth(month:string,delta:number){const [y,m]=month.split("-").map(Number);const d=new Date(y,m-1+delta,1,12);return d.getFullYear()+"-"+pad(d.getMonth()+1);}
 const statusOptions=["all","confirmed","requested","pending","completed","cancelled"];
-export function BookingConsole({dealershipId,canManage,records,appointmentTable,vehicleOptions,children,reminders}:{
- dealershipId:string;dealershipName:string;canManage:boolean;records:Appointment[];appointmentTable:Record<string,AppointmentTableDetails>;vehicleOptions:VehicleChoice[];children?:ReactNode;reminders?:ReactNode;
+export function BookingConsole({dealershipId,canManage,records,appointmentTable,vehicleOptions,children,reminders,dealershipNames,isGlobalView}:{
+ dealershipId:string;dealershipName:string;dealershipNames:Record<string,string>;isGlobalView:boolean;canManage:boolean;records:Appointment[];appointmentTable:Record<string,AppointmentTableDetails>;vehicleOptions:VehicleChoice[];children?:ReactNode;reminders?:ReactNode;
 }){
  const router=useRouter();
  const today=todayIST();
@@ -63,8 +63,8 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
   if(kind!=="all"&&kindOf(r)!==kind)return false;
   if(status!=="all"&&r.status!==status)return false;
   const q=search.trim().toLowerCase();
-  return !q||[r.customer_name,r.mobile,r.booking_reference,r.purpose,r.notes,appointmentTable[r.id]?.vehicle_number,appointmentTable[r.id]?.vehicle_model,appointmentTable[r.id]?.service_type].some(s=>String(s??"").toLowerCase().includes(q));
- }),[real,kind,status,search,summaryFilter,today,appointmentTable]);
+  return !q||[r.customer_name,r.mobile,r.booking_reference,r.purpose,r.notes,dealershipNames[r.dealership_id],appointmentTable[r.id]?.vehicle_number,appointmentTable[r.id]?.vehicle_model,appointmentTable[r.id]?.service_type].some(s=>String(s??"").toLowerCase().includes(q));
+ }),[real,kind,status,search,summaryFilter,today,appointmentTable,dealershipNames]);
  const byDay=useMemo(()=>{
   const grouped=new Map<string,Appointment[]>();
   for(const r of matched){const d=at(r.appointment_at!).date;grouped.set(d,[...(grouped.get(d)??[]),r]);}
@@ -108,6 +108,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
    <div className="ab-heading-actions">
     {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking()}>+ New booking</button>}</div>
   </div>
+  {isGlobalView&&<p className="ab-global-scope" role="status">IT Super User · All dealerships · {Object.keys(dealershipNames).length} dealerships</p>}
   <div className="ab-stats">
    {([{label:"Today",value:todayCount,art:"/reports/appointment.webp",filter:"today"},
      {label:"Upcoming",value:upcoming,art:"task-schedule",filter:"upcoming"},
@@ -173,7 +174,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
       </header>
       <div className="ab-customer-list">{rows.map(r=><button type="button" key={r.id} className="ab-customer-row ab-slot-customer" onClick={()=>setDetails(r)} aria-label={"View appointment for "+r.customer_name+" at "+timeLabel(time)}>
        <span className={"ab-avatar ab-slot-avatar "+(kindOf(r)==="pickup"?"ab-pickup":"")} aria-hidden="true">{r.customer_name?.trim().slice(0,1).toUpperCase()||"?"}</span>
-       <span className="ab-customer-info"><strong>{r.customer_name}</strong><small className="ab-slot-meta"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.7v3a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.3 19.3 0 0 1-5.9-5.9A19.7 19.7 0 0 1 2.2 4 2 2 0 0 1 4.2 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 2L7.8 10a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2-.6l3 .5a2 2 0 0 1 1.7 1.9Z"/></svg><span>{r.mobile}</span><span aria-hidden="true" className="ab-slot-meta-divider">│</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{kindOf(r)==="pickup"?<><path d="M5 17h14l2-6-2-5H5l-2 5 2 6Z"/><path d="M3 11h18M7 6l2-3h6l2 3"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/></>:<><circle cx="12" cy="7" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></>}</svg><span>{kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</span></small></span>
+       <span className="ab-customer-info"><strong>{r.customer_name}</strong>{isGlobalView&&<small>{dealershipNames[r.dealership_id]??"Unknown dealership"}</small>}<small className="ab-slot-meta"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.7v3a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.3 19.3 0 0 1-5.9-5.9A19.7 19.7 0 0 1 2.2 4 2 2 0 0 1 4.2 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 2L7.8 10a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2-.6l3 .5a2 2 0 0 1 1.7 1.9Z"/></svg><span>{r.mobile}</span><span aria-hidden="true" className="ab-slot-meta-divider">│</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{kindOf(r)==="pickup"?<><path d="M5 17h14l2-6-2-5H5l-2 5 2 6Z"/><path d="M3 11h18M7 6l2-3h6l2 3"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/></>:<><circle cx="12" cy="7" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></>}</svg><span>{kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</span></small></span>
        <span className="ab-reference">{r.booking_reference?"#"+r.booking_reference:"No reference"}</span>
        <span className={"ab-status ab-"+r.status}>{r.status==="confirmed"&&<svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#079447"/><path d="m5.5 10 3 3 6-6" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}{r.status.replaceAll("_"," ")}</span><span className="ab-arrow" aria-hidden="true">›</span>
       </button>)}</div>
@@ -181,8 +182,9 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
       {canManage&&day>=today&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}>+ Create booking</button>}</div>}
     </div>
    </div>}
-   {tab==="all"&&<div className="ab-table-wrap">{matched.length?<table className="ab-table ab-appointments-expanded"><thead><tr><th>Customer / Reference</th><th>Appointment Date &amp; Time (IST)</th><th>Appointment Type</th><th>Reminder Status</th><th>Driver Status</th><th>Booking Status</th><th>View</th></tr></thead>
+   {tab==="all"&&<div className="ab-table-wrap">{matched.length?<table className="ab-table ab-appointments-expanded"><thead><tr><th>Customer / Reference</th>{isGlobalView&&<th>Dealership</th>}<th>Appointment Date &amp; Time (IST)</th><th>Appointment Type</th><th>Reminder Status</th><th>Driver Status</th><th>Booking Status</th><th>View</th></tr></thead>
     <tbody>{matched.map(r=>{const detail=appointmentTable[r.id];return <tr key={r.id}><td><div className="ab-table-customer"><span className="ab-table-avatar" aria-hidden="true">{r.customer_name?.trim().charAt(0).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong><small>{r.mobile}</small><small>Ref {r.booking_reference??"—"}</small></div></div></td>
+     {isGlobalView&&<td>{dealershipNames[r.dealership_id]??"Unknown dealership"}</td>}
      <td>{displayDate(at(r.appointment_at!).date)} · {timeLabel(at(r.appointment_at!).time)}</td>
      <td>{kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</td>
      <td><span className="ab-operation-state">{detail?.reminder_status??"—"}</span></td>
@@ -201,7 +203,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
     <div className="ab-detail-content">
      <section className="ab-detail-identity">
       <span className="ab-detail-person-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4.4 3-7 7.5-7s7.5 2.6 7.5 7z"/></svg></span>
-      <div className="ab-detail-person"><h3>{details.customer_name}</h3><p>{details.mobile}</p></div>
+      <div className="ab-detail-person"><h3>{details.customer_name}</h3><p>{details.mobile}</p>{isGlobalView&&<p>{dealershipNames[details.dealership_id]??"Unknown dealership"}</p>}</div>
       <div className="ab-detail-reference"><span className="ab-detail-ref-icon" aria-hidden="true">▦</span><div><small>Booking Reference</small><strong>{details.booking_reference??"—"}</strong></div></div>
      </section>
      <dl className="ab-detail-rows">
@@ -215,7 +217,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
       <div><dt><span className="ab-detail-row-icon blue" aria-hidden="true">▰</span><span>Vehicle Details</span></dt><dd>{appointmentTable[details.id]?.vehicle_number??"—"} · {appointmentTable[details.id]?.vehicle_model??"—"}</dd></div>
       <div><dt><span className="ab-detail-row-icon mint" aria-hidden="true">✓</span><span>Service Type</span></dt><dd>{appointmentTable[details.id]?.service_type??"—"}</dd></div>
      </dl>
-     {canManage&&<form className="ab-vehicle-link-form" onSubmit={e=>{
+     {canManage&&(!isGlobalView||details.dealership_id===dealershipId)&&<form className="ab-vehicle-link-form" onSubmit={e=>{
       e.preventDefault();
       setVehicleError("");
       const form=new FormData(e.currentTarget);
