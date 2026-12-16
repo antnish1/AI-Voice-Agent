@@ -22,7 +22,7 @@ export async function GET(request:Request){
  const dealershipView=!isItSuperUser(user.id,user.email??"",memberships.some(m=>m.role==="super_admin")?"super_admin":"");
  const testReports:TestCallReport[]=[];
  let testLoadError=false;
- if(!dealershipView){
+ const loadTestReports=(async()=>{if(!dealershipView){
   // Test requests belong to IT, not the currently selected dealership. Existing RLS and ownership still apply.
   for(let offset=0;;offset+=200){
    const {data,error}=await supabase.from("voice_test_call_requests").select("id,phone_last4,agent_id,agent_version,connection_id,caller_number,status,created_at,sarvam_attempt_id").eq("user_id",user.id).order("created_at",{ascending:false}).order("id").range(offset,offset+199);
@@ -34,8 +34,8 @@ export async function GET(request:Request){
    for(const t of batch){const call=(linked.data??[]).find(x=>x.request_id===t.id);testReports.push({...t,caller_number:t.caller_number?String(t.caller_number).slice(-4):null,outcome:call?.status??null,duration_seconds:call?.duration_seconds??null,started_at:call?.started_at??null,has_transcript:Array.isArray(call?.transcript)&&call.transcript.length>0});}
    if(batch.length<200)break;
   }
- }
- const dealershipOptions=dealershipView?[]:await (async()=>{
+ }})();
+ const dealershipOptionsPromise=dealershipView?Promise.resolve([] as {id:string;name:string}[]):(async()=>{
   const options:{id:string;name:string}[]=[];
   for(let offset=0;;offset+=500){
    const {data,error}=await supabase.from("dealerships").select("id,name").order("id").range(offset,offset+499);
@@ -44,6 +44,7 @@ export async function GET(request:Request){
   }
   return options.sort((a,b)=>a.name.localeCompare(b.name));
  })();
+ const [dealershipOptions]=await Promise.all([dealershipOptionsPromise,loadTestReports]);
  const authorizedDealerIds=dealershipView?[id]:dealershipOptions.map(d=>d.id);
  if(mode==="export"&&(!exportCampaignId||!authorizedDealerIds.includes(exportDealerId)))return NextResponse.json({error:"Not authorized"},{status:403,headers});
  const dealerIds=mode==="export"?[exportDealerId]:authorizedDealerIds;
@@ -79,12 +80,6 @@ export async function GET(request:Request){
   return NextResponse.json({agentVersions},{headers});
  }
  async function loadDealership(dealerId:string){
- const countsPromise=Promise.all([
-  supabase.from("customers").select("id",{count:"exact",head:true}).eq("dealership_id",dealerId),
-  supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",dealerId),
-  supabase.from("customer_import_batches").select("id",{count:"exact",head:true}).eq("dealership_id",dealerId),
-  supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",dealerId).eq("status","PENDING_MANAGER_APPROVAL")
- ]);
  const listedPromise=(async()=>{
  const listed:ReportCampaign[]=[];
  for(let offset=0;;offset+=500){
@@ -109,8 +104,9 @@ export async function GET(request:Request){
   scopedAll("voice_campaign_launches","campaign_id,sarvam_campaign_id,state,provider_status","campaign_id"),
   scopedAll("campaign_draft_configs","campaign_id,configuration","campaign_id")
  ]);
- const [[customers,campaigns,imports,pending],listed,[people,history,prospects,batches,calls,links,appointments,callbacks,pickups,recipientBatches,launches,configs]]=await Promise.all([countsPromise,listedPromise,recordsPromise]);
- if([customers,campaigns,imports,pending].some(x=>x.error))throw Error("Could not load dealership report records.");
+ const [listed,[people,history,prospects,batches,calls,links,appointments,callbacks,pickups,recipientBatches,launches,configs]]=await Promise.all([listedPromise,recordsPromise]);
+ // These complete, paginated rows are already fetched; avoid four redundant count queries.
+ const metrics={customers:people.length,campaigns:listed.length,imports:batches.length,pending:listed.filter(c=>c.status==="PENDING_MANAGER_APPROVAL").length};
  const str=(x:unknown)=>typeof x==="string"||typeof x==="number"?String(x):"";
  const normalize=(x:string)=>x.toLowerCase().replace(/[^a-z0-9]/g,"");
  const byId=new Map(people.map(x=>[str(x.id),x]));
@@ -142,10 +138,9 @@ export async function GET(request:Request){
  const latest=(xs:Record<string,unknown>[],customerId:string)=>customerId?xs.filter(x=>str(x.customer_id)===customerId).sort((a,b)=>str(b.updated_at).localeCompare(str(a.updated_at)))[0]:undefined;
  const callbacksByCall=new Map(callbacks.filter(x=>str(x.source_call_record_id)).map(x=>[str(x.source_call_record_id),x]));
  const operations=(customerId:string,callId?:string)=>({appointment:latest(appointments,customerId),callback:callId?callbacksByCall.get(callId):undefined,pickup:latest(pickups,customerId)});
- const verified=await loadCallRecipientDetails(supabase,calls);
  const matched=new Set<string>();
  const testAttemptIds=new Set(testReports.map(t=>t.sarvam_attempt_id).filter(Boolean));
- const agentVersions=await resolveReportAgentVersions(calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))),links,launches,configs,mode==="full");
+ const [verified,agentVersions]=await Promise.all([loadCallRecipientDetails(supabase,calls),resolveReportAgentVersions(calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))),links,launches,configs,mode==="full")]);
  const serviceRecords:OperationalReport[]=calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))).map(c=>{
   const phone=phoneKey(c.dialed_number);
   const external=str(c.sarvam_campaign_id);
@@ -206,7 +201,7 @@ export async function GET(request:Request){
   campaign.appointmentRequests=calls.filter(r=>{if(testAttemptIds.has(str(r.sarvam_attempt_id)))return false;const external=str(r.sarvam_campaign_id);if(!external||(linkMap.get(external)||"historical:"+dealerId+":"+external)!==campaign.id)return false;const v=r.output_variables as Record<string,unknown>|null;return String(v?.appointment_requested??"").toLowerCase()==="true";}).length;
   campaign.lastSyncedAt=lastSyncByCampaign.get(campaign.id)??null;
  }
- return {dealershipId:dealerId,campaigns:listed,serviceRecords:serviceRecords.map(r=>({...r,dealershipId:dealerId})),campaignRecords:campaignRecords.map(r=>({...r,dealershipId:dealerId})),exportRecipientRecords:exportRecipientRecords.map(r=>({...r,dealershipId:dealerId})),metrics:{customers:customers.count??0,campaigns:campaigns.count??0,imports:imports.count??0,pending:pending.count??0}};
+ return {dealershipId:dealerId,campaigns:listed,serviceRecords:serviceRecords.map(r=>({...r,dealershipId:dealerId})),campaignRecords:campaignRecords.map(r=>({...r,dealershipId:dealerId})),exportRecipientRecords:exportRecipientRecords.map(r=>({...r,dealershipId:dealerId})),metrics};
  }
  // Keep joins isolated by dealership; never join identical phone numbers across tenants.
  const reports=[];

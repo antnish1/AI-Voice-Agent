@@ -4,10 +4,13 @@ import {readFileSync} from "node:fs";
 const read=p=>readFileSync(p,"utf8");
 test("Reports uses its dedicated skeleton during initial loading and retains refresh/error handling",()=>{
  const page=read("src/app/(portal)/reports/page.tsx"),skeleton=read("src/components/portal-skeleton.tsx");
- assert.ok(page.includes('!data&&loading&&<PortalSkeleton module="reports"'));
- assert.ok(page.includes('data&&loading&&<span'));
- assert.ok(page.includes('45000'));
- assert.ok(page.includes('onClick={refresh}'));
+ const shared=read("src/components/portal-data.tsx");
+ assert.ok(page.includes('module="reports" title="Reports"'));
+ assert.ok(shared.includes('<PortalSkeleton module={module} title={title}/>'));
+ assert.ok(shared.includes('data&&<>{loading&&<span'));
+ assert.ok(shared.includes('window.setTimeout(abort,45000)'));
+ assert.ok(shared.includes('onClick={reload}'));
+ assert.ok(page.includes('onRefresh={refresh}'));
  assert.doesNotMatch(page,/Loading customer reports|Loading report data/);
  assert.ok(skeleton.includes('kind==="reports"?<ReportsSkeleton/>'));
  assert.ok(skeleton.includes('ps-report-donut'));

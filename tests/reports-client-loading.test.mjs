@@ -5,11 +5,12 @@ const read=p=>readFileSync(p,"utf8");
 test("reports load after browser mount and retain authenticated no-store API",()=>{
  const page=read("src/app/(portal)/reports/page.tsx"),api=read("src/app/api/reports/data/route.ts");
  assert.match(page,/^"use client"/);
- assert.match(page,/useEffect\(/);
- assert.match(page,/fetch\("\/api\/reports\/data\?mode=summary"/);
- assert.match(page,/cache:"no-store"/);
- assert.match(page,/controller\.abort\(\)/);
- assert.match(page,/onClick=\{refresh\}/);
+ const shared=read("src/components/portal-data.tsx");
+ assert.match(page,/endpoint="\/api\/reports\/data\?mode=summary"/);
+ assert.match(page,/onRefresh=\{refresh\}/);
+ assert.match(shared,/cache:"no-store"/);
+ assert.match(shared,/controller\.abort\(\)/);
+ assert.match(shared,/onClick=\{reload\}/);
  assert.doesNotMatch(page,/requireMembership|SERVICE_ROLE_KEY|server-only/);
  assert.match(api,/await requireMembership\(\)/);
  assert.match(api,/private, no-store/);
