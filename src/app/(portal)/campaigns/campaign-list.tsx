@@ -80,13 +80,13 @@ export function CampaignList({rows,dealerOptions,itUser,permitted,initialDealers
 
  const display=(c:CampaignRow)=>c.status;
  return <div className="fc-campaign-page"><CampaignActionToast/>
+  <section className="fc-campaign-list fc-unified-campaign-panel" aria-label="All campaigns">
   <header className="fc-campaign-hero">
    <div className="fc-hero-copy"><h1><CampaignArtwork kind="hero" className="fc-campaign-hero-art"/> <span style={{display:"flex",flexDirection:"column",alignItems:"flex-start",gap:5}}>Campaigns</span></h1></div>
    <HeaderWave/>
    <div className="fc-hero-actions">{itUser&&<CampaignStatusRefresh/>}{itUser&&<LoadingLink href="/settings/voice-profiles" className="fc-voice-button"><CampaignIcon kind="voice"/> Voice Agent Defaults</LoadingLink>}{permitted&&<button type="button" onClick={()=>setWizardOpen(true)} className="fc-primary-button"><span>＋</span> New Campaign</button>}</div>
   </header>
   <CampaignLifecycleRefresh times={transitionTimes}/><div className="fc-campaign-stats">{([{kind:"all",label:"Total Campaigns",status:""},{kind:"draft",label:"Active",status:"Active"},{kind:"pending",label:"Pending",status:"Pending"},{kind:"hold",label:"Hold",status:"Hold"},{kind:"ended",label:"Ended",status:"Ended"},{kind:"reject",label:"Needs Review",status:"Needs Review"},{kind:"cancelled",label:"Cancelled",status:"Cancelled"}] as const).map(c=><CountsCard key={c.label} kind={c.kind} label={c.label} value={c.status?statusCounts.get(c.status)??0:total} selected={selectedStatus===c.status} onClick={()=>update({status:c.status,view:""})}/>)}</div>
-  <section className="fc-campaign-list" aria-label="All campaigns">
    <div className="fc-list-toolbar"><h2><span className="fc-grid-icon"><CampaignIcon kind="grid"/></span> All Campaigns</h2>
     <form className="fc-filters" onSubmit={e=>e.preventDefault()}>
      <label className="fc-search"><CampaignIcon kind="search"/><input type="search" name="q" aria-label="Search campaigns" placeholder="Search campaigns..." value={q} onChange={e=>update({q:e.target.value,view:""},true)}/></label>

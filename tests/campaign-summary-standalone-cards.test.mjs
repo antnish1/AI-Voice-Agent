@@ -20,3 +20,14 @@ test("all seven original counters and clickable status filtering remain unchange
  assert.match(ui,/aria-pressed=\{selected\}/);
  assert.match(ui,/onClick=\{\(\)=>update\(\{status:c.status,view:""\}\)\}/);
 });
+
+test("Campaigns header, original KPI cards and ledger share one enclosing panel",()=>{
+ const panel=ui.indexOf('<section className="fc-campaign-list fc-unified-campaign-panel"');
+ const header=ui.indexOf('<header className="fc-campaign-hero">',panel);
+ const kpis=ui.indexOf('className="fc-campaign-stats"',header);
+ const filters=ui.indexOf('className="fc-list-toolbar"',kpis);
+ const table=ui.indexOf('className="fc-tablewrap"',filters);
+ const end=ui.indexOf('</section>',table);
+ assert.ok(panel>=0&&panel<header&&header<kpis&&kpis<filters&&filters<table&&table<end);
+ assert.match(css,/\.fc-campaign-page>\.fc-unified-campaign-panel\{[^}]*background:#fff!important/);
+});
