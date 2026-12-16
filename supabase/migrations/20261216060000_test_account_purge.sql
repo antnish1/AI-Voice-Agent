@@ -7,7 +7,7 @@ revoke all on schema frontvox_purge_private from public,anon,authenticated;
 grant usage on schema frontvox_purge_private to service_role;
 
 create or replace function frontvox_purge_private.test_account_purge(target_user uuid, execute_purge boolean)
-returns jsonb language plpgsql security definer set search_path = '' as $
+returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
  deps jsonb := '[]'::jsonb;
  blockers jsonb := '[]'::jsonb;
@@ -98,8 +98,8 @@ revoke all on function frontvox_purge_private.test_account_purge(uuid,boolean) f
 grant execute on function frontvox_purge_private.test_account_purge(uuid,boolean) to service_role;
 
 create or replace function public.frontvox_test_account_purge(target_user uuid, execute_purge boolean default false)
-returns jsonb language sql security invoker set search_path = '' as $
+returns jsonb language sql security invoker set search_path = '' as $$
  select frontvox_purge_private.test_account_purge(target_user,execute_purge);
-$;
+$$;
 revoke all on function public.frontvox_test_account_purge(uuid,boolean) from public,anon,authenticated;
 grant execute on function public.frontvox_test_account_purge(uuid,boolean) to service_role;
