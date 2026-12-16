@@ -25,7 +25,7 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
  const qs=new URLSearchParams(query?search.toString():"");
  if(campaignId&&typeof params.id==="string")qs.set("id",params.id);
  const url=(endpoint??"/api/portal/page-data/"+module)+(qs.size?"?"+qs.toString():"");
- const canCache=!!cache&&module==="dashboard"&&!campaignId&&!endpoint;
+ const canCache=!!cache&&(module==="dashboard"||(module==="campaigns"&&!qs.has("create")))&&!campaignId&&!endpoint;
  const [revision,setRevision]=useState(0),[result,setResult]=useState<{scope:string;data:T}|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const scope=module+":"+url;
  const data=result?.scope===scope?result.data:(!error&&canCache?cache?.read<T>(scope)??null:null);
