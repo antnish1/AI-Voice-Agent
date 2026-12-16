@@ -1,5 +1,5 @@
 "use client";
-import {useMemo,useRef,useState,useTransition,type ReactNode} from "react";
+import {cloneElement,isValidElement,useEffect,useMemo,useRef,useState,useTransition,type ReactNode} from "react";
 import {Pagination} from "@/components/pagination";
 import {usePortalRouter as useRouter} from "@/components/portal-data";
 import {bookStaffAppointment,linkAppointmentVehicle} from "./booking-actions";
@@ -32,11 +32,28 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
  const [day,setDay]=useState(today);
  const [month,setMonth]=useState(today.slice(0,7));
  const [tab,setTab]=useState<"calendar"|"all"|"requests"|"reminders">("all");
+ const [requestToolbarTarget,setRequestToolbarTarget]=useState<HTMLDivElement|null>(null);
  const [kind,setKind]=useState<Kind>("all");
  const [status,setStatus]=useState("all");
  const [search,setSearch]=useState("");
  const [page,setPage]=useState(1);
  const tableScroll=useRef<HTMLDivElement>(null);
+ const [pageSize,setPageSize]=useState(APPOINTMENTS_PAGE_SIZE);
+ useEffect(()=>{
+  if(tab!=="all"||!tableScroll.current)return;
+  const area=tableScroll.current;
+  const measure=()=>{
+   const header=area.querySelector("thead")?.getBoundingClientRect().height??40;
+   const bodyRows=Array.from(area.querySelectorAll("tbody tr"));
+   const rowHeight=Math.max(48,...bodyRows.map(row=>row.getBoundingClientRect().height));
+   const capacity=Math.max(1,Math.min(APPOINTMENTS_PAGE_SIZE,Math.floor((area.clientHeight-header-20)/rowHeight)));
+   setPageSize(previous=>previous===capacity?previous:capacity);
+  };
+  const observer=new ResizeObserver(measure);
+  observer.observe(area);
+  measure();
+  return()=>observer.disconnect();
+ },[tab]);
  const [bookingOpen,setBookingOpen]=useState(false);
  const [details,setDetails]=useState<Appointment|null>(null);
  const [vehicleSelection,setVehicleSelection]=useState("");
@@ -64,11 +81,11 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
   const q=search.trim().toLowerCase();
   return !q||[r.customer_name,r.mobile,r.booking_reference,r.purpose,r.notes,dealershipNames[r.dealership_id],appointmentTable[r.id]?.vehicle_number,appointmentTable[r.id]?.vehicle_model,appointmentTable[r.id]?.service_type].some(s=>String(s??"").toLowerCase().includes(q));
  }),[real,kind,status,search,appointmentTable,dealershipNames]);
- const pages=Math.max(1,Math.ceil(matched.length/APPOINTMENTS_PAGE_SIZE));
+ const pages=Math.max(1,Math.ceil(matched.length/pageSize));
  const currentPage=Math.min(page,pages);
- const pageStart=(currentPage-1)*APPOINTMENTS_PAGE_SIZE;
- const pageRows=matched.slice(pageStart,pageStart+APPOINTMENTS_PAGE_SIZE);
- const changePage=(next:number)=>{setPage(next);if(tableScroll.current)tableScroll.current.scrollTop=0;};
+ const pageStart=(currentPage-1)*pageSize;
+ const pageRows=matched.slice(pageStart,pageStart+pageSize);
+ const changePage=(next:number)=>{setPage(next);};
  const byDay=useMemo(()=>{
   const grouped=new Map<string,Appointment[]>();
   for(const r of matched){const d=at(r.appointment_at!).date;grouped.set(d,[...(grouped.get(d)??[]),r]);}
@@ -111,6 +128,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
      <button type="button" role="tab" aria-selected={tab==="requests"} className={tab==="requests"?"active":""} onClick={()=>{setTab("requests");}}>Requests</button>
      <button type="button" role="tab" aria-selected={tab==="reminders"} className={tab==="reminders"?"active":""} onClick={()=>{setTab("reminders");}}>Booking Reminders</button>
     </div>
+   {tab==="requests"&&<div className="ab-request-toolbar-slot" ref={setRequestToolbarTarget}/>}
    {tab!=="requests"&&tab!=="reminders"&&<div className="ab-filters ab-redesigned-filters">
     <label className="ab-search-field"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={e=>{setSearch(e.target.value);changePage(1);}} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/></label>
     <select value={kind} onChange={e=>{setKind(e.target.value as Kind);changePage(1);}} aria-label="Booking type"><option value="all">All types</option><option value="service">Self-visit</option><option value="pickup">Pickup & drop</option></select>
@@ -169,8 +187,8 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
      <td><span className="ab-operation-state">{detail?.reminder_status??"—"}</span></td>
      <td><span className="ab-operation-state">{detail?.driver_status??"—"}</span></td>
      <td><span className={"ab-status ab-"+r.status}>{r.status}</span></td>
-     <td><button type="button" className="ab-view-button" aria-label={"View booking "+(r.booking_reference??r.customer_name)} onClick={()=>setDetails(r)}>View ›</button></td></tr>;})}</tbody></table>:<div className="ab-empty">No matching appointments.</div>}</div><footer className="ab-pagination-footer"><span role="status">Showing {matched.length?pageStart+1:0}–{Math.min(pageStart+APPOINTMENTS_PAGE_SIZE,matched.length)} of {matched.length} records</span><Pagination label="Appointment pages" page={currentPage} pages={pages} onChange={changePage}/></footer></>}
-   {tab==="requests"&&<div className="ab-requests">{children}</div>}
+     <td><button type="button" className="ab-view-button" aria-label={"View booking "+(r.booking_reference??r.customer_name)} onClick={()=>setDetails(r)}>View ›</button></td></tr>;})}</tbody></table>:<div className="ab-empty">No matching appointments.</div>}</div><footer className="ab-pagination-footer"><span role="status">Showing {matched.length?pageStart+1:0}–{Math.min(pageStart+pageSize,matched.length)} of {matched.length} records</span><Pagination label="Appointment pages" page={currentPage} pages={pages} onChange={changePage}/></footer></>}
+   {tab==="requests"&&<div className="ab-requests">{requestToolbarTarget&&isValidElement<{appointmentToolbarTarget?:HTMLElement}>(children)?cloneElement(children,{appointmentToolbarTarget:requestToolbarTarget}):children}</div>}
    {tab==="reminders"&&<div className="ab-reminders">{reminders}</div>}
   </div>
   {details&&<div className="ab-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setDetails(null);}}>

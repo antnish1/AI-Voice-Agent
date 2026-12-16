@@ -21,3 +21,11 @@ test("Add Appointment is next to Total records group filter and preserves form",
  assert.match(ui,/\{open&&canManage&&<form className="crm-ops-form" action=\{submit\}>/);
  assert.match(css,/\.crm-appointment-add-inline\{/);
 });
+
+test("Requests controls render in the shared tab header without duplicate toolbar",()=>{
+ const consoleSource=readFileSync("src/app/(portal)/appointments/booking-console.tsx","utf8");
+ assert.match(consoleSource,/tab==="requests"&&<div className="ab-request-toolbar-slot" ref=\{setRequestToolbarTarget\}/);
+ assert.match(consoleSource,/cloneElement\(children,\{appointmentToolbarTarget:requestToolbarTarget\}\)/);
+ assert.match(ui,/createPortal\(operationsToolbar,appointmentToolbarTarget\)/);
+ assert.match(css,/\.ab-request-toolbar-slot \.crm-ops-toolbar\{[^}]*flex-wrap:nowrap/);
+});

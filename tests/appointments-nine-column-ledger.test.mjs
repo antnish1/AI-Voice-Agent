@@ -10,7 +10,7 @@ const helper=readFileSync("src/lib/appointment-table-data.ts","utf8");
 const js=ts.transpileModule(helper,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const {appointmentVehicleData,reminderLabel,driverLabel}=await import("data:text/javascript;base64,"+Buffer.from(js).toString("base64"));
 test("seven columns keep appointment statuses and reference under customer",()=>{
- const section=ui.slice(ui.indexOf('{tab==="all"&&'),ui.indexOf('{tab==="requests"&&'));
+ const section=ui.slice(ui.indexOf('{tab==="all"&&'),ui.indexOf('{tab==="requests"&&<div className="ab-requests">'));
  const labels=["Customer / Reference","Appointment Date &amp; Time (IST)","Appointment Type","Reminder Status","Driver Status","Booking Status","View"];
  for(const label of labels)assert.ok(section.includes("<th>"+label+"</th>"),label);
  assert.equal((section.match(/<th(?:\s[^>]*)?>/g)||[]).length,8);
