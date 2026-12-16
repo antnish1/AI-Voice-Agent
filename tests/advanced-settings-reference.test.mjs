@@ -54,7 +54,7 @@ test("Advanced Settings removes static secondary descriptions but preserves oper
  ])assert.ok(!ui.includes(copy),copy);
  assert.doesNotMatch(ui,/description=|<small>\{description\}<\/small>/);
  assert.match(ui,/<span className="frontier-advanced-title"><strong>\{title\}<\/strong><\/span>/);
- for(const detail of ["Browser Online","Browser offline","Database: ","Last recorded call sync: ","Sarvam, telephony and webhook live health are not tested by this check.","Last checked: ","{error}"])
+ for(const detail of ["Browser {online?","Browser offline","Database: ","Last recorded call sync: ","Sarvam, telephony and webhook live health are not tested by this check.","Last checked: ","{error}"])
   assert.ok(ui.includes(detail),detail);
  assert.match(css,/\.frontier-advanced-card-head\{min-height:42px;padding-block:6px\}/);
 });
