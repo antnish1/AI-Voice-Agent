@@ -14,9 +14,19 @@ test("Driver Assignments link directly follows reminder status dropdown",()=>{
  const status=section.indexOf('aria-label="Filter reminder status"');
  const link=section.indexOf('className="bo-button bo-reminder-driver-link"');
  assert.ok(status>=0&&link>status);
- assert.ok(link<section.indexOf("</div></div>",status));
+ assert.ok(link<section.indexOf("</div>;",status));
  assert.match(section,/href="\/driver-assignments"/);
  assert.match(section,/setStatus\(e.target.value\)/);
  assert.match(css,/\.bo-reminder-driver-link/);
  assert.match(section,/kind="reminder"/);
+});
+
+test("Embedded reminders render the existing toolbar alongside appointment tabs",()=>{
+ const consoleSource=readFileSync("src/app/(portal)/appointments/booking-console.tsx","utf8");
+ const ledgerCss=readFileSync("src/app/(portal)/appointments/appointment-ledger.css","utf8");
+ assert.match(consoleSource,/tab==="reminders"&&<div className="ab-reminder-toolbar-slot" ref=\{setReminderToolbarTarget\}/);
+ assert.match(consoleSource,/cloneElement\(reminders,\{reminderToolbarTarget\}\)/);
+ assert.match(section,/reminderToolbarTarget&&createPortal\(reminderToolbar,reminderToolbarTarget\)/);
+ assert.match(section,/!reminderToolbarTarget&&<div className="bo-panelhead">/);
+ assert.match(ledgerCss,/\.ab-reminder-toolbar-slot \.bo-filters\{[^}]*flex-wrap:nowrap/);
 });
