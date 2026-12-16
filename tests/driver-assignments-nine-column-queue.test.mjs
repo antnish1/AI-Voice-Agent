@@ -6,11 +6,11 @@ const driver=readFileSync("src/app/(portal)/booking-operations.tsx","utf8");
 const page=readFileSync("src/app/(portal)/driver-assignments/page-data.ts","utf8");
 const css=readFileSync("src/app/(portal)/booking-operations.css","utf8");
 const queue=driver.slice(driver.indexOf('<section className="bo-redesign-panel" aria-label="Pickup assignment queue">'),driver.indexOf('  {show&&<div className="bo-drawer-backdrop"'));
-test("nine pickup queue columns with dedicated reference",()=>{
- const fields=["Customer Details","Reference No.","Pickup Date &amp; Time (IST)","Pickup Address","Driver Details","Departure Time","Customer Call Status","Pickup Status","Action"];
- assert.equal((queue.match(/<th>/g)??[]).length,9);
+test("ten pickup queue columns with dedicated reference and dealership",()=>{
+ const fields=["Customer Details","Reference No.","Dealership","Pickup Date &amp; Time (IST)","Pickup Address","Driver Details","Departure Time","Customer Call Status","Pickup Status","Action"];
+ assert.equal((queue.match(/<th>/g)??[]).length,10);
  fields.forEach(f=>assert.ok(queue.includes("<th>"+f+"</th>"),f));
- assert.match(queue,/colSpan=\{9\}/);
+ assert.match(queue,/colSpan=\{10\}/);
  assert.doesNotMatch(queue,/<th>Vehicle Details<\/th>|bo-pickup-vehicle|vehicle\?\.vehicle_number|vehicle\?\.vehicle_model/);
  assert.match(queue,/r\.assignment\.driver_mobile/);
  assert.match(queue,/r\.assignment\.departure_at/);
@@ -25,7 +25,7 @@ test("preserves driver operations, distinct call/pickup states and horizontal sc
  assert.match(driver,/<Actions dealer=\{dealer\} id=\{id\} kind="driver"\/>/);
  assert.match(driver,/function run\(action:"called"\|"cancelled"\)/);
  assert.match(driver,/recordOperationalAction\(f\)/);
- assert.match(css,/table\.bo-pickup-expanded\{\s*min-width:1230px/);
+ assert.match(css,/table\.bo-pickup-expanded\{\s*min-width:1370px/);
  assert.match(css,/position:static;\s*left:auto/);
  assert.match(css,/position:sticky;left:0/);
  assert.match(driver,/r\.assignment\? r\.assignment\.notice_status/);
@@ -43,4 +43,11 @@ test("booking reference is separate from customer mobile and remains searchable"
  assert.match(queue,/<small>\{r\.mobile\}<\/small><\/div><\/div><\/td>\s*<td className="bo-pickup-reference">\{r\.reference\?\?"—"\}<\/td>/);
  assert.doesNotMatch(queue,/<small>Ref /);
  assert.match(driver,/\[r\.customer,r\.mobile,r\.reference,/);
+});
+
+test("dealership is a separate cell and stays searchable",()=>{
+ assert.match(queue,/<th>Reference No\.<\/th><th>Dealership<\/th>/);
+ assert.match(queue,/<td className="bo-pickup-dealership">\{dealershipNames\[r\.dealershipId\]/);
+ assert.doesNotMatch(queue,/<small>\{dealershipNames\[r\.dealershipId\]/);
+ assert.match(driver,/r\.reference,dealershipNames\[r\.dealershipId\]/);
 });
