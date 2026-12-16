@@ -65,7 +65,7 @@ export async function loadPageData(){
   if(!itUser)query=query.eq("dealership_id",dealer);
   const {data,error}=await query.in("registration_number",registrationNumbers.slice(index,index+100)).limit(1000);
   if(error)throw new Error("Unable to load pickup registration details.");
-  prospects.push(...(data??[]) as AppointmentVehicleSource[]);
+  prospects.push(...(data??[]) as (AppointmentVehicleSource&{dealership_id:string})[]);
  }
  // The pickup queue includes historical assigned appointments, even when they
  // are outside the current/future booking query. Resolve those exact records
@@ -88,7 +88,7 @@ export async function loadPageData(){
   if(!itUser)query=query.eq("dealership_id",dealer);
   const {data,error}=await query.in("registration_number",missingRegistrations.slice(i,i+100)).limit(1000);
   if(error)throw new Error("Unable to load assigned pickup registration details.");
-  prospects.push(...(data??[]) as AppointmentVehicleSource[]);
+  prospects.push(...(data??[]) as (AppointmentVehicleSource&{dealership_id:string})[]);
  }
  const verifiedBookingVehicles=await loadAppointmentCallVehicles(supabase,linkedAppointments.map(a=>({id:a.id,dealership_id:a.dealership_id,booking_reference:a.booking_reference})));
  const vehicleByAppointment=Object.fromEntries(linkedAppointments.map(booking=>[
