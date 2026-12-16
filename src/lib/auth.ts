@@ -17,11 +17,17 @@ export const requireUser=cache(async function requireUser() {
   return { supabase, user };
 });
 
-export const requireMembership=cache(async function requireMembership(dealershipId?: string) {
+// Share the membership lookup only within the React server request, never across sessions.
+const loadMemberships=cache(async function loadMemberships(){
   const { supabase, user } = await requireUser();
   const { data, error } = await supabase.from("memberships").select("dealership_id, role, dealerships(name)").eq("user_id", user.id);
   if (error) throw new Error("Unable to load dealership access.");
   const memberships = (data ?? []) as unknown as Membership[];
+  return {supabase,user,memberships};
+});
+
+export const requireMembership=cache(async function requireMembership(dealershipId?: string) {
+  const {supabase,user,memberships}=await loadMemberships();
   const superRole=memberships.some(m=>m.role==="super_admin");
   const isIt=user.id==="5bd78ada-44f5-4045-a9fb-75c9dad69893" && user.email?.toLowerCase()==="it@insureit.in" && superRole;
   const cookieSelected=isIt?((await cookies()).get("frontier_active_dealership")?.value??""):"";
