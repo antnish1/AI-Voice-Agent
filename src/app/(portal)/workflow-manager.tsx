@@ -24,7 +24,7 @@ const choices={
 } as const;
 const CALLBACK_PAGE_SIZE=10;
 function shownTime(v?:string){return v?new Date(v).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";}
-export function WorkflowManager({kind,records,dealershipId,canManage,dealershipNames,appearance,appointmentDrivers,callbackTable}:{kind:WorkflowKind;records:WorkflowRecord[];dealershipId:string;canManage:boolean;dealershipNames?:Record<string,string>;appearance?:"appointments";appointmentDrivers?:Record<string,string>;callbackTable?:Record<string,CallbackTableDetails>}){
+export function WorkflowManager({kind,records,dealershipId,canManage,dealershipNames,appearance,appointmentDrivers,callbackTable,appointmentToolbarTarget}:{kind:WorkflowKind;records:WorkflowRecord[];dealershipId:string;canManage:boolean;dealershipNames?:Record<string,string>;appearance?:"appointments";appointmentDrivers?:Record<string,string>;callbackTable?:Record<string,CallbackTableDetails>;appointmentToolbarTarget?:HTMLElement}){
  const router=useRouter(),cfg=config[kind];
  const appointmentDesign=kind==="appointments"&&appearance==="appointments";
  const [callbackAnchor,setCallbackAnchor]=useState<{top:number;left:number}|null>(null);
@@ -54,6 +54,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
   window.addEventListener("keydown",onKeyDown);
   return()=>{window.removeEventListener("resize",dismiss);window.removeEventListener("scroll",onScroll,true);window.removeEventListener("keydown",onKeyDown);};
  },[kind,callbackAnchor]);
+ const operationsToolbar=<div className="crm-ops-toolbar"><input aria-label="Search records" placeholder="Search customer, phone or address..." value={query} onChange={e=>{setQuery(e.target.value);}}/><select aria-label="Filter status" value={filter} onChange={e=>{setFilter(e.target.value);}}><option value="all">All statuses</option>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select>{appointmentDesign&&<select aria-label="Filter appointment request group" value={requestGroup} onChange={e=>setRequestGroup(e.target.value as "all"|"open"|"completed")}><option value="all">Total records ({counts.all})</option><option value="open">Open requests ({counts.open})</option><option value="completed">Completed ({counts.completed})</option></select>}{appointmentDesign&&canManage&&<button type="button" className="crm-appointment-add-inline" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ Add Appointment"}</button>}{!appointmentDesign&&<button type="button" onClick={()=>router.refresh()}>Refresh</button>}</div;
  return <>
  <section className={"crm-operations"+(kind==="callbacks"?" crm-callback-redesign":"")+(appointmentDesign?" crm-appointment-requests":"")} aria-label={cfg.label+" records"}>
   {kind==="callbacks"&&<header className="crm-ops-toolbar crm-callback-register-toolbar"><div className="crm-callback-page-identity">
@@ -75,7 +76,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <p className="crm-ops-form-hint">Manual entries are human follow-ups; only verified caller-requested AI callbacks can enter the separately enabled dial queue.</p>
     <button disabled={busy} type="submit">{busy?"Saving…":"Save request"}</button>
    </form>}
- {kind!=="callbacks"&&<div className="crm-ops-toolbar"><input aria-label="Search records" placeholder="Search customer, phone or address..." value={query} onChange={e=>{setQuery(e.target.value);}}/><select aria-label="Filter status" value={filter} onChange={e=>{setFilter(e.target.value);}}><option value="all">All statuses</option>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select>{appointmentDesign&&<select aria-label="Filter appointment request group" value={requestGroup} onChange={e=>setRequestGroup(e.target.value as "all"|"open"|"completed")}><option value="all">Total records ({counts.all})</option><option value="open">Open requests ({counts.open})</option><option value="completed">Completed ({counts.completed})</option></select>}{appointmentDesign&&canManage&&<button type="button" className="crm-appointment-add-inline" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ Add Appointment"}</button>}{!appointmentDesign&&<button type="button" onClick={()=>router.refresh()}>Refresh</button>}</div>}
+ {kind!=="callbacks"&&(appointmentDesign&&appointmentToolbarTarget?createPortal(operationsToolbar,appointmentToolbarTarget):operationsToolbar)}}
   <div className="tablewrap"><table className="crm-ops-table">
   <thead>{appointmentDesign?<tr><th>Customer</th><th>Booking Ref.</th><th>Appointment Date &amp; Time</th><th>Type</th><th>Status</th><th>Driver</th><th>Actions</th></tr>:<tr><th>Customer</th>{kind==="callbacks"&&<th>Dealership</th>}{kind==="callbacks"&&<><th>Registration No.</th><th>Vehicle Model</th><th>Callback Reason</th><th>Last Called</th><th>Next Callback</th></>}<th>Due date / time</th><th>Details</th><th>Status</th><th>Actions</th></tr>}</thead>
   <tbody>

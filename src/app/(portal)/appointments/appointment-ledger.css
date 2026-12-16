@@ -1913,3 +1913,15 @@
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded thead th{padding-block:8px!important}
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-pagination-footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 12px;border-top:1px solid var(--ab-line,#e8edf4);font-size:11px;color:inherit}
 @media(max-height:520px){:root:root .crm-app.crm-app .ab[data-appointment-view="all"]>.ab-illustrated-panel{min-height:220px!important}}
+
+/* Requests: reuse the tab strip for the existing operational controls. */
+.crm-app .crm-main.ref-main .ab .ab-request-toolbar-slot{flex:1 1 540px;min-width:0;margin-left:auto;padding:0 0 6px}
+.crm-app .crm-main.ref-main .ab .ab-request-toolbar-slot .crm-ops-toolbar{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:7px;margin:0;padding:0;background:transparent;border:0}
+.crm-app .crm-main.ref-main .ab .ab-request-toolbar-slot .crm-ops-toolbar input{flex:1 1 150px;width:0;min-width:100px;max-width:none}
+.crm-app .crm-main.ref-main .ab .ab-request-toolbar-slot .crm-ops-toolbar :is(input,select,button){box-sizing:border-box;min-height:36px;height:36px;border:1px solid #dce3ee;border-radius:10px;padding:6px 10px;font-size:11px;color:#263d58;background:#fff}
+.crm-app .crm-main.ref-main .ab .ab-request-toolbar-slot .crm-ops-toolbar :is(select,button){flex:0 0 auto;width:auto;white-space:nowrap}
+.crm-app .crm-main.ref-main .ab .ab-request-toolbar-slot .crm-appointment-add-inline{font-weight:700;background:#f4f6f9;cursor:pointer}
+.crm-app .crm-main.ref-main .ab[data-appointment-view="requests"] .ab-requests{padding-top:10px}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-request-toolbar-slot .crm-ops-toolbar :is(input,select,button){background:#2b4059;color:#edf5ff;border-color:#455a74}
+@media(max-width:1250px){.crm-app .crm-main.ref-main .ab .ab-request-toolbar-slot{flex:1 1 100%;padding:6px 0 8px}}
+@media(max-width:650px){.crm-app .crm-main.ref-main .ab .ab-request-toolbar-slot .crm-ops-toolbar{flex-wrap:wrap}.crm-app .crm-main.ref-main .ab .ab-request-toolbar-slot .crm-ops-toolbar input{flex:1 1 100%;width:100%}.crm-app .crm-main.ref-main .ab .ab-request-toolbar-slot .crm-ops-toolbar :is(select,button){flex:1 1 auto;max-width:100%}}
