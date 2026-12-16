@@ -658,3 +658,40 @@
 :root[data-theme="dark"] .crm-app .fc-campaign-page .fc-full-campaign-table .fc-progress .fc-progress-track{
  background:var(--dark-raised,#30445d)!important;
 }
+
+/* Campaigns: remove only the enclosing summary panel. Preserve seven distinct
+   illustrated, filterable white KPI cards and their selected red treatment. */
+:root .crm-app .fc-campaign-page .fc-campaign-stats{
+ background:transparent!important;background-image:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ padding:0!important;gap:12px;margin:0 6px 19px;
+}
+:root .crm-app .fc-campaign-page .fc-campaign-stats>.fc-count-card{
+ background:#fff!important;background-image:none!important;
+ border:1px solid #e1e7ef!important;border-radius:14px!important;
+ box-shadow:0 4px 12px rgba(25,59,96,.09)!important;
+ border-bottom:1px solid #e1e7ef!important;
+ min-height:82px;
+ transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+:root .crm-app .fc-campaign-page .fc-campaign-stats>.fc-count-card:is(.unified-summary-selected,[aria-pressed="true"]){
+ border-color:#d71920!important;
+ box-shadow:0 4px 12px rgba(25,59,96,.09)!important;
+}
+:root .crm-app .fc-campaign-page .fc-campaign-stats>.fc-count-card:hover{
+ transform:translateY(-2px);
+ box-shadow:0 6px 16px rgba(25,59,96,.13)!important;
+}
+:root[data-theme="dark"] .crm-app .fc-campaign-page .fc-campaign-stats{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+:root[data-theme="dark"] .crm-app .fc-campaign-page .fc-campaign-stats>.fc-count-card{
+ background:var(--dark-surface,#162234)!important;
+ border-color:var(--dark-line,#354b63)!important;
+}
+:root[data-theme="dark"] .crm-app .fc-campaign-page .fc-campaign-stats>.fc-count-card:is(.unified-summary-selected,[aria-pressed="true"]){
+ border-color:#fb7185!important;
+}
+@media(max-width:760px){
+ :root .crm-app .fc-campaign-page .fc-campaign-stats{gap:10px}
+}
