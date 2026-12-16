@@ -3,15 +3,22 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const css=readFileSync("src/app/(portal)/callbacks/callback-redesign.css","utf8");
 const ui=readFileSync("src/app/(portal)/workflow-manager.tsx","utf8");
-test("Callbacks uses remaining viewport height with compact rows and pagination outside the scrolling region",()=>{
- const section=css.slice(css.lastIndexOf("/* Callbacks: viewport-filling card"));
- assert.match(section,/height:calc\(100dvh - 110px\)/);
- assert.match(section,/\.crm-callback-redesign\{[\s\S]*?flex:1 1 0/);
- assert.match(section,/\.tablewrap\{[\s\S]*?flex:1 1 0[\s\S]*?overflow-x:auto;overflow-y:auto/);
- assert.match(section,/\.crm-ops-table\{[\s\S]*?height:auto;min-height:0/);
- assert.match(section,/position:sticky;top:0/);
- assert.match(section,/\.crm-callback-pagination\{[\s\S]*?flex:0 0 auto/);
+const section=css.slice(css.indexOf("/* Callbacks: natural-height full-page directory"));
+test("Callbacks uses natural page height and avoids nested vertical table scrolling",()=>{
+ assert.match(section,/\.cb-reference\{[\s\S]*?height:auto;max-height:none;overflow:visible/);
+ assert.match(section,/\.crm-callback-redesign\{[\s\S]*?height:auto/);
+ assert.match(section,/\.tablewrap\{[\s\S]*?max-height:none;[\s\S]*?overflow:visible/);
+ assert.match(section,/\.crm-ops-table\{[\s\S]*?width:100%;min-width:0;max-width:100%/);
+ assert.match(section,/table-layout:fixed/);
+ assert.match(section,/overflow-wrap:anywhere/);
+ assert.match(section,/@media\(max-width:1199px\)/);
+ assert.match(section,/overflow-x:auto;overflow-y:visible/);
+ assert.match(section,/\.crm-callback-pagination\{/);
  assert.match(ui,/<\/tbody><\/table><\/div>\s*\{kind==="callbacks"&&<footer className="crm-callback-pagination"/);
+});
+test("New Callback keeps navy button styling over generic toolbar styles",()=>{
+ assert.match(section,/button\.crm-callback-page-new\{\s*background:#193b60;color:#fff/);
+ assert.match(ui,/canManage\?<button type="button" className="crm-callback-page-new"/);
 });
 test("Callbacks alone paginates the filtered list by ten, resets and clamps page",()=>{
  assert.match(ui,/const CALLBACK_PAGE_SIZE=10/);
@@ -23,9 +30,4 @@ test("Callbacks alone paginates the filtered list by ten, resets and clamps page
  assert.match(ui,/setFilter\(e\.target\.value\);if\(kind==="callbacks"\)changeCallbackPage\(1\)/);
  assert.match(ui,/<Pagination page=\{currentCallbackPage\} pages=\{callbackPages\}/);
  assert.match(ui,/filtered\.length\?callbackOffset\+1:0/);
-});
-test("Mobile callback table retains horizontal and vertical scrolling",()=>{
- const section=css.slice(css.lastIndexOf("@media(max-width:760px)"));
- assert.match(section,/min-height:260px/);
- assert.match(section,/overflow-x:auto;overflow-y:auto/);
 });
