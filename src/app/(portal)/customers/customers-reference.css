@@ -783,3 +783,27 @@
 /* The register is the first visible content; keep the normal side gutters. */
 .crm-app .customers-reference:not(.customer-profile-portal-scope){padding-top:0}
 .crm-app .customers-reference>.customers-list-panel{margin-top:0}
+
+/* Empty customer register: fill the existing table viewport, not the populated rows.
+   Keep the column header compact and the full illustration centered below it. */
+:root .crm-app .crm-main.ref-main .customers-reference .customers-list-panel>.tablewrap:has(.customers-ref-empty){
+ display:grid;grid-template-rows:minmax(280px,1fr);align-content:stretch;
+}
+:root .crm-app .crm-main.ref-main .customers-reference .customers-list-panel>.tablewrap:has(.customers-ref-empty)>.customers-records-table{
+ height:100%;align-self:stretch;
+}
+:root .crm-app .crm-main.ref-main .customers-reference .customers-records-table:has(.customers-ref-empty)>thead{
+ height:1px;
+}
+:root .crm-app .crm-main.ref-main .customers-reference .customers-list-panel .customers-records-table tr>td.customers-ref-empty{
+ vertical-align:middle!important;width:auto!important;min-width:0!important;max-width:none!important;padding:0!important;
+}
+:root .crm-app .crm-main.ref-main .customers-reference .customers-ref-empty>.customers-illustrated-empty{
+ min-height:260px;box-sizing:border-box;padding:12px;justify-content:center;align-items:center;
+}
+/* When the table is wider than the viewport, keep the empty artwork in the visible area. */
+@container(max-width:1274px){
+ :root .crm-app .crm-main.ref-main .customers-reference .customers-ref-empty>.customers-illustrated-empty{
+  position:sticky;left:0;width:min(100%,calc(100cqw - 26px));
+ }
+}
