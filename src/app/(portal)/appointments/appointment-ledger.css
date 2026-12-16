@@ -2061,3 +2061,27 @@
  :root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view]>.ab-heading.ab-illustrated-heading{padding:6px 8px!important}
  :root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-heading-actions{flex:0 1 auto}
 }
+
+/* Requests-only native status dialog: no inline editor below the ledger. */
+.crm-appointment-status-dialog{position:fixed;inset:0;margin:auto;width:min(390px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-sizing:border-box;padding:0;border:1px solid #dce5ef;border-radius:14px;background:#fff;color:#173554;box-shadow:0 18px 60px #142d4e44;overflow:auto}
+.crm-appointment-status-dialog::backdrop{background:#142b4670}
+.crm-appointment-status-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #e5ebf2}
+.crm-appointment-status-header h2{font-size:17px;margin:0 0 3px;font-weight:750;color:inherit}
+.crm-appointment-status-header small,.crm-appointment-status-customer small{display:block;font-size:11px;color:#6b7b90}
+.crm-appointment-status-header>button{width:30px;height:30px;border:0;border-radius:7px;background:#eef3f8;color:#173554;font-size:20px;cursor:pointer}
+.crm-appointment-status-form{display:grid;gap:12px;padding:14px 16px 16px}
+.crm-appointment-status-customer{padding:10px 12px;border:1px solid #e4eaf1;border-radius:8px;background:#f7f9fc;font-size:13px}
+.crm-appointment-status-form>label{display:grid;gap:5px;font-size:12px;font-weight:650}
+.crm-appointment-status-form select{width:100%;min-height:36px;padding:7px 10px;border:1px solid #dce5ef;border-radius:8px;background:#fff;color:inherit;font:inherit;text-transform:capitalize}
+.crm-appointment-status-form>.crm-appointment-status-verify{display:flex;align-items:center;gap:8px;font-weight:500;line-height:1.4}
+.crm-appointment-status-verify input{width:16px;height:16px;flex:none;accent-color:#173554}
+.crm-appointment-status-form footer{display:flex;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid #e5ebf2}
+.crm-appointment-status-form footer button{min-height:35px;padding:7px 14px;border:1px solid #dce5ef;border-radius:8px;background:#fff;color:#173554;font-size:12px;font-weight:650;cursor:pointer}
+.crm-appointment-status-form footer button[type=submit]{background:#173554;color:#fff;border-color:#173554}
+.crm-appointment-status-dialog button:disabled{opacity:.6;cursor:not-allowed}
+.crm-appointment-status-error{margin:0;color:#b4233b;font-size:12px}
+:root[data-theme="dark"] .crm-appointment-status-dialog{background:#22354d;color:#edf4ff;border-color:#455a74}
+:root[data-theme="dark"] .crm-appointment-status-dialog :is(.crm-appointment-status-customer,select,button:not([type=submit])){background:#2b4059;color:#edf4ff;border-color:#455a74}
+:root[data-theme="dark"] .crm-appointment-status-dialog small{color:#b8c9dc}
+:root[data-theme="dark"] .crm-appointment-status-dialog :is(header,footer){border-color:#455a74}
+:root[data-theme="dark"] .crm-appointment-status-error{color:#ffb2c2}
