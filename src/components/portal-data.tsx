@@ -76,7 +76,7 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
     const cached=canCache&&cache?.isFresh(scope)?cache.read<T>(scope):undefined;
     const next=cached!==undefined?cached:canCache&&cache?await cache.load(scope,request):await request(controller.signal);
     if(active)setResult({scope,data:next});
-   }catch{if(active){setResult(null);setError("Could not load "+title+". Please retry.");}}
+   }catch{if(active){setResult(previous=>module==="campaigns"&&previous?.scope===scope?previous:null);setError("Could not load "+title+". Please retry.");}}
    finally{if(active)setLoading(false);}
   }
   void load();return()=>{active=false;controller.abort();};
