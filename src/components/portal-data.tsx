@@ -7,14 +7,16 @@ export const PORTAL_REFRESH_EVENT="frontier:portal-data-refresh";
 export function refreshPortalData(){window.dispatchEvent(new Event(PORTAL_REFRESH_EVENT));}
 export function usePortalRouter(){const router=useRouter();return useMemo(()=>({...router,refresh:()=>{refreshPortalData();router.refresh();}}),[router]);}
 const CacheContext=createContext<ReturnType<typeof createPortalPageCache>|null>(null);
-// Roll out conservatively: dashboard only, no operational or customer record caching.
+// Cache summary views only; never cache customer records or operational forms.
 export function PortalCacheProvider({children}:{children:ReactNode}){
  const [cache]=useState(createPortalPageCache);
  useEffect(()=>{
   const clear=()=>cache.clear();
+  const onVisibility=()=>{if(document.visibilityState==="hidden")clear();};
   window.addEventListener(PORTAL_REFRESH_EVENT,clear);
   window.addEventListener("pagehide",clear);
-  return ()=>{clear();window.removeEventListener(PORTAL_REFRESH_EVENT,clear);window.removeEventListener("pagehide",clear);};
+  document.addEventListener("visibilitychange",onVisibility);
+  return ()=>{clear();window.removeEventListener(PORTAL_REFRESH_EVENT,clear);window.removeEventListener("pagehide",clear);document.removeEventListener("visibilitychange",onVisibility);};
  },[cache]);
  return <CacheContext.Provider value={cache}>{children}</CacheContext.Provider>;
 }
