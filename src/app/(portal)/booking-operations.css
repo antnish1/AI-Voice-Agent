@@ -641,7 +641,7 @@
 }
 
 
-/* Driver Assignment Queue: eight columns after removing Vehicle Details.
+/* Driver Assignment Queue: nine columns with a dedicated booking reference.
    Keep customer pinned; other columns scroll normally without a second
    sticky element covering Pickup Date & Time. */
 .crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded{
@@ -651,19 +651,19 @@
  position:static;
  left:auto;
  z-index:auto;
- min-width:170px;
- width:auto;
- max-width:none;
+ min-width:100px;
+ width:100px;
+ max-width:100px;
  box-shadow:none!important;
  border-right:0!important;
 }
 .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(3){
- min-width:195px;
-}
-.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(5){
- min-width:163px;
+ min-width:170px;
 }
 .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(6){
+ min-width:163px;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(7){
  min-width:128px;
 }
 .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tbody tr:hover td:nth-child(2){
@@ -672,3 +672,5 @@
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tbody td:nth-child(2){
  background:transparent;
 }
+
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-pickup-reference{font-weight:650;font-variant-numeric:tabular-nums;text-align:left}
