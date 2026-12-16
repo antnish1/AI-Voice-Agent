@@ -150,3 +150,8 @@
 /* Personal workspace navigation remains available without exposing admin sections. */
 .settings-ref-dealership .settings-ref-workspace-local-nav{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;width:100%;margin-bottom:12px}
 .settings-ref-dealership .settings-ref-workspace-local-nav button{width:auto;flex:0 1 auto}
+
+/* Settings content fills the available column without changing navigation widths. */
+.crm-app .settings-ref>.settings-ref-layout{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.crm-app .settings-ref .settings-ref-main{width:100%;max-width:100%;min-width:0;align-items:stretch;box-sizing:border-box}
+.crm-app .settings-ref .settings-ref-main>:is(.settings-ref-profile-card,.settings-ref-other-panel,.settings-ref-card-grid,.settings-voice-tab){width:100%;max-width:100%;min-width:0;box-sizing:border-box;align-self:stretch}
