@@ -29,3 +29,12 @@ test("failed refresh removes cached data and entries are bounded",async()=>{
  for(let i=0;i<13;i++)await cache.load(String(i),async()=>i);
  assert.equal(cache.read("0"),undefined);assert.equal(cache.read("12"),12);
 });
+
+test("directory cache distinguishes fresh data from stale-but-reusable data",async()=>{
+ let now=0;const cache=createPortalPageCache(()=>now);
+ await cache.load("reports:summary",async()=>({count:6}));
+ assert.equal(cache.isFresh("reports:summary"),true);
+ now=10000;assert.equal(cache.isFresh("reports:summary"),false);
+ assert.deepEqual(cache.read("reports:summary"),{count:6});
+ cache.clear();assert.equal(cache.read("reports:summary"),undefined);
+});
