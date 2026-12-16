@@ -89,3 +89,31 @@
 :root:root .crm-app.crm-app .reports-first .reports-qa-load{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:6px 12px!important;border:1px solid #254768!important;border-radius:6px!important;background:#173657!important;color:#fff!important;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap}
 :root:root .crm-app.crm-app .reports-first .reports-qa-load:hover:not(:disabled){background:#254768!important}
 :root:root .crm-app.crm-app .reports-first .reports-qa-load:disabled{opacity:.65;cursor:wait}
+
+/* Reports icon repair: earlier /assets/reports-crisp/* and /assets/robot-icons/analytics.png
+   paths do not exist in the repository. Use tracked /public/reports artwork, with
+   sufficient specificity to beat older illustration and dark-theme overrides. */
+:root:root .crm-app.crm-app .reports-first .reports-ref-heading .reports-reference-robot-heading{
+ background-image:url("/reports/reports-icon.webp")!important;
+ background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>.reports-ref-kpi-icon>.reports-reference-robot{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:100%!important;height:100%!important;flex:0 0 100%!important;
+ background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;
+ background-color:transparent!important;mask-image:none!important;-webkit-mask-image:none!important;
+ filter:none!important;mix-blend-mode:normal!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis .reports-reference-robot-all,
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis .reports-reference-robot-overview{
+ background-image:url("/reports/total-calls.webp")!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis .reports-reference-robot-appointment{
+ background-image:url("/reports/appointment.webp")!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis .reports-reference-robot-callback{
+ background-image:url("/reports/callback.webp")!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis .reports-reference-robot-pickup{
+ background-image:url("/reports/pickup-drop.webp")!important;
+}
