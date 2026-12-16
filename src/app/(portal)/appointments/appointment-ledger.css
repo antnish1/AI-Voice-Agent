@@ -1938,3 +1938,19 @@
 }
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded td.ab-reference-column{font-weight:600;overflow:hidden;text-overflow:ellipsis}
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:has(.ab-dealership-heading){min-width:1180px}
+
+/* All Appointments register: fill the workspace with a small consistent gutter. */
+:root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="all"]{
+ width:100%;max-width:none;min-width:0;align-self:stretch;box-sizing:border-box;
+ padding-inline:8px!important;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"]>.ab-illustrated-panel{
+ width:100%;max-width:none;min-width:0;align-self:stretch;box-sizing:border-box;margin-inline:0;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-paginated-table{
+ width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin-inline:0;
+ padding-inline:6px!important;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded{
+ width:100%;max-width:none;box-sizing:border-box;
+}
