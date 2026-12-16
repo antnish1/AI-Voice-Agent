@@ -947,13 +947,13 @@
 .ab-appointments-expanded .ab-vehicle-cell strong{font-size:12px;font-weight:750;color:#1e3552}
 .ab-appointments-expanded .ab-vehicle-cell small{margin-top:4px;font-size:11px;color:#7a8ca3}
 .ab-appointments-expanded .ab-operation-state{text-transform:capitalize;color:#35506b;font-size:11px;font-weight:650}
-.ab-appointments-expanded td:nth-child(3){min-width:210px}
-.ab-appointments-expanded td:nth-child(4){min-width:118px}
-.ab-appointments-expanded td:nth-child(5){min-width:123px}
-.ab-appointments-expanded td:nth-child(6){min-width:118px}
-.ab-appointments-expanded td:nth-child(7){min-width:116px}
-.ab-appointments-expanded td:nth-child(8){min-width:112px}
-.ab-appointments-expanded td:nth-child(9){min-width:83px}
+.ab-appointments-expanded td.ab-date-column{min-width:210px}
+.ab-appointments-expanded td.ab-type-column{min-width:118px}
+.ab-appointments-expanded td.ab-reminder-column{min-width:123px}
+.ab-appointments-expanded td.ab-driver-column{min-width:118px}
+.ab-appointments-expanded td.ab-status-column{min-width:116px}
+.ab-appointments-expanded td.ab-view-column{min-width:112px}
+
 :root[data-theme="dark"] .ab-appointments-expanded tbody td:nth-child(-n+2){background:#223349}
 :root[data-theme="dark"] .ab-appointments-expanded tbody tr:hover td:nth-child(-n+2){background:#2b4059}
 :root[data-theme="dark"] .ab-appointments-expanded .ab-vehicle-cell strong,
@@ -1836,8 +1836,8 @@
 }
 
 
-/* All Appointments: 7-column table after hiding Vehicle Details and Service
-   Type. Retain Customer/Reference as the sole sticky column. Appointment
+/* All Appointments: dedicated reference column. Retain Customer as the
+   sole horizontally sticky column. Appointment
    Details dialog and vehicle data remain available independently. */
 .crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded{
  min-width:1090px;
@@ -1846,9 +1846,9 @@
  position:static;
  left:auto;
  z-index:auto;
- min-width:215px;
- width:auto;
- max-width:none;
+ min-width:90px;
+ width:90px;
+ max-width:90px;
  box-shadow:none!important;
  border-right:0!important;
 }
@@ -1856,11 +1856,11 @@
  background:#193b60;
  color:#fff;
 }
-.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td:nth-child(3){min-width:125px}
-.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td:nth-child(4){min-width:135px}
-.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td:nth-child(5){min-width:115px}
-.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td:nth-child(6){min-width:120px}
-.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td:nth-child(7){min-width:85px}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td.ab-dealership-column{min-width:125px}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td.ab-date-column{min-width:135px}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td.ab-type-column{min-width:115px}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td.ab-reminder-column{min-width:120px}
+.crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded td.ab-driver-column{min-width:85px}
 .crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded tbody tr:hover td:nth-child(2){
  background:transparent;
 }
@@ -1930,3 +1930,11 @@
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-paginated-table{min-height:100px!important;align-self:stretch}
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-pagination-footer{margin-top:auto;min-height:40px;box-sizing:border-box}
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tbody td{height:auto;min-height:0;white-space:nowrap}
+
+/* Dedicated reference column: semantic sizing works with or without Dealership. */
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-reference-column{
+ width:90px;min-width:90px;max-width:90px;text-align:center!important;
+ font-variant-numeric:tabular-nums;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded td.ab-reference-column{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:has(.ab-dealership-heading){min-width:1180px}
