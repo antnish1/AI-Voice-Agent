@@ -212,24 +212,19 @@
 @media(min-width:1251px){.crm-app .cp-page .cp-kpis{grid-template-columns:repeat(7,minmax(0,1fr))}}
 
 
-/* Keep the live Campaign Progress actions visible at the bottom of the page's
-   scroll viewport. Sticky positioning stays inside the portal content column,
-   without overlaying its navigation/sidebar. */
+/* Campaign actions follow Call Records in normal document flow. */
 .crm-app .cp-page > footer.cp-footer{
- position:sticky;
- bottom:0;
- z-index:30;
- align-self:end;
+ position:static;
+ align-self:start;
+ box-sizing:border-box;
  width:100%;
  margin:0;
- padding:11px 15px calc(11px + env(safe-area-inset-bottom,0px));
+ padding:11px 15px;
  background:#fff!important;
  background-image:none!important;
  border:1px solid #e0e6ef;
- border-top:1px solid #d4dce8;
- border-radius:12px 12px 0 0;
- box-shadow:0 -7px 22px rgba(17,41,67,.10);
- isolation:isolate;
+ border-radius:12px;
+ box-shadow:none;
 }
 .crm-app .cp-page > footer.cp-footer > div{
  display:flex;
@@ -247,11 +242,11 @@
 :root[data-theme="dark"] .crm-app .cp-page > footer.cp-footer{
  background:#192b42!important;
  border-color:#3d5068;
- box-shadow:0 -7px 22px rgba(0,0,0,.26);
+ box-shadow:none;
 }
 @media(max-width:760px){
  .crm-app .cp-page > footer.cp-footer{
-  padding:9px 10px calc(9px + env(safe-area-inset-bottom,0px));
+  padding:9px 10px;
  }
  .crm-app .cp-page > footer.cp-footer > div{
   justify-content:flex-start;
