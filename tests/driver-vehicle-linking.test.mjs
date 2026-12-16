@@ -21,7 +21,7 @@ test("Missing vehicle data remains blank; staff can link vehicles in Appointment
  assert.match(actions,/export async function linkAppointmentVehicle/);
 });
 test("Vehicle Details column is removed while Customer column stays sticky",()=>{
- assert.match(css,/table\.bo-pickup-expanded\{\s*min-width:1230px/);
+ assert.match(css,/table\.bo-pickup-expanded\{\s*min-width:1370px/);
  assert.match(css,/position:sticky;left:0/);
  assert.match(css,/position:static;\s*left:auto/);
  assert.doesNotMatch(ui,/<th>Vehicle Details<\/th>|bo-pickup-vehicle/);
