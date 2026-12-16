@@ -241,13 +241,12 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
      <dl className="ab-detail-rows">
       <div><dt><span className="ab-detail-row-icon blue" aria-hidden="true">▦</span><span>Date &amp; Time</span></dt><dd>{displayDate(at(details.appointment_at!).date)} · {timeLabel(at(details.appointment_at!).time)}</dd></div>
       <div><dt><span className="ab-detail-row-icon purple" aria-hidden="true">▰</span><span>Type</span></dt><dd>{kindOf(details)==="pickup"?"Pickup & drop":"Self-visit"}</dd></div>
-      <div><dt><span className="ab-detail-row-icon mint" aria-hidden="true">＃</span><span>Booking Reference</span></dt><dd>{details.booking_reference??"—"}</dd></div>
       <div><dt><span className="ab-detail-row-icon green" aria-hidden="true">✓</span><span>Status</span></dt><dd><span className={"ab-detail-status ab-detail-status-"+details.status.replace(/[^a-z]/gi,"").toLowerCase()}>{details.status==="confirmed"?"✓ ":""}{details.status.replaceAll("_"," ")}</span></dd></div>
-      {details.pickup_address&&<div><dt><span className="ab-detail-row-icon blue" aria-hidden="true">⌂</span><span>Pickup Address</span></dt><dd>{details.pickup_address}</dd></div>}
-      {details.drop_address&&<div><dt><span className="ab-detail-row-icon purple" aria-hidden="true">♦</span><span>Drop Address</span></dt><dd>{details.drop_address}</dd></div>}
-      {details.notes&&<div><dt><span className="ab-detail-row-icon neutral" aria-hidden="true">≡</span><span>Notes</span></dt><dd>{details.notes}</dd></div>}
       <div><dt><span className="ab-detail-row-icon blue" aria-hidden="true">▰</span><span>Vehicle Details</span></dt><dd>{appointmentTable[details.id]?.vehicle_number??"—"} · {appointmentTable[details.id]?.vehicle_model??"—"}</dd></div>
       <div><dt><span className="ab-detail-row-icon mint" aria-hidden="true">✓</span><span>Service Type</span></dt><dd>{appointmentTable[details.id]?.service_type??"—"}</dd></div>
+      {details.pickup_address&&<div><dt><span className="ab-detail-row-icon blue" aria-hidden="true">⌂</span><span>Pickup Address</span></dt><dd>{details.pickup_address}</dd></div>}
+      {details.drop_address&&<div><dt><span className="ab-detail-row-icon purple" aria-hidden="true">♦</span><span>Drop Address</span></dt><dd>{details.drop_address}</dd></div>}
+      {details.notes&&<div className="ab-detail-notes"><dt><span className="ab-detail-row-icon neutral" aria-hidden="true">≡</span><span>Notes</span></dt><dd>{details.notes}</dd></div>}
      </dl>
      {canManage&&(!isGlobalView||details.dealership_id===dealershipId)&&<form className="ab-vehicle-link-form" onSubmit={e=>{
       e.preventDefault();
