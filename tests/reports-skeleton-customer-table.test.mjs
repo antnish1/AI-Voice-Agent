@@ -15,7 +15,7 @@ test("Reports uses its dedicated skeleton during initial loading and retains ref
 test("Customers list removes duplicate outcome column but keeps export and stable avatar grid",()=>{
  const ui=read("src/app/(portal)/customers/customers-directory.tsx"),css=read("src/app/(portal)/customers/customers-reference.css");
  assert.doesNotMatch(ui,/<th>Last Call Outcome<\/th>|<td>\{outcomeLabel\(c.lastOutcome\)\}<\/td>/);
- assert.ok(ui.includes('colSpan={8} className="customers-ref-empty"'));
+ assert.ok(ui.includes('colSpan={7} className="customers-ref-empty"'));
  assert.ok(ui.includes('Do Not Call,Last Call Outcome,Call Attempts'));
  assert.ok(ui.includes('customers-identity-heading'));
  assert.ok(css.includes('grid-template-columns:32px minmax(0,1fr)'));

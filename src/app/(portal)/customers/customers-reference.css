@@ -767,3 +767,12 @@
 /* Keep the identity grid aligned across every customer row, including wrapped names. */
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table td:first-child .customers-name-cell>.customers-list-avatar{justify-self:start;width:30px;height:30px;flex-shrink:0;margin:0}
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table td:first-child .customers-name-cell>.customer-cell-stack{width:100%;min-width:0;margin:0!important;align-items:flex-start!important;text-align:left!important}
+
+/* Simplified customer directory: all seven columns and native keyboard detail trigger. */
+.crm-app .customers-reference .customers-ref-header{min-height:0!important;margin-bottom:8px!important;padding-block:4px!important}
+.crm-app .customers-reference .customers-clickable-row,.crm-app .customers-reference .customers-clickable-card{cursor:pointer}
+.crm-app .customers-reference .customers-records-table .customers-clickable-row:hover>td,.crm-app .customers-reference .customers-records-table .customers-clickable-row:focus-within>td{background:#eef4fb}
+.crm-app .customers-reference .customers-row-open{display:block;max-width:100%;text-align:left;font:inherit;font-weight:700;color:inherit;background:transparent;border:0;padding:0;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.crm-app .customers-reference .customers-row-open:focus-visible{outline:2px solid #3978c0;outline-offset:3px;border-radius:2px}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-records-table .customers-clickable-row:is(:hover,:focus-within)>td{background:#293f59}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table{width:100%;table-layout:fixed}
