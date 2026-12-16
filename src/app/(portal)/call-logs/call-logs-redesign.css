@@ -791,3 +791,26 @@
 @media(max-width:480px){
  :root .crm-app .calllogs-reference .calllogs-records-card .calllogs-table-top>.calllogs-analytics-toggle{margin-inline-start:auto;}
 }
+
+/* Call Logs: shared white workspace for heading, KPIs and records, matching Reports. */
+:root:root .crm-app.crm-app .calllogs-reference>.calllogs-unified-panel{display:flex;flex-direction:column;gap:0;min-width:0;padding:6px!important;box-sizing:border-box;border:1px solid #e3e9f0!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;overflow:visible}
+:root:root .crm-app.crm-app .calllogs-unified-panel>.calllogs-ref-heading{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:52px!important;padding:5px 12px!important;margin:0 0 5px!important;gap:8px;background:transparent!important;border:0!important;border-bottom:1px solid #e5ebf3!important;border-radius:0!important;box-shadow:none!important}
+:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-heading-left{flex:0 1 auto;min-width:0;min-height:0;max-width:none;gap:8px;padding:0}
+:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-heading-left h1{font-size:21px!important;line-height:1.2;font-weight:750!important;letter-spacing:0;margin:0!important;color:#142f50!important}
+:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-heading-left h1:after{display:none!important}
+:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-ref-heading .calllogs-heading-left .calllogs-main-icon{width:36px!important;height:36px!important;flex:0 0 36px!important}
+:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-ref-heading .calllogs-main-icon>.calllogs-robot-header{width:36px!important;height:36px!important}
+:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-header-actions{gap:6px;max-width:100%;flex-wrap:wrap}
+:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-header-actions :is(.calllogs-dropdown,.calllogs-export){min-height:32px!important;padding:6px 10px!important;border-radius:7px!important;font-size:11px!important;box-shadow:none!important}
+:root:root .crm-app.crm-app .calllogs-unified-panel>.calllogs-stats{margin:0 4px 6px!important;padding:12px 0 5px!important;gap:8px!important}
+:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-stats>.calllogs-stat{min-height:64px!important;padding-block:7px!important;border-radius:9px!important;box-shadow:none!important}
+:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-stat .calllogs-stat-icon{width:42px!important;height:42px!important;flex:0 0 42px!important}
+:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-stat-icon .calllogs-robot-sprite{width:42px!important;height:42px!important}
+:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-stat strong{font-size:23px!important}
+:root:root .crm-app.crm-app .calllogs-unified-panel>.calllogs-table-top{min-height:42px!important;padding:5px 8px!important;gap:8px;border:1px solid #e5ebf3;border-radius:9px 9px 0 0}
+:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-search-controls{padding-bottom:0}
+:root:root .crm-app.crm-app .calllogs-unified-panel>.calllogs-table-card{min-width:0;border-radius:0 0 9px 9px;overflow:hidden}
+:root[data-theme="dark"] .crm-app.crm-app .calllogs-reference>.calllogs-unified-panel{background:var(--dark-surface,#162234)!important;border-color:var(--dark-line,#354b63)!important}
+:root[data-theme="dark"] .crm-app.crm-app .calllogs-unified-panel>.calllogs-ref-heading,:root[data-theme="dark"] .crm-app.crm-app .calllogs-unified-panel>.calllogs-table-top{border-color:var(--dark-line,#354b63)!important}
+:root[data-theme="dark"] .crm-app.crm-app .calllogs-unified-panel .calllogs-heading-left h1{color:var(--dark-ink,#edf4fc)!important}
+@media(max-width:760px){:root:root .crm-app.crm-app .calllogs-unified-panel>.calllogs-ref-heading{align-items:flex-start}:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-header-actions{justify-content:flex-start;margin-left:0;width:100%}:root:root .crm-app.crm-app .calllogs-unified-panel>.calllogs-table-top{flex-wrap:wrap}}
