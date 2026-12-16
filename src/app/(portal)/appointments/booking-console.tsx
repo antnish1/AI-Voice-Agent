@@ -108,7 +108,6 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
    <div className="ab-heading-actions">
     {canManage&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking()}>+ New booking</button>}</div>
   </div>
-  {isGlobalView&&<p className="ab-global-scope" role="status">IT Super User · All dealerships · {Object.keys(dealershipNames).length} dealerships</p>}
   <div className="ab-stats">
    {([{label:"Today",value:todayCount,art:"/reports/appointment.webp",filter:"today"},
      {label:"Upcoming",value:upcoming,art:"task-schedule",filter:"upcoming"},
