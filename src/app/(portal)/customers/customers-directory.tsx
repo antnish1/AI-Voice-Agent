@@ -134,7 +134,6 @@ export function CustomersDirectory(initial:Props){
  const submitQuick=(form:FormData)=>{setQuickError("");startTransition(async()=>{const result=await saveCustomerQuickAction(form);if(result.error)setQuickError(result.error);else{setSuccess(quick?.kind==="remark"?"Remark saved.":"Follow-up request saved. No call initiated.");setQuick(null);pageCache.current.clear();router.refresh();}});};
  const copyPhone=async(c:CustomerRow)=>{try{if(!c.mobile)return;await navigator.clipboard.writeText(c.mobile);setSuccess("Phone number copied.");}catch{setSuccess("Clipboard unavailable.");}};
  return <div className="customers-reference">
-  <header className="portal-standard-heading" aria-label="Customers page heading"><div className="portal-standard-heading-identity"><img src="/assets/artwork/users-users.webp" alt="" aria-hidden="true"/><h1>Customers</h1></div></header>
   {success&&<p role="status" className="customers-ref-notice">{success}</p>}
   <section className="customers-list-panel" aria-labelledby="customers-list-heading"><header className="customers-table-header"><div className="customers-list-title"><h2 id="customers-list-heading"><Icon name="users" size={18}/> Customer List</h2></div>
   <div className="customers-toolbar"><div role="search" className="customers-search"><Icon name="search" size={17}/><input type="search" value={term} onChange={e=>setTerm(e.target.value)} aria-label="Search customer name or phone number" placeholder="Search customers..." autoComplete="off"/></div>

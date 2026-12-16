@@ -69,3 +69,8 @@
  .crm-app .portal-standard-heading{min-height:48px;padding:6px 8px}
  :root:root .crm-app.crm-app :is(.ab>.ab-heading,.bo-redesign>.bo-redesign-hero,.calllogs-reference .calllogs-ref-heading,.it-user-page>.it-user-heading){min-height:48px!important}
 }
+
+/* Customers intentionally has no standalone page hero (previously approved removal).
+   Its existing Customer List heading is the primary visible page title. */
+:root:root .crm-app.crm-app .customers-reference .customers-list-panel .customers-list-title h2{font-size:21px!important;font-weight:750!important;line-height:1.2!important;letter-spacing:0!important;color:var(--portal-heading-ink)!important;margin:0!important;display:flex!important;align-items:center!important;gap:8px!important}
+:root:root .crm-app.crm-app .customers-reference .customers-list-panel .customers-list-title h2>svg{width:36px!important;height:36px!important;min-width:36px!important;flex:0 0 36px!important}

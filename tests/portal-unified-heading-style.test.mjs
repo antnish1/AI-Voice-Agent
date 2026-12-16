@@ -9,14 +9,19 @@ test("portal loads Reports-sized main heading tokens scoped to page headers",()=
  for(const token of ["dashboard-reference","fc-campaign-page","calllogs-reference","crm-callback-redesign","ab-heading-identity","bo-redesign-title","it-user-heading","approvals-hero","pd-hero","docs-hero","settings-ref-other-heading"])assert.ok(css.includes(token),token);
  assert.doesNotMatch(css,/\.crm-app h1\{|\.crm-app h2\{/);
 });
-test("Customers and Agents gain compact main titles and keep their existing banners",()=>{
- for(const [p,title,img] of [["customers/customers-directory.tsx","Customers","/assets/artwork/users-users.webp"],["agents/agents-directory.tsx","AI Agents","/assets/artwork/agents-total.webp"]]){
-  const ui=readFileSync("src/app/(portal)/"+p,"utf8");
-  assert.ok(ui.includes('className="portal-standard-heading"'));
-  assert.ok(ui.includes("<h1>"+title+"</h1>"));
-  assert.ok(ui.includes(img));assert.ok(existsSync("public"+img));
- }
- const agents=readFileSync("src/app/(portal)/agents/agents-directory.tsx","utf8");assert.ok(agents.includes("agent-dealership-banner"));
+test("Customers keeps its previously approved no-hero layout and standardizes existing list title",()=>{
+ const ui=readFileSync("src/app/(portal)/customers/customers-directory.tsx","utf8");
+ assert.doesNotMatch(ui,/<h1>Customers<\\/h1>|className="customers-ref-header"|portal-standard-heading/);
+ assert.match(ui,/<h2 id="customers-list-heading">/);
+ assert.match(css,/customers-list-title h2\\{font-size:21px!important/);
+});
+test("Agents gains a compact page title while keeping the existing banner",()=>{
+ const ui=readFileSync("src/app/(portal)/agents/agents-directory.tsx","utf8");
+ assert.ok(ui.includes('className="portal-standard-heading"'));
+ assert.ok(ui.includes("<h1>AI Agents</h1>"));
+ assert.ok(ui.includes("/assets/artwork/agents-total.webp"));
+ assert.ok(existsSync("public/assets/artwork/agents-total.webp"));
+ assert.ok(ui.includes("agent-dealership-banner"));
 });
 test("Dashboard retains greeting and uses tracked icon without changing actions",()=>{
  const ui=readFileSync("src/app/(portal)/dashboard/page.tsx","utf8");
