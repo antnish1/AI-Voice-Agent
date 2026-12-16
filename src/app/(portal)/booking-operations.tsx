@@ -1,12 +1,14 @@
 "use client";
 import {useEffect,useState,useTransition} from "react";
 import {createPortal} from "react-dom";
+import {Pagination} from "@/components/pagination";
 import {usePortalRouter as useRouter} from "@/components/portal-data";
 import {assignDriver,recordOperationalAction} from "./booking-operations-actions";
 
 export type ReminderItem={id:string;dealership_id:string;status:string;due_at:string;actual_contact_at:string|null;delivery_mode:string;dispatch_status:string;provider_outcome:string|null;sarvam_campaign_id:string|null;crm_appointments:{id:string;customer_name:string;mobile:string;appointment_at:string;booking_reference:string|null;purpose:string;status:string}|null};
 export type DriverItem={id:string;dealership_id:string;driver_name:string;driver_mobile:string;departure_at:string;notice_due_at:string;notice_status:string;notice_called_at:string|null;assignment_status:string;crm_appointments:{id:string;dealership_id:string;customer_name:string;mobile:string;appointment_at:string;booking_reference:string|null;pickup_address:string|null;vehicle_registration_number:string|null}|null};
 export type PickupOption={id:string;dealership_id:string;customer_name:string;mobile:string;booking_reference:string|null;appointment_at:string;pickup_address:string|null;vehicle_registration_number?:string|null};
+const DRIVER_PAGE_SIZE=10;
 const fmt=(s:string)=>new Date(s).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true});
 function Badge({value}:{value:string}){return <span className={"bo-badge bo-"+value.replace(/[^a-z]/g,"")}>{value.replace(/_/g," ")}</span>}
 function Actions({dealer,id,kind}:{dealer:string;id:string;kind:"reminder"|"driver"}){
@@ -60,7 +62,7 @@ export function ReminderDashboard({items,dealer,reminderToolbarTarget}:{items:Re
 }
 export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,dealershipNames}:{items:DriverItem[];bookings:PickupOption[];dealer:string;vehicleByAppointment:Record<string,{vehicle_number:string;vehicle_model:string}>;dealershipNames:Record<string,string>;isGlobalView:boolean}){
  const router=useRouter();
- const [search,setSearch]=useState(""),[filterDate,setFilterDate]=useState(""),[filterStatus,setFilterStatus]=useState("all");
+ const [search,setSearch]=useState(""),[filterDate,setFilterDate]=useState(""),[filterStatus,setFilterStatus]=useState("all"),[page,setPage]=useState(1);
  const [show,setShow]=useState(false),[selectedBooking,setSelectedBooking]=useState(""),[driverName,setDriverName]=useState(""),[driverMobile,setDriverMobile]=useState(""),[busy,start]=useTransition(),[message,setMessage]=useState("");
  const now=Date.now();
  const dateIST=(iso:string)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(iso));
@@ -80,6 +82,11 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,deal
   .filter(r=>[r.customer,r.mobile,r.reference,dealershipNames[r.dealershipId],r.address,r.assignment?.driver_name,r.assignment?.driver_mobile].join(" ").toLowerCase().includes(search.trim().toLowerCase()))
   .sort((a,b)=>new Date(a.pickupAt).getTime()-new Date(b.pickupAt).getTime());
  const filteredRows=rows.filter(r=>(filterStatus==="all"||filterStatus==="unassigned"&&!r.assignment||filterStatus==="assigned"&&!!r.assignment||filterStatus==="today"&&dateIST(r.pickupAt)===today)&&(!filterDate||dateIST(r.pickupAt)===filterDate));
+ const pages=Math.max(1,Math.ceil(filteredRows.length/DRIVER_PAGE_SIZE));
+ const currentPage=Math.min(page,pages);
+ const pageStart=(currentPage-1)*DRIVER_PAGE_SIZE;
+ const pageRows=filteredRows.slice(pageStart,pageStart+DRIVER_PAGE_SIZE);
+ useEffect(()=>{setPage(1);},[search,filterStatus,filterDate]);
  const selectableBookings=bookings.filter(b=>b.dealership_id===dealer);
  const open=(booking?:PickupOption)=>{setSelectedBooking(booking?.id??"");setDriverName("");setDriverMobile("");setMessage("");setShow(true);};
  const close=()=>{if(!busy){setShow(false);setMessage("");}};
@@ -88,7 +95,7 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,deal
  <section className="bo-redesign-panel" aria-label="Pickup assignment queue">
   <div className="bo-redesign-toolbar"><div className="bo-redesign-panel-heading"><span aria-hidden="true">♙</span><h2>Assignment Queue</h2></div><label className="bo-redesign-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search pickups and assignments" placeholder="Search customer, driver or reference..." value={search} onChange={e=>setSearch(e.target.value)}/></label><div className="bo-redesign-toolbar-spacer"/><select aria-label="Pickup status" value={filterStatus} onChange={e=>setFilterStatus(e.target.value)}><option value="all">All Status</option><option value="unassigned">Unassigned</option><option value="assigned">Assigned</option><option value="today">Today</option></select><input aria-label="Pickup date" type="date" value={filterDate} onChange={e=>setFilterDate(e.target.value)}/></div>
   <div className="bo-redesign-table-scroll"><table className="bo-redesign-table bo-pickup-expanded"><thead><tr><th>Customer Details</th><th>Reference No.</th><th>Dealership</th><th>Pickup Date &amp; Time (IST)</th><th>Pickup Address</th><th>Driver Details</th><th>Departure Time</th><th>Customer Call Status</th><th>Pickup Status</th><th>Action</th></tr></thead><tbody>
-  {filteredRows.map(r=>{const minutes=Math.floor((new Date(r.pickupAt).getTime()-now)/60000),isPending=!r.assignment,priority=minutes<0?"Overdue":minutes<=120?"Urgent":dateIST(r.pickupAt)===today?"Today":"Upcoming",canAssign=isPending&&minutes>65;
+  {pageRows.map(r=>{const minutes=Math.floor((new Date(r.pickupAt).getTime()-now)/60000),isPending=!r.assignment,priority=minutes<0?"Overdue":minutes<=120?"Urgent":dateIST(r.pickupAt)===today?"Today":"Upcoming",canAssign=isPending&&minutes>65;
    const callStatus=r.assignment? r.assignment.notice_status.replace(/_/g," "):"—";
    const canEditDealer=r.dealershipId===dealer;
    const pickupStatus=r.assignment?"Assigned":priority;
@@ -102,10 +109,11 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,deal
     <td>{r.assignment?fmt(r.assignment.departure_at):"—"}</td>
     <td><span className={"bo-pickup-call-status"+(["due","missed"].includes(r.assignment?.notice_status??"")?" is-due":"")+(r.assignment?.notice_status==="cancelled"?" is-cancelled":"")}>{callStatus}</span></td>
     <td><span className={"bo-redesign-pill "+(isPending?"pending":"assigned")}>{pickupStatus}</span></td>
-    <td>{isPending?(canEditDealer&&canAssign&&r.booking?<button className="bo-button bo-primary" type="button" onClick={()=>open(r.booking!)}>Assign Driver →</button>:<a className="bo-button" href="/appointments">Review Booking</a>):canEditDealer&&["pending","due","missed"].includes(r.assignment!.notice_status)?<DriverStatusAction dealer={dealer} id={r.assignment!.id} mobile={r.mobile}/>:<span className={"bo-row-done"+(r.assignment!.assignment_status==="assigned"?" bo-action-assigned":"")}>{r.assignment!.assignment_status.replace(/_/g," ")}</span>}</td>
+    <td>{isPending?(canEditDealer&&canAssign&&r.booking?<button className="bo-button bo-primary" type="button" onClick={()=>open(r.booking!)}>Assign Driver</button>:<a className="bo-button" href="/appointments">Review Booking</a>):canEditDealer&&["pending","due","missed"].includes(r.assignment!.notice_status)?<DriverStatusAction dealer={dealer} id={r.assignment!.id} mobile={r.mobile}/>:<span className={"bo-row-done"+(r.assignment!.assignment_status==="assigned"?" bo-action-assigned":"")}>{r.assignment!.assignment_status.replace(/_/g," ")}</span>}</td>
    </tr>;})}
   {!filteredRows.length&&<tr><td colSpan={10} className="bo-empty">No pickup bookings match these filters.</td></tr>}
   </tbody></table></div>
+  <footer className="bo-driver-pagination"><span role="status">Showing {filteredRows.length?pageStart+1:0}–{Math.min(pageStart+DRIVER_PAGE_SIZE,filteredRows.length)} of {filteredRows.length} records</span><Pagination label="Driver assignment pages" page={currentPage} pages={pages} onChange={setPage}/></footer>
  </section>
   {show&&<div className="bo-drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}>
    <aside className="bo-assignment-drawer" role="dialog" aria-modal="true" aria-label="Assign driver">
