@@ -64,11 +64,9 @@ export async function loadPageData({searchParams}:{searchParams:Promise<{days?:s
   for(let i=0;i<campaigns.length;i+=100){const ids=campaigns.slice(i,i+100).map(c=>c.id);const [l,s]=await Promise.all([supabase.from("voice_campaign_launches").select("campaign_id,dealership_id,provider_status,state,sarvam_campaign_id").in("campaign_id",ids),supabase.from("campaign_draft_configs").select("campaign_id,dealership_id,configuration").in("campaign_id",ids)]);if(l.error||s.error)return {error:l.error||s.error,campaigns,launches,configs};for(const x of l.data??[])launches.set(x.campaign_id,x);for(const x of s.data??[])configs.set(x.campaign_id,{...(x.configuration as {schedule?:CampaignSchedule}),dealership_id:x.dealership_id});}
   return {error:null,campaigns,launches,configs};
  };
- const [customerCount,campaignCount,approvalCount,approvedCount,recentCampaigns,periodCampaigns,recentImports,callCount,answeredCount,lifecycleRows]=await Promise.all([
+ const [customerCount,campaignCount,recentCampaigns,periodCampaigns,recentImports,callCount,answeredCount,lifecycleRows]=await Promise.all([
   scoped((itUser?supabase.from("customers").select("id",{count:"exact",head:true}):supabase.from("customers").select("id",{count:"exact",head:true}).eq("dealership_id",id))),
   scoped((itUser?supabase.from("campaigns").select("id",{count:"exact",head:true}):supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",id))),
-  scoped((itUser?supabase.from("campaigns").select("id",{count:"exact",head:true}):supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",id)).in("status",["DRAFT","PENDING","PENDING_MANAGER_APPROVAL"])),
-  scoped((itUser?supabase.from("campaigns").select("id",{count:"exact",head:true}):supabase.from("campaigns").select("id",{count:"exact",head:true}).eq("dealership_id",id)).eq("status","APPROVED")),
   scoped((itUser?supabase.from("campaigns").select("id,name,status,created_at,dealership_id,historical_read_only"):supabase.from("campaigns").select("id,name,status,created_at,dealership_id,historical_read_only").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(12),
   fetchPeriod(),
   scoped((itUser?supabase.from("customer_import_batches").select("id,dealership_id,filename,imported_rows,rejected_rows,created_at"):supabase.from("customer_import_batches").select("id,dealership_id,filename,imported_rows,rejected_rows,created_at").eq("dealership_id",id))).order("created_at",{ascending:false}).limit(12),
@@ -76,7 +74,7 @@ export async function loadPageData({searchParams}:{searchParams:Promise<{days?:s
   callScoped((itUser?supabase.from("voice_call_records").select("id",{count:"exact",head:true}):supabase.from("voice_call_records").select("id",{count:"exact",head:true}).eq("dealership_id",id)).eq("status","answered")),
   loadLifecycleRows()
  ]);
- if([customerCount,campaignCount,approvalCount,approvedCount,recentCampaigns,periodCampaigns,recentImports,callCount,answeredCount,lifecycleRows].some(x=>x.error))throw new Error("Could not load dealership dashboard.");
+ if([customerCount,campaignCount,recentCampaigns,periodCampaigns,recentImports,callCount,answeredCount,lifecycleRows].some(x=>x.error))throw new Error("Could not load dealership dashboard.");
  const activityCampaigns=(recentCampaigns.data??[]) as Campaign[];
  const recent=activityCampaigns.slice(0,5);
  const recentDealerIds=Array.from(new Set(recent.map(c=>c.dealership_id)));
