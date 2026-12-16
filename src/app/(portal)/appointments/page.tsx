@@ -14,6 +14,8 @@ function PageView({data}:{data:Data}){
  return <BookingConsole
   dealershipId={dealer}
   dealershipName={data.dealershipName}
+  dealershipNames={data.dealershipNames}
+  isGlobalView={data.itUser}
   canManage={manage}
   records={records}
   appointmentTable={appointmentTable}
