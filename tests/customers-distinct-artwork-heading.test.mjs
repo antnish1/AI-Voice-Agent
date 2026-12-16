@@ -4,11 +4,11 @@ import {readFileSync} from "node:fs";
 const ui=readFileSync("src/app/(portal)/customers/customers-directory.tsx","utf8");
 const css=readFileSync("src/app/(portal)/customers/customers-reference.css","utf8");
 const prep=readFileSync("scripts/prepare-artwork.mjs","utf8");
-test("Customer header retains original artwork without KPI cards",()=>{
+test("Customer directory omits standalone artwork and KPI cards",()=>{
  const names=["welcome-team","contacts","audience","phone-call","task-schedule"];
  assert.equal(new Set(names).size,5);
  assert.doesNotMatch(ui,/className="customers-stats"/);
- assert.ok(css.includes('background-image:url("/assets/robot-icons/welcome-team.png")'));
+ assert.doesNotMatch(ui,/className="customers-ref-header"|customers-original-heading-robot|<h1>Customers<\/h1>/);
  for(const name of names)assert.ok(prep.includes(JSON.stringify(name)));
 });
 test("Customer heading is centered independently of identity cells",()=>{
