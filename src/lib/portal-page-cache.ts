@@ -1,5 +1,6 @@
 // Bounded in-memory cache; no browser storage or cross-account sharing.
-export const PORTAL_CACHE_TTL_MS=10_000;
+export const PORTAL_CACHE_TTL_MS=45_000;
+export const PORTAL_CACHE_FRESH_MS=10_000;
 const MAX_ENTRIES=12;
 export function createPortalPageCache(now:()=>number=Date.now){
  const entries=new Map<string,{data:unknown;at:number}>();
@@ -10,6 +11,7 @@ export function createPortalPageCache(now:()=>number=Date.now){
   if(now()-entry.at>=PORTAL_CACHE_TTL_MS){entries.delete(key);return undefined;}
   return entry.data as T;
  }
+ function isFresh(key:string){const entry=entries.get(key);return !!entry&&now()-entry.at<PORTAL_CACHE_FRESH_MS;}
  function clear(){entries.clear();for(const task of pending.values())task.controller.abort();pending.clear();}
  function load<T>(key:string,request:(signal:AbortSignal)=>Promise<T>):Promise<T>{
   const existing=pending.get(key);if(existing)return existing.promise as Promise<T>;
@@ -22,5 +24,5 @@ export function createPortalPageCache(now:()=>number=Date.now){
   }).catch(error=>{if(pending.get(key)===task)entries.delete(key);throw error;}).finally(()=>{if(pending.get(key)===task)pending.delete(key);})};
   pending.set(key,task);return task.promise as Promise<T>;
  }
- return {read,load,clear};
+ return {read,isFresh,load,clear};
 }
