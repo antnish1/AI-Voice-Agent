@@ -11,7 +11,8 @@ test("booking page heading leads directly into appointment workspace without KPI
  assert.doesNotMatch(driver,/bo-global-scope|IT Super User · All dealerships/);
  assert.match(appointment,/<\/div>\s*\{notice&&<div className="ab-notice"[^\n]*<\/div>\}\s*<div className="ab-panel ab-illustrated-panel">/);
  assert.doesNotMatch(appointment,/className="ab-stats"|ab-summary-button|summaryFilter/);
- assert.match(driver,/<\/header>\s*<section className="bo-redesign-stats"/);
+ assert.match(driver,/<\/header>\s*<section className="bo-redesign-panel" aria-label="Pickup assignment queue">/);
+ assert.doesNotMatch(driver,/className="bo-redesign-stats"/);
  assert.match(css,/padding:2px 0 5px!important;\s*min-height:0;\s*margin:0 0 4px;/);
 });
 test("global dealership visibility and active-dealership action restrictions remain",()=>{
