@@ -1,0 +1,76 @@
+/* Shared primary portal heading standard. Reference: compact Reports header.
+   Only page-level headings are targeted; dialogs, table sections and cards are excluded. */
+.crm-app{--portal-heading-font:21px;--portal-heading-icon:36px;--portal-heading-gap:8px;--portal-heading-ink:#142f50}
+.crm-app .portal-standard-heading{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:5px 12px;margin:0 0 5px;border:0;border-bottom:1px solid #e5ebf3;background:transparent}
+.crm-app .portal-standard-heading-identity{display:flex;align-items:center;gap:8px;min-width:0}
+:root:root .crm-app.crm-app :is(.dashboard-reference .dashboard-hero-copy>h1,
+ .fc-campaign-page .fc-hero-copy>h1,
+ .calllogs-reference .calllogs-heading-left h1,
+ .crm-callback-redesign .crm-callback-page-identity h1,
+ .ab .ab-heading-identity h1,
+ .bo-redesign .bo-redesign-title h1,
+ .it-user-page .it-user-heading .it-user-title h1,
+ .approvals-hero .approvals-hero-title h1,
+ .pd-hero .pd-hero-heading h1,
+ .docs-hero .docs-hero-heading h1,
+ .settings-ref .settings-ref-other-heading h2,
+ .settings-ref .settings-ref-profile-card .settings-ref-card-heading h2,
+ .portal-standard-heading-identity>h1){font-size:var(--portal-heading-font)!important;line-height:1.2!important;font-weight:750!important;letter-spacing:0!important;margin:0!important;color:var(--portal-heading-ink)!important}
+:root:root .crm-app.crm-app :is(.fc-campaign-page .fc-campaign-hero-art,
+ .calllogs-reference .calllogs-heading-left .calllogs-main-icon,
+ .crm-callback-redesign .crm-callback-page-art,
+ .ab .ab-heading-robot,
+ .bo-redesign .bo-redesign-title>img,
+ .it-user-page .it-user-heading .calllogs-main-icon,
+ .approvals-hero .approvals-hero-shield,
+ .pd-hero .pd-hero-icon,
+ .docs-hero .docs-hero-icon,
+ .settings-ref .settings-ref-other-heading>span,
+ .dashboard-reference .portal-dashboard-heading-art,
+ .portal-standard-heading-identity>img){display:block!important;width:var(--portal-heading-icon)!important;height:var(--portal-heading-icon)!important;min-width:0!important;min-height:0!important;flex:0 0 var(--portal-heading-icon)!important;max-width:var(--portal-heading-icon)!important;object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;padding:0!important}
+:root:root .crm-app.crm-app :is(.fc-campaign-page .fc-hero-copy>h1,
+ .calllogs-reference .calllogs-heading-left,
+ .crm-callback-redesign .crm-callback-page-identity,
+ .ab .ab-heading-identity,
+ .bo-redesign .bo-redesign-title,
+ .it-user-page .it-user-heading .it-user-title,
+ .approvals-hero .approvals-hero-title,
+ .pd-hero .pd-hero-heading,
+ .docs-hero .docs-hero-heading,
+ .settings-ref .settings-ref-other-heading,
+ .dashboard-reference .dashboard-hero-copy){display:flex;align-items:center!important;gap:var(--portal-heading-gap)!important}
+:root:root .crm-app.crm-app :is(
+ .calllogs-reference .calllogs-heading-left .calllogs-main-icon>.calllogs-robot-sprite,
+ .it-user-page .it-user-heading .calllogs-main-icon .user-reference-robot
+){display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}
+:root:root .crm-app.crm-app :is(
+ .it-user-page .it-user-heading .calllogs-main-icon img,
+ .fc-campaign-page .fc-campaign-hero-art img
+){width:100%!important;height:100%!important;object-fit:contain!important;max-width:100%!important}
+:root:root .crm-app.crm-app .dashboard-reference .dashboard-hero-copy .portal-dashboard-heading-art{display:block!important}
+:root:root .crm-app.crm-app .dashboard-reference .dashboard-hero-copy h1 strong{font-size:inherit!important;font-weight:inherit!important}
+:root:root .crm-app.crm-app :is(
+ .fc-campaign-page .fc-hero-copy h1::after,
+ .calllogs-reference .calllogs-heading-left h1::after
+){content:none!important;display:none!important}
+:root:root .crm-app.crm-app :is(
+ .fc-campaign-page .fc-campaign-hero,
+ .calllogs-reference .calllogs-ref-heading,
+ .ab>.ab-heading,
+ .bo-redesign>.bo-redesign-hero,
+ .it-user-page>.it-user-heading,
+ .approvals-hero,
+ .pd-hero,
+ .docs-hero
+){min-height:52px!important;padding-block:5px!important;margin-bottom:5px!important;align-items:center!important}
+:root[data-theme="dark"] .crm-app{--portal-heading-ink:#edf3ff}
+:root[data-theme="dark"] .crm-app .portal-standard-heading{border-bottom-color:#40516b}
+@media(max-width:680px){
+ .crm-app .portal-standard-heading{min-height:48px;padding:6px 8px}
+ :root:root .crm-app.crm-app :is(.ab>.ab-heading,.bo-redesign>.bo-redesign-hero,.calllogs-reference .calllogs-ref-heading,.it-user-page>.it-user-heading){min-height:48px!important}
+}
+
+/* Customers intentionally has no standalone page hero (previously approved removal).
+   Its existing Customer List heading is the primary visible page title. */
+:root:root .crm-app.crm-app .customers-reference .customers-list-panel .customers-list-title h2{font-size:21px!important;font-weight:750!important;line-height:1.2!important;letter-spacing:0!important;color:var(--portal-heading-ink)!important;margin:0!important;display:flex!important;align-items:center!important;gap:8px!important}
+:root:root .crm-app.crm-app .customers-reference .customers-list-panel .customers-list-title h2>svg{width:36px!important;height:36px!important;min-width:36px!important;flex:0 0 36px!important}
