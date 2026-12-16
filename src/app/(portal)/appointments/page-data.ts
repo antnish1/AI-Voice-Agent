@@ -2,31 +2,34 @@ import "server-only";
 import {type ReminderItem} from "../booking-operations";
 import {CRM_LIVE_RECORDS_SINCE} from "@/lib/crm-live-records";
 import {requireMembership,canPrepare} from "@/lib/auth";
+import {isItSuperUser} from "@/lib/it-access";
 import {type WorkflowRecord} from "../workflow-manager";
 
 import {appointmentVehicleData,normalizedPhone,reminderLabel,driverLabel,type AppointmentVehicleSource} from "@/lib/appointment-table-data";
 import {loadAppointmentCallVehicles,mergeLinkedAppointmentVehicle} from "@/lib/verified-operation-vehicles";
 
 export async function loadPageData(){
- const {supabase,membership}=await requireMembership();
+ const {supabase,membership,user,memberships}=await requireMembership();
  if(!membership)return null;
  const dealer=membership.dealership_id;
+ const itUser=isItSuperUser(user.id,user.email??"",memberships.some(m=>m.role==="super_admin")?"super_admin":"");
  // Appointment records, not generated slot inventory, are the booking source of truth.
  // Pages are explicit so the standard PostgREST 1000-row limit does not hide bookings.
  const records:WorkflowRecord[]=[];
  for(let offset=0;offset<5000;offset+=500){
-  const {data,error}=await supabase.from("crm_appointments").select("*")
-   .eq("dealership_id",dealer)
-   .gte("created_at",CRM_LIVE_RECORDS_SINCE)
+  let query=supabase.from("crm_appointments").select("*").gte("created_at",CRM_LIVE_RECORDS_SINCE);
+  if(!itUser)query=query.eq("dealership_id",dealer);
+  const {data,error}=await query
    .order("appointment_at",{ascending:false})
    .range(offset,offset+499);
   if(error)throw new Error("Unable to load appointment records.");
   records.push(...(data??[]) as WorkflowRecord[]);
   if((data??[]).length<500)break;
  }
- const {data:reminders,error:remindersError}=await supabase.from("crm_booking_reminders")
-  .select("id,appointment_id,dealership_id,status,due_at,actual_contact_at,delivery_mode,dispatch_status,provider_outcome,sarvam_campaign_id,crm_appointments(id,customer_name,mobile,appointment_at,booking_reference,purpose,status)")
-  .eq("dealership_id",dealer).order("due_at",{ascending:true}).limit(500);
+ let reminderQuery=supabase.from("crm_booking_reminders")
+  .select("id,appointment_id,dealership_id,status,due_at,actual_contact_at,delivery_mode,dispatch_status,provider_outcome,sarvam_campaign_id,crm_appointments(id,customer_name,mobile,appointment_at,booking_reference,purpose,status)");
+ if(!itUser)reminderQuery=reminderQuery.eq("dealership_id",dealer);
+ const {data:reminders,error:remindersError}=await reminderQuery.order("due_at",{ascending:true}).limit(500);
  if(remindersError)throw new Error("Unable to load booking reminders.");
  // Only resolve metadata within the user's dealership. Phone-only matches are
  // never used to select a vehicle: the helper also requires an exact name and
@@ -40,25 +43,29 @@ export async function loadPageData(){
   mobileVariants.add("91"+digits);
   mobileVariants.add("+91"+digits);
  }
- const prospects:AppointmentVehicleSource[]=[];
+ const prospects:(AppointmentVehicleSource&{dealership_id:string})[]=[];
  const phones=[...mobileVariants];
  for(let i=0;i<phones.length;i+=100){
-  const {data,error}=await supabase.from("campaign_prospects")
-   .select("mobile,customer_name,registration_number,vehicle_model,service_type")
-   .eq("dealership_id",dealer).in("mobile",phones.slice(i,i+100)).limit(1000);
+  let query=supabase.from("campaign_prospects")
+   .select("dealership_id,mobile,customer_name,registration_number,vehicle_model,service_type");
+  if(!itUser)query=query.eq("dealership_id",dealer);
+  const {data,error}=await query.in("mobile",phones.slice(i,i+100)).limit(1000);
   if(error)throw new Error("Unable to load appointment vehicle details.");
-  prospects.push(...(data??[]) as AppointmentVehicleSource[]);
+  prospects.push(...(data??[]) as (AppointmentVehicleSource&{dealership_id:string})[]);
  }
  const registrations=[...new Set(records.map(r=>r.vehicle_registration_number?.trim()).filter((v):v is string=>Boolean(v)))];
  for(let i=0;i<registrations.length;i+=100){
-  const {data,error}=await supabase.from("campaign_prospects")
-   .select("mobile,customer_name,registration_number,vehicle_model,service_type")
-   .eq("dealership_id",dealer).in("registration_number",registrations.slice(i,i+100)).limit(1000);
+  let query=supabase.from("campaign_prospects")
+   .select("dealership_id,mobile,customer_name,registration_number,vehicle_model,service_type");
+  if(!itUser)query=query.eq("dealership_id",dealer);
+  const {data,error}=await query.in("registration_number",registrations.slice(i,i+100)).limit(1000);
   if(error)throw new Error("Unable to load appointment registration details.");
   prospects.push(...(data??[]) as AppointmentVehicleSource[]);
  }
- const {data:driverAssignments,error:driversError}=await supabase.from("crm_driver_assignments")
-  .select("appointment_id,assignment_status,driver_name,departure_at").eq("dealership_id",dealer).limit(5000);
+ let driversQuery=supabase.from("crm_driver_assignments")
+  .select("appointment_id,dealership_id,assignment_status,driver_name,departure_at");
+ if(!itUser)driversQuery=driversQuery.eq("dealership_id",dealer);
+ const {data:driverAssignments,error:driversError}=await driversQuery.limit(5000);
  if(driversError)throw new Error("Unable to load driver assignment statuses.");
  // Only dealership-scoped, active assignments can supply a driver name.
  // For multiple assignments, use the latest planned departure; never infer from mobile.
@@ -80,11 +87,11 @@ export async function loadPageData(){
   if(!d.appointment_id)continue;
   driversByAppointment.set(d.appointment_id,[...(driversByAppointment.get(d.appointment_id)??[]),{assignment_status:d.assignment_status}]);
  }
- const verifiedBookingVehicles=await loadAppointmentCallVehicles(supabase,records.map(a=>({id:a.id,dealership_id:dealer,booking_reference:a.booking_reference})));
+ const verifiedBookingVehicles=await loadAppointmentCallVehicles(supabase,records.map(a=>({id:a.id,dealership_id:a.dealership_id,booking_reference:a.booking_reference})));
  const appointmentTable=Object.fromEntries(records.map(a=>{
   const kind=a.purpose?.toLowerCase().includes("pickup")?"pickup":"service";
   return [a.id,{
-   ...mergeLinkedAppointmentVehicle(appointmentVehicleData(a,prospects),verifiedBookingVehicles.get(a.id)),
+   ...mergeLinkedAppointmentVehicle(appointmentVehicleData(a,prospects.filter(p=>p.dealership_id===a.dealership_id)),verifiedBookingVehicles.get(a.id)),
    reminder_status:reminderLabel(remindersByAppointment.get(a.id)??[]),
    driver_status:driverLabel(kind,driversByAppointment.get(a.id)??[])
   }];
@@ -98,5 +105,11 @@ export async function loadPageData(){
   {registration_number:String(p.registration_number),vehicle_model:p.vehicle_model??"—",service_type:p.service_type??"—",customer_name:p.customer_name??"—"}
  ])).values()].sort((a,b)=>a.registration_number.localeCompare(b.registration_number));
  const manage=["super_admin","dealership_manager"].includes(membership.role);
- return {dealer,dealershipName:membership.dealerships?.name??"Your dealership",manage,records,appointmentTable,vehicleOptions,reminders:(reminders??[]) as unknown as ReminderItem[],canPrepare:canPrepare(membership.role),appointmentDrivers};
+ let dealershipNames:Record<string,string>={};
+ if(itUser){
+  const {data:allDealers,error:dealersError}=await supabase.from("dealerships").select("id,name").limit(500);
+  if(dealersError)throw new Error("Unable to load dealership names.");
+  dealershipNames=Object.fromEntries((allDealers??[]).map(d=>[d.id,d.name]));
+ }else dealershipNames[dealer]=membership.dealerships?.name??"Your dealership";
+ return {dealer,dealershipName:membership.dealerships?.name??"Your dealership",dealershipNames,itUser,manage,records,appointmentTable,vehicleOptions,reminders:(reminders??[]) as unknown as ReminderItem[],canPrepare:canPrepare(membership.role),appointmentDrivers};
 }
