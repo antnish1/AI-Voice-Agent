@@ -76,7 +76,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <p className="crm-ops-form-hint">Manual entries are human follow-ups; only verified caller-requested AI callbacks can enter the separately enabled dial queue.</p>
     <button disabled={busy} type="submit">{busy?"Saving…":"Save request"}</button>
    </form>}
- {kind!=="callbacks"&&(appointmentDesign&&appointmentToolbarTarget?createPortal(operationsToolbar,appointmentToolbarTarget):operationsToolbar)}}
+ {kind!=="callbacks"&&(appointmentDesign&&appointmentToolbarTarget?createPortal(operationsToolbar,appointmentToolbarTarget):operationsToolbar)}
   <div className="tablewrap"><table className="crm-ops-table">
   <thead>{appointmentDesign?<tr><th>Customer</th><th>Booking Ref.</th><th>Appointment Date &amp; Time</th><th>Type</th><th>Status</th><th>Driver</th><th>Actions</th></tr>:<tr><th>Customer</th>{kind==="callbacks"&&<th>Dealership</th>}{kind==="callbacks"&&<><th>Registration No.</th><th>Vehicle Model</th><th>Callback Reason</th><th>Last Called</th><th>Next Callback</th></>}<th>Due date / time</th><th>Details</th><th>Status</th><th>Actions</th></tr>}</thead>
   <tbody>
