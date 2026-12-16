@@ -193,166 +193,49 @@
 }
 
 
-/* Keep the callback workspace tall even with only one record.
-   The table rows keep their intrinsic compact height; unused space remains
-   inside the white, bordered list panel rather than below it. */
-.cb-reference{
- display:flex;
- flex-direction:column;
- min-height:calc(100dvh - 180px);
-}
-.cb-reference .crm-callback-page-art{
- width:72px;
- height:72px;
- flex:0 0 72px;
- object-fit:contain;
- object-position:center;
-}
-.cb-reference .crm-callback-redesign{
- display:flex;
- flex-direction:column;
- flex:1 1 auto;
- min-height:calc(100dvh - 300px);
-}
-.cb-reference .crm-callback-redesign .tablewrap{
- flex:1 1 auto;
- min-height:clamp(280px,calc(100dvh - 355px),900px);
- overflow-x:auto;
- overflow-y:auto;
-}
-.cb-reference .crm-callback-redesign .crm-ops-table{
- height:auto;
- align-self:flex-start;
-}
-@media(max-width:620px){
- .cb-reference{min-height:calc(100dvh - 140px)}
- .cb-reference .crm-callback-page-art{
-  width:54px;height:54px;flex-basis:54px;
- }
- .cb-reference .crm-callback-redesign{min-height:calc(100dvh - 250px)}
- .cb-reference .crm-callback-redesign .tablewrap{
-  min-height:clamp(240px,calc(100dvh - 300px),800px);
- }
-}
-
-/* CALLBACKS: FULL-HEIGHT RESULTS WITH SCROLLBAR AT THE BOTTOM.
-   The overflow container fills the remaining viewport; the table itself
-   retains its intrinsic row height. All 11 columns remain accessible. */
+/* Callbacks: viewport-filling card, compact rows, sticky header and fixed footer.
+   Content above the table consumes its natural height. The scrolling region
+   uses the remaining space; other workflow tables retain their own sizing. */
 .crm-app .crm-main.ref-main .cb-reference{
- display:flex;
- flex-direction:column;
- min-width:0;
- min-height:calc(100dvh - 165px);
+ display:flex;flex-direction:column;min-width:0;
+ min-height:calc(100dvh - 110px);
+ height:calc(100dvh - 110px);
 }
+.crm-app .crm-main.ref-main .cb-reference>.crm-callback-page-header{flex:0 0 auto}
+.crm-app .crm-main.ref-main .cb-reference>.crm-panel{flex:0 0 auto;max-height:35dvh;overflow:auto}
+.cb-reference .crm-callback-page-art{width:72px;height:72px;flex:0 0 72px;object-fit:contain}
 .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign{
- display:flex;
- flex-direction:column;
- flex:1 1 auto;
- min-width:0;
- min-height:calc(100dvh - 285px);
- padding-bottom:12px;
+ display:flex;flex-direction:column;flex:1 1 0;min-width:0;min-height:260px;
+ padding-bottom:10px;
 }
-.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-toolbar{
- flex:0 0 auto;
-}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-toolbar{flex:0 0 auto}
 .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .tablewrap{
- display:block;
- flex:1 1 auto;
- width:100%;
- min-width:0;
- min-height:clamp(390px,calc(100dvh - 350px),1300px);
- overflow-x:auto;
- overflow-y:auto;
- overscroll-behavior:contain;
- background:#fff;
- scrollbar-gutter:stable;
+ display:block;flex:1 1 0;width:100%;min-width:0;min-height:100px;
+ height:auto;max-height:none;overflow-x:auto;overflow-y:auto;
+ overscroll-behavior:contain;scrollbar-gutter:stable;
 }
 .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table{
- display:table;
- width:100%;
- min-width:1500px;
- max-width:none;
- height:auto;
- table-layout:auto;
- border-collapse:collapse;
+ display:table;width:100%;min-width:1500px;max-width:none;height:auto;min-height:0;table-layout:auto;border-collapse:collapse;
 }
-.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table thead{
- display:table-header-group;
-}
-.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table tbody{
- display:table-row-group;
-}
-.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table tr{
- display:table-row;
- height:auto;
-}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table thead{display:table-header-group}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table tbody{display:table-row-group}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table tr{display:table-row;height:auto}
 .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table th,
 .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table td{
- display:table-cell;
- width:auto;
- box-sizing:border-box;
- white-space:nowrap;
- vertical-align:middle;
- padding:11px 10px;
- font-size:11px;
- line-height:1.45;
+ display:table-cell;width:auto;box-sizing:border-box;white-space:nowrap;vertical-align:middle;padding:8px 10px;font-size:11px;line-height:1.35;
 }
-.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table th{
- position:sticky;
- top:0;
- z-index:1;
- font-size:11px;
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table th{position:sticky;top:0;z-index:1;font-size:11px}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table td.crm-cb-reason{min-width:145px;max-width:235px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table td button{max-width:none;width:auto;white-space:nowrap;padding:7px 10px;font-size:11px}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-pagination{
+ display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 2px 0;
 }
-.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table td.crm-cb-reason{
- min-width:145px;
- max-width:235px;
- white-space:nowrap;
- overflow:hidden;
- text-overflow:ellipsis;
-}
-.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table td button{
- max-width:none;
- width:auto;
- white-space:nowrap;
- padding:9px 12px;
- font-size:11px;
-}
+.crm-callback-record-count{font-size:12px;color:#64748b;font-variant-numeric:tabular-nums}
+.crm-callback-pagination .frontvox-pagination{margin:0}
+:root[data-theme="dark"] .crm-callback-record-count{color:#aebed1}
 @media(max-width:760px){
- .crm-app .crm-main.ref-main .cb-reference{
-  min-height:calc(100dvh - 135px);
- }
- .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign{
-  min-height:calc(100dvh - 250px);
- }
- .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .tablewrap{
-  min-height:clamp(300px,calc(100dvh - 320px),900px);
-  overflow-x:auto;
-  overflow-y:auto;
- }
- .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table{
-  min-width:1500px;
- }
-}
-
-
-/* Callbacks: use the available vertical table area rather than leaving a
-   large empty block beneath a small number of records. With many records,
-   rows remain scrollable inside the same existing table panel. */
-.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .tablewrap{
- height:clamp(390px,calc(100dvh - 350px),1300px);
-}
-.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table{
- height:100%;
- min-height:100%;
-}
-.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table tbody tr{
- height:auto;
-}
-.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table tbody td{
- vertical-align:middle;
-}
-@media(max-width:760px){
- .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .tablewrap{
-  height:clamp(300px,calc(100dvh - 320px),900px);
- }
+ .crm-app .crm-main.ref-main .cb-reference{height:auto;min-height:calc(100dvh - 100px)}
+ .cb-reference .crm-callback-page-art{width:54px;height:54px;flex-basis:54px}
+ .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign{flex:1 1 auto;min-height:calc(100dvh - 220px)}
+ .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .tablewrap{flex:1 1 auto;min-height:260px;max-height:calc(100dvh - 250px);overflow-x:auto;overflow-y:auto}
 }
