@@ -40,3 +40,21 @@ test("Settings content stretches without changing navigation grid or modal sizin
  assert.match(layout,/\.settings-ref \.settings-ref-main\{width:100%;max-width:100%;min-width:0;align-items:stretch/);
  assert.match(layout,/\.settings-ref-main>:is\(\.settings-ref-profile-card,\.settings-ref-other-panel,\.settings-ref-card-grid,\.settings-voice-tab\)\{width:100%;max-width:100%/);
 });
+
+test("Advanced Settings removes static secondary descriptions but preserves operational health detail",()=>{
+ for(const copy of [
+  "Customize the workspace experience and appearance.",
+  "Quick actions to help you work more efficiently.",
+  "View the current status of your browser and environment.",
+  "Verify your network and application connectivity.",
+  "Set the accent colour used across the application.",
+  "Open the application in fullscreen mode.",
+  "Accent saved on this device. Connection checks run only on demand.",
+  "Run a check to verify database connectivity."
+ ])assert.ok(!ui.includes(copy),copy);
+ assert.doesNotMatch(ui,/description=|<small>\{description\}<\/small>/);
+ assert.match(ui,/<span className="frontier-advanced-title"><strong>\{title\}<\/strong><\/span>/);
+ for(const detail of ["Browser Online","Browser offline","Database: ","Last recorded call sync: ","Sarvam, telephony and webhook live health are not tested by this check.","Last checked: ","{error}"])
+  assert.ok(ui.includes(detail),detail);
+ assert.match(css,/\.frontier-advanced-card-head\{min-height:42px;padding-block:6px\}/);
+});
