@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState,useTransition} from "react";
+import {useEffect,useRef,useState,useTransition} from "react";
 import {createPortal} from "react-dom";
 import {Pagination} from "@/components/pagination";
 import {usePortalRouter as useRouter} from "@/components/portal-data";
@@ -50,6 +50,36 @@ function DriverStatusAction({dealer,id,mobile}:{dealer:string;id:string;mobile:s
    </div>,document.body)}
  </>;
 }
+function ReminderStatusAction({item,dealer}:{item:ReminderItem;dealer:string}){
+ const [position,setPosition]=useState<{top:number;left:number}|null>(null);
+ const trigger=useRef<HTMLButtonElement>(null),panel=useRef<HTMLDivElement>(null);
+ const close=()=>{setPosition(null);trigger.current?.focus({preventScroll:true});};
+ useEffect(()=>{
+  if(!position)return;
+  const outside=(e:PointerEvent)=>{if(e.target instanceof Node&&!panel.current?.contains(e.target)&&!trigger.current?.contains(e.target))setPosition(null);};
+  const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){setPosition(null);trigger.current?.focus({preventScroll:true});}};
+  const scroll=(e:Event)=>{if(e.target instanceof Node&&panel.current?.contains(e.target))return;setPosition(null);};
+  const resize=()=>setPosition(null);
+  document.addEventListener("pointerdown",outside);window.addEventListener("keydown",key);window.addEventListener("scroll",scroll,true);window.addEventListener("resize",resize);
+  panel.current?.querySelector<HTMLButtonElement>("button")?.focus({preventScroll:true});
+  return()=>{document.removeEventListener("pointerdown",outside);window.removeEventListener("keydown",key);window.removeEventListener("scroll",scroll,true);window.removeEventListener("resize",resize);};
+ },[position]);
+ const open=()=>{
+  if(position){close();return;}
+  const rect=trigger.current?.getBoundingClientRect();if(!rect)return;
+  const width=Math.min(300,window.innerWidth-24),height=240,gap=6;
+  setPosition({left:Math.max(12,Math.min(rect.left,window.innerWidth-width-12)),top:rect.bottom+gap+height<=window.innerHeight-12?rect.bottom+gap:Math.max(12,rect.top-height-gap)});
+ };
+ return <>
+  <button ref={trigger} type="button" className="bo-button bo-status-trigger" aria-haspopup="dialog" aria-expanded={!!position} onClick={open}>Update Status</button>
+  {position&&typeof document!=="undefined"&&createPortal(<div ref={panel} role="dialog" aria-label="Update reminder status" className="bo-status-popover bo-reminder-popover" style={{position:"fixed",top:position.top,left:position.left,zIndex:3000}}>
+   <div className="bo-status-popover-header"><div className="bo-reminder-popup-title"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg><div><strong>Update Status</strong><small>Booking reminder · Ref {item.crm_appointments?.booking_reference??"—"}</small></div></div><button type="button" aria-label="Close status options" onClick={close}>×</button></div>
+   <div className="bo-reminder-current"><span>Reminder status</span><Badge value={item.status}/></div>
+   <a className="bo-button bo-status-call" href={"tel:"+String(item.crm_appointments?.mobile??"").replace(/[^+0-9]/g,"")}><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 3c-4-2-6-4-8-8l3-2-2-5z"/></svg>Call customer</a>
+   <Actions id={item.id} dealer={dealer} kind="reminder"/>
+  </div>,document.body)}
+ </>;
+}
 export function ReminderDashboard({items,dealer,reminderToolbarTarget}:{items:ReminderItem[];dealer:string;reminderToolbarTarget?:HTMLElement}){
  const [search,setSearch]=useState(""),[status,setStatus]=useState("all");
  const visible=items.filter(x=>(status==="all"||x.status===status)&&[x.crm_appointments?.customer_name,x.crm_appointments?.mobile,x.crm_appointments?.booking_reference].join(" ").toLowerCase().includes(search.toLowerCase()));
@@ -57,7 +87,7 @@ export function ReminderDashboard({items,dealer,reminderToolbarTarget}:{items:Re
  return <div className="bo-wrap">
  {reminderToolbarTarget&&createPortal(reminderToolbar,reminderToolbarTarget)}
  <section className="bo-panel">{!reminderToolbarTarget&&<div className="bo-panelhead"><div><h2>Reminder queue</h2></div>{reminderToolbar}</div>}
- <div className="bo-scroll"><table className="bo-table bo-reminder-table"><thead><tr><th>Customer</th><th>Appointment</th><th>Service Details</th><th>Reminder due</th><th>Mode</th><th>Delivery</th><th>Status</th><th>Action</th></tr></thead><tbody>{visible.map(x=><tr key={x.id}><td><strong>{x.crm_appointments?.customer_name??"Unknown"}</strong><small>{x.crm_appointments?.mobile??"—"}</small></td><td>{fmt(x.crm_appointments?.appointment_at??x.due_at)}</td><td className="bo-reminder-service"><strong>{x.crm_appointments?.purpose??"Service"}</strong><small>Ref {x.crm_appointments?.booking_reference??"—"}</small></td><td>{fmt(x.due_at)}</td><td>{x.delivery_mode==="staff_call"?"Service team call":"Kajal AI reminder"}</td><td className="bo-reminder-delivery"><Badge value={x.dispatch_status}/>{x.provider_outcome&&<small>{x.provider_outcome}</small>}</td><td className="bo-reminder-status"><Badge value={x.status}/></td><td className="bo-reminder-actions">{["claimed","campaign_created","submitted"].includes(x.dispatch_status)?"AI call processing":["scheduled","due","missed"].includes(x.status)?<div className="bo-action-wrap"><a className="bo-button" href={"tel:"+String(x.crm_appointments?.mobile??"").replace(/[^+0-9]/g,"")}>Call customer</a><Actions id={x.id} dealer={dealer} kind="reminder"/></div>:"—"}</td></tr>)}{!visible.length&&<tr><td colSpan={8} className="bo-empty">No matching reminders. Confirmed future appointments create entries automatically.</td></tr>}</tbody></table></div></section>
+ <div className="bo-scroll"><table className="bo-table bo-reminder-table"><thead><tr><th>Customer</th><th>Appointment</th><th>Service Details</th><th>Reminder due</th><th>Mode</th><th>Delivery</th><th>Status</th><th>Action</th></tr></thead><tbody>{visible.map(x=><tr key={x.id}><td><strong>{x.crm_appointments?.customer_name??"Unknown"}</strong><small>{x.crm_appointments?.mobile??"—"}</small></td><td>{fmt(x.crm_appointments?.appointment_at??x.due_at)}</td><td className="bo-reminder-service"><strong>{x.crm_appointments?.purpose??"Service"}</strong><small>Ref {x.crm_appointments?.booking_reference??"—"}</small></td><td>{fmt(x.due_at)}</td><td>{x.delivery_mode==="staff_call"?"Service team call":"Kajal AI reminder"}</td><td className="bo-reminder-delivery"><Badge value={x.dispatch_status}/>{x.provider_outcome&&<small>{x.provider_outcome}</small>}</td><td className="bo-reminder-status"><Badge value={x.status}/></td><td className="bo-reminder-actions">{["cancelled","completed"].includes(x.status)?<Badge value={x.status}/>:["claimed","campaign_created","submitted"].includes(x.dispatch_status)?<span className="bo-reminder-processing">AI call processing</span>:["scheduled","due","missed"].includes(x.status)?<ReminderStatusAction item={x} dealer={dealer}/>:<Badge value={x.status}/>}</td></tr>)}{!visible.length&&<tr><td colSpan={8} className="bo-empty">No matching reminders. Confirmed future appointments create entries automatically.</td></tr>}</tbody></table></div></section>
  </div>;
 }
 export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,dealershipNames}:{items:DriverItem[];bookings:PickupOption[];dealer:string;vehicleByAppointment:Record<string,{vehicle_number:string;vehicle_model:string}>;dealershipNames:Record<string,string>;isGlobalView:boolean}){
