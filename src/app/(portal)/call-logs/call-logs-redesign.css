@@ -745,3 +745,32 @@
 .crm-app .calllogs-reference .calllogs-reference-scroll::-webkit-scrollbar{
  display:none;
 }
+
+/* Call Logs analytics disclosure — same interaction as Campaign Progress. */
+.crm-app .calllogs-reference .calllogs-analytics{display:grid;gap:0;min-width:0;margin-bottom:10px}
+.crm-app .calllogs-reference .calllogs-analytics-toggle{
+ display:inline-flex;justify-self:start;align-items:center;gap:7px;
+ padding:6px 12px;min-height:34px;border:1px solid #dbe2ea;border-radius:999px;
+ background:var(--surface,#fff);color:inherit;font:inherit;font-size:13px;font-weight:600;
+ cursor:pointer;transition:background .18s,border-color .18s;
+}
+.crm-app .calllogs-reference .calllogs-analytics-toggle:hover{border-color:#8a9db4}
+.crm-app .calllogs-reference .calllogs-analytics-toggle svg{width:17px;height:17px;flex:none}
+.crm-app .calllogs-reference .calllogs-analytics-chevron{transition:transform .22s ease}
+.crm-app .calllogs-reference .calllogs-analytics-toggle[aria-expanded="true"] .calllogs-analytics-chevron{transform:rotate(180deg)}
+.crm-app .calllogs-reference .calllogs-analytics-disclosure{
+ display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+ transition:grid-template-rows .24s ease,opacity .18s ease,visibility 0s linear .24s;
+}
+.crm-app .calllogs-reference .calllogs-analytics-disclosure.is-expanded{
+ grid-template-rows:1fr;opacity:1;visibility:visible;
+ transition:grid-template-rows .24s ease,opacity .18s ease,visibility 0s;
+}
+.crm-app .calllogs-reference .calllogs-analytics-inner{min-height:0;min-width:0;overflow:hidden}
+.crm-app .calllogs-reference .calllogs-analytics-inner>.calllogs-charts{padding-top:8px;margin-bottom:0;padding-bottom:3px}
+:root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-analytics-toggle{
+ background:#192b42;color:#e7eef9;border-color:#40536b;
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-app .calllogs-reference .calllogs-analytics-disclosure,.crm-app .calllogs-reference .calllogs-analytics-chevron{transition:none!important}
+}
