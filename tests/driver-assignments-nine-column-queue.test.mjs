@@ -17,7 +17,7 @@ test("ten pickup queue columns with dedicated reference and dealership",()=>{
  assert.doesNotMatch(queue,/Driver: \{r\.assignment\.driver_name\}/);
 });
 test("preserves driver operations, distinct call/pickup states and horizontal scrolling",()=>{
- for(const value of ['Assign Driver →','Review Booking','bo-pickup-call-status','bo-redesign-pill'])assert.ok(queue.includes(value),value);
+ for(const value of ['Assign Driver</button>','Review Booking','bo-pickup-call-status','bo-redesign-pill'])assert.ok(queue.includes(value),value);
  assert.match(queue,/<DriverStatusAction dealer=\{dealer\} id=\{r\.assignment!\.id\} mobile=\{r\.mobile\}\/>/);
  assert.match(driver,/function DriverStatusAction\(/);
  assert.match(driver,/>Update Status<\/button>/);
@@ -25,7 +25,8 @@ test("preserves driver operations, distinct call/pickup states and horizontal sc
  assert.match(driver,/<Actions dealer=\{dealer\} id=\{id\} kind="driver"\/>/);
  assert.match(driver,/function run\(action:"called"\|"cancelled"\)/);
  assert.match(driver,/recordOperationalAction\(f\)/);
- assert.match(css,/table\.bo-pickup-expanded\{\s*min-width:1370px/);
+ assert.match(css,/@media\(max-width:1279px\)\{[\s\S]*min-width:1370px/);
+ assert.match(css,/@media\(min-width:1280px\)\{[\s\S]*min-width:0!important;table-layout:fixed/);
  assert.match(css,/position:static;\s*left:auto/);
  assert.match(css,/position:sticky;left:0/);
  assert.match(driver,/r\.assignment\? r\.assignment\.notice_status/);
@@ -50,4 +51,26 @@ test("dealership is a separate cell and stays searchable",()=>{
  assert.match(queue,/<td className="bo-pickup-dealership">\{dealershipNames\[r\.dealershipId\]/);
  assert.doesNotMatch(queue,/<small>\{dealershipNames\[r\.dealershipId\]/);
  assert.match(driver,/r\.reference,dealershipNames\[r\.dealershipId\]/);
+});
+
+test("driver queue pages filtered records while retaining empty state and operations",()=>{
+ assert.match(driver,/const DRIVER_PAGE_SIZE=10;/);
+ assert.match(driver,/const pages=Math\.max\(1,Math\.ceil\(filteredRows\.length\/DRIVER_PAGE_SIZE\)\)/);
+ assert.match(driver,/const currentPage=Math\.min\(page,pages\)/);
+ assert.match(driver,/filteredRows\.slice\(pageStart,pageStart\+DRIVER_PAGE_SIZE\)/);
+ assert.match(driver,/useEffect\(\(\)=>\{setPage\(1\);\},\[search,filterStatus,filterDate\]\)/);
+ assert.match(queue,/\{pageRows\.map\(r=>/);
+ assert.match(queue,/!filteredRows\.length&&<tr>/);
+ assert.match(queue,/<Pagination label="Driver assignment pages" page=\{currentPage\} pages=\{pages\} onChange=\{setPage\}\/>/);
+ assert.match(queue,/className="bo-driver-pagination"/);
+ assert.match(queue,/Assign Driver<\/button>/);
+ assert.doesNotMatch(queue,/Assign Driver →/);
+});
+test("driver table fills height and fits desktop without hiding narrow-screen columns",()=>{
+ assert.match(css,/\.bo-wrap\.bo-redesign\{\s*display:flex;flex-direction:column;[^}]*min-height:calc\(100dvh - 160px\)/);
+ assert.match(css,/\.bo-redesign>\.bo-redesign-panel\{\s*display:flex;flex-direction:column;flex:1 1 auto/);
+ assert.match(css,/\.bo-driver-pagination\{[\s\S]*?margin-top:auto/);
+ assert.match(css,/@media\(min-width:1280px\)\{[\s\S]*?min-width:0!important;table-layout:fixed/);
+ assert.match(css,/@media\(max-width:1279px\)\{[\s\S]*?min-width:1370px/);
+ assert.match(css,/\.bo-redesign-table-scroll:has\(\.bo-pickup-expanded\)\{\s*flex:1 1 auto/);
 });
