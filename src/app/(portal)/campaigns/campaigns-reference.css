@@ -695,3 +695,25 @@
 @media(max-width:760px){
  :root .crm-app .fc-campaign-page .fc-campaign-stats{gap:10px}
 }
+
+/* Campaign directory: one enclosing surface, like the Reports workspace.
+   Keep the original seven independent, clickable KPI cards inside it. */
+:root:root .crm-app.crm-app .fc-campaign-page>.fc-unified-campaign-panel{display:flex;flex-direction:column;gap:0;min-width:0;min-height:373px;margin:0 6px 12px!important;padding:6px!important;box-sizing:border-box;border:1px solid #e3e9f0!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;overflow:visible}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel>.fc-campaign-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:52px!important;margin:0 0 5px!important;padding:5px 12px!important;gap:8px;background:transparent!important;border:0!important;border-bottom:1px solid #e5ebf3!important;border-radius:0!important;box-shadow:none!important;overflow:visible}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-hero-copy h1{font-size:21px!important;line-height:1.2;letter-spacing:0;margin:0!important;padding:0!important;gap:8px;color:#142f50!important}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-hero-copy h1:after,:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-campaign-wave{display:none!important}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-campaign-hero-art.fc-3d-art{width:38px!important;height:38px!important;flex:0 0 38px!important}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-campaign-hero-art.fc-3d-art img{width:36px!important;height:36px!important}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-hero-actions{gap:6px;flex-wrap:wrap;flex-shrink:1;max-width:100%;margin:0!important}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-hero-actions :is(.fc-primary-button,.fc-voice-button,button){min-height:32px!important;padding:6px 10px!important;font-size:11px!important;border-radius:7px!important;box-shadow:none!important}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel>.fc-campaign-stats{margin:0 4px 6px!important;padding:12px 0 5px!important;gap:8px!important}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-campaign-stats>.fc-count-card{min-height:64px!important;padding-block:7px!important;box-shadow:none!important;border-radius:9px!important}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-count-icon{width:42px!important;height:42px!important;flex:0 0 42px!important}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-count-icon .fc-3d-art{width:42px!important;height:42px!important}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-count-content strong{font-size:23px!important}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel>.fc-list-toolbar{min-height:42px!important;padding:5px 8px!important;gap:8px;border:1px solid #e5ebf3;border-radius:9px 9px 0 0}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel>.fc-tablewrap{margin:0!important;min-width:0;max-width:100%;border-radius:0 0 9px 9px}
+:root[data-theme="dark"] .crm-app.crm-app .fc-campaign-page>.fc-unified-campaign-panel{background:var(--dark-surface,#162234)!important;border-color:var(--dark-line,#354b63)!important}
+:root[data-theme="dark"] .crm-app.crm-app .fc-unified-campaign-panel>.fc-campaign-hero,:root[data-theme="dark"] .crm-app.crm-app .fc-unified-campaign-panel>.fc-list-toolbar{border-color:var(--dark-line,#354b63)!important}
+:root[data-theme="dark"] .crm-app.crm-app .fc-unified-campaign-panel .fc-hero-copy h1{color:var(--dark-ink,#edf4fc)!important}
+@media(max-width:800px){:root:root .crm-app.crm-app .fc-unified-campaign-panel>.fc-campaign-hero{align-items:flex-start}:root:root .crm-app.crm-app .fc-unified-campaign-panel>.fc-list-toolbar{align-items:stretch}}
