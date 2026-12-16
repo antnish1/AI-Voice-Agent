@@ -10,8 +10,11 @@ export async function loadPageData({searchParams}:{searchParams:Promise<{campaig
  const {supabase,membership,user,memberships}=await requireMembership();if(!membership)return null;
  if(!isItSuperUser(user.id,user.email??"",memberships.some(m=>m.role==="super_admin")?"super_admin":""))redirect("/campaigns");
  const providerPromise=loadProviderAgents();
- const {data,error}=await supabase.from("dealership_voice_profiles").select("dealership_id,agent_id,app_version,connection_id,caller_number,active");
- const {data:dealers,error:dealerError}=await supabase.from("dealerships").select("id,name");
+ const [{data,error},{data:dealers,error:dealerError},{data:global,error:globalError}]=await Promise.all([
+  supabase.from("dealership_voice_profiles").select("dealership_id,agent_id,app_version,connection_id,caller_number,active"),
+  supabase.from("dealerships").select("id,name"),
+  supabase.from("global_voice_defaults").select("agent_id,app_version,connection_id,caller_number,active").eq("singleton",true).maybeSingle()
+ ]);
  const names=new Map((dealers??[]).map(d=>[d.id,d.name]));
  const configured=error||dealerError?[]:(data??[]).filter(p=>names.has(p.dealership_id)).map(p=>({...p,name:names.get(p.dealership_id)??""}));
  const defaults=configured.filter(p=>p.active).map(({active,...p})=>p);
@@ -32,7 +35,6 @@ export async function loadPageData({searchParams}:{searchParams:Promise<{campaig
   }
   if(campaigns.length<200)break;
  }
- const {data:global,error:globalError}=await supabase.from("global_voice_defaults").select("agent_id,app_version,connection_id,caller_number,active").eq("singleton",true).maybeSingle();
  const provider=await providerPromise;
  const enabled=process.env.ENABLE_TEST_CALLS==="true";
  return {provider,profiles:configured,globalProfile:globalError?null:global,testEnabled:enabled,loadError:!!error||!!dealerError,header:{dealerships:(dealers??[]).map(d=>({id:d.id,name:d.name})).sort((a,b)=>a.name.localeCompare(b.name)),profiles:defaults,campaigns:saved,initialCampaign:saved.find(c=>c.id===requested)?.id,enabled,loadError:!!error||!!dealerError||savedError}};
