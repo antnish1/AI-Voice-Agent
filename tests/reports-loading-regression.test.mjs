@@ -8,7 +8,7 @@ const route=read("src/app/api/reports/data/route.ts");
 const versions=read("src/lib/sarvam/report-agent-versions.ts");
 const roster=read("src/lib/sarvam/call-recipient-details.ts");
 test("default page defers provider lookups and export rosters",()=>{
- assert.ok(page.includes('fetch("/api/reports/data?mode=summary"'));
+ assert.ok(page.includes('endpoint="/api/reports/data?mode=summary"'));
  assert.ok(route.includes('links,launches,configs,mode==="full"'));
  assert.ok(versions.indexOf("if(!allowRemote)return resolved")<versions.indexOf("await Promise.all(groups"));
  assert.ok(route.includes('const includeExport=mode==="full"||mode==="export"'));
@@ -28,10 +28,11 @@ test("export mode keeps dealership and campaign scope",()=>{
 });
 test("loading shows honest placeholders and recovers from timeout",()=>{
  const skeleton=read("src/components/portal-skeleton.tsx");
- assert.ok(page.includes('!data&&loading&&<PortalSkeleton module="reports" title="Reports"/>'));
+ const shared=read("src/components/portal-data.tsx");
+ assert.ok(shared.includes('<PortalSkeleton module={module} title={title}/>'));
  assert.ok(skeleton.includes('role="status" aria-live="polite" aria-busy="true" aria-label={"Loading "+(title??"page")}'));
  assert.ok(skeleton.includes('aria-hidden="true" className="ps-content"'));
  assert.ok(skeleton.includes('kind==="reports"?<ReportsSkeleton/>'));
- assert.ok(page.includes('Reports took too long to respond. Please retry.'));
- assert.ok(page.includes("window.clearTimeout(timeout);controller.abort()"));
+ assert.ok(shared.includes('window.setTimeout(abort,45000)'));
+ assert.ok(shared.includes("window.clearTimeout(timer)"));
 });
