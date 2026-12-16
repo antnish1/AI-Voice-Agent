@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState,useTransition} from "react";
 import {createPortal} from "react-dom";
+import {Pagination} from "@/components/pagination";
 import {usePortalRouter as useRouter} from "@/components/portal-data";
 import {createWorkflow,updateWorkflow,type WorkflowKind} from "./workflow-actions";
 import Image from "next/image";
@@ -21,6 +22,7 @@ const choices={
  appointments:["requested","pending","confirmed","completed","cancelled"],
  "pickup-drop":["requested","pending","confirmed","in_progress","completed","cancelled"]
 } as const;
+const CALLBACK_PAGE_SIZE=10;
 function shownTime(v?:string){return v?new Date(v).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";}
 export function WorkflowManager({kind,records,dealershipId,canManage,dealershipNames,appearance,appointmentDrivers,callbackTable}:{kind:WorkflowKind;records:WorkflowRecord[];dealershipId:string;canManage:boolean;dealershipNames?:Record<string,string>;appearance?:"appointments";appointmentDrivers?:Record<string,string>;callbackTable?:Record<string,CallbackTableDetails>}){
  const router=useRouter(),cfg=config[kind];
@@ -32,6 +34,13 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
   &&(filter==="all"||r.status===filter)
   &&([r.customer_name,r.mobile,r.booking_reference,r.purpose,r.pickup_address,appointmentDrivers?.[r.id],dealershipNames?.[r.dealership_id]].filter(Boolean).join(" ").toLowerCase().includes(query.toLowerCase()))
  ),[records,filter,query,dealershipNames,appointmentDesign,kind,requestGroup,appointmentDrivers]);
+ const [callbackPage,setCallbackPage]=useState(1);
+ const callbackPages=Math.max(1,Math.ceil(filtered.length/CALLBACK_PAGE_SIZE));
+ const currentCallbackPage=Math.min(callbackPage,callbackPages);
+ const callbackOffset=(currentCallbackPage-1)*CALLBACK_PAGE_SIZE;
+ const visibleRecords=kind==="callbacks"?filtered.slice(callbackOffset,callbackOffset+CALLBACK_PAGE_SIZE):filtered;
+ function changeCallbackPage(page:number){setCallbackPage(page);setSelected(null);setCallbackAnchor(null);}
+ useEffect(()=>{if(kind==="callbacks"&&callbackPage>callbackPages)changeCallbackPage(callbackPages);},[kind,callbackPage,callbackPages]);
  const counts={all:records.length,open:records.filter(r=>!["completed","cancelled"].includes(r.status)).length,completed:records.filter(r=>r.status==="completed").length};
  function submit(form:FormData){setError("");setSuccess("");start(async()=>{const result=await createWorkflow(form);if(result.error)setError(result.error);else{setSuccess(cfg.label+" request saved to your dealership.");setOpen(false);router.refresh();}});}
  function setStatus(form:FormData){setError("");setSuccess("");start(async()=>{const result=await updateWorkflow(form);if(result.error)setError(result.error);else{setSuccess("Status updated.");setSelected(null);setCallbackAnchor(null);setNextStatus("");setVerified(false);router.refresh();}});}
@@ -69,11 +78,11 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <p className="crm-ops-form-hint">Manual entries are human follow-ups; only verified caller-requested AI callbacks can enter the separately enabled dial queue.</p>
     <button disabled={busy} type="submit">{busy?"Saving…":"Save request"}</button>
    </form>}
- <div className="crm-ops-toolbar"><input aria-label="Search records" placeholder="Search customer, phone or address..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All statuses</option>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select>{appointmentDesign&&<select aria-label="Filter appointment request group" value={requestGroup} onChange={e=>setRequestGroup(e.target.value as "all"|"open"|"completed")}><option value="all">Total records ({counts.all})</option><option value="open">Open requests ({counts.open})</option><option value="completed">Completed ({counts.completed})</option></select>}{appointmentDesign&&canManage&&<button type="button" className="crm-appointment-add-inline" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ Add Appointment"}</button>}{kind!=="callbacks"&&!appointmentDesign&&<button type="button" onClick={()=>router.refresh()}>Refresh</button>}</div>
+ <div className="crm-ops-toolbar"><input aria-label="Search records" placeholder="Search customer, phone or address..." value={query} onChange={e=>{setQuery(e.target.value);if(kind==="callbacks")changeCallbackPage(1);}}/><select aria-label="Filter status" value={filter} onChange={e=>{setFilter(e.target.value);if(kind==="callbacks")changeCallbackPage(1);}}><option value="all">All statuses</option>{choices[kind].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select>{appointmentDesign&&<select aria-label="Filter appointment request group" value={requestGroup} onChange={e=>setRequestGroup(e.target.value as "all"|"open"|"completed")}><option value="all">Total records ({counts.all})</option><option value="open">Open requests ({counts.open})</option><option value="completed">Completed ({counts.completed})</option></select>}{appointmentDesign&&canManage&&<button type="button" className="crm-appointment-add-inline" onClick={()=>{setOpen(v=>!v);setError("");}}>{open?"Close form":"+ Add Appointment"}</button>}{kind!=="callbacks"&&!appointmentDesign&&<button type="button" onClick={()=>router.refresh()}>Refresh</button>}</div>
   <div className="tablewrap"><table className="crm-ops-table">
   <thead>{appointmentDesign?<tr><th>Customer</th><th>Booking Ref.</th><th>Appointment Date &amp; Time</th><th>Type</th><th>Status</th><th>Driver</th><th>Actions</th></tr>:<tr><th>Customer</th>{kind==="callbacks"&&<th>Dealership</th>}{kind==="callbacks"&&<><th>Registration No.</th><th>Vehicle Model</th><th>Callback Reason</th><th>Last Called</th><th>Next Callback</th></>}<th>Due date / time</th><th>Details</th><th>Status</th><th>Actions</th></tr>}</thead>
   <tbody>
-   {filtered.map(r=><tr key={r.id}>
+   {visibleRecords.map(r=><tr key={r.id}>
     <td data-label={kind==="callbacks"?"Customer":undefined}>{appointmentDesign?<div className="crm-appointment-person"><span className="crm-appointment-avatar" aria-hidden="true">{r.customer_name.trim().slice(0,1).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong><small>{r.mobile}</small></div></div>:<><strong>{r.customer_name}</strong><small>{r.mobile}</small></>}{kind!=="callbacks"&&dealershipNames&&<small>{dealershipNames[r.dealership_id]??"Assigned dealership"}</small>}</td>
     {appointmentDesign?<><td><span className="crm-appointment-reference">{r.booking_reference?.trim()||"—"}</span></td>
     <td>{shownTime(r.appointment_at)}</td>
@@ -100,6 +109,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
    </tr>)}
    {!filtered.length&&<tr><td colSpan={appointmentDesign?7:kind==="callbacks"?11:5} className="crm-ops-empty">No {cfg.label.toLowerCase()} records found. Counts are based on actual dealership data.</td></tr>}
   </tbody></table></div>
+  {kind==="callbacks"&&<footer className="crm-callback-pagination"><span className="crm-callback-record-count" role="status">Showing {filtered.length?callbackOffset+1:0}–{Math.min(callbackOffset+CALLBACK_PAGE_SIZE,filtered.length)} of {filtered.length} records{records.length>=200?" (loaded)":""}</span><Pagination page={currentCallbackPage} pages={callbackPages} onChange={changeCallbackPage} label="Callback pages"/></footer>}
   {kind==="callbacks"&&callbackAnchor&&selected&&canManage&&typeof document!=="undefined"&&createPortal(
     <div className="crm-callback-status-position" role="dialog" aria-label="Update callback status" style={{position:"fixed",top:callbackAnchor.top,left:callbackAnchor.left,zIndex:3000}}>
       {records.filter(r=>r.id===selected).map(r=><form key={r.id} action={setStatus} className={kind==="callbacks"?"crm-ops-update crm-callback-status-popover":"crm-ops-update"}>
