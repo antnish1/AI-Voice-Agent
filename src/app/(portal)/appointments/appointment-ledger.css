@@ -952,7 +952,6 @@
 .ab-appointments-expanded td.ab-reminder-column{min-width:123px}
 .ab-appointments-expanded td.ab-driver-column{min-width:118px}
 .ab-appointments-expanded td.ab-status-column{min-width:116px}
-.ab-appointments-expanded td.ab-view-column{min-width:112px}
 
 :root[data-theme="dark"] .ab-appointments-expanded tbody td:nth-child(-n+2){background:#223349}
 :root[data-theme="dark"] .ab-appointments-expanded tbody tr:hover td:nth-child(-n+2){background:#2b4059}
@@ -1840,7 +1839,7 @@
    sole horizontally sticky column. Appointment
    Details dialog and vehicle data remain available independently. */
 .crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded{
- min-width:1090px;
+ min-width:990px;
 }
 .crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded tr>:is(th,td):nth-child(2){
  position:static;
@@ -1989,7 +1988,7 @@
  font-variant-numeric:tabular-nums;
 }
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded td.ab-reference-column{font-weight:600;overflow:hidden;text-overflow:ellipsis}
-:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:has(.ab-dealership-heading){min-width:1180px}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:has(.ab-dealership-heading){min-width:1080px}
 
 /* All Appointments register: fill the workspace with a small consistent gutter. */
 :root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="all"]{
@@ -2162,3 +2161,17 @@
  :root:root .crm-app.crm-app .crm-main.ref-main .ab :is(.ab-request-toolbar-slot .crm-ops-toolbar,.ab-reminder-toolbar-slot .bo-filters)>.ab-search-field{flex:1 1 100%;min-width:0}
  :root:root .crm-app.crm-app .crm-main.ref-main .ab :is(.ab-request-toolbar-slot .crm-ops-toolbar,.ab-reminder-toolbar-slot .bo-filters)>select{flex:1 1 125px;min-width:0}
 }
+
+/* All Appointments: the customer name replaces the removed View column action. */
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="all"] .ab-customer-details-trigger{
+ appearance:none;border:0;background:transparent;color:inherit;font:inherit;
+ font-weight:750;line-height:inherit;text-align:left;padding:0;margin:0;max-width:100%;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;
+}
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="all"] .ab-customer-details-trigger:hover{
+ color:#1c5d9e;text-decoration:underline;text-underline-offset:2px;
+}
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="all"] .ab-customer-details-trigger:focus-visible{
+ outline:2px solid #2563eb;outline-offset:3px;border-radius:2px;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab[data-appointment-view="all"] .ab-customer-details-trigger:hover{color:#a7cdfb}
