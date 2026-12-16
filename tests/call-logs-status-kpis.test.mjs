@@ -44,3 +44,18 @@ test("call logs analytics starts collapsed and toggles both existing charts",()=
  assert.match(css,/calllogs-analytics-disclosure\.is-expanded\{[^}]*grid-template-rows:1fr/);
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)[^]*calllogs-analytics-disclosure/);
 });
+
+test("Call Logs heading, six KPI cards, analytics and table share a Reports-style panel",()=>{
+ const ui=readFileSync("src/app/(portal)/call-logs/call-logs-directory.tsx","utf8");
+ const css=readFileSync("src/app/(portal)/call-logs/call-logs-redesign.css","utf8");
+ const panel=ui.indexOf('className="calllogs-records-card calllogs-unified-panel"');
+ const heading=ui.indexOf('className="calllogs-ref-heading"',panel);
+ const stats=ui.indexOf('className="calllogs-stats"',heading);
+ const toolbar=ui.indexOf('className="calllogs-table-top"',stats);
+ const table=ui.indexOf('className="calllogs-table-card"',toolbar);
+ const footer=ui.indexOf('className="calllogs-table-footer"',table);
+ assert.ok(panel>=0&&panel<heading&&heading<stats&&stats<toolbar&&toolbar<table&&table<footer);
+ assert.match(css,/\.calllogs-reference>\.calllogs-unified-panel\{[^}]*background:#fff!important/);
+ assert.match(css,/\.calllogs-unified-panel \.calllogs-heading-left h1\{font-size:21px!important/);
+ assert.match(css,/\.calllogs-unified-panel \.calllogs-ref-heading \.calllogs-heading-left \.calllogs-main-icon\{width:36px!important;height:36px!important/);
+});
