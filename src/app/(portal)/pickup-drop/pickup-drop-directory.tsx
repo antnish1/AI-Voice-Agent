@@ -39,7 +39,7 @@ export function PickupDropDirectory({children}:{children:React.ReactNode}){
  const [search,setSearch]=useState(""),[status,setStatus]=useState("all"),[range,setRange]=useState("30"),[tab,setTab]=useState<(typeof tabs)[number]>("All");
  const reset=()=>{setSearch("");setStatus("all");setRange("30");setTab("All");};
  return <div className="pd-reference">
-  <header className="pd-hero"><div className="pd-hero-heading"><span className="pd-hero-icon"><Icon name="truck" size={29}/></span><div><h1>Pickup &amp; Drop</h1><p>Manage customer pickup and drop requests</p></div></div><div className="pd-hero-banner"><MapBanner/></div></header>
+  <header className="pd-hero"><div className="pd-hero-heading"><span className="pd-hero-icon"><Icon name="truck" size={29}/></span><div><h1>Pickup &amp; Drop</h1></div></div><div className="pd-hero-banner"><MapBanner/></div></header>
   {children}
  </div>;
 }

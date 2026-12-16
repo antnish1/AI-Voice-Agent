@@ -4,10 +4,10 @@ import {readFileSync} from "node:fs";
 const ui=readFileSync("src/app/(portal)/customers/customers-directory.tsx","utf8");
 const css=readFileSync("src/app/(portal)/customers/customers-reference.css","utf8");
 const prep=readFileSync("scripts/prepare-artwork.mjs","utf8");
-test("Customer header and four KPI icons use distinct original artwork",()=>{
+test("Customer header retains original artwork without KPI cards",()=>{
  const names=["welcome-team","contacts","audience","phone-call","task-schedule"];
  assert.equal(new Set(names).size,5);
- assert.ok(ui.includes(JSON.stringify(names)));
+ assert.doesNotMatch(ui,/className="customers-stats"/);
  assert.ok(css.includes('background-image:url("/assets/robot-icons/welcome-team.png")'));
  for(const name of names)assert.ok(prep.includes(JSON.stringify(name)));
 });

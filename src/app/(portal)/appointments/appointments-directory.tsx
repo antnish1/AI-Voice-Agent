@@ -28,7 +28,7 @@ export function AppointmentsDirectory({children}:{children:React.ReactNode}){
  const changeMonth=(delta:number)=>{setMonth(new Date(year,monthIndex+delta,1,12));setDay(0);};
  const currentMonth=month.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
  return <div className="appointments-reference">
-  <header className="appointments-ref-hero"><div className="appointments-ref-heading"><span className="appointments-hero-icon"><Icon name="calendar" size={30}/></span><div><h1>Appointments</h1><p>View and manage customer appointments</p></div></div><div className="appointments-hero-banner"><div><strong>Turn Calls into Customers</strong><p>Track your scheduled appointments<br/>and never miss a meeting.</p></div><AppointmentBanner/></div></header>
+  <header className="appointments-ref-hero"><div className="appointments-ref-heading"><span className="appointments-hero-icon"><Icon name="calendar" size={30}/></span><div><h1>Appointments</h1></div></div><div className="appointments-hero-banner"><div><strong>Turn Calls into Customers</strong><p>Track your scheduled appointments<br/>and never miss a meeting.</p></div><AppointmentBanner/></div></header>
   {children}
  </div>;
 }

@@ -663,13 +663,13 @@
 /* Original GitHub customer artwork: the five artwork slots are intentionally
    independent. White paper backgrounds are composited away on white cards. */
 .crm-app .customers-reference .customers-ref-header .customers-heading-icon.customers-reference-heading-art{
- width:76px!important;height:76px!important;flex:0 0 76px!important;
+ width:48px!important;height:48px!important;flex:0 0 48px!important;
  background:transparent!important;background-image:none!important;
  box-shadow:none!important;border:0!important;border-radius:0!important;
  display:grid!important;place-items:center!important;overflow:visible!important;
 }
 .crm-app .customers-reference .customers-original-heading-robot{
- display:block;width:76px;height:76px;flex:none;
+ display:block;width:48px;height:48px;flex:none;
  background-image:url("/assets/artwork/customers-reference-original.jpeg");
  background-repeat:no-repeat;background-size:345% auto;background-position:center 5%;
  mix-blend-mode:multiply;
@@ -692,7 +692,7 @@
 }
 @media(max-width:760px){
  .crm-app .customers-reference .customers-ref-header .customers-heading-icon.customers-reference-heading-art,
- .crm-app .customers-reference .customers-original-heading-robot{width:58px!important;height:58px!important;flex-basis:58px!important}
+ .crm-app .customers-reference .customers-original-heading-robot{width:40px!important;height:40px!important;flex-basis:40px!important}
  .crm-app .customers-reference .customers-stats .customers-stat .customers-stat-icon,
  .crm-app .customers-reference .customers-stat-icon .customers-ref-robot-crop{width:43px!important;height:43px!important;flex-basis:43px!important}
 }
@@ -767,3 +767,16 @@
 /* Keep the identity grid aligned across every customer row, including wrapped names. */
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table td:first-child .customers-name-cell>.customers-list-avatar{justify-self:start;width:30px;height:30px;flex-shrink:0;margin:0}
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table td:first-child .customers-name-cell>.customer-cell-stack{width:100%;min-width:0;margin:0!important;align-items:flex-start!important;text-align:left!important}
+
+/* Simplified customer directory: all seven columns and native keyboard detail trigger. */
+.crm-app .customers-reference .customers-ref-header{min-height:0!important;margin-bottom:8px!important;padding-block:4px!important}
+.crm-app .customers-reference .customers-clickable-row,.crm-app .customers-reference .customers-clickable-card{cursor:pointer}
+.crm-app .customers-reference .customers-records-table .customers-clickable-row:hover>td,.crm-app .customers-reference .customers-records-table .customers-clickable-row:focus-within>td{background:#eef4fb}
+.crm-app .customers-reference .customers-row-open{display:block;max-width:100%;text-align:left;font:inherit;font-weight:700;color:inherit;background:transparent;border:0;padding:0;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.crm-app .customers-reference .customers-row-open:focus-visible{outline:2px solid #3978c0;outline-offset:3px;border-radius:2px}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-records-table .customers-clickable-row:is(:hover,:focus-within)>td{background:#293f59}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table{width:100%;table-layout:fixed}
+
+/* Compact Customers heading: retain the full transparent waving robot artwork. */
+.crm-app .customers-reference .customers-ref-header .customers-header-heading{gap:10px!important;align-items:center}
+.crm-app .customers-reference .customers-ref-header .customers-original-heading-robot{background-color:transparent!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;overflow:visible!important;mask-image:none!important;-webkit-mask-image:none!important}
