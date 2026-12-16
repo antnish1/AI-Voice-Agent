@@ -408,3 +408,59 @@
  -webkit-mask-image:none!important;mask-image:none!important;
  background:transparent!important;image-rendering:auto!important;
 }
+
+/* Dynamic campaign KPI strip: override the shared single-row minimum only here. */
+:root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-dynamic{
+ gap:8px!important;
+ padding:3px 3px 5px!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-fit{
+ display:grid!important;
+ grid-template-columns:repeat(var(--cp-kpi-count),minmax(0,1fr))!important;
+ overflow-x:clip!important;
+ overflow-y:visible!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-fit>.cp-kpi{
+ min-width:0!important;
+ width:100%!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-scroll{
+ display:flex!important;
+ overflow-x:auto!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-scroll>.cp-kpi{
+ flex:0 0 max(150px,calc((100% - 32px)/5))!important;
+ min-width:0!important;
+}
+@media(max-width:760px){
+ :root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-fit{
+  grid-template-columns:repeat(min(var(--cp-kpi-count),2),minmax(0,1fr))!important;
+ }
+}
+.crm-app .cp-page .cp-analytics{display:grid;gap:0;min-width:0}
+.crm-app .cp-page .cp-analytics-toggle{
+ display:inline-flex;justify-self:start;align-items:center;gap:7px;
+ padding:6px 12px;min-height:34px;border:1px solid #dbe2ea;border-radius:999px;
+ background:var(--surface,#fff);color:inherit;font:inherit;font-size:13px;font-weight:600;
+ cursor:pointer;transition:background .18s,border-color .18s;
+}
+.crm-app .cp-page .cp-analytics-toggle:hover{border-color:#8a9db4}
+.crm-app .cp-page .cp-analytics-toggle svg{width:17px;height:17px;flex:none}
+.crm-app .cp-page .cp-analytics-chevron{transition:transform .22s ease}
+.crm-app .cp-page .cp-analytics-toggle[aria-expanded="true"] .cp-analytics-chevron{transform:rotate(180deg)}
+.crm-app .cp-page .cp-analytics-disclosure{
+ display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+ transition:grid-template-rows .24s ease,opacity .18s ease,visibility 0s linear .24s;
+}
+.crm-app .cp-page .cp-analytics-disclosure.is-expanded{
+ grid-template-rows:1fr;opacity:1;visibility:visible;
+ transition:grid-template-rows .24s ease,opacity .18s ease,visibility 0s;
+}
+.crm-app .cp-page .cp-analytics-inner{min-height:0;min-width:0;overflow:hidden}
+.crm-app .cp-page .cp-analytics-inner>.cp-charts{padding-top:8px}
+:root[data-theme="dark"] .crm-app .cp-page .cp-analytics-toggle{
+ background:#192b42;color:#e7eef9;border-color:#40536b;
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-app .cp-page .cp-analytics-disclosure,.crm-app .cp-page .cp-analytics-chevron{transition:none!important}
+}
