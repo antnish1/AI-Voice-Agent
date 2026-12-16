@@ -762,3 +762,71 @@
  .crm-app .crm-main.ref-main .bo-redesign .bo-driver-pagination{padding:9px;gap:6px}
 }
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-driver-pagination{border-color:#41536a;color:#bed0e2}
+
+/* Driver Assignments: pin Action at the right edge, matching the existing
+   left-pinned Customer Details. Keep intervening columns independently scrollable.
+   Applies only to the assignment queue, not reminder/other tables. */
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-table-scroll:has(>table.bo-pickup-expanded){
+ padding-right:0!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tr>:is(th,td):last-child{
+ position:sticky!important;right:0!important;left:auto!important;
+ box-sizing:border-box;width:155px;min-width:155px!important;max-width:155px;
+ padding:9px 6px!important;text-align:center!important;vertical-align:middle;
+ background:#fff!important;z-index:4;
+ box-shadow:-5px 0 12px -8px rgba(20,43,69,.30);
+ background-clip:padding-box;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded thead th:last-child{
+ z-index:6!important;background:#193b60!important;color:#fff!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tbody tr:hover td:last-child{
+ background:#f8faff!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tbody td:last-child :is(.bo-button,.bo-row-done){
+ display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+ max-width:100%;width:auto;min-width:0;min-height:32px;
+ padding:7px 9px!important;line-height:1.2;text-align:center;
+ border-radius:8px;white-space:normal;overflow-wrap:normal;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tbody td:last-child :is(button.bo-button,a.bo-button){
+ transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,border-color .16s ease;
+ transform:translateY(0);
+ will-change:auto;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tbody td:last-child :is(button.bo-button,a.bo-button):not(:disabled):hover{
+ transform:translateY(-2px);
+ box-shadow:0 5px 12px rgba(22,52,83,.17);
+ border-color:#8fa9c9;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tbody td:last-child button.bo-button:not(:disabled):active{
+ transform:translateY(0) scale(.98);box-shadow:0 1px 4px rgba(22,52,83,.12);
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tbody td:last-child :is(button.bo-button,a.bo-button):focus-visible{
+ outline:2px solid #3f80d8;outline-offset:2px;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tbody td:last-child button.bo-button:disabled{
+ cursor:not-allowed;transform:none;box-shadow:none;
+}
+/* Desktop percentage widths must total 100%; reserve 10% for the sticky action. */
+@media(min-width:1280px){
+ :root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tr>:is(th,td):nth-child(5){width:13%}
+ :root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tr>:is(th,td):last-child{
+  width:10%!important;min-width:0!important;max-width:none!important;
+ }
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tbody td:last-child{
+ background:#223348!important;
+ box-shadow:-5px 0 12px -8px rgba(0,0,0,.55);
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tbody tr:hover td:last-child{
+ background:#2b4059!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded thead th:last-child{
+ background:#193b60!important;color:#fff!important;
+}
+@media(prefers-reduced-motion:reduce){
+ :root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tbody td:last-child :is(button.bo-button,a.bo-button){
+  transition:none!important;transform:none!important;
+ }
+}
