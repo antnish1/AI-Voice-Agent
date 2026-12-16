@@ -32,13 +32,13 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
  const [revision,setRevision]=useState(0),[result,setResult]=useState<{scope:string;data:T}|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const scope=module+":"+url;
  const data=result?.scope===scope?result.data:(!error&&canCache?cache?.read<T>(scope)??null:null);
- const reload=useCallback(()=>{cache?.clear();setResult(null);setRevision(v=>v+1);},[cache]);
+ const reload=useCallback(()=>{cache?.clear();setRevision(v=>v+1);},[cache]);
  useEffect(()=>{
-  const onVisibility=()=>{if(document.visibilityState==="visible")reload();};
+  const onVisibility=()=>{if(document.visibilityState==="visible"&&canCache){setResult(null);reload();}};
   window.addEventListener(PORTAL_REFRESH_EVENT,reload);
   document.addEventListener("visibilitychange",onVisibility);
   return()=>{window.removeEventListener(PORTAL_REFRESH_EVENT,reload);document.removeEventListener("visibilitychange",onVisibility);};
- },[reload]);
+ },[reload,canCache]);
  useEffect(()=>{
   const controller=new AbortController();setLoading(true);setError("");
   let active=true;
