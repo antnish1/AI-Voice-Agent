@@ -142,6 +142,37 @@ Deno.serve(async(req)=>{
   if(saved.error||!saved.data.user)return json({error:"Unable to update user details."},400,headers);
   return json({ok:true,message:"User details updated."},200,headers);
  }
+ if(body.action==="purge-test-preview"||body.action==="purge-test-user"){
+  const id=body.userId??"";
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||id===IT_ID)return json({error:"Invalid target."},400,headers);
+  const account=await admin.auth.admin.getUserById(id);
+  if(account.error||!account.data.user)return json({error:"Account not found."},404,headers);
+  const target=account.data.user;
+  const members=await admin.from("memberships").select("role").eq("user_id",id);
+  if(members.error||!canManageMemberships(members.data)||!/^(testing|test|tesing)$/i.test(String(target.user_metadata?.display_name??"").trim()))return json({error:"Only explicitly named testing accounts are eligible."},403,headers);
+  const preview=await admin.rpc("frontvox_test_account_purge",{target_user:id,execute_purge:false});
+  if(preview.error||!preview.data)return json({error:"Cleanup preview unavailable; no changes made."},503,headers);
+  if(body.action==="purge-test-preview")return json({ok:true,dependencies:preview.data.dependencies,purgeAllowed:preview.data.allowed},200,headers);
+  if(body.confirm!=="DELETE ALL DATA"||!preview.data.allowed)return json({error:"Exact confirmation and a clear deletion preview are required."},409,headers);
+  // Disable access before removing files or records; failure leaves account disabled for safe retry.
+  const disabled=await admin.auth.admin.updateUserById(id,{ban_duration:"876000h",app_metadata:{...target.app_metadata,frontvox_account_state:"disabled"}});
+  if(disabled.error)return json({error:"Could not disable account; cleanup stopped."},409,headers);
+  const checked=await admin.rpc("frontvox_test_account_purge",{target_user:id,execute_purge:false});
+  if(checked.error||!checked.data?.allowed)return json({error:"Account disabled; cleanup blocked by changed dependencies."},409,headers);
+  const files=checked.data.files as {bucket_id:string;name:string}[];
+  for(const bucket of new Set(files.map(f=>f.bucket_id))){
+   const names=files.filter(f=>f.bucket_id===bucket).map(f=>f.name);
+   for(let offset=0;offset<names.length;offset+=100){
+    const removed=await admin.storage.from(bucket).remove(names.slice(offset,offset+100));
+    if(removed.error)return json({error:"Account disabled; file cleanup incomplete. Preview and retry."},409,headers);
+   }
+  }
+  const cleaned=await admin.rpc("frontvox_test_account_purge",{target_user:id,execute_purge:true});
+  if(cleaned.error||!cleaned.data?.allowed)return json({error:"Account disabled; database cleanup blocked. Preview and retry."},409,headers);
+  const removed=await admin.auth.admin.deleteUser(id,false);
+  if(removed.error)return json({error:"Test records removed, but Auth deletion failed. Preview and retry."},409,headers);
+  return json({ok:true,message:"Testing account and scoped CRM data permanently removed."},200,headers);
+ }
  if(["account-dependencies","archive-user","archive-release-email","disable-login","enable-login","delete-user"].includes(body.action??"")){
   const id=body.userId??"";
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||id===IT_ID)return json({error:"Invalid dealership user."},400,headers);
