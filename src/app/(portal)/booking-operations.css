@@ -762,3 +762,8 @@
  .crm-app .crm-main.ref-main .bo-redesign .bo-driver-pagination{padding:9px;gap:6px}
 }
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-driver-pagination{border-color:#41536a;color:#bed0e2}
+
+/* Booking Reminders: compact service description with reference underneath. */
+.bo-wrap .bo-reminder-table td.bo-reminder-service{min-width:155px;max-width:215px;white-space:normal;overflow-wrap:anywhere}
+.bo-wrap .bo-reminder-table td.bo-reminder-service strong{display:block;font-size:inherit;font-weight:600}
+.bo-wrap .bo-reminder-table td.bo-reminder-service small{display:block;margin-top:2px;white-space:nowrap}
