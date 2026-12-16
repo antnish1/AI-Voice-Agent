@@ -18,3 +18,21 @@ test("six compact status cards replace duplicate records tabs without removing f
  assert.match(css,/justify-content:flex-start;align-items:center;gap:12px;padding:8px 12px/);
  assert.match(art,/\['busy-calls-phone','#347ac5'/);
 });
+
+
+test("call logs analytics starts collapsed and toggles both existing charts",()=>{
+ const ui=readFileSync("src/app/(portal)/call-logs/call-logs-directory.tsx","utf8");
+ const css=readFileSync("src/app/(portal)/call-logs/call-logs-redesign.css","utf8");
+ assert.match(ui,/\[analyticsExpanded,setAnalyticsExpanded\]=useState\(false\)/);
+ assert.match(ui,/aria-expanded=\{analyticsExpanded\} aria-controls="calllogs-analytics-charts"/);
+ assert.match(ui,/analyticsExpanded\?"Hide Analytics":"Show Analytics"/);
+ assert.match(ui,/onClick=\{\(\)=>setAnalyticsExpanded\(v=>!v\)\}/);
+ assert.match(ui,/id="calllogs-analytics-charts"[^\n]*aria-hidden=\{!analyticsExpanded\} inert=\{!analyticsExpanded\}/);
+ const section=ui.slice(ui.indexOf('<section className="calllogs-analytics"'),ui.indexOf('<div className="calllogs-records-card"'));
+ assert.match(section,/Call Overview/);
+ assert.match(section,/Call Status Distribution/);
+ assert.match(section,/Avg\. Call Duration/);
+ assert.match(css,/calllogs-analytics-disclosure\{[^}]*grid-template-rows:0fr/);
+ assert.match(css,/calllogs-analytics-disclosure\.is-expanded\{[^}]*grid-template-rows:1fr/);
+ assert.match(css,/@media\(prefers-reduced-motion:reduce\)[^]*calllogs-analytics-disclosure/);
+});
