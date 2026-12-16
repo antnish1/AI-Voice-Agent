@@ -13,7 +13,7 @@ test("seven columns keep appointment statuses and reference under customer",()=>
  const section=ui.slice(ui.indexOf('{tab==="all"&&'),ui.indexOf('{tab==="requests"&&'));
  const labels=["Customer / Reference","Appointment Date &amp; Time (IST)","Appointment Type","Reminder Status","Driver Status","Booking Status","View"];
  for(const label of labels)assert.ok(section.includes("<th>"+label+"</th>"),label);
- assert.equal((section.match(/<th>/g)||[]).length,8);
+ assert.equal((section.match(/<th(?:\s[^>]*)?>/g)||[]).length,8);
  assert.match(section,/isGlobalView&&<th className="ab-dealership-heading">Dealership<\/th>/);
  assert.match(css,/thead th\.ab-dealership-heading\{\s*top:0!important/);
  assert.doesNotMatch(section,/Booking Source|<th>Reference<\/th>/);

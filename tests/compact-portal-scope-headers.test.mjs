@@ -9,7 +9,7 @@ const css=readFileSync("src/app/(portal)/appointments/appointment-ledger.css","u
 test("booking page heading leads directly into appointment workspace without KPI or scope banners",()=>{
  assert.doesNotMatch(appointment,/ab-global-scope|IT Super User · All dealerships/);
  assert.doesNotMatch(driver,/bo-global-scope|IT Super User · All dealerships/);
- assert.match(appointment,/<\/div>\s*<div className="ab-panel ab-illustrated-panel">/);
+ assert.match(appointment,/<\/div>\s*\{notice&&<div className="ab-notice"[^\n]*<\/div>\}\s*<div className="ab-panel ab-illustrated-panel">/);
  assert.doesNotMatch(appointment,/className="ab-stats"|ab-summary-button|summaryFilter/);
  assert.match(driver,/<\/header>\s*<section className="bo-redesign-stats"/);
  assert.match(css,/padding:2px 0 5px!important;\s*min-height:0;\s*margin:0 0 4px;/);
