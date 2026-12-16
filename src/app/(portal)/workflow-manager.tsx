@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useMemo,useState,useTransition} from "react";
+import {useEffect,useMemo,useRef,useState,useTransition} from "react";
 import {createPortal} from "react-dom";
 import {Pagination} from "@/components/pagination";
 import {usePortalRouter as useRouter} from "@/components/portal-data";
@@ -87,7 +87,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <td><span className="crm-appointment-type">{r.purpose?.toLowerCase().includes("pickup")?"Pickup & Drop":"Self-visit"}</span></td>
     <td><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td>
     <td><span className="crm-appointment-driver">{r.purpose?.toLowerCase().includes("pickup")?(appointmentDrivers?.[r.id]||"Not assigned"):"N/A"}</span></td>
-    </>:<>{kind==="callbacks"&&<td data-label="Dealership">{dealershipNames?.[r.dealership_id]??"Assigned dealership"}</td>}{kind==="callbacks"&&<><td data-label="Registration No.">{callbackTable?.[r.id]?.registration_number??"—"}</td><td data-label="Vehicle Model">{callbackTable?.[r.id]?.vehicle_model??"—"}</td><td data-label="Callback Reason" className="crm-cb-reason" title={callbackTable?.[r.id]?.callback_reason??""}>{callbackTable?.[r.id]?.callback_reason??"—"}</td><td data-label="Last Called">{shownTime(callbackTable?.[r.id]?.last_called??undefined)}</td><td data-label="Next Callback">{callbackTable?.[r.id]?.next_callback?shownTime(callbackTable[r.id].next_callback ?? undefined):callbackTable?.[r.id]?.next_callback_date?new Date(callbackTable[r.id].next_callback_date+"T12:00:00+05:30").toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium"})+" (time not agreed)":"Time to be agreed"}</td></>}
+    </>:<>{kind==="callbacks"&&<td data-label="Dealership">{dealershipNames?.[r.dealership_id]??"Assigned dealership"}</td>}{kind==="callbacks"&&<><td data-label="Registration No.">{callbackTable?.[r.id]?.registration_number??"—"}</td><td data-label="Vehicle Model">{callbackTable?.[r.id]?.vehicle_model??"—"}</td><td data-label="Callback Reason" className="crm-cb-reason"><CallbackReason reason={callbackTable?.[r.id]?.callback_reason??"—"} customer={r.customer_name}/></td><td data-label="Last Called">{shownTime(callbackTable?.[r.id]?.last_called??undefined)}</td><td data-label="Next Callback">{callbackTable?.[r.id]?.next_callback?shownTime(callbackTable[r.id].next_callback ?? undefined):callbackTable?.[r.id]?.next_callback_date?new Date(callbackTable[r.id].next_callback_date+"T12:00:00+05:30").toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium"})+" (time not agreed)":"Time to be agreed"}</td></>}
     <td data-label={kind==="callbacks"?"Due date / time":undefined}>{kind==="callbacks"?(callbackTable?.[r.id]?.next_callback?shownTime(callbackTable[r.id].next_callback ?? undefined):callbackTable?.[r.id]?.next_callback_date?new Date(callbackTable[r.id].next_callback_date+"T12:00:00+05:30").toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium"})+" (time not agreed)":"Time to be agreed"):shownTime(r.appointment_at??r.requested_at)}</td>
     <td data-label={kind==="callbacks"?"Details":undefined}>{kind==="callbacks"?<><strong>{r.callback_mode==="ai"?"AI callback":"Human follow-up"}</strong><small>{r.priority} priority{r.callback_mode==="ai"?" · "+(r.ai_dispatch_status??"none"):""}</small></>:<><div>{r.pickup_address}</div><small>To: {r.drop_address}</small></>}</td>
     <td data-label={kind==="callbacks"?"Status":undefined}><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td></>}
@@ -128,5 +128,27 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
    <button type="submit" disabled={busy}>{busy?"Updating…":"Save status"}</button><button type="button" onClick={()=>{setSelected(null);setCallbackAnchor(null);}}>Cancel</button>
    </form>)}
  </section>
+ </>;
+}
+
+/** Keep the table compact; the native modal preserves the full original reason. */
+function CallbackReason({reason,customer}:{reason:string;customer:string}){
+ const preview=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDialogElement>(null);
+ const [overflow,setOverflow]=useState(false);
+ useEffect(()=>{
+  const node=preview.current;if(!node)return;
+  const measure=()=>setOverflow(node.scrollHeight>node.clientHeight+1);
+  measure();
+  const observer=new ResizeObserver(measure);observer.observe(node);
+  return()=>observer.disconnect();
+ },[reason]);
+ return <>
+  <div ref={preview} className="crm-cb-reason-preview">{reason}</div>
+  {overflow&&<button type="button" className="crm-cb-reason-more" aria-haspopup="dialog" aria-label={"View full callback reason for "+customer} onClick={()=>dialog.current?.showModal()}>View More</button>}
+  <dialog ref={dialog} className="crm-cb-reason-dialog" aria-label="Callback reason" onClick={e=>{if(e.target===e.currentTarget){const rect=e.currentTarget.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)e.currentTarget.close();}}}>
+   <header><div><h2>Callback Reason</h2><p>{customer}</p></div><button type="button" aria-label="Close callback reason" onClick={()=>dialog.current?.close()}>×</button></header>
+   <div className="crm-cb-reason-full">{reason}</div>
+   <footer><button type="button" onClick={()=>dialog.current?.close()}>Close</button></footer>
+  </dialog>
  </>;
 }
