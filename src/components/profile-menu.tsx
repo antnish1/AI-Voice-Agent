@@ -4,6 +4,7 @@ import {useEffect,useMemo,useRef,useState} from "react";
 import {useRouter} from "next/navigation";
 import {createBrowserSupabase} from "@/lib/supabase/browser";
 import {signOutSession} from "@/app/login/actions";
+import {refreshPortalData} from "@/components/portal-data";
 import {ThemeSwitcher} from "@/components/theme-preference";
 import {useNavigationLayout} from "@/components/navigation-layout-preference";
 
@@ -76,6 +77,7 @@ export function ProfileMenu({userId,email,role,dealershipName,initialName,initia
   try{
    const result=await signOutSession();
    if(result.error){setError(result.error);logoutInFlight.current=false;setSigningOut(false);return;}
+   refreshPortalData();
    router.replace("/login");
   }catch{
    setError("Unable to sign out. Check your connection and try again.");
