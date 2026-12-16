@@ -57,9 +57,23 @@ export async function POST(req:Request){
   ]);
   if(d.error||!d.data?.is_active||!/kia/i.test(d.data.name||"")||a.error||!a.data)return failure("KIA_TENANT_NOT_VERIFIED");
   if(c.error||s.error)return failure("CUSTOMER_VERIFICATION_UNAVAILABLE");
-  if(!c.data?.length)return failure("KIA_CUSTOMER_NOT_VERIFIED");
-  if(s.data?.length||c.data.some(x=>x.do_not_call||blockedConsent.has(String(x.consent_status).toLowerCase())))
+  if(s.data?.length||c.data?.some(x=>x.do_not_call||blockedConsent.has(String(x.consent_status).toLowerCase())))
    return failure("CUSTOMER_DO_NOT_CALL");
+  // Campaign customer rows can be retired without cancelling a real KIA service
+  // booking. A confirmed booking for this exact dealership, phone AND name
+  // also establishes the CRM identity required for a service-team callback.
+  if(!c.data?.length){
+   const bookings=await db.from("crm_appointments")
+    .select("id,customer_name,mobile,status")
+    .eq("dealership_id",dealer)
+    .in("mobile",[mobile,mobile.slice(1),mobile.slice(3)])
+    .eq("status","confirmed")
+    .gte("created_at",new Date(Date.now()-90*86400000).toISOString())
+    .order("created_at",{ascending:false}).limit(20);
+   if(bookings.error)return failure("CUSTOMER_VERIFICATION_UNAVAILABLE");
+   const matchingBooking=(bookings.data||[]).some(x=>asText(x.customer_name).toLocaleLowerCase("en-IN")===name.toLocaleLowerCase("en-IN"));
+   if(!matchingBooking)return failure("KIA_CUSTOMER_NOT_VERIFIED");
+  }
   const prefix="KIA voice service advisor request ["+department+"]: ";
   const note=(prefix+(preferredAt?"Customer requested "+date+" "+time+" IST. ":"No exact callback date/time agreed. ")+reason).slice(0,2000);
   // Duplicate service-team handoff for the same number, department and context

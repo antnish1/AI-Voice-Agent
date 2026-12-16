@@ -108,3 +108,64 @@ test("only the active KIA tenant gets a service-role-gated management booking pe
  assert.match(migration,/UNAUTHORIZED_BOOKING_ACTOR/);
  assert.doesNotMatch(migration,/cc0ea652|a5e3b4ad/i);
 });
+
+
+test("KIA callback accepts an existing confirmed booking after campaign customer rows were removed",async()=>{
+ const keys=["VOICE_BOOKING_AGENT_KEY","VOICE_KIA_FOLLOWUP_DEALERSHIP_ID","VOICE_KIA_FOLLOWUP_ACTOR_ID","NEXT_PUBLIC_SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY"];
+ const saved=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+ try{
+  Object.assign(process.env,{
+   VOICE_BOOKING_AGENT_KEY:"synthetic-credential-for-kia-callback-qa-only",
+   VOICE_KIA_FOLLOWUP_DEALERSHIP_ID:"11111111-1111-4111-8111-111111111111",
+   VOICE_KIA_FOLLOWUP_ACTOR_ID:"22222222-2222-4222-8222-222222222222",
+   NEXT_PUBLIC_SUPABASE_URL:"https://example.invalid",
+   SUPABASE_SERVICE_ROLE_KEY:"synthetic-not-real"
+  });
+  const createMock=(bookingName,suppressed=false)=>{
+   const stats={insertCount:0};
+   const from=(table)=>{
+    let insertData;
+    const q={
+     select(){return q},eq(){return q},in(){return q},gte(){return q},order(){return q},
+     maybeSingle:async()=>({data:table==="dealerships"?{name:"Frontier Kia",is_active:true}:{user_id:process.env.VOICE_KIA_FOLLOWUP_ACTOR_ID},error:null}),
+     limit:async()=>{
+      if(table==="customers")return{data:[],error:null};
+      if(table==="crm_contact_suppressions")return{data:suppressed?[{id:"s1"}]:[],error:null};
+      if(table==="crm_appointments")return{data:[{id:"booking-id",customer_name:bookingName,mobile:"+918888888888",status:"confirmed"}],error:null};
+      if(table==="crm_callbacks")return{data:[],error:null};
+      throw Error("unexpected table "+table);
+     },
+     insert(x){insertData=x;stats.insertCount++;return q},
+     single:async()=>({data:insertData?{id:"callback-id"}:null,error:null})
+    };
+    return q;
+   };
+   return{stats,from};
+  };
+  const send=async mock=>{
+   const rt=loadRoute(callback,{
+    "next/server":{NextResponse:{json:(body,{status})=>Response.json(body,{status})}},
+    "@supabase/supabase-js":{createClient:()=>({from:mock.from})},
+    "node:crypto":{timingSafeEqual}
+   });
+   return(await rt.POST(new Request("https://example.invalid/api/voice/kia-sarvam/advisor-callback",{
+    method:"POST",headers:{"content-type":"application/json","x-agent-booking-key":process.env.VOICE_BOOKING_AGENT_KEY},
+    body:JSON.stringify({customer_name:"Synthetic User",mobile:"+918888888888",reason:"Call me tomorrow morning about my confirmed KIA service booking",department:"service_advisor"})
+   }))).json();
+  };
+  const good=createMock("Synthetic User");
+  const success=await send(good);
+  assert.equal(success.crm_success,true);
+  assert.equal(success.callback_recorded,true);
+  assert.equal(success.callback_id,"callback-id");
+  assert.equal(good.stats.insertCount,1);
+  const wrongName=createMock("Different Customer");
+  const blockedName=await send(wrongName);
+  assert.equal(blockedName.error_code,"KIA_CUSTOMER_NOT_VERIFIED");
+  assert.equal(wrongName.stats.insertCount,0);
+  const suppressed=createMock("Synthetic User",true);
+  const blockedDnc=await send(suppressed);
+  assert.equal(blockedDnc.error_code,"CUSTOMER_DO_NOT_CALL");
+  assert.equal(suppressed.stats.insertCount,0);
+ }finally{for(const [k,v]of Object.entries(saved))if(v===undefined)delete process.env[k];else process.env[k]=v;}
+});
