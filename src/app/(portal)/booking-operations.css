@@ -641,11 +641,11 @@
 }
 
 
-/* Driver Assignment Queue: nine columns with a dedicated booking reference.
+/* Driver Assignment Queue: ten columns with dedicated booking reference and dealership.
    Keep customer pinned; other columns scroll normally without a second
    sticky element covering Pickup Date & Time. */
 .crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded{
- min-width:1230px;
+ min-width:1370px;
 }
 .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tr>:is(th,td):nth-child(2){
  position:static;
@@ -657,13 +657,13 @@
  box-shadow:none!important;
  border-right:0!important;
 }
-.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(3){
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(4){
  min-width:170px;
 }
-.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(6){
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(7){
  min-width:163px;
 }
-.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(7){
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(8){
  min-width:128px;
 }
 .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded tbody tr:hover td:nth-child(2){
@@ -699,3 +699,7 @@
   width:46px!important;height:46px!important;flex-basis:46px!important;
  }
 }
+
+/* Dedicated dealership column; retain compact scrolling and sticky customer. */
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-pickup-dealership{min-width:135px;max-width:175px;white-space:normal;overflow-wrap:anywhere;font-weight:550}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded td:nth-child(6){min-width:100px}
