@@ -68,7 +68,7 @@ export function Shell({children,membership,userEmail,userId,displayName,avatarPa
      const active=item.url==="/campaigns"?campaignActive&&(collapsed||!campaignsExpanded):path===item.url;
      return <div className="frontier-nav-entry" key={item.url}>
        <div className={`frontier-nav-row ${active?"selected":""} ${item.url==="/campaigns"?"frontier-campaign-row":""}`}>{active&&<motion.span layoutId="frontier-active-nav" className="frontier-motion-active-nav" transition={reducedMotion?{duration:0}:motionTokens.spring} aria-hidden="true"/>}
-        <Link href={item.url} prefetch={true} onClick={()=>{hideTooltip();closeMobile();}} title={!collapsed||narrowScreen?item.name:undefined} aria-label={item.name}
+        <Link href={item.url} intentPrefetch={["/dashboard","/campaigns","/customers","/call-logs","/appointments","/callbacks","/driver-assignments","/reports","/pickup-drop"].includes(item.url)} onClick={()=>{hideTooltip();closeMobile();}} title={!collapsed||narrowScreen?item.name:undefined} aria-label={item.name}
          onMouseEnter={(e:MouseEvent<HTMLAnchorElement>)=>showTooltip(item.name,e.currentTarget)}
          onMouseLeave={hideTooltip}
          onFocus={(e:FocusEvent<HTMLAnchorElement>)=>showTooltip(item.name,e.currentTarget)}
