@@ -234,7 +234,7 @@ test("dealership lifecycle requires IT authorization and protects linked data",(
  assert.match(sql,/revoke all on function public\.frontvox_dealership_lifecycle\(uuid,text\) from public,anon,authenticated/);
 });
 
-test("sliding user and dealership tabs display live counts without hidden summary filters",()=>{
+test("inline user and dealership tabs display live counts without duplicate headings",()=>{
  const ui=file("../src/app/(portal)/users/user-management.tsx");
  const css=file("../src/app/(portal)/users/unified-directory.css");
  assert.doesNotMatch(ui,/className="it-user-stats"|className="it-user-summary"|selectSummary|selectedSummary/);
@@ -246,9 +246,14 @@ test("sliding user and dealership tabs display live counts without hidden summar
  assert.ok(ui.includes('className="it-account-tab-count"'));
  assert.ok(ui.includes('filteredUsers=users.filter(u=>matchesSearch'));
  assert.doesNotMatch(ui,/summary==="active"|summary==="permission"/);
- assert.ok(css.includes('button[aria-selected="true"] .it-account-tab-count{background:#fff;color:#d71920}'));
- assert.ok(ui.includes('<h2 className="it-icon-heading"><ManagementIcon name="users"/>Dealership User Accounts</h2>'));
- assert.ok(ui.includes('<h2 className="it-icon-heading"><ManagementIcon name="building"/>Dealership Accounts</h2>'));
+ assert.ok(css.includes('border-bottom-color:#d71928!important;color:#d71928!important'));
+ assert.doesNotMatch(ui,/<h2[^>]*><ManagementIcon name="(?:users|building)"\/>Dealership (?:User )?Accounts<\/h2>/);
+ const register=ui.slice(ui.indexOf('className="it-user-card it-user-list it-full-width it-account-register"'));
+ assert.equal((register.match(/className="it-directory-search"/g)??[]).length,1);
+ assert.ok(register.indexOf('className="it-directory-search"')<register.indexOf('id="it-panel-users"'));
+ assert.match(register,/value=\{userSearch\} onChange=\{e=>setUserSearch\(e.target.value\)\}/);
+ assert.match(register,/value=\{dealerSearch\} onChange=\{e=>setDealerSearch\(e.target.value\)\}/);
+ assert.match(css,/\.it-account-register \.it-directory-search\{flex:1 1 230px/);
 });
 test("user management header matches Reports responsive artwork dimensions",()=>{
  const css=file("../src/app/(portal)/users/unified-directory.css");
