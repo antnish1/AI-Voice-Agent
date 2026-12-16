@@ -13,7 +13,7 @@ test("seven columns keep appointment statuses and reference under customer",()=>
  const section=ui.slice(ui.indexOf('{tab==="all"&&'),ui.indexOf('{tab==="requests"&&'));
  const labels=["Customer / Reference","Appointment Date &amp; Time (IST)","Appointment Type","Reminder Status","Driver Status","Booking Status","View"];
  for(const label of labels)assert.ok(section.includes("<th>"+label+"</th>"),label);
- assert.equal((section.match(/<th>/g)||[]).length,7);
+ assert.equal((section.match(/<th>/g)||[]).length,8);\n assert.match(section,/isGlobalView&&<th>Dealership<\/th>/);
  assert.doesNotMatch(section,/Booking Source|<th>Reference<\/th>/);
  assert.match(section,/Ref \{r.booking_reference\?\?"—"\}/);
  assert.doesNotMatch(section,/<th>Vehicle Details<\/th>|<th>Service Type<\/th>|ab-vehicle-cell/);
@@ -21,11 +21,11 @@ test("seven columns keep appointment statuses and reference under customer",()=>
  assert.match(css,/min-width:1090px/);
 });
 test("vehicle fields come from scoped actual campaign data, reminders and driver assignments from appointment IDs",()=>{
- assert.match(page,/\.eq\("dealership_id",dealer\)\.in\("mobile"/);
- assert.match(page,/\.eq\("dealership_id",dealer\)\.in\("registration_number"/);
+ assert.match(page,/if\(!itUser\)query=query\.eq\("dealership_id",dealer\)/);
+ assert.match(page,/prospects\.filter\(p=>p\.dealership_id===a\.dealership_id\)/);
  assert.match(page,/\.from\("crm_driver_assignments"\)/);
  assert.match(page,/\.select\("id,appointment_id,dealership_id,status,due_at/);
- assert.match(page,/appointmentVehicleData\(a,prospects\)/);
+ assert.match(page,/appointmentVehicleData\(a,prospects\.filter\(p=>p\.dealership_id===a\.dealership_id\)\)/);
  assert.match(page,/reminderLabel\(remindersByAppointment\.get\(a.id\)/);
  assert.match(page,/driverLabel\(kind,driversByAppointment\.get\(a.id\)/);
 });
