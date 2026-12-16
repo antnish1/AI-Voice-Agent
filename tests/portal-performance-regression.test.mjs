@@ -36,3 +36,9 @@ test("navigation prefetch is triggered by intent, not every sidebar entry",()=>{
  assert.match(link,/onMouseEnter=\{e=>\{onMouseEnter\?\.\(e\);prepare/);
  assert.match(link,/router.prefetch\(destination.pathname\+destination.search\)/);
 });
+
+test("tab revalidation preserves mounted forms and filters",()=>{
+ const ui=read("src/components/portal-data.tsx");
+ assert.match(ui,/const onVisibility=\(\)=>\{if\(document.visibilityState==="visible"&&canCache\)reload\(\);\};/);
+ assert.match(ui,/const reload=useCallback\(\(\)=>\{cache\?\.clear\(\);setRevision\(v=>v\+1\);\}/);
+});
