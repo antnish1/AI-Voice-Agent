@@ -60,7 +60,7 @@ export async function loadPageData(){
   if(!itUser)query=query.eq("dealership_id",dealer);
   const {data,error}=await query.in("registration_number",registrations.slice(i,i+100)).limit(1000);
   if(error)throw new Error("Unable to load appointment registration details.");
-  prospects.push(...(data??[]) as AppointmentVehicleSource[]);
+  prospects.push(...(data??[]) as (AppointmentVehicleSource&{dealership_id:string})[]);
  }
  let driversQuery=supabase.from("crm_driver_assignments")
   .select("appointment_id,dealership_id,assignment_status,driver_name,departure_at");
