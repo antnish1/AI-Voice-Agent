@@ -20,7 +20,7 @@ test("only groups above the threshold are displayed and scroll",()=>{
  assert.match(css,/\.cp-kpis\.cp-kpis-scroll\{[^}]*overflow-x:auto!important/);
 });
 test("one accessible toggle controls both existing analytics cards",()=>{
- assert.match(ui,/\[analyticsExpanded,setAnalyticsExpanded\]=useState\(true\)/);
+ assert.match(ui,/\[analyticsExpanded,setAnalyticsExpanded\]=useState\(false\)/);
  assert.match(ui,/aria-expanded=\{analyticsExpanded\} aria-controls="cp-analytics-charts"/);
  assert.match(ui,/analyticsExpanded\?"Hide Analytics":"Show Analytics"/);
  assert.match(ui,/id="cp-analytics-charts"[^\n]*inert=\{!analyticsExpanded\}/);
@@ -42,4 +42,17 @@ test("progress follows the heading and analytics precedes the lifecycle badge",(
  assert.equal((ui.match(/className="cp-analytics-toggle"/g)||[]).length,1);
  assert.match(css,/\.cp-heading-identity\{display:flex;align-items:center/);
  assert.match(css,/\.cp-analytics:not\(\.is-expanded\)\{margin-bottom:-10px/);
+});
+
+test("Campaign actions follow records without sticky positioning",()=>{
+ const footer=css.match(/\.crm-app \.cp-page > footer\.cp-footer\{([^}]+)\}/)?.[1];
+ assert.ok(footer);
+ assert.match(footer,/position:static;/);
+ assert.doesNotMatch(footer,/bottom:|z-index:|position:(?:sticky|fixed)|safe-area-inset-bottom/);
+ assert.match(footer,/border-radius:12px;/);
+ const records=ui.indexOf('className="campaign-review cp-uploaded-records"');
+ const actions=ui.indexOf('<footer className="crm-panel cp-panel cp-footer">');
+ assert.ok(records>=0&&actions>records);
+ const markup=ui.slice(actions,ui.indexOf("</footer>",actions));
+ for(const token of ["Refresh Status","Back","p.canPause","p.canResume","p.canCancel","p.readOnly","refresh(true)","onClick={goBack}"])assert.ok(markup.includes(token),token);
 });
