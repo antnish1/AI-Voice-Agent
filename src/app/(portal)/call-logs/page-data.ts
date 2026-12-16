@@ -20,14 +20,14 @@ export async function loadPageData({searchParams}:{searchParams:Promise<{q?:stri
  }
  const customerIds=Array.from(new Set(rows.map(r=>textValue(r.customer_id)).filter(Boolean)));
  const names=new Map<string,string>();
- for(let offset=0;offset<customerIds.length;offset+=100){
+ const loadNames=async()=>{for(let offset=0;offset<customerIds.length;offset+=100){
   let query=supabase.from("customers").select("id,name");
   if(!itUser)query=query.eq("dealership_id",membership.dealership_id);
   const {data,error}=await query.in("id",customerIds.slice(offset,offset+100));
   if(error)throw new Error("Unable to load linked customer names.");
   for(const c of data??[])names.set(c.id,c.name);
- }
- const recipientDetails=await loadCallRecipientDetails(supabase,rows);
+ }};
+ const [recipientDetails]=await Promise.all([loadCallRecipientDetails(supabase,rows),loadNames()]);
  const calls=rows.map(r=>{
   const output=r.output_variables&&typeof r.output_variables==="object"&&!Array.isArray(r.output_variables)?r.output_variables as Record<string,unknown>:{};
   const input=recipientDetails.get(callRecipientKey(r));
