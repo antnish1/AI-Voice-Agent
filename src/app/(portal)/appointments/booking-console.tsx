@@ -33,6 +33,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
  const [month,setMonth]=useState(today.slice(0,7));
  const [tab,setTab]=useState<"calendar"|"all"|"requests"|"reminders">("all");
  const [requestToolbarTarget,setRequestToolbarTarget]=useState<HTMLDivElement|null>(null);
+ const [reminderToolbarTarget,setReminderToolbarTarget]=useState<HTMLDivElement|null>(null);
  const [kind,setKind]=useState<Kind>("all");
  const [status,setStatus]=useState("all");
  const [search,setSearch]=useState("");
@@ -129,6 +130,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
      <button type="button" role="tab" aria-selected={tab==="reminders"} className={tab==="reminders"?"active":""} onClick={()=>{setTab("reminders");}}>Booking Reminders</button>
     </div>
    {tab==="requests"&&<div className="ab-request-toolbar-slot" ref={setRequestToolbarTarget}/>}
+   {tab==="reminders"&&<div className="ab-reminder-toolbar-slot" ref={setReminderToolbarTarget}/>}
    {tab!=="requests"&&tab!=="reminders"&&<div className="ab-filters ab-redesigned-filters">
     <label className="ab-search-field"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={e=>{setSearch(e.target.value);changePage(1);}} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/></label>
     <select value={kind} onChange={e=>{setKind(e.target.value as Kind);changePage(1);}} aria-label="Booking type"><option value="all">All types</option><option value="service">Self-visit</option><option value="pickup">Pickup & drop</option></select>
@@ -189,7 +191,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
      <td><span className={"ab-status ab-"+r.status}>{r.status}</span></td>
      <td><button type="button" className="ab-view-button" aria-label={"View booking "+(r.booking_reference??r.customer_name)} onClick={()=>setDetails(r)}>View ›</button></td></tr>;})}</tbody></table>:<div className="ab-empty">No matching appointments.</div>}</div><footer className="ab-pagination-footer"><span role="status">Showing {matched.length?pageStart+1:0}–{Math.min(pageStart+pageSize,matched.length)} of {matched.length} records</span><Pagination label="Appointment pages" page={currentPage} pages={pages} onChange={changePage}/></footer></>}
    {tab==="requests"&&<div className="ab-requests">{requestToolbarTarget&&isValidElement<{appointmentToolbarTarget?:HTMLElement}>(children)?cloneElement(children,{appointmentToolbarTarget:requestToolbarTarget}):children}</div>}
-   {tab==="reminders"&&<div className="ab-reminders">{reminders}</div>}
+   {tab==="reminders"&&<div className="ab-reminders">{reminderToolbarTarget&&isValidElement<{reminderToolbarTarget?:HTMLElement}>(reminders)?cloneElement(reminders,{reminderToolbarTarget}):reminders}</div>}
   </div>
   {details&&<div className="ab-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setDetails(null);}}>
    <div className="ab-dialog ab-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="ab-details-title">
