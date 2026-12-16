@@ -1,6 +1,13 @@
 -- Separate, explicitly authorized test-account purge. Never used by normal delete-user.
-create or replace function public.frontvox_test_account_purge(target_user uuid, execute_purge boolean default false)
-returns jsonb language plpgsql security invoker set search_path = '' as $$
+-- The service role does not have SELECT on auth.users or the private schemas.
+-- Keep the privileged implementation outside exposed API schemas; only the
+-- service-role-only invoker RPC can reach it. Do not grant access to those tables.
+create schema if not exists frontvox_purge_private;
+revoke all on schema frontvox_purge_private from public,anon,authenticated;
+grant usage on schema frontvox_purge_private to service_role;
+
+create or replace function frontvox_purge_private.test_account_purge(target_user uuid, execute_purge boolean)
+returns jsonb language plpgsql security definer set search_path = '' as $
 declare
  deps jsonb := '[]'::jsonb;
  blockers jsonb := '[]'::jsonb;
@@ -11,7 +18,7 @@ declare
  d record;
 begin
  if coalesce(auth.jwt()->>'role','') <> 'service_role' then raise exception 'Service role required' using errcode='42501'; end if;
- if not exists(select 1 from auth.users where id=target_user and lower(trim(raw_user_meta_data->>'display_name')) in ('test','testing','tesing'))
+ if target_user is null or target_user='5bd78ada-44f5-4045-a9fb-75c9dad69893'::uuid or not exists(select 1 from auth.users where id=target_user and lower(trim(raw_user_meta_data->>'display_name')) in ('test','testing','tesing'))
  or not exists(select 1 from public.memberships where user_id=target_user)
  or exists(select 1 from public.memberships where user_id=target_user and role not in ('management','dealership_manager'))
  then raise exception 'Ineligible testing account'; end if;
@@ -87,5 +94,12 @@ begin
  return jsonb_build_object('allowed',true,'dependencies',deps,'files',files);
 end;
 $$;
+revoke all on function frontvox_purge_private.test_account_purge(uuid,boolean) from public,anon,authenticated;
+grant execute on function frontvox_purge_private.test_account_purge(uuid,boolean) to service_role;
+
+create or replace function public.frontvox_test_account_purge(target_user uuid, execute_purge boolean default false)
+returns jsonb language sql security invoker set search_path = '' as $
+ select frontvox_purge_private.test_account_purge(target_user,execute_purge);
+$;
 revoke all on function public.frontvox_test_account_purge(uuid,boolean) from public,anon,authenticated;
 grant execute on function public.frontvox_test_account_purge(uuid,boolean) to service_role;
