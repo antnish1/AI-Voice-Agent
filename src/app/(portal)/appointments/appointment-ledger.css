@@ -2033,3 +2033,31 @@
  .ab-backdrop .ab-dialog.ab-detail-dialog .ab-vehicle-link-form{grid-template-columns:minmax(0,1fr)}
  .ab-backdrop .ab-dialog.ab-detail-dialog .ab-vehicle-link-form>button{grid-column:1;grid-row:5;justify-self:end}
 }
+
+/* Match the Reports compact heading geometry, preserving appointment-specific artwork. */
+:root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view]{
+ padding-block:6px!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view]>.ab-heading.ab-illustrated-heading{
+ box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;flex-direction:row;flex-wrap:wrap;flex:none;
+ min-height:52px!important;padding:5px 12px!important;margin:0 0 5px!important;gap:8px;
+ background:transparent!important;background-image:none!important;border:0!important;border-bottom:1px solid var(--ab-line,#dce5f2)!important;border-radius:0!important;box-shadow:none!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-heading-identity{gap:8px!important;min-width:0}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-heading.ab-illustrated-heading h1{
+ font-size:21px!important;font-weight:750;line-height:1.2;letter-spacing:normal;margin:0!important;color:#15243c!important;
+}
+:root[data-theme="dark"]:root .crm-app.crm-app .crm-main.ref-main .ab .ab-heading.ab-illustrated-heading h1{color:#eaf1ff!important}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-heading-robot{
+ width:36px!important;height:36px!important;max-width:36px!important;flex:0 0 36px!important;object-fit:contain;filter:none;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-title-accent{display:none!important}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-heading-actions{gap:5px;width:auto;max-width:100%;margin-left:auto}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-heading-actions .ab-button{
+ min-height:30px!important;padding:4px 9px!important;font-size:11px;border-radius:6px!important;box-shadow:none!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-four-view-tabs{padding-block:4px 0!important;gap:6px}
+@media(max-width:680px){
+ :root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view]>.ab-heading.ab-illustrated-heading{padding:6px 8px!important}
+ :root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-heading-actions{flex:0 1 auto}
+}
