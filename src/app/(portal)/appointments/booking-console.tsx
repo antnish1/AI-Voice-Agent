@@ -1,5 +1,6 @@
 "use client";
-import {useMemo,useState,useTransition,type ReactNode} from "react";
+import {useMemo,useRef,useState,useTransition,type ReactNode} from "react";
+import {Pagination} from "@/components/pagination";
 import {usePortalRouter as useRouter} from "@/components/portal-data";
 import {bookStaffAppointment,linkAppointmentVehicle} from "./booking-actions";
 import "./appointments-calendar-reference.css";
@@ -21,6 +22,7 @@ function displayDate(day:string){return new Date(day+"T12:00:00").toLocaleDateSt
 function timeLabel(v:string){return new Date("2000-01-01T"+v+":00").toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});}
 function kindOf(a:Appointment){return a.purpose?.toLowerCase().includes("pickup")?"pickup":"service";}
 function nextMonth(month:string,delta:number){const [y,m]=month.split("-").map(Number);const d=new Date(y,m-1+delta,1,12);return d.getFullYear()+"-"+pad(d.getMonth()+1);}
+const APPOINTMENTS_PAGE_SIZE=10;
 const statusOptions=["all","confirmed","requested","pending","completed","cancelled"];
 export function BookingConsole({dealershipId,canManage,records,appointmentTable,vehicleOptions,children,reminders,dealershipNames,isGlobalView}:{
  dealershipId:string;dealershipName:string;dealershipNames:Record<string,string>;isGlobalView:boolean;canManage:boolean;records:Appointment[];appointmentTable:Record<string,AppointmentTableDetails>;vehicleOptions:VehicleChoice[];children?:ReactNode;reminders?:ReactNode;
@@ -33,6 +35,8 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
  const [kind,setKind]=useState<Kind>("all");
  const [status,setStatus]=useState("all");
  const [search,setSearch]=useState("");
+ const [page,setPage]=useState(1);
+ const tableScroll=useRef<HTMLDivElement>(null);
  const [bookingOpen,setBookingOpen]=useState(false);
  const [details,setDetails]=useState<Appointment|null>(null);
  const [vehicleSelection,setVehicleSelection]=useState("");
@@ -60,6 +64,11 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
   const q=search.trim().toLowerCase();
   return !q||[r.customer_name,r.mobile,r.booking_reference,r.purpose,r.notes,dealershipNames[r.dealership_id],appointmentTable[r.id]?.vehicle_number,appointmentTable[r.id]?.vehicle_model,appointmentTable[r.id]?.service_type].some(s=>String(s??"").toLowerCase().includes(q));
  }),[real,kind,status,search,appointmentTable,dealershipNames]);
+ const pages=Math.max(1,Math.ceil(matched.length/APPOINTMENTS_PAGE_SIZE));
+ const currentPage=Math.min(page,pages);
+ const pageStart=(currentPage-1)*APPOINTMENTS_PAGE_SIZE;
+ const pageRows=matched.slice(pageStart,pageStart+APPOINTMENTS_PAGE_SIZE);
+ const changePage=(next:number)=>{setPage(next);if(tableScroll.current)tableScroll.current.scrollTop=0;};
  const byDay=useMemo(()=>{
   const grouped=new Map<string,Appointment[]>();
   for(const r of matched){const d=at(r.appointment_at!).date;grouped.set(d,[...(grouped.get(d)??[]),r]);}
@@ -87,7 +96,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
    router.refresh();
   });
  };
- return <section className="ab" aria-label="Appointments workspace">
+ return <section className="ab" data-appointment-view={tab} aria-label="Appointments workspace">
   <div className="ab-heading ab-illustrated-heading">
    <div className="ab-heading-identity"><img className="ab-heading-robot" src="/assets/robot-icons/calendar.png" alt="" aria-hidden="true"/><div><h1>Appointments</h1><span className="ab-title-accent" aria-hidden="true"/></div></div>
    <div className="ab-heading-actions">
@@ -103,9 +112,9 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
      <button type="button" role="tab" aria-selected={tab==="reminders"} className={tab==="reminders"?"active":""} onClick={()=>{setTab("reminders");}}>Booking Reminders</button>
     </div>
    {tab!=="requests"&&tab!=="reminders"&&<div className="ab-filters ab-redesigned-filters">
-    <label className="ab-search-field"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={e=>{setSearch(e.target.value);}} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/></label>
-    <select value={kind} onChange={e=>{setKind(e.target.value as Kind);}} aria-label="Booking type"><option value="all">All types</option><option value="service">Self-visit</option><option value="pickup">Pickup & drop</option></select>
-    <select value={status} onChange={e=>{setStatus(e.target.value);}} aria-label="Status">{statusOptions.map(s=><option key={s} value={s}>{s==="all"?"All statuses":s[0].toUpperCase()+s.slice(1)}</option>)}</select>
+    <label className="ab-search-field"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={e=>{setSearch(e.target.value);changePage(1);}} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/></label>
+    <select value={kind} onChange={e=>{setKind(e.target.value as Kind);changePage(1);}} aria-label="Booking type"><option value="all">All types</option><option value="service">Self-visit</option><option value="pickup">Pickup & drop</option></select>
+    <select value={status} onChange={e=>{setStatus(e.target.value);changePage(1);}} aria-label="Status">{statusOptions.map(s=><option key={s} value={s}>{s==="all"?"All statuses":s[0].toUpperCase()+s.slice(1)}</option>)}</select>
    </div>}
    </div>
    {tab==="calendar"&&<div className="ab-calendar-layout">
@@ -152,15 +161,15 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
       {canManage&&day>=today&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}>+ Create booking</button>}</div>}
     </div>
    </div>}
-   {tab==="all"&&<div className="ab-table-wrap">{matched.length?<table className="ab-table ab-appointments-expanded"><thead><tr><th>Customer / Reference</th>{isGlobalView&&<th className="ab-dealership-heading">Dealership</th>}<th>Appointment Date &amp; Time (IST)</th><th>Appointment Type</th><th>Reminder Status</th><th>Driver Status</th><th>Booking Status</th><th>View</th></tr></thead>
-    <tbody>{matched.map(r=>{const detail=appointmentTable[r.id];return <tr key={r.id}><td><div className="ab-table-customer"><span className="ab-table-avatar" aria-hidden="true">{r.customer_name?.trim().charAt(0).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong><small>{r.mobile}</small><small>Ref {r.booking_reference??"—"}</small></div></div></td>
+   {tab==="all"&&<><div className="ab-table-wrap ab-paginated-table" ref={tableScroll}>{matched.length?<table className="ab-table ab-appointments-expanded"><thead><tr><th>Customer / Reference</th>{isGlobalView&&<th className="ab-dealership-heading">Dealership</th>}<th>Appointment Date &amp; Time (IST)</th><th>Appointment Type</th><th>Reminder Status</th><th>Driver Status</th><th>Booking Status</th><th>View</th></tr></thead>
+    <tbody>{pageRows.map(r=>{const detail=appointmentTable[r.id];return <tr key={r.id}><td><div className="ab-table-customer"><span className="ab-table-avatar" aria-hidden="true">{r.customer_name?.trim().charAt(0).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong><small>{r.mobile}</small><small>Ref {r.booking_reference??"—"}</small></div></div></td>
      {isGlobalView&&<td>{dealershipNames[r.dealership_id]??"Unknown dealership"}</td>}
      <td>{displayDate(at(r.appointment_at!).date)} · {timeLabel(at(r.appointment_at!).time)}</td>
      <td>{kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</td>
      <td><span className="ab-operation-state">{detail?.reminder_status??"—"}</span></td>
      <td><span className="ab-operation-state">{detail?.driver_status??"—"}</span></td>
      <td><span className={"ab-status ab-"+r.status}>{r.status}</span></td>
-     <td><button type="button" className="ab-view-button" aria-label={"View booking "+(r.booking_reference??r.customer_name)} onClick={()=>setDetails(r)}>View ›</button></td></tr>;})}</tbody></table>:<div className="ab-empty">No matching appointments.</div>}</div>}
+     <td><button type="button" className="ab-view-button" aria-label={"View booking "+(r.booking_reference??r.customer_name)} onClick={()=>setDetails(r)}>View ›</button></td></tr>;})}</tbody></table>:<div className="ab-empty">No matching appointments.</div>}</div><footer className="ab-pagination-footer"><span role="status">Showing {matched.length?pageStart+1:0}–{Math.min(pageStart+APPOINTMENTS_PAGE_SIZE,matched.length)} of {matched.length} records</span><Pagination label="Appointment pages" page={currentPage} pages={pages} onChange={changePage}/></footer></>}
    {tab==="requests"&&<div className="ab-requests">{children}</div>}
    {tab==="reminders"&&<div className="ab-reminders">{reminders}</div>}
   </div>
