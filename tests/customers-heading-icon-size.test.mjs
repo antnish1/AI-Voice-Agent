@@ -1,14 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+const ui=readFileSync("src/app/(portal)/customers/customers-directory.tsx","utf8");
 const css=readFileSync("src/app/(portal)/customers/customers-reference.css","utf8");
-test("Customer heading uses compact desktop and mobile artwork dimensions",()=>{
- assert.match(css,/\.customers-ref-header \.customers-heading-icon\.customers-reference-heading-art\{\s*width:48px!important;height:48px!important;flex:0 0 48px!important/);
- assert.match(css,/\.customers-original-heading-robot\{\s*display:block;width:48px;height:48px;flex:none/);
- assert.match(css,/\.customers-original-heading-robot\{width:40px!important;height:40px!important;flex-basis:40px!important/);
- assert.match(css,/\.customers-ref-header \.customers-header-heading\{gap:10px!important;align-items:center/);
+test("Customers register replaces the standalone heading without an empty header",()=>{
+ assert.doesNotMatch(ui,/className="customers-ref-header"|customers-original-heading-robot|<h1>Customers<\/h1>/);
+ assert.match(ui,/<section className="customers-list-panel" aria-labelledby="customers-list-heading">/);
+ assert.match(ui,/<h2 id="customers-list-heading"><Icon name="users" size=\{18\}\/> Customer List<\/h2>/);
+ assert.match(css,/\.customers-reference:not\(\.customer-profile-portal-scope\)\{padding-top:0\}/);
+ assert.match(css,/\.customers-reference>\.customers-list-panel\{margin-top:0\}/);
 });
-test("Original transparent artwork retains its complete uncropped silhouette",()=>{
- assert.ok(css.includes('background-image:url("/assets/robot-icons/welcome-team.png")'));
- assert.match(css,/\.customers-ref-header \.customers-original-heading-robot\{background-color:transparent!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;overflow:visible!important;mask-image:none!important;-webkit-mask-image:none!important/);
+test("Customer register controls and records remain available",()=>{
+ for(const token of ["Search customers...","Filter campaign","Filter dealership","List view","Grid view","Export","customers-records-table","<Pagination"])assert.ok(ui.includes(token),token);
 });
