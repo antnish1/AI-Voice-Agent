@@ -49,7 +49,7 @@ export function MotionEnhancements({route,enabled}:{route:string;enabled:boolean
         // Never hide anything until it is observed and safely available.
         observer.observe(el);
       });
-      parent.querySelectorAll<HTMLElement>(elevation).forEach(el=>el.classList.add("frontier-motion-lift"));
+      parent.querySelectorAll<HTMLElement>(elevation).forEach(el=>{if(!el.classList.contains("frontier-motion-lift"))el.classList.add("frontier-motion-lift");});
     };
     register();
     let frame=0;const changed=new Set<HTMLElement>();const mutation=new MutationObserver(records=>{for(const record of records){const node=record.target instanceof Element?record.target:record.target.parentElement;const surface=node?.closest<HTMLElement>("tbody,.customers-card-grid,.reports-ref-donut,.calllogs-donut,.ref-chart-bars");if(surface&&parent.contains(surface))changed.add(surface);}if(changed.size&&!frame)frame=requestAnimationFrame(()=>{frame=0;register();for(const surface of changed){if(!surface.isConnected)continue;surface.getAnimations().filter(a=>a.id==="frontier-filter-update").forEach(a=>a.cancel());const animation=surface.animate([{opacity:.82},{opacity:1}],{duration:180,easing:"ease-out"});animation.id="frontier-filter-update";}changed.clear();});});
