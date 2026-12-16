@@ -1867,3 +1867,33 @@
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .ab-illustrated-panel .ab-appointments-expanded tbody td:nth-child(2){
  background:transparent;
 }
+
+/* Compact Appointments heading and sticky ledger headings after removing KPIs. */
+.crm-app .crm-main.ref-main .ab .ab-heading-robot{
+ width:48px!important;height:48px!important;max-width:48px!important;
+ object-fit:contain;object-position:center;flex:0 0 48px;
+ background:transparent!important;
+}
+.crm-app .crm-main.ref-main .ab .ab-heading-identity{gap:10px!important}
+@media(max-width:650px){
+ .crm-app .crm-main.ref-main .ab .ab-heading-robot{
+  width:40px!important;height:40px!important;max-width:40px!important;flex-basis:40px;
+ }
+}
+/* The All Appointments grid scrolls independently, keeping the complete navy
+   header (including Dealership in global view) at the top of its scroll area. */
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-table-wrap:has(.ab-appointments-expanded){
+ position:relative;min-width:0;max-height:clamp(320px,calc(100dvh - 240px),1100px)!important;
+ overflow-x:auto!important;overflow-y:auto!important;overscroll-behavior:contain;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-appointments-expanded thead th{
+ position:sticky!important;top:0!important;z-index:4;
+ background:#193b60!important;color:#fff!important;
+ background-clip:padding-box;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-appointments-expanded thead th:first-child{
+ left:0!important;z-index:6;
+}
+.crm-app .crm-main.ref-main .ab .ab-illustrated-panel .ab-appointments-expanded thead th.ab-dealership-heading{
+ top:0!important;z-index:5;
+}
