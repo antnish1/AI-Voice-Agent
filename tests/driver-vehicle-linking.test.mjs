@@ -8,8 +8,8 @@ const css=readFileSync("src/app/(portal)/booking-operations.css","utf8");
 const actions=readFileSync("src/app/(portal)/appointments/booking-actions.ts","utf8");
 test("Driver Assignments uses actual, dealership-scoped vehicle data",()=>{
  assert.match(page,/vehicle_registration_number/);
- assert.match(page,/appointmentVehicleData\(booking,prospects\)/);
- assert.match(page,/\.eq\("dealership_id",dealer\)\.in\("registration_number"/);
+ assert.match(page,/appointmentVehicleData\(booking,prospects\.filter\(p=>p\.dealership_id===booking\.dealership_id\)\)/);
+ assert.match(page,/if\(!itUser\)query=query\.eq\("dealership_id",dealer\)/);
  assert.doesNotMatch(pageView,/canLinkVehicle=\{canLinkVehicle\}/);
  assert.doesNotMatch(pageView,/vehicleOptions=\{vehicleOptions\}/);
 });
