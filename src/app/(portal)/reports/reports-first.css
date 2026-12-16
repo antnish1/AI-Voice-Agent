@@ -5,12 +5,12 @@
 }
 :root:root .crm-app.crm-app .reports-first .reports-ref-heading{
  min-height:52px!important;padding:5px 12px!important;margin:0 0 5px!important;
- gap:8px;background:#142f50!important;border:1px solid #142f50!important;border-radius:9px!important;
+ gap:8px;background:transparent!important;border:0!important;border-bottom:1px solid var(--r-line,#e5ebf3)!important;border-radius:0!important;box-shadow:none!important;
  flex-wrap:wrap;flex:none;
 }
 :root:root .crm-app.crm-app .reports-first .reports-ref-heading-left{gap:8px;min-width:0;max-width:none}
-:root:root .crm-app.crm-app .reports-first .reports-ref-heading h1{font-size:21px!important;line-height:1.2;margin:0!important;color:white!important}
-:root:root .crm-app.crm-app .reports-first .reports-ref-heading p{font-size:10px;line-height:1.2;margin:0;color:#dbe7f6!important}
+:root:root .crm-app.crm-app .reports-first .reports-ref-heading h1{font-size:21px!important;line-height:1.2;margin:0!important;color:var(--r-ink,#142f50)!important}
+:root:root .crm-app.crm-app .reports-first .reports-ref-heading p{font-size:10px;line-height:1.2;margin:0;color:var(--r-muted,#64748b)!important}
 :root:root .crm-app.crm-app .reports-first .reports-ref-heading .reports-ref-heading-icon{width:36px!important;height:36px!important;flex:0 0 36px!important}
 :root:root .crm-app.crm-app .reports-first .reports-ref-heading .reports-reference-robot{width:100%!important;height:100%!important}
 :root:root .crm-app.crm-app .reports-first .reports-ref-header-actions{gap:5px;max-width:100%;margin-left:auto}
@@ -77,3 +77,15 @@
 @media(prefers-reduced-motion:reduce){
  .crm-app .reports-first .reports-first-analytics-panel,.crm-app .reports-first .reports-first-chevron{animation:none!important;transition:none!important}
 }
+
+/* Restore the existing illustrated KPIs without changing shared card geometry. */
+:root:root .crm-app.crm-app .reports-first .reports-ref-heading::before{display:none!important}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>.reports-ref-kpi-icon{display:grid!important;place-items:center;visibility:visible!important;opacity:1!important;grid-column:1!important;grid-row:1!important;width:42px!important;height:42px!important;flex:0 0 42px!important;background:transparent!important}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>.reports-ref-kpi-icon>.reports-reference-robot{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important}
+:root:root .crm-app.crm-app .reports-first[data-test-report=true] .reports-ref-table-card>.tablewrap{min-height:0!important;flex:none}
+:root:root .crm-app.crm-app .reports-first .reports-qa-panel{margin:8px 0 0!important;padding:8px!important;border-radius:8px}
+:root:root .crm-app.crm-app .reports-first .reports-qa-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 8px!important}
+:root:root .crm-app.crm-app .reports-first .reports-qa-heading h3{margin:0;font-size:15px;line-height:1.3}
+:root:root .crm-app.crm-app .reports-first .reports-qa-load{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:6px 12px!important;border:1px solid #254768!important;border-radius:6px!important;background:#173657!important;color:#fff!important;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap}
+:root:root .crm-app.crm-app .reports-first .reports-qa-load:hover:not(:disabled){background:#254768!important}
+:root:root .crm-app.crm-app .reports-first .reports-qa-load:disabled{opacity:.65;cursor:wait}
