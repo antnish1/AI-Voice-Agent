@@ -34,7 +34,7 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
  const data=result?.scope===scope?result.data:(!error&&canCache?cache?.read<T>(scope)??null:null);
  const reload=useCallback(()=>{cache?.clear();setRevision(v=>v+1);},[cache]);
  useEffect(()=>{
-  const onVisibility=()=>{if(document.visibilityState==="visible"&&canCache){setResult(null);reload();}};
+  const onVisibility=()=>{if(document.visibilityState==="visible"&&canCache)reload();};
   window.addEventListener(PORTAL_REFRESH_EVENT,reload);
   document.addEventListener("visibilitychange",onVisibility);
   return()=>{window.removeEventListener(PORTAL_REFRESH_EVENT,reload);document.removeEventListener("visibilitychange",onVisibility);};
