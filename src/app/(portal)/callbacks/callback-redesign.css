@@ -30,46 +30,15 @@
 @media(max-width:550px){.cb-reference .crm-callback-redesign{padding:14px 10px}.crm-callback-redesign .crm-ops-heading h2{font-size:17px}.crm-cb-kpis{gap:14px 8px}.crm-cb-kpi{min-height:74px}.crm-cb-kpi-art{width:51px!important;height:50px!important}.crm-cb-kpi strong{font-size:23px}.crm-callback-redesign .crm-ops-toolbar{flex-wrap:wrap}.crm-callback-redesign .crm-ops-toolbar input{flex-basis:100%}.crm-callback-redesign .crm-ops-toolbar select{flex:1 1 100%}}
 
 
-/* Callbacks title/actions align with the unboxed Appointments page heading. */
-.cb-reference .crm-callback-page-header{
- display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
- gap:12px;padding:4px 5px 13px;margin:0;
- background:transparent;border:0;box-shadow:none;
-}
-.cb-reference .crm-callback-page-identity{display:flex;align-items:center;gap:13px;min-width:0}
-.cb-reference .crm-callback-page-art{
- display:block;flex:none;object-fit:contain;width:78px;height:78px;
-}
-.cb-reference .crm-callback-page-header h1{
- margin:0;color:#182d47;font-size:clamp(24px,2.2vw,32px);
- letter-spacing:-.7px;line-height:1.2;font-weight:760;
-}
-.cb-reference .crm-callback-page-accent{
- display:block;width:43px;height:4px;background:#e2263a;
- border-radius:5px;margin-top:10px;
-}
-.cb-reference .crm-callback-page-new{
- border:0;border-radius:10px;padding:10px 16px;min-height:39px;
- background:#193b60;color:#fff;font-size:12px;font-weight:740;
- box-shadow:0 3px 8px #152b4c1d;cursor:pointer;
-}
+/* Callback identity and controls share the register toolbar. */
+.cb-reference .crm-callback-page-identity{display:flex;align-items:center;gap:8px;min-width:0;flex:0 0 auto}
+.cb-reference .crm-callback-page-art{display:block;object-fit:contain;width:36px;height:36px;flex:0 0 36px}
+.cb-reference .crm-callback-page-identity h1{margin:0;color:#182d47;font-size:22px;letter-spacing:-.4px;line-height:1.15;font-weight:760}
+.cb-reference .crm-callback-page-accent{display:block;width:26px;height:3px;background:#e2263a;border-radius:4px;margin-top:4px}
+.cb-reference .crm-callback-page-new{border:0;border-radius:8px;padding:0 13px;height:36px;min-height:36px;background:#193b60;color:#fff;font-size:12px;font-weight:740;white-space:nowrap;cursor:pointer}
 .cb-reference .crm-callback-page-new:hover{background:#2b5077}
-.cb-reference .crm-callback-page-new:focus-visible{
- outline:2px solid #3b83cf;outline-offset:2px;
-}
-.cb-reference .crm-callback-redesign{
- padding-top:16px;
-}
-.cb-reference .crm-callback-redesign .crm-cb-kpis{margin-top:1px}
-@media(max-width:620px){
- .cb-reference .crm-callback-page-header{padding:5px 2px 11px}
- .cb-reference .crm-callback-page-art{width:56px;height:56px}
- .cb-reference .crm-callback-page-identity{gap:9px}
- .cb-reference .crm-callback-page-header h1{font-size:23px}
- .cb-reference .crm-callback-page-new{margin-left:auto}
-}
-:root[data-theme="dark"] .cb-reference .crm-callback-page-header h1{color:#edf4ff}
-
+.cb-reference .crm-callback-page-new:focus-visible{outline:2px solid #3b83cf;outline-offset:2px}
+:root[data-theme="dark"] .cb-reference .crm-callback-page-identity h1{color:#edf4ff}
 
 /* Callback CRM: extra data columns remain compact with horizontal scrolling. */
 .cb-reference .crm-callback-redesign .tablewrap{max-width:100%;overflow-x:auto}
@@ -201,9 +170,7 @@
  min-height:calc(100dvh - 110px);
  height:calc(100dvh - 110px);
 }
-.crm-app .crm-main.ref-main .cb-reference>.crm-callback-page-header{flex:0 0 auto}
 .crm-app .crm-main.ref-main .cb-reference>.crm-panel{flex:0 0 auto;max-height:35dvh;overflow:auto}
-.cb-reference .crm-callback-page-art{width:72px;height:72px;flex:0 0 72px;object-fit:contain}
 .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign{
  display:flex;flex-direction:column;flex:1 1 0;min-width:0;min-height:260px;
  padding-bottom:10px;
@@ -235,7 +202,35 @@
 :root[data-theme="dark"] .crm-callback-record-count{color:#aebed1}
 @media(max-width:760px){
  .crm-app .crm-main.ref-main .cb-reference{height:auto;min-height:calc(100dvh - 100px)}
- .cb-reference .crm-callback-page-art{width:54px;height:54px;flex-basis:54px}
  .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign{flex:1 1 auto;min-height:calc(100dvh - 220px)}
  .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .tablewrap{flex:1 1 auto;min-height:260px;max-height:calc(100dvh - 250px);overflow-x:auto;overflow-y:auto}
+}
+
+/* Keep toolbar controls compact; only the table scrolls horizontally. */
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign{
+ padding-top:10px;
+}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-callback-register-toolbar{
+ display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 10px;
+}
+.cb-reference .crm-callback-register-toolbar .crm-callback-search{
+ position:relative;display:flex;align-items:center;flex:0 1 320px;min-width:0;max-width:320px;
+}
+.cb-reference .crm-callback-search svg{position:absolute;left:10px;width:16px;height:16px;color:#64748b;pointer-events:none}
+.cb-reference .crm-callback-register-toolbar .crm-callback-search input{
+ box-sizing:border-box;width:100%;min-width:0;min-height:36px;height:36px;flex:1 1 auto;padding:6px 10px 6px 32px;
+}
+.cb-reference .crm-callback-toolbar-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto}
+.cb-reference .crm-callback-register-toolbar .crm-callback-toolbar-actions select{
+ box-sizing:border-box;width:140px;min-width:0;min-height:36px;height:36px;flex:0 0 140px;padding:6px 9px;
+}
+.cb-reference .crm-callback-register-toolbar .crm-callback-page-new{flex:0 0 auto}
+@media(max-width:850px){
+ .cb-reference .crm-callback-register-toolbar .crm-callback-search{flex:1 1 220px;max-width:320px}
+}
+@media(max-width:550px){
+ .cb-reference .crm-callback-register-toolbar .crm-callback-search{order:3;flex:1 1 100%;max-width:none}
+ .cb-reference .crm-callback-toolbar-actions{flex-wrap:wrap;max-width:100%}
+ .cb-reference .crm-callback-register-toolbar .crm-callback-toolbar-actions select{width:130px;flex-basis:130px}
+ .cb-reference .crm-callback-page-identity h1{font-size:20px}
 }
