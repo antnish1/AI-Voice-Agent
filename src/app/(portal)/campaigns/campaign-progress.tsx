@@ -24,7 +24,7 @@ function CampaignPerformance({daily,totalCalls}:{daily:PerformanceDay[];totalCal
 }
 export function CampaignProgress(p:Props){
  const router=useRouter(),[refreshPending,startRefresh]=useTransition(),[manualRefreshing,setManualRefreshing]=useState(false),[filter,setFilter]=useState("All"),[action,setAction]=useState<"pause"|"resume"|"cancel"|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[backPending,setBackPending]=useState(false);
- const [analyticsExpanded,setAnalyticsExpanded]=useState(true);
+ const [analyticsExpanded,setAnalyticsExpanded]=useState(false);
  const running=useRef(false),lastProvider=useRef(0),leaving=useRef(false),actionLock=useRef(false);
  const refreshing=manualRefreshing||refreshPending;
  useEffect(()=>{const reset=()=>{leaving.current=false;setBackPending(false);};window.addEventListener("pageshow",reset);return()=>window.removeEventListener("pageshow",reset);},[]);
