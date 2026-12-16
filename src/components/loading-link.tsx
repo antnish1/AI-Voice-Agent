@@ -2,7 +2,6 @@
 import Link from "next/link";
 import {useState,useEffect,useRef,type ComponentProps} from "react";
 import {usePathname,useSearchParams} from "next/navigation";
-import {flushSync} from "react-dom";
 export function LoadingLink({children,loadingLabel="Opening…",onClick,...props}:ComponentProps<typeof Link>&{loadingLabel?:string}){
  const [pending,setPending]=useState(false),locked=useRef(false);
  const pathname=usePathname(),search=useSearchParams().toString();
@@ -14,6 +13,6 @@ export function LoadingLink({children,loadingLabel="Opening…",onClick,...props
   onClick?.(e);if(e.defaultPrevented)return;
   const dest=new URL(e.currentTarget.href,window.location.href);
   if(dest.pathname===window.location.pathname&&dest.search===window.location.search)return;
-  locked.current=true;flushSync(()=>setPending(true));
+  locked.current=true;setPending(true);
  }}>{pending?<span className="global-action-feedback"><span className="global-action-spinner" aria-hidden="true"/>{loadingLabel}</span>:children}</Link>;
 }
