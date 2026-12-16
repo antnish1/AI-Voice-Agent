@@ -20,3 +20,23 @@ test("Existing accent autosave and fullscreen, shortcuts and on-demand health ch
  assert.ok(ui.includes('health.database==="Reachable"'));
  assert.ok(ui.includes("Sarvam, telephony and webhook live health are not tested by this check."));
 });
+
+test("Only Keyboard Shortcuts starts collapsed",()=>{
+ assert.match(ui,/defaultOpen=true/);
+ assert.match(ui,/useState\(defaultOpen\)/);
+ assert.match(ui,/<AdvancedSection title="Keyboard Shortcuts"[^>]*defaultOpen=\{false\}/);
+ assert.equal((ui.match(/defaultOpen=\{false\}/g)||[]).length,1);
+ for(const title of ["Workspace Tools","System Health","Connection Check"]){
+  const tag=ui.match(new RegExp('<AdvancedSection title="'+title+'"[^>]*>'))?.[0];
+  assert.ok(tag,title);
+  assert.doesNotMatch(tag,/defaultOpen=/);
+ }
+ assert.match(ui,/onClick=\{\(\)=>setOpen\(v=>!v\)\}/);
+});
+test("Settings content stretches without changing navigation grid or modal sizing",()=>{
+ const layout=readFileSync("src/app/(portal)/settings/dealership-layout.css","utf8");
+ assert.match(css,/\.settings-ref-advanced-panel\{[^}]*align-self:stretch;width:100%;min-width:0;box-sizing:border-box/);
+ assert.match(layout,/\.settings-ref>\.settings-ref-layout\{width:100%;min-width:0;max-width:100%/);
+ assert.match(layout,/\.settings-ref \.settings-ref-main\{width:100%;max-width:100%;min-width:0;align-items:stretch/);
+ assert.match(layout,/\.settings-ref-main>:is\(\.settings-ref-profile-card,\.settings-ref-other-panel,\.settings-ref-card-grid,\.settings-voice-tab\)\{width:100%;max-width:100%/);
+});
