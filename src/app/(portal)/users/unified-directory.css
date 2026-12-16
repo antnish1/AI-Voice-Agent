@@ -382,3 +382,14 @@ dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:
 
 /* Center the edit dealership close glyph independently of button defaults. */
 .crm-app dialog.it-dealer-action-dialog .it-dealer-edit-heading .it-dealer-modal-close{box-sizing:border-box;padding:0!important;display:grid!important;place-items:center!important}
+
+/* Counts appear exclusively in the existing two account navigation tabs. */
+.crm-app .it-user-page .it-account-table-tabs .it-account-tab-count{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-width:23px;height:21px;padding:0 6px;box-sizing:border-box;
+ border-radius:999px;background:#e0e7ef;color:#193b60;
+ font-size:11px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;
+}
+.crm-app .it-user-page .it-account-table-tabs button[aria-selected="true"] .it-account-tab-count{background:#fff;color:#d71920}
+:root[data-theme="dark"] .crm-app .it-user-page .it-account-table-tabs button[aria-selected="false"] .it-account-tab-count{background:#344b67;color:#e5eefb}
+@media(max-width:540px){.crm-app .it-user-page .it-account-table-tabs .it-account-tab-count{min-width:21px;height:20px;padding:0 5px}}

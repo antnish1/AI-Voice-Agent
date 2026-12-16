@@ -185,10 +185,10 @@ test("temporary password form supports optional custom password and email correc
  assert.match(edge,/correctedEmail\?\{email:correctedEmail\}/);
 });
 
- test("user management keeps KPIs and separates user and dealership tables",()=>{
+ test("user management removes KPI cards and separates user and dealership tables",()=>{
  const ui=file("../src/app/(portal)/users/user-management.tsx");
  assert.doesNotMatch(ui,/it-user-permission|Create User \(No Email\)|>Refresh<|it-user-search|it-register-tabs|directoryView/);
- assert.match(ui,/>Dealerships<.*>Dealer users<.*>Active accounts<.*>System permission</);
+ assert.doesNotMatch(ui,/className="it-user-stats"|className="it-user-summary"/);
  assert.match(ui,/role="tablist" aria-label="User management tables"/);
  assert.match(ui,/aria-selected=\{activeTable==="users"\}/);
  assert.match(ui,/aria-selected=\{activeTable==="dealerships"\}/);
@@ -234,15 +234,21 @@ test("dealership lifecycle requires IT authorization and protects linked data",(
  assert.match(sql,/revoke all on function public\.frontvox_dealership_lifecycle\(uuid,text\) from public,anon,authenticated/);
 });
 
-test("user summary buttons select the corresponding account list without changing permissions",()=>{
+test("sliding user and dealership tabs display live counts without hidden summary filters",()=>{
  const ui=file("../src/app/(portal)/users/user-management.tsx");
- for(const key of ["dealerships","users","active","permission"]){
-  assert.ok(ui.includes('aria-pressed={summary==="'+key+'"} onClick={()=>selectSummary("'+key+'")}'));
- }
- assert.ok(ui.includes('setActiveTable(key==="dealerships"?"dealerships":"users")'));
- assert.ok(ui.includes('summary!=="active"||isActiveAccount(u)'));
- assert.ok(ui.includes('summary!=="permission"||isManageableDealershipRole(u.role)'));
- assert.ok(ui.includes('users.filter(isActiveAccount).length'));
+ const css=file("../src/app/(portal)/users/unified-directory.css");
+ assert.doesNotMatch(ui,/className="it-user-stats"|className="it-user-summary"|selectSummary|selectedSummary/);
+ assert.ok(ui.includes('function selectTable(tab:"users"|"dealerships")'));
+ assert.ok(ui.includes('onClick={()=>selectTable("users")}'));
+ assert.ok(ui.includes('onClick={()=>selectTable("dealerships")}'));
+ assert.ok(ui.includes('{loading?"—":users.length}'));
+ assert.ok(ui.includes('{loading?"—":dealers.length}'));
+ assert.ok(ui.includes('className="it-account-tab-count"'));
+ assert.ok(ui.includes('filteredUsers=users.filter(u=>matchesSearch'));
+ assert.doesNotMatch(ui,/summary==="active"|summary==="permission"/);
+ assert.ok(css.includes('button[aria-selected="true"] .it-account-tab-count{background:#fff;color:#d71920}'));
+ assert.ok(ui.includes('<h2 className="it-icon-heading"><ManagementIcon name="users"/>Dealership User Accounts</h2>'));
+ assert.ok(ui.includes('<h2 className="it-icon-heading"><ManagementIcon name="building"/>Dealership Accounts</h2>'));
 });
 test("user management header matches Reports responsive artwork dimensions",()=>{
  const css=file("../src/app/(portal)/users/unified-directory.css");
