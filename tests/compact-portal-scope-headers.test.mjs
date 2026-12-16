@@ -6,15 +6,16 @@ const appointment=readFileSync("src/app/(portal)/appointments/booking-console.ts
 const driver=readFileSync("src/app/(portal)/booking-operations.tsx","utf8");
 const css=readFileSync("src/app/(portal)/appointments/appointment-ledger.css","utf8");
 
-test("booking page headings lead directly into KPI sections without redundant scope banners",()=>{
+test("booking page heading leads directly into appointment workspace without KPI or scope banners",()=>{
  assert.doesNotMatch(appointment,/ab-global-scope|IT Super User · All dealerships/);
  assert.doesNotMatch(driver,/bo-global-scope|IT Super User · All dealerships/);
- assert.match(appointment,/<\/div>\s*<div className="ab-stats">/);
+ assert.match(appointment,/<\/div>\s*\{notice&&<div className="ab-notice"[^\n]*<\/div>\}\s*<div className="ab-panel ab-illustrated-panel">/);
+ assert.doesNotMatch(appointment,/className="ab-stats"|ab-summary-button|summaryFilter/);
  assert.match(driver,/<\/header>\s*<section className="bo-redesign-stats"/);
  assert.match(css,/padding:2px 0 5px!important;\s*min-height:0;\s*margin:0 0 4px;/);
 });
 test("global dealership visibility and active-dealership action restrictions remain",()=>{
- assert.match(appointment,/isGlobalView&&<th>Dealership<\/th>/);
+ assert.match(appointment,/isGlobalView&&<th className="ab-dealership-heading">Dealership<\/th>/);
  assert.match(appointment,/details\.dealership_id===dealershipId/);
  assert.match(driver,/isGlobalView&&<small>\{dealershipNames\[r\.dealershipId\]/);
  assert.match(driver,/selectableBookings=bookings\.filter\(b=>b\.dealership_id===dealer\)/);
