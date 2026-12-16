@@ -35,7 +35,13 @@ test("Appointments, Requests and Reminders omit unwanted copy and visible refres
  for(const label of ["Customer appointments, with unlimited bookings at any future time.","India Standard Time","Refresh"])assert.ok(!page.includes(label),label);
  for(const label of ["Service appointments remain requests until the workshop confirms them.","Only genuine dealership callback requests are shown. AI callbacks are distinct from advisor tasks; automatic calling requires explicit server enablement and live consent checks."])assert.ok(!manager.includes(label),label);
  for(const label of ["Scheduled customer calls, delivery outcomes and exceptions in one queue.","Default reminder: 10:00 AM IST one day before appointment. Recent bookings are queued promptly.","These records track reminder obligations. Automatic Kajal reminder dialing uses a dedicated appointment-aware agent only when enabled for authorized contacts."])assert.ok(!booking.includes(label),label);
- assert.match(manager,/kind!=="callbacks"&&!appointmentDesign&&<button type="button" onClick=\{\(\)=>router\.refresh\(\)\}>Refresh<\/button>/);
+ // The shared toolbar is now split by workflow kind. Verify both guards.
+ const callbackToolbar=manager.match(/\{kind==="callbacks"&&<header className="crm-ops-toolbar crm-callback-register-toolbar">[\s\S]*?<\/header>\}/)?.[0];
+ const otherToolbar=manager.match(/\{kind!=="callbacks"&&<div className="crm-ops-toolbar">[^\n]*<\/div>\}/)?.[0];
+ assert.ok(callbackToolbar,"Callback toolbar must be independently scoped");
+ assert.ok(otherToolbar,"Other workflow toolbar must exclude callbacks");
+ assert.doesNotMatch(callbackToolbar,/>Refresh<\/button>/);
+ assert.match(otherToolbar,/\{!appointmentDesign&&<button type="button" onClick=\{\(\)=>router\.refresh\(\)\}>Refresh<\/button>\}/);
 });
 
 test("Appointment Details popup follows reference design and preserves stored booking information",()=>{
