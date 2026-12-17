@@ -22,5 +22,5 @@ test("Campaigns retries transient requests only and has an honest recovery state
  assert.match(portal,/Campaigns are temporarily unavailable/);
  assert.match(portal,/Your campaigns have not been changed/);
  assert.match(portal,/onClick=\{reload\}>Try again/);
- assert.match(portal,/module!=="campaigns"&&<p role="alert">/);
+ assert.match(portal,/module!=="campaigns"&&module!=="campaign-outbound"&&<p role="alert">/);
 });
