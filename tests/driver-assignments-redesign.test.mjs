@@ -5,7 +5,7 @@ const source=readFileSync("src/app/(portal)/booking-operations.tsx","utf8");
 const css=readFileSync("src/app/(portal)/booking-operations.css","utf8");
 const driver=source.slice(source.indexOf("export function DriverDashboard"));
 test("Driver Assignments removes summary KPIs and retains the assignment queue",()=>{
- for(const text of ["bo-redesign-hero","bo-redesign-table","Assignment Queue"])assert.ok(driver.includes(text),text);
+ for(const text of ["bo-driver-unified-toolbar","bo-redesign-table","Driver Assignments"])assert.ok(driver.includes(text),text);
  assert.doesNotMatch(driver,/bo-redesign-stats|bo-redesign-stat|Today's Pickups|Today's Unassigned|Total Unassigned|Advance Calls Due/);
  assert.match(driver,/src="\/assets\/robot-icons\/contacts\.png"/);
  assert.doesNotMatch(driver,/Driver Coordination/);

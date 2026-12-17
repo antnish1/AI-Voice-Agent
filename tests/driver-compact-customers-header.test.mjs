@@ -12,7 +12,7 @@ test("Driver Assignments header stays unboxed and uses Reports-size typography a
  assert.match(css,/@media\(max-width:680px\)/);
 });
 test("Driver actions and operational tables remain intact",()=>{
- for(const value of ["Booking Reminders","Assign Driver","Assignment Queue","Call Customer","bo-assignment-drawer"]){
+ for(const value of ["Booking Reminders","Assign Driver","bo-driver-unified-toolbar","Call Customer","bo-assignment-drawer"]){
   assert.ok(ui.includes(value),value);
  }
  assert.doesNotMatch(ui,/className="bo-redesign-stats"/);

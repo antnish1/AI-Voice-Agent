@@ -11,7 +11,7 @@ test("booking page heading leads directly into appointment workspace without KPI
  assert.doesNotMatch(driver,/bo-global-scope|IT Super User · All dealerships/);
  assert.match(appointment,/<\/div>\s*\{notice&&<div className="ab-notice"[^\n]*<\/div>\}\s*<div className="ab-panel ab-illustrated-panel">/);
  assert.doesNotMatch(appointment,/className="ab-stats"|ab-summary-button|summaryFilter/);
- assert.match(driver,/<\/header>\s*<section className="bo-redesign-panel" aria-label="Pickup assignment queue">/);
+ assert.match(driver,/<section className="bo-redesign-panel" aria-label="Pickup assignment queue">\s*<header className="bo-redesign-toolbar bo-driver-unified-toolbar">/);
  assert.doesNotMatch(driver,/className="bo-redesign-stats"/);
  assert.match(css,/padding:2px 0 5px!important;\s*min-height:0;\s*margin:0 0 4px;/);
 });

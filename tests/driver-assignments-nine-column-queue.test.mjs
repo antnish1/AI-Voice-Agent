@@ -58,7 +58,7 @@ test("driver queue pages filtered records while retaining empty state and operat
  assert.match(driver,/const pages=Math\.max\(1,Math\.ceil\(filteredRows\.length\/DRIVER_PAGE_SIZE\)\)/);
  assert.match(driver,/const currentPage=Math\.min\(page,pages\)/);
  assert.match(driver,/filteredRows\.slice\(pageStart,pageStart\+DRIVER_PAGE_SIZE\)/);
- assert.match(driver,/useEffect\(\(\)=>\{setPage\(1\);\},\[search,filterStatus,filterDate\]\)/);
+ assert.match(driver,/useEffect\(\(\)=>\{setPage\(1\);\},\[search,filterStatus\]\)/);
  assert.match(queue,/\{pageRows\.map\(r=>/);
  assert.match(queue,/!filteredRows\.length&&<tr>/);
  assert.match(queue,/<Pagination label="Driver assignment pages" page=\{currentPage\} pages=\{pages\} onChange=\{setPage\}\/>/);
