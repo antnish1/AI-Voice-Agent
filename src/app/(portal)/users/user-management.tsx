@@ -57,6 +57,7 @@ export function UserManagement(){
  const dismissIssuedPassword=()=>{issuedDialogRef.current?.close();setIssuedPassword("");setIssuedFor("");setPasswordVisible(true);setPasswordCopyError("");};
  useEffect(()=>{if(issuedPassword&&!issuedDialogRef.current?.open){setPasswordVisible(true);setPasswordCopyError("");issuedDialogRef.current?.showModal();}},[issuedPassword]);
  const dialogRef=useRef<HTMLDialogElement>(null);
+ const userDialogRef=useRef<HTMLDialogElement>(null);
  const resetDialogRef=useRef<HTMLDialogElement>(null);
  const [selectedAccount,setSelectedAccount]=useState<Account|null>(null);
  const [accountMode,setAccountMode]=useState<"password"|"edit"|"lifecycle">("password");
@@ -104,7 +105,7 @@ export function UserManagement(){
  };
  const saveDealerAction=(e:React.FormEvent)=>{e.preventDefault();if(!dealerTarget||pending)return;setDealerError("");startTransition(async()=>{try{const result=await call({action:dealerMode+"-dealership",dealershipId:dealerTarget.id,name:dealerTarget.name,address:dealerTarget.address??"",mobile:dealerTarget.mobile??"",contactPerson:dealerTarget.contact_person??dealerTarget.contact??"",email:dealerTarget.email??"",confirm:dealerConfirm});setNotice(result.message??"Dealership updated.");dealerActionDialog.current?.close();await load();}catch(e){setDealerError(e instanceof Error?e.message:"Unable to update dealership.");}});};
  return <div className="it-user-page">
-  <header className="it-user-heading"><div className="calllogs-heading-left it-user-title"><span className="calllogs-main-icon" aria-hidden="true"><UserRobotArtwork kind="header"/></span><div className="it-user-header-copy"><h1>User Management</h1></div></div><button type="button" className="it-create-dealer" onClick={openDealer}><ManagementIcon name="plus"/> Create Dealership</button></header>
+  <header className="it-user-heading"><div className="calllogs-heading-left it-user-title"><span className="calllogs-main-icon" aria-hidden="true"><UserRobotArtwork kind="header"/></span><div className="it-user-header-copy"><h1>User Management</h1></div></div><div className="it-user-heading-actions"><button type="button" className="it-create-user-trigger" aria-haspopup="dialog" aria-controls="create-dealership-user-dialog" onClick={()=>userDialogRef.current?.showModal()}><ManagementIcon name="userPlus"/> Create Dealership User <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" className="it-create-dealer" onClick={openDealer}><ManagementIcon name="plus"/> Create Dealership</button></div></header>
   {error&&<p role="alert" className="it-user-error">{error}</p>}{notice&&<div role="status" aria-live="polite" className="it-user-toast"><span className="it-user-toast-check" aria-hidden="true">✓</span><span>{notice}</span><button type="button" aria-label="Dismiss notification" onClick={()=>setNotice("")}>×</button></div>}
   <dialog ref={issuedDialogRef} className="it-password-success-dialog" aria-labelledby="it-password-success-title" aria-describedby="it-password-success-description" onClose={dismissIssuedPassword}>
    {issuedPassword&&<div className="it-password-success-panel">
@@ -226,9 +227,10 @@ export function UserManagement(){
     <div className="it-compact-modal-footer"><button type="button" disabled={pending} onClick={()=>resetDialogRef.current?.close()}>Close</button></div>
    </section>}
   </dialog>
-  <div className="it-user-creation-grid it-user-single">
+  <dialog id="create-dealership-user-dialog" ref={userDialogRef} className="it-dealer-dialog it-create-user-dialog" aria-labelledby="create-dealership-user-title" onCancel={e=>{if(pending)e.preventDefault();}}>
+   <div className="it-user-creation-grid it-user-single">
    <section className="it-user-card">
-    <h2 className="it-icon-heading"><ManagementIcon name="userPlus"/>Create Dealership User</h2>
+    <div className="it-user-table-head"><h2 id="create-dealership-user-title" className="it-icon-heading"><ManagementIcon name="userPlus"/>Create Dealership User</h2><button type="button" aria-label="Close create user form" disabled={pending} onClick={()=>userDialogRef.current?.close()}>×</button></div>
     <form className="it-user-form it-create-user-form" onSubmit={makeUser}>
      <label><span className="it-field-caption"><ManagementIcon name="building"/>Dealership</span><select required value={employee.dealershipId} onChange={e=>setEmployee(v=>({...v,dealershipId:e.target.value}))}><option value="">Select dealership</option>{dealers.filter(d=>d.is_active!==false).map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
      <label><span className="it-field-caption"><ManagementIcon name="phone"/>Mobile No.</span><input required type="tel" maxLength={20} placeholder="10-digit Indian mobile" value={employee.mobile} onChange={e=>setEmployee(v=>({...v,mobile:e.target.value}))}/></label>
@@ -239,7 +241,8 @@ export function UserManagement(){
      <button type="submit" disabled={loading||pending||!employee.dealershipId||!dealers.length}>{pending?"Creating…":"Create User"}</button>
     </form>
    </section>
-  </div>
+   </div>
+  </dialog>
   <section className="it-user-card it-user-list it-full-width it-account-register" aria-label="Account directory">
   <div className="it-account-tab-section" aria-label="Account directory navigation">
   <div className="it-account-table-tabs" role="tablist" aria-label="User management tables">
