@@ -13,3 +13,92 @@
 .call-details-content .agent-modal-done{width:100%;margin-top:10px}
 @media(max-width:640px){.crm-app .call-details-content .calllogs-detail-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.call-details-content{padding:16px}.crm-app .call-details-dialog{max-height:calc(100dvh - 24px)}}
 @media(max-width:360px){.crm-app .call-details-content .calllogs-detail-fields{grid-template-columns:1fr}}
+
+/* Call Logs details only: compact vertical rhythm, leaving other campaign modals untouched. */
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal{
+ width:min(880px,calc(100vw - 32px));
+ max-height:calc(100dvh - 40px);
+}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-content{
+ padding:10px 14px;
+ gap:6px;
+}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-header{
+ min-height:34px;
+ padding:0 0 7px;
+ margin:0;
+ border-bottom:1px solid var(--ccm-border,#e2e7ef);
+}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-header h2{font-size:18px}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-identity{
+ gap:0;
+ padding:5px 7px;
+ min-height:46px;
+}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-identity>div{
+ min-width:0;
+ padding:5px 10px;
+}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-identity>div+div{
+ border-left:1px solid var(--ccm-border,#e2e7ef);
+}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-identity .ccm-phone{
+ border-left:1px solid var(--ccm-border,#e2e7ef);
+}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-identity .ccm-vehicle{
+ border-radius:0;
+ background:transparent;
+}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-identity strong{font-size:13px}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-metrics{gap:6px}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-metrics>div{
+ min-height:57px;
+ padding:6px 8px;
+ gap:6px;
+ border-radius:9px;
+}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-metrics dt{font-size:10px;margin-bottom:2px}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-metrics dd{font-size:12px;line-height:1.35}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal :is(.ccm-summary,.ccm-action,.ccm-recording,.ccm-transcript,.ccm-report-fields){
+ border-radius:9px;
+}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal :is(.ccm-summary,.ccm-action,.ccm-recording)>h3{
+ padding:5px 8px;
+ font-size:12px;
+ gap:7px;
+}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal :is(.ccm-summary,.ccm-action)>p{
+ padding:6px 8px;
+ font-size:12px;
+ line-height:1.4;
+}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-chat-header{padding:6px 8px}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-chat-heading h3{font-size:13px}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-chat-heading small{margin-top:1px;font-size:10px}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-chat-scroll{
+ max-height:min(260px,34dvh);
+ padding:6px 8px;
+ gap:6px;
+}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-report-fields h3{padding:6px 9px;font-size:12px}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-report-fields dl{padding:7px 9px;gap:8px}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-report-fields dt{margin-bottom:2px}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-report-fields dd{font-size:12px}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-footer{padding:6px 12px}
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-footer button{min-height:32px}
+@media(max-width:680px){
+ .crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-content{padding:9px;gap:6px}
+ .crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-identity{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-identity .ccm-vehicle{
+  grid-column:1/-1;
+  border-left:0;
+  border-top:1px solid var(--ccm-border,#e2e7ef);
+ }
+}
+@media(max-width:420px){
+ .crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-identity{grid-template-columns:1fr}
+ .crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-identity>div+div{
+  border-left:0;
+  border-top:1px solid var(--ccm-border,#e2e7ef);
+ }
+}
