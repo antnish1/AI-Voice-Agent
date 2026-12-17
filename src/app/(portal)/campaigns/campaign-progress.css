@@ -512,3 +512,12 @@
   overflow-x:auto;
  }
 }
+
+/* Keep Refresh actions directly adjacent to records and fill the shell viewport. */
+@media(min-width:761px){
+ .crm-app .cp-page{min-height:calc(100dvh - 115px);gap:5px}
+ .crm-app .cp-page>.cp-uploaded-records{flex:1 1 auto;min-height:0}
+ .crm-app .cp-page>.cp-uploaded-records>.review-panel{flex:1 1 auto;min-height:0}
+ .crm-app .cp-page>.cp-uploaded-records>.review-panel>.review-table{flex:1 1 auto;min-height:140px;overflow:auto}
+ .crm-app .cp-page>footer.cp-footer{margin-block:0;padding-block:7px}
+}
