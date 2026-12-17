@@ -92,7 +92,7 @@ export function ReminderDashboard({items,dealer,reminderToolbarTarget}:{items:Re
 }
 export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,dealershipNames}:{items:DriverItem[];bookings:PickupOption[];dealer:string;vehicleByAppointment:Record<string,{vehicle_number:string;vehicle_model:string}>;dealershipNames:Record<string,string>;isGlobalView:boolean}){
  const router=useRouter();
- const [search,setSearch]=useState(""),[filterDate,setFilterDate]=useState(""),[filterStatus,setFilterStatus]=useState("all"),[page,setPage]=useState(1);
+ const [search,setSearch]=useState(""),[filterStatus,setFilterStatus]=useState("all"),[page,setPage]=useState(1);
  const [show,setShow]=useState(false),[selectedBooking,setSelectedBooking]=useState(""),[driverName,setDriverName]=useState(""),[driverMobile,setDriverMobile]=useState(""),[busy,start]=useTransition(),[message,setMessage]=useState("");
  const now=Date.now();
  const dateIST=(iso:string)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(iso));
@@ -111,19 +111,19 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,deal
  const rows=[...waiting,...assigned]
   .filter(r=>[r.customer,r.mobile,r.reference,dealershipNames[r.dealershipId],r.address,r.assignment?.driver_name,r.assignment?.driver_mobile].join(" ").toLowerCase().includes(search.trim().toLowerCase()))
   .sort((a,b)=>new Date(a.pickupAt).getTime()-new Date(b.pickupAt).getTime());
- const filteredRows=rows.filter(r=>(filterStatus==="all"||filterStatus==="unassigned"&&!r.assignment||filterStatus==="assigned"&&!!r.assignment||filterStatus==="today"&&dateIST(r.pickupAt)===today)&&(!filterDate||dateIST(r.pickupAt)===filterDate));
+ const filteredRows=rows.filter(r=>(filterStatus==="all"||filterStatus==="unassigned"&&!r.assignment||filterStatus==="assigned"&&!!r.assignment||filterStatus==="today"&&dateIST(r.pickupAt)===today));
  const pages=Math.max(1,Math.ceil(filteredRows.length/DRIVER_PAGE_SIZE));
  const currentPage=Math.min(page,pages);
  const pageStart=(currentPage-1)*DRIVER_PAGE_SIZE;
  const pageRows=filteredRows.slice(pageStart,pageStart+DRIVER_PAGE_SIZE);
- useEffect(()=>{setPage(1);},[search,filterStatus,filterDate]);
+ useEffect(()=>{setPage(1);},[search,filterStatus]);
  const selectableBookings=bookings.filter(b=>b.dealership_id===dealer);
  const open=(booking?:PickupOption)=>{setSelectedBooking(booking?.id??"");setDriverName("");setDriverMobile("");setMessage("");setShow(true);};
  const close=()=>{if(!busy){setShow(false);setMessage("");}};
  return <div className="bo-wrap bo-redesign">
- <header className="bo-redesign-hero"><div className="bo-redesign-title"><img src="/assets/robot-icons/contacts.png" alt="" aria-hidden="true"/><div><h1>Driver Assignments</h1><span className="bo-redesign-accent" aria-hidden="true"/></div></div><div className="bo-header-actions"><a href="/booking-reminders" className="bo-button bo-redesign-outline">Booking Reminders</a><button className="bo-button bo-primary bo-redesign-primary" type="button" onClick={()=>open()}>＋ Assign Driver</button></div></header>
+ 
  <section className="bo-redesign-panel" aria-label="Pickup assignment queue">
-  <div className="bo-redesign-toolbar"><div className="bo-redesign-panel-heading"><span aria-hidden="true">♙</span><h2>Assignment Queue</h2></div><label className="bo-redesign-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search pickups and assignments" placeholder="Search customer, driver or reference..." value={search} onChange={e=>setSearch(e.target.value)}/></label><div className="bo-redesign-toolbar-spacer"/><select aria-label="Pickup status" value={filterStatus} onChange={e=>setFilterStatus(e.target.value)}><option value="all">All Status</option><option value="unassigned">Unassigned</option><option value="assigned">Assigned</option><option value="today">Today</option></select><input aria-label="Pickup date" type="date" value={filterDate} onChange={e=>setFilterDate(e.target.value)}/></div>
+  <header className="bo-redesign-toolbar bo-driver-unified-toolbar"><div className="bo-redesign-title"><img src="/assets/robot-icons/contacts.png" alt="" aria-hidden="true"/><h1>Driver Assignments</h1></div><label className="bo-redesign-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search pickups and assignments" placeholder="Search customer, driver or reference..." value={search} onChange={e=>setSearch(e.target.value)}/></label><select aria-label="Pickup status" value={filterStatus} onChange={e=>setFilterStatus(e.target.value)}><option value="all">All Status</option><option value="unassigned">Unassigned</option><option value="assigned">Assigned</option><option value="today">Today</option></select><div className="bo-header-actions"><a href="/booking-reminders" className="bo-button bo-redesign-outline">Booking Reminders</a><button className="bo-button bo-primary bo-redesign-primary" type="button" onClick={()=>open()}>＋ Assign Driver</button></div></header>
   <div className="bo-redesign-table-scroll"><table className="bo-redesign-table bo-pickup-expanded"><thead><tr><th>Customer Details</th><th>Reference No.</th><th>Dealership</th><th>Pickup Date &amp; Time (IST)</th><th>Pickup Address</th><th>Driver Details</th><th>Departure Time</th><th>Customer Call Status</th><th>Pickup Status</th><th>Action</th></tr></thead><tbody>
   {pageRows.map(r=>{const minutes=Math.floor((new Date(r.pickupAt).getTime()-now)/60000),isPending=!r.assignment,priority=minutes<0?"Overdue":minutes<=120?"Urgent":dateIST(r.pickupAt)===today?"Today":"Upcoming",canAssign=isPending&&minutes>65;
    const callStatus=r.assignment? r.assignment.notice_status.replace(/_/g," "):"—";
