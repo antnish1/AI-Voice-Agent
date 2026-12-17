@@ -854,3 +854,71 @@
   transition:none!important;transform:none!important;
  }
 }
+
+/* Driver Assignments viewport fit: keep the pagination bar at the bottom of the
+   available portal content area, even when the queue holds only a few records.
+   Scoped to this page; booking reminders and other tables are untouched. */
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-wrap.bo-redesign{
+ box-sizing:border-box;
+ display:flex;flex-direction:column;
+ height:max(520px,calc(100dvh - 132px));
+ min-height:0!important;
+ width:100%;max-width:100%;min-width:0;
+ gap:6px!important;padding:0 0 4px!important;margin:0!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign>.bo-redesign-hero{
+ flex:0 0 auto;min-height:52px!important;
+ padding:2px 5px!important;margin:0!important;gap:8px!important;
+ align-items:center;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign>.bo-redesign-panel{
+ box-sizing:border-box;display:flex;flex-direction:column;
+ flex:1 1 0;min-height:0;max-height:none;width:100%;overflow:hidden;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-toolbar{
+ flex:0 0 auto;padding:8px 10px!important;min-height:52px;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign .bo-redesign-table-scroll:has(>table.bo-pickup-expanded){
+ flex:1 1 0;min-height:0;width:100%;max-width:100%;
+ box-sizing:border-box;overflow-x:auto!important;overflow-y:auto!important;
+ overscroll-behavior:contain;
+ padding:0 0 2px 6px!important;
+ scrollbar-gutter:stable;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign .bo-driver-pagination{
+ flex:0 0 auto;margin-top:auto!important;min-height:48px;
+ padding:7px 12px!important;background:inherit;
+}
+/* In the fixed desktop layout, retain sensible minimum table width rather than
+   silently clipping columns when sidebar width or browser zoom reduces the space. */
+@media(min-width:1280px){
+ :root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded{
+  width:100%!important;min-width:1200px!important;table-layout:fixed;
+ }
+}
+/* Keep the column labels visible while scrolling through more than one page. */
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded thead th{
+ position:sticky;top:0;z-index:5;background:#193b60;color:#fff;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded thead th:first-child{
+ left:0;z-index:7;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded thead th:last-child{
+ right:0;z-index:8;
+}
+/* The pinned edge columns must not conceal every middle column on small phones. */
+@media(max-width:650px){
+ :root:root .crm-app.crm-app .crm-main.ref-main .bo-wrap.bo-redesign{
+  height:max(480px,calc(100dvh - 112px));
+ }
+ :root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign>.bo-redesign-hero{
+  min-height:0!important;flex-wrap:wrap;align-items:center;
+ }
+ :root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tr>:is(th,td):first-child{
+  width:140px!important;min-width:140px!important;max-width:140px!important;
+ }
+ :root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tr>:is(th,td):last-child{
+  width:112px!important;min-width:112px!important;max-width:112px!important;
+  padding:7px 4px!important;
+ }
+}
