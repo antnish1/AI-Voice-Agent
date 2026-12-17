@@ -53,3 +53,17 @@
 .ab-illustrated-panel .ab-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#eaf2ff;color:#2b65ae}
 .ab-illustrated-panel .ab-reference{display:inline-flex;align-items:center;gap:5px}
 @media(max-width:650px){.ab-illustrated-panel .ab-calendar-layout{padding:7px}.ab-illustrated-panel .ab-day-panel{padding:10px}}
+
+/* Compact month calendar: approximately 30% less vertical space, retaining readable dates. */
+@media(min-width:801px){
+ .ab-month-top{padding:12px 17px;gap:9px}
+ .ab-month-top>strong{font-size:clamp(16px,1.6vw,22px);gap:10px}
+ .ab-month-top>strong svg{width:34px;height:34px;padding:7px}
+ .ab-month-grid{padding:10px 15px 8px;gap:5px}
+ .ab-weekday{font-size:12px;padding:4px 0 5px}
+ .ab-month-grid .ab-date,.ab-month-grid .ab-date-spacer{min-height:61px;border-radius:9px}
+ .ab-month-grid .ab-date{gap:3px;padding:5px 2px}
+ .ab-month-grid .ab-date .ab-date-number{font-size:19px}
+ .ab-month-grid .ab-date i{height:18px;line-height:18px;min-width:21px;font-size:11px}
+ .ab-calendar-legend{margin:0 15px 10px;padding:7px 11px;gap:8px 14px}
+}
