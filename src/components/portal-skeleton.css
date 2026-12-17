@@ -50,3 +50,11 @@
 .ps-campaign-unavailable button{flex:none}
 @media(max-width:1100px){.ps-campaign-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:650px){.ps-campaign-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ps-campaign-toolbar{flex-wrap:wrap}.ps-campaign-toolbar>div{width:100%;margin:0}.ps-campaign-toolbar>div>.ps-bar:first-child{flex:1}.ps-campaign-unavailable{align-items:flex-start;flex-direction:column}.ps-campaign-unavailable button{align-self:flex-start}}
+
+/* Campaign Review: compact placeholders only while this route loads. */
+.ps-campaign-review-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ps-campaign-review-summary>.ps-card{display:grid;gap:14px;align-content:start;min-height:138px}
+.ps-campaign-review-lines{display:grid;gap:13px}
+.ps-campaign-review-records{display:grid;gap:12px}
+.ps-campaign-review-records>.ps-rows{padding:0}
+@media(max-width:650px){.ps-campaign-review-summary{grid-template-columns:minmax(0,1fr)}}
