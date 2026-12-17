@@ -75,11 +75,18 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
    try{
     const cached=canCache&&cache?.isFresh(scope)?cache.read<T>(scope):undefined;
     const next=cached!==undefined?cached:canCache&&cache?await cache.load(scope,request):await request(controller.signal);
+    if(module==="campaign-outbound"&&next&&typeof next==="object"&&"navigateTo" in next){
+     const destination=next.navigateTo,requestedId=qs.get("id");
+     // Allow only the same, already authorized campaign's Progress page.
+     if(typeof destination!=="string"||!requestedId||destination!=="/campaigns/"+requestedId+"/progress")throw Error("Invalid campaign navigation");
+     window.location.replace(destination);
+     return;
+    }
     if(active)setResult({scope,data:next});
    }catch{if(active){setResult(previous=>module==="campaigns"&&previous?.scope===scope?previous:null);setError("Could not load "+title+". Please retry.");}}
    finally{if(active)setLoading(false);}
   }
   void load();return()=>{active=false;controller.abort();};
  },[url,revision,title,scope,canCache,cache]);
- return <>{!data&&(error?(module==="campaigns"?<section className="ps-campaign-unavailable" role="alert" aria-label="Campaigns unavailable"><div><strong>Campaigns are temporarily unavailable</strong><span>We couldn't retrieve the current records. Your campaigns have not been changed.</span></div><button type="button" className="btn-outline" onClick={reload}>Try again</button></section>:<section className="crm-panel"><h1>{title}</h1></section>):<PortalSkeleton module={module} title={title}/>)}{error&&module!=="campaigns"&&<p role="alert">{error} <button type="button" className="btn-outline" onClick={reload}>Retry</button></p>}{data&&<>{loading&&<span className="sr-only" role="status">Refreshing {title}…</span>}{children(data,refreshPortalData)}</>}</>;
+ return <>{!data&&(error?(module==="campaigns"?<section className="ps-campaign-unavailable" role="alert" aria-label="Campaigns unavailable"><div><strong>Campaigns are temporarily unavailable</strong><span>We couldn't retrieve the current records. Your campaigns have not been changed.</span></div><button type="button" className="btn-outline" onClick={reload}>Try again</button></section>:module==="campaign-outbound"?<section className="ps-campaign-unavailable" role="alert" aria-label="Campaign Review unavailable"><div><strong>Campaign Review is unavailable</strong><span>We couldn't load the review. Please retry; no campaign data was changed.</span></div><button type="button" className="btn-outline" onClick={reload}>Try again</button></section>:<section className="crm-panel"><h1>{title}</h1></section>):<PortalSkeleton module={module} title={title}/>)}{error&&module!=="campaigns"&&module!=="campaign-outbound"&&<p role="alert">{error} <button type="button" className="btn-outline" onClick={reload}>Retry</button></p>}{data&&<>{loading&&<span className="sr-only" role="status">Refreshing {title}…</span>}{children(data,refreshPortalData)}</>}</>;
 }
