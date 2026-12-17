@@ -32,20 +32,18 @@ function CampaignProgressSkeleton(){return <><ShellHeading/><SummaryRow count={6
 function DocumentsSkeleton(){return <><ShellHeading/><SummaryRow count={4}/><CompactToolbar tabs={2}/><Rows count={8}/></>;}
 function OperationsSkeleton({kind}:{kind:"callbacks"|"driver-assignments"|"pickup-drop"}){return <><ShellHeading/><SummaryRow count={kind==="driver-assignments"?3:4}/><CompactToolbar tabs={kind==="callbacks"?3:2}/><Rows count={9}/></>;}
 function ReportsSkeleton(){return <>
- <Metrics count={4}/>
- <div className="ps-reports-charts">
-  <div className="ps-card ps-report-chart"><Bar width="36%"/><div className="ps-report-bars">{[42,72,50,84,65,45,76,58].map((height,i)=><div key={i}>{[1,.7,.45].map((ratio,j)=><span key={j} className="ps-block" style={{height:height*ratio+"%"}}/>)}</div>)}</div><Bar width="55%"/></div>
-  <div className="ps-card ps-report-chart"><Bar width="38%"/><div className="ps-report-donut-body"><div className="ps-block ps-report-donut"><span/></div><div className="ps-report-legend">{Array.from({length:5},(_,i)=><div key={i}><span className="ps-block"/><Bar width="65%"/><Bar width="18%"/></div>)}</div></div><Bar width="45%"/></div>
- </div>
- <div className="ps-report-toolbar">{Array.from({length:4},(_,i)=><Bar key={i} width={i===3?"28%":"15%"}/>)}</div>
- <Rows count={6}/>
+ <div className="ps-report-current-heading"><span className="ps-block ps-report-current-icon"/><Bar width="105px"/><span className="ps-report-current-actions"><Bar width="114px"/><Bar width="108px"/><Bar width="134px"/></span></div>
+ <div className="ps-report-current-kpis">{Array.from({length:4},(_,i)=><div className="ps-card ps-report-current-kpi" key={i}><span className="ps-block ps-icon"/><Bar width="44%"/><Bar width="24%"/></div>)}</div>
+ <div className="ps-report-current-analytics"><Bar width="135px"/><Bar width="155px"/></div>
+ <div className="ps-report-current-toolbar"><div>{Array.from({length:5},(_,i)=><Bar key={i} width={i===3?"90px":"105px"}/>)}</div><Bar width="230px"/></div>
+ <Rows count={10}/>
  </>;}
 export function PortalTableSkeleton({title}:{title:string}){return <section className="ps-root" role="status" aria-busy="true" aria-label={"Loading "+title}><span className="sr-only">Loading {title}</span><div aria-hidden="true"><Rows count={5}/></div></section>;}
 export function PortalSkeleton({module,title}:{module?:string;title?:string}){
  const path=usePathname();const kind=module??path.split("/")[1]??"dashboard";
  const settings=kind==="settings"||kind==="voice-profiles",agents=kind==="agents";
  return <section className="ps-root" role="status" aria-live="polite" aria-busy="true" aria-label={"Loading "+(title??"page")}><span className="sr-only">Loading {title??"page"}</span><div aria-hidden="true" className="ps-content">
- {["campaigns","campaign-outbound","call-logs","appointments","customers","campaign-progress","documents","callbacks","driver-assignments","pickup-drop"].includes(kind)?null:<div className="ps-heading"><Bar width="29%"/><Bar width="110px"/></div>}
+ {["campaigns","campaign-outbound","reports","call-logs","appointments","customers","campaign-progress","documents","callbacks","driver-assignments","pickup-drop"].includes(kind)?null:<div className="ps-heading"><Bar width="29%"/><Bar width="110px"/></div>}
  {kind==="campaign-outbound"?<CampaignReviewSkeleton/>:kind==="campaigns"?<CampaignsSkeleton/>:kind==="reports"?<ReportsSkeleton/>:kind==="customers"?<CustomersSkeleton/>:kind==="call-logs"?<CallLogsSkeleton/>:kind==="appointments"?<AppointmentsSkeleton/>:kind==="campaign-progress"?<CampaignProgressSkeleton/>:kind==="documents"?<DocumentsSkeleton/>:kind==="callbacks"||kind==="driver-assignments"||kind==="pickup-drop"?<OperationsSkeleton kind={kind}/>:kind==="dashboard"?<><Metrics count={6}/><div className="ps-dashboard"><div><Chart/><Rows count={4}/></div><Activity/></div></>:settings?<div className="ps-settings"><div className="ps-card ps-settings-nav">{Array.from({length:8},(_,i)=><Bar key={i} width="85%"/>)}</div><div><Cards/></div></div>:agents?<><Metrics count={4}/><Cards/></>:<><Metrics count={4}/><div className="ps-heading"><Bar width="40%"/><Bar width="25%"/></div>{kind==="appointments"?<div className="ps-calendar"><Cards/><Rows count={4}/></div>:<Rows/>}</>}
  </div></section>;
 }
