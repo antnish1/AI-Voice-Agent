@@ -117,3 +117,34 @@
 :root:root .crm-app.crm-app .reports-first .reports-ref-kpis .reports-reference-robot-pickup{
  background-image:url("/reports/pickup-drop.webp")!important;
 }
+
+/* Reports KPI strip: guaranteed visible 3D artwork, then name, then count. */
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+ column-gap:9px!important;min-width:0!important;min-height:62px!important;padding:7px 11px!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>.reports-ref-kpi-icon{
+ display:grid!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;grid-column:auto!important;grid-row:auto!important;place-items:center!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>.reports-ref-kpi-icon>.reports-reference-robot{
+ width:100%!important;height:100%!important;display:block!important;visibility:visible!important;opacity:1!important;
+ background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div{
+ display:flex!important;flex:1 1 auto!important;align-items:center!important;justify-content:space-between!important;
+ flex-direction:row!important;gap:7px!important;min-width:0!important;width:auto!important;text-align:left!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div>span{
+ font-size:12px!important;line-height:1.3!important;white-space:normal!important;min-width:0;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div>strong{
+ font-size:23px!important;line-height:1.1!important;margin:0!important;margin-inline-start:auto!important;
+ font-variant-numeric:tabular-nums;flex:none;
+}
+/* Hide only the navigation scrollbar near search, retaining swiping and keyboard scrolling. */
+:root:root .crm-app.crm-app .reports-first .reports-ref-toolbar .reports-ref-tabs{
+ scrollbar-width:none!important;-ms-overflow-style:none!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-toolbar .reports-ref-tabs::-webkit-scrollbar{
+ display:none!important;width:0!important;height:0!important;
+}
