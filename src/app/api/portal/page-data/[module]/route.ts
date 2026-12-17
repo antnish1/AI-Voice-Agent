@@ -32,7 +32,7 @@ export async function GET(request:Request,{params}:{params:Promise<{module:strin
  case "settings": data=await load8();break;
  case "voice-profiles": data=await load9();break;
  case "documents": data=await load10();break;
- case "campaign-outbound": data=await load11({params:Promise.resolve({id})});break;
+ case "campaign-outbound": data=await load11({params:Promise.resolve({id}),apiMode:true});break;
  case "campaign-progress": data=await load12({params:Promise.resolve({id})});break;
  default:return NextResponse.json({error:"Unknown module"},{status:404,headers});
  }
