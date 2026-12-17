@@ -13,7 +13,10 @@ test("Reports uses its dedicated skeleton during initial loading and retains ref
  assert.ok(page.includes('onRefresh={refresh}'));
  assert.doesNotMatch(page,/Loading customer reports|Loading report data/);
  assert.ok(skeleton.includes('kind==="reports"?<ReportsSkeleton/>'));
- assert.ok(skeleton.includes('ps-report-donut'));
+ assert.ok(skeleton.includes('ps-report-current-kpis'));
+ assert.ok(skeleton.includes('ps-report-current-toolbar'));
+ assert.ok(skeleton.includes('<Rows count={10}/>'));
+ assert.doesNotMatch(skeleton.slice(skeleton.indexOf('function ReportsSkeleton(){'),skeleton.indexOf('export function PortalTableSkeleton')),/ps-reports-charts|ps-report-donut/);
 });
 test("Customers list removes duplicate outcome column but keeps export and stable avatar grid",()=>{
  const ui=read("src/app/(portal)/customers/customers-directory.tsx"),css=read("src/app/(portal)/customers/customers-reference.css");
