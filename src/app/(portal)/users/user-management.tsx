@@ -87,7 +87,7 @@ export function UserManagement(){
   catch(e){setError(e instanceof Error?e.message:"Unable to create dealership.");}
  });};
  const makeUser=(event:React.FormEvent)=>{event.preventDefault();setError("");setNotice("");startTransition(async()=>{
-  try{const result=await call({action:"create-user",...employee});setNotice(result.message??"User created without email invitation.");setIssuedPassword(result.issuedPassword??"");setIssuedFor(employee.name);setEmployee(emptyUser);await load();}
+  try{const result=await call({action:"create-user",...employee});setNotice(result.message??"User created without email invitation.");setIssuedPassword(result.issuedPassword??"");setIssuedFor(employee.name);setEmployee(emptyUser);userDialogRef.current?.close();await load();}
   catch(e){setError(e instanceof Error?e.message:"Unable to create user.");}
  });};
  const reset=(account:Account)=>{
@@ -231,6 +231,7 @@ export function UserManagement(){
    <div className="it-user-creation-grid it-user-single">
    <section className="it-user-card">
     <div className="it-user-table-head"><h2 id="create-dealership-user-title" className="it-icon-heading"><ManagementIcon name="userPlus"/>Create Dealership User</h2><button type="button" aria-label="Close create user form" disabled={pending} onClick={()=>userDialogRef.current?.close()}>×</button></div>
+    {error&&<p role="alert" className="it-user-error">{error}</p>}
     <form className="it-user-form it-create-user-form" onSubmit={makeUser}>
      <label><span className="it-field-caption"><ManagementIcon name="building"/>Dealership</span><select required value={employee.dealershipId} onChange={e=>setEmployee(v=>({...v,dealershipId:e.target.value}))}><option value="">Select dealership</option>{dealers.filter(d=>d.is_active!==false).map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
      <label><span className="it-field-caption"><ManagementIcon name="phone"/>Mobile No.</span><input required type="tel" maxLength={20} placeholder="10-digit Indian mobile" value={employee.mobile} onChange={e=>setEmployee(v=>({...v,mobile:e.target.value}))}/></label>
