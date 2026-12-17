@@ -13,6 +13,14 @@ function CampaignsSkeleton(){return <>
  <div className="ps-campaign-toolbar"><Bar width="145px"/><div><Bar width="220px"/><Bar width="105px"/></div></div>
  <Rows count={8}/>
  </>;}
+function CampaignReviewSkeleton(){return <>
+ <div className="ps-campaign-heading"><span className="ps-block ps-campaign-robot"/><Bar width="170px"/></div>
+ <div className="ps-campaign-review-summary">
+  <div className="ps-card"><Bar width="42%"/><div className="ps-campaign-review-lines"><Bar width="78%"/><Bar width="61%"/><Bar width="86%"/></div></div>
+  <div className="ps-card"><Bar width="48%"/><div className="ps-campaign-review-lines"><Bar width="72%"/><Bar width="64%"/><Bar width="83%"/></div></div>
+ </div>
+ <div className="ps-card ps-campaign-review-records"><Bar width="30%"/><Rows count={5}/></div>
+ </>;}
 function ReportsSkeleton(){return <>
  <Metrics count={4}/>
  <div className="ps-reports-charts">
@@ -27,7 +35,7 @@ export function PortalSkeleton({module,title}:{module?:string;title?:string}){
  const path=usePathname();const kind=module??path.split("/")[1]??"dashboard";
  const settings=kind==="settings"||kind==="voice-profiles",agents=kind==="agents";
  return <section className="ps-root" role="status" aria-live="polite" aria-busy="true" aria-label={"Loading "+(title??"page")}><span className="sr-only">Loading {title??"page"}</span><div aria-hidden="true" className="ps-content">
- {kind==="campaigns"?null:<div className="ps-heading"><Bar width="29%"/><Bar width="110px"/></div>}
- {kind==="campaigns"?<CampaignsSkeleton/>:kind==="reports"?<ReportsSkeleton/>:kind==="customers"?<><div className="ps-heading"><Bar width="40%"/><Bar width="25%"/></div><Rows count={10}/></>:kind==="dashboard"?<><Metrics count={6}/><div className="ps-dashboard"><div><Chart/><Rows count={4}/></div><Activity/></div></>:settings?<div className="ps-settings"><div className="ps-card ps-settings-nav">{Array.from({length:8},(_,i)=><Bar key={i} width="85%"/>)}</div><div><Cards/></div></div>:agents?<><Metrics count={4}/><Cards/></>:<><Metrics count={4}/><div className="ps-heading"><Bar width="40%"/><Bar width="25%"/></div>{kind==="appointments"?<div className="ps-calendar"><Cards/><Rows count={4}/></div>:<Rows/>}</>}
+ {kind==="campaigns"||kind==="campaign-outbound"?null:<div className="ps-heading"><Bar width="29%"/><Bar width="110px"/></div>}
+ {kind==="campaign-outbound"?<CampaignReviewSkeleton/>:kind==="campaigns"?<CampaignsSkeleton/>:kind==="reports"?<ReportsSkeleton/>:kind==="customers"?<><div className="ps-heading"><Bar width="40%"/><Bar width="25%"/></div><Rows count={10}/></>:kind==="dashboard"?<><Metrics count={6}/><div className="ps-dashboard"><div><Chart/><Rows count={4}/></div><Activity/></div></>:settings?<div className="ps-settings"><div className="ps-card ps-settings-nav">{Array.from({length:8},(_,i)=><Bar key={i} width="85%"/>)}</div><div><Cards/></div></div>:agents?<><Metrics count={4}/><Cards/></>:<><Metrics count={4}/><div className="ps-heading"><Bar width="40%"/><Bar width="25%"/></div>{kind==="appointments"?<div className="ps-calendar"><Cards/><Rows count={4}/></div>:<Rows/>}</>}
  </div></section>;
 }
