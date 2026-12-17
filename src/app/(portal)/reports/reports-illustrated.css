@@ -473,3 +473,10 @@
 .crm-app .reports-ref .ccm-summary h3::before,.crm-app .reports-ref .ccm-summary h3::after,.crm-app .reports-ref .reports-ref-panel-head h2::before,.crm-app .reports-ref .reports-ref-panel-head h2::after{content:none!important;display:none!important}
 .crm-app .reports-ref .ccm-summary h3 .ccm-icon{display:inline-grid;place-items:center;flex:none;vertical-align:middle}
 .crm-app .reports-ref .ccm-summary h3 .ccm-icon svg,.crm-app .reports-ref .reports-ref-panel-head h2 svg{display:inline-block;flex:none;position:relative;z-index:1;opacity:1;visibility:visible}
+
+/* Customer report dialog is a sibling of .reports-ref, not its descendant.
+   Scope icon visibility to the actual modal rather than the page wrapper. */
+.crm-app .customer-call-report-modal .ccm-summary>h3{display:flex;align-items:center;gap:9px;text-decoration:none;background-image:none}
+.crm-app .customer-call-report-modal .ccm-summary>h3::before,.crm-app .customer-call-report-modal .ccm-summary>h3::after{content:none!important;display:none!important}
+.crm-app .customer-call-report-modal .ccm-summary>h3>.ccm-icon{display:inline-grid!important;place-items:center;flex:0 0 30px;width:30px;height:30px;visibility:visible!important;opacity:1!important;color:#6c49b9;background:#e9e1fc}
+.crm-app .customer-call-report-modal .ccm-summary>h3>.ccm-icon>svg{display:block!important;width:17px;height:17px;stroke:currentColor!important;fill:none!important;visibility:visible!important;opacity:1!important}
