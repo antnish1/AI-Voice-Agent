@@ -814,3 +814,12 @@
 :root[data-theme="dark"] .crm-app.crm-app .calllogs-unified-panel>.calllogs-ref-heading,:root[data-theme="dark"] .crm-app.crm-app .calllogs-unified-panel>.calllogs-table-top{border-color:var(--dark-line,#354b63)!important}
 :root[data-theme="dark"] .crm-app.crm-app .calllogs-unified-panel .calllogs-heading-left h1{color:var(--dark-ink,#edf4fc)!important}
 @media(max-width:760px){:root:root .crm-app.crm-app .calllogs-unified-panel>.calllogs-ref-heading{align-items:flex-start}:root:root .crm-app.crm-app .calllogs-unified-panel .calllogs-header-actions{justify-content:flex-start;margin-left:0;width:100%}:root:root .crm-app.crm-app .calllogs-unified-panel>.calllogs-table-top{flex-wrap:wrap}}
+
+/* Compact analytics cards without unused bottom space. */
+.crm-app .calllogs-reference .calllogs-charts{align-items:start}
+.crm-app .calllogs-reference .calllogs-chart-card{padding:10px 13px 8px;min-height:0}
+.crm-app .calllogs-reference .calllogs-chart-plot{height:138px;margin-top:8px}
+.crm-app .calllogs-reference .calllogs-distribution-content{min-height:0;margin-top:7px;gap:12px}
+.crm-app .calllogs-reference .calllogs-distribution .calllogs-donut{width:128px;height:128px;flex-basis:128px}
+.crm-app .calllogs-reference .calllogs-distribution .calllogs-donut:before{width:77px;height:77px}
+.crm-app .calllogs-reference .calllogs-distribution .calllogs-ref-donut-foot{display:none}
