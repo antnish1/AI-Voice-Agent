@@ -467,3 +467,9 @@
 :root[data-theme="dark"] .crm-app .reports-ref .reports-ref-toolbar .reports-ref-tabs button.active:after{
  background:#fb7185!important;
 }
+
+/* Keep summary section titles and their icons unobstructed. */
+.crm-app .reports-ref .ccm-summary h3,.crm-app .reports-ref .reports-ref-panel-head h2{position:relative;text-decoration:none;background-image:none;isolation:isolate}
+.crm-app .reports-ref .ccm-summary h3::before,.crm-app .reports-ref .ccm-summary h3::after,.crm-app .reports-ref .reports-ref-panel-head h2::before,.crm-app .reports-ref .reports-ref-panel-head h2::after{content:none!important;display:none!important}
+.crm-app .reports-ref .ccm-summary h3 .ccm-icon{display:inline-grid;place-items:center;flex:none;vertical-align:middle}
+.crm-app .reports-ref .ccm-summary h3 .ccm-icon svg,.crm-app .reports-ref .reports-ref-panel-head h2 svg{display:inline-block;flex:none;position:relative;z-index:1;opacity:1;visibility:visible}
