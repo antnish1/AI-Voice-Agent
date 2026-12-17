@@ -458,3 +458,57 @@
  .crm-app .cp-page .cp-heading-identity h1{font-size:18px}
  .crm-app .cp-page .cp-header-progress{max-width:100%;flex-wrap:wrap}
 }
+
+
+/* Campaign Progress only: close the analytics gap and let Call Records occupy
+   the remaining desktop viewport, even when the current page has one row. */
+.crm-app .cp-page{
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+}
+.crm-app .cp-page>.cp-analytics:not(.is-expanded){
+ display:none;
+ margin:0;
+}
+.crm-app .cp-page>.cp-uploaded-records{
+ min-width:0;
+}
+@media(min-width:761px){
+ .crm-app .cp-page{
+  min-height:calc(100dvh - 145px);
+ }
+ .crm-app .cp-page>.cp-uploaded-records{
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  min-height:300px;
+ }
+ .crm-app .cp-page>.cp-uploaded-records>.review-panel{
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+ }
+ .crm-app .cp-page>.cp-uploaded-records>.review-panel>.review-record-head{
+  flex:0 0 auto;
+ }
+ .crm-app .cp-page>.cp-uploaded-records>.review-panel>.review-table{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-x:auto;
+  overflow-y:auto;
+ }
+ .crm-app .cp-page>.cp-uploaded-records>.review-panel>.review-pagination{
+  flex:0 0 auto;
+  margin-top:auto;
+ }
+ .crm-app .cp-page>footer.cp-footer{
+  flex:0 0 auto;
+ }
+}
+@media(max-width:760px){
+ .crm-app .cp-page>.cp-uploaded-records>.review-panel>.review-table{
+  overflow-x:auto;
+ }
+}
