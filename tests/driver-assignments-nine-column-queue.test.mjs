@@ -18,7 +18,8 @@ test("nine pickup queue columns with dedicated reference and dealership",()=>{
 });
 test("preserves driver operations, distinct call/pickup states and horizontal scrolling",()=>{
  for(const value of ['bo-clickable-driver-row','router.push("/appointments")','bo-pickup-call-status','bo-redesign-pill'])assert.ok(queue.includes(value),value);
- assert.match(queue,/<DriverStatusAction dealer=\{dealer\} id=\{r\.assignment!\.id\} mobile=\{r\.mobile\}\/>/);\n assert.match(queue,/onKeyDown=\{e=>/);
+ assert.match(queue,/<DriverStatusAction dealer=\{dealer\} id=\{r\.assignment!\.id\} mobile=\{r\.mobile\}\/>/);
+ assert.match(queue,/onKeyDown=\{e=>/);
  assert.match(driver,/function DriverStatusAction\(/);
  assert.match(driver,/>Update Status<\/button>/);
  assert.match(driver,/>Call Customer<\/a>/);
