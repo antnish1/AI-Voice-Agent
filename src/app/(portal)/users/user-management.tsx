@@ -150,25 +150,27 @@ export function UserManagement(){
    {dealerError&&<p role="alert" className="it-user-error">{dealerError}</p>}
    <div className="it-dealer-action-buttons"><button type="button" className="btn-outline" disabled={pending} onClick={()=>dealerActionDialog.current?.close()}>Cancel</button><button type="submit" disabled={pending||(dealerMode!=="edit"&&dealerConfirm!==dealerMode.toUpperCase()+" DEALERSHIP")}>{pending?"Saving…":dealerMode==="edit"?"Save changes":"Confirm "+dealerMode}</button></div></form></section>}
   </dialog>
-  <dialog ref={dialogRef} className="it-dealer-dialog" aria-labelledby="create-dealer-title" onCancel={e=>{if(pending)e.preventDefault();}}>
+  <dialog ref={dialogRef} className="it-dealer-dialog it-create-dealer-dialog" aria-labelledby="create-dealer-title" onCancel={e=>{if(pending)e.preventDefault();}}>
    <section className="it-user-card">
-    <div className="it-user-table-head"><h2 id="create-dealer-title">Create Dealership</h2><button type="button" aria-label="Close dealership form" disabled={pending} onClick={()=>dialogRef.current?.close()}>×</button></div>
+    <div className="it-create-dealer-header"><div className="it-create-dealer-identity"><span className="it-create-dealer-art"><ManagementIcon name="building"/></span><div><h2 id="create-dealer-title">Create Dealership</h2><p>Add a new franchise or location to the dealership network</p></div></div><button type="button" aria-label="Close dealership form" disabled={pending} onClick={()=>dialogRef.current?.close()}>×</button></div>
     {error&&<p role="alert" className="it-user-error">{error}</p>}
-    <form className="it-user-form" onSubmit={makeDealer}>
-     <label>Dealership Name<input required minLength={3} maxLength={100} placeholder="Frontier MG Noida" value={dealership.name} onChange={e=>setDealership(v=>({...v,name:e.target.value}))}/></label>
-     <label>Address<input required minLength={3} maxLength={500} autoComplete="street-address" placeholder="Dealership address" value={dealership.address} onChange={e=>setDealership(v=>({...v,address:e.target.value}))}/></label>
-     <label>Mobile No.<input required maxLength={20} type="tel" placeholder="10-digit Indian mobile" value={dealership.mobile} onChange={e=>setDealership(v=>({...v,mobile:e.target.value}))}/></label>
-     <label>Contact Person<input required minLength={2} maxLength={100} placeholder="Contact person's name" value={dealership.contactPerson} onChange={e=>setDealership(v=>({...v,contactPerson:e.target.value}))}/></label>
-     <label>Email<input required type="email" maxLength={254} placeholder="dealership@example.com" value={dealership.email} onChange={e=>setDealership(v=>({...v,email:e.target.value}))}/></label>
-     <button type="submit" disabled={loading||pending}>{pending?"Saving…":"Create Dealership"}</button>
+    <form className="it-user-form it-create-dealer-form" onSubmit={makeDealer}>
+     <div className="it-create-dealer-fields">
+      <label><span className="it-field-caption"><ManagementIcon name="building"/>Dealership Name</span><input required minLength={3} maxLength={100} placeholder="Frontier MG Noida" value={dealership.name} onChange={e=>setDealership(v=>({...v,name:e.target.value}))}/></label>
+      <label><span className="it-field-caption"><ManagementIcon name="building"/>Address</span><input required minLength={3} maxLength={500} autoComplete="street-address" placeholder="Enter dealership address" value={dealership.address} onChange={e=>setDealership(v=>({...v,address:e.target.value}))}/></label>
+      <label><span className="it-field-caption"><ManagementIcon name="phone"/>Mobile Number</span><input required maxLength={20} type="tel" placeholder="10-digit Indian mobile" value={dealership.mobile} onChange={e=>setDealership(v=>({...v,mobile:e.target.value}))}/></label>
+      <label><span className="it-field-caption"><ManagementIcon name="user"/>Contact Person</span><input required minLength={2} maxLength={100} placeholder="Contact person's name" value={dealership.contactPerson} onChange={e=>setDealership(v=>({...v,contactPerson:e.target.value}))}/></label>
+      <label><span className="it-field-caption"><ManagementIcon name="mail"/>Email Address</span><input required type="email" maxLength={254} placeholder="dealership@example.com" value={dealership.email} onChange={e=>setDealership(v=>({...v,email:e.target.value}))}/></label>
+     </div>
+     <div className="it-create-dealer-actions"><button type="button" disabled={pending} onClick={()=>dialogRef.current?.close()}>Cancel</button><button type="submit" disabled={loading||pending}><ManagementIcon name="building"/>{pending?"Saving…":"Create Dealership"}</button></div>
     </form>
    </section>
   </dialog>
   <dialog ref={resetDialogRef} className="it-dealer-dialog it-reset-dialog" aria-labelledby="reset-account-title" onClose={clearReset} onCancel={e=>{if(pending)e.preventDefault();}}>
    {selectedAccount&&<section className="it-user-card">
-    <div className="it-user-table-head it-compact-user-head"><div className="it-compact-user-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></div><div className="it-compact-user-identity"><h2 id="reset-account-title">{selectedAccount.name||"Dealership User"}</h2><p className="it-reset-subtitle">Dealership User / {selectedAccount.post||"Viewer"}</p></div><span className="it-compact-account-status">{accountStatus(selectedAccount)}</span><button className="it-compact-close-icon" type="button" disabled={pending} aria-label="Close user details" title="Close" onClick={()=>resetDialogRef.current?.close()}>×</button></div>
+    <div className="it-user-table-head it-compact-user-head"><div className="it-compact-user-avatar" aria-hidden="true">{(selectedAccount.name||"DU").trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase()}</div><div className="it-compact-user-identity"><h2 id="reset-account-title">{selectedAccount.name||"Dealership User"}</h2><p className="it-reset-subtitle">Dealership User / {selectedAccount.post||"Viewer"}</p></div><span className="it-compact-account-status">{accountStatus(selectedAccount)}</span><button className="it-compact-close-icon" type="button" disabled={pending} aria-label="Close user details" title="Close" onClick={()=>resetDialogRef.current?.close()}>×</button></div>
     <div className="it-compact-modal-body">
-     <h3 className="it-compact-section-heading">Account Information</h3>
+     <h3 className="it-compact-section-heading"><span aria-hidden="true">ⓘ</span> Account Information</h3>
      <dl className="it-reset-details it-compact-info-grid">
       {([["Dealership",selectedAccount.dealership],["Login Email",selectedAccount.email],["System Permission","Dealership Viewer"],["Login Method","Email"],["Auth Status",selectedAccount.activated?"Confirmed":"Unconfirmed"],["Account Status",accountStatus(selectedAccount)],["Employee ID",selectedAccount.employeeId||"—"],["Mobile",selectedAccount.mobile||"—"],["Role / Post",selectedAccount.post||"—"]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
      </dl>
@@ -178,7 +180,7 @@ export function UserManagement(){
      </dl></details>
     {!selectedAccount.activated&&<div className="it-reset-warning"><strong>Identity warnings</strong><p>Email unconfirmed</p></div>}
     {accountMode==="edit"&&<form className="it-user-form it-edit-form" onSubmit={saveEdit}>
-     <h3>Edit User Details</h3><label>Full Name<input required maxLength={100} minLength={2} value={edit.name} onChange={e=>setEdit(v=>({...v,name:e.target.value}))}/></label>
+     <h3><span aria-hidden="true">✎</span> Edit User Details</h3><label>Full Name<input required maxLength={100} minLength={2} value={edit.name} onChange={e=>setEdit(v=>({...v,name:e.target.value}))}/></label>
      <label>Mobile No.<input type="tel" maxLength={20} value={edit.mobile} onChange={e=>setEdit(v=>({...v,mobile:e.target.value}))}/></label>
      <label>Employee ID<input maxLength={40} value={edit.employeeId} onChange={e=>setEdit(v=>({...v,employeeId:e.target.value}))}/></label>
      <label>Role / Post<input maxLength={100} value={edit.post} onChange={e=>setEdit(v=>({...v,post:e.target.value}))}/></label>
@@ -229,7 +231,7 @@ export function UserManagement(){
   <dialog id="create-dealership-user-dialog" ref={userDialogRef} className="it-dealer-dialog it-create-user-dialog" aria-labelledby="create-dealership-user-title" onCancel={e=>{if(pending)e.preventDefault();}}>
    <div className="it-user-creation-grid it-user-single">
    <section className="it-user-card">
-    <div className="it-user-table-head"><h2 id="create-dealership-user-title" className="it-icon-heading"><ManagementIcon name="userPlus"/>Create Dealership User</h2><button type="button" aria-label="Close create user form" disabled={pending} onClick={()=>userDialogRef.current?.close()}>×</button></div>
+    <div className="it-user-table-head it-create-user-modal-heading"><div className="it-create-user-heading-content"><span className="it-create-user-heading-art"><ManagementIcon name="userPlus"/></span><div><h2 id="create-dealership-user-title">Create Dealership User</h2><p>Add a new staff member to your dealership network</p></div></div><button type="button" aria-label="Close create user form" disabled={pending} onClick={()=>userDialogRef.current?.close()}>×</button></div>
     {error&&<p role="alert" className="it-user-error">{error}</p>}
     <form className="it-user-form it-create-user-form" onSubmit={makeUser}>
      <label><span className="it-field-caption"><ManagementIcon name="building"/>Dealership</span><select required value={employee.dealershipId} onChange={e=>setEmployee(v=>({...v,dealershipId:e.target.value}))}><option value="">Select dealership</option>{dealers.filter(d=>d.is_active!==false).map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
@@ -237,8 +239,8 @@ export function UserManagement(){
      <label><span className="it-field-caption"><ManagementIcon name="mail"/>Email</span><input required type="email" maxLength={254} placeholder="employee@dealership.com" value={employee.email} onChange={e=>setEmployee(v=>({...v,email:e.target.value}))}/></label>
      <label><span className="it-field-caption"><ManagementIcon name="id"/>Employee ID</span><input required minLength={2} maxLength={40} placeholder="EMP001" value={employee.employeeId} onChange={e=>setEmployee(v=>({...v,employeeId:e.target.value}))}/></label>
      <label><span className="it-field-caption"><ManagementIcon name="user"/>Full Name</span><input required minLength={2} maxLength={100} placeholder="Employee name" value={employee.name} onChange={e=>setEmployee(v=>({...v,name:e.target.value}))}/></label>
-     <label><span className="it-field-caption"><ManagementIcon name="briefcase"/>Role / Post</span><input required minLength={2} maxLength={100} placeholder="Service Manager, CRM Executive, etc." value={employee.post} onChange={e=>setEmployee(v=>({...v,post:e.target.value}))}/></label>
-     <button type="submit" disabled={loading||pending||!employee.dealershipId||!dealers.length}>{pending?"Creating…":"Create User"}</button>
+     <label className="it-create-user-role"><span className="it-field-caption"><ManagementIcon name="briefcase"/>Role / Post</span><input required minLength={2} maxLength={100} placeholder="Service Manager, CRM Executive, etc." value={employee.post} onChange={e=>setEmployee(v=>({...v,post:e.target.value}))}/></label>
+     <div className="it-create-user-actions"><button type="button" className="it-create-user-cancel" disabled={pending} onClick={()=>userDialogRef.current?.close()}>Cancel</button><button type="submit" disabled={loading||pending||!employee.dealershipId||!dealers.length}>{pending?"Creating…":"Create User"}</button></div>
     </form>
    </section>
    </div>

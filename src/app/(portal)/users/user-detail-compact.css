@@ -235,3 +235,32 @@
  .crm-app dialog.it-reset-dialog .it-compact-action-row button{margin-left:42px}
  .crm-app dialog.it-reset-dialog .it-compact-account-status{max-width:70px}
 }
+
+
+/* User details / edit dialog: reference-matched desktop presentation. */
+.crm-app dialog.it-reset-dialog{width:min(880px,calc(100vw - 32px));max-width:880px;border-radius:12px;box-shadow:0 24px 70px #11182740}
+.crm-app dialog.it-reset-dialog .it-compact-user-head{padding:20px 22px;gap:12px;min-height:76px}
+.crm-app dialog.it-reset-dialog .it-compact-user-avatar{width:46px;height:46px;flex-basis:46px;border-radius:50%;background:linear-gradient(140deg,#288cd4,#8661d6);color:#fff;font-size:15px;font-weight:600;letter-spacing:.3px}
+.crm-app dialog.it-reset-dialog .it-compact-user-identity h2{font-size:18px;font-weight:700;color:#101827;margin-bottom:3px!important}
+.crm-app dialog.it-reset-dialog .it-compact-user-identity .it-reset-subtitle{font-size:12px;color:#6b7280}
+.crm-app dialog.it-reset-dialog .it-compact-account-status{font-size:11px;padding:6px 12px;background:#ddf9ec;color:#15815c}
+.crm-app dialog.it-reset-dialog .it-compact-account-status::before{content:"●";margin-right:6px;font-size:9px}
+.crm-app dialog.it-reset-dialog .it-compact-close-icon{width:32px;height:32px;border-radius:50%;background:#fff;border-color:#e1e5e9;color:#56616e}
+.crm-app dialog.it-reset-dialog .it-compact-modal-body{padding:16px 22px 18px}
+.crm-app dialog.it-reset-dialog .it-compact-section-heading{font-size:14px;font-weight:650;color:#18202b;margin:0 0 12px}
+.crm-app dialog.it-reset-dialog .it-compact-section-heading>span{margin-right:5px;color:#687587}
+.crm-app dialog.it-reset-dialog .it-compact-info-grid{padding:16px;gap:16px 18px;background:#f8f9fb;border-color:#e1e5e9;border-radius:8px}
+.crm-app dialog.it-reset-dialog .it-compact-info-grid dt{font-size:11px;color:#626d7b;margin-bottom:4px}
+.crm-app dialog.it-reset-dialog .it-compact-info-grid dd{font-size:12px;font-weight:550;color:#111827}
+.crm-app dialog.it-reset-dialog .it-compact-technical{margin-top:13px;background:#f9fafb;border-color:#e2e6eb;border-radius:8px}
+.crm-app dialog.it-reset-dialog .it-compact-technical>summary{padding:12px 36px 12px 14px;font-size:12px}
+.crm-app dialog.it-reset-dialog .it-compact-technical>summary small{font-size:11px}
+.crm-app dialog.it-reset-dialog .it-edit-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:16px}
+.crm-app dialog.it-reset-dialog .it-edit-form>h3{grid-column:1/-1;margin:0;font-size:14px;font-weight:650;color:#18202b}
+.crm-app dialog.it-reset-dialog .it-edit-form>label{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:12px;font-weight:600;color:#293342}
+.crm-app dialog.it-reset-dialog .it-edit-form>label input{box-sizing:border-box;width:100%;min-width:0;height:39px;padding:0 12px;border:1px solid #cfd5dc;border-radius:7px;background:#fff;color:#111827;font-size:12px}
+.crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0;padding:0}
+.crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions button{min-height:39px;border-radius:7px;font-size:12px;font-weight:600}
+.crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions .it-edit-cancel{background:#fff;border:1px solid #cfd5dc;color:#384456}
+.crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions button[type="submit"]{background:linear-gradient(110deg,#119a8c,#13a99a);border:1px solid #10998c;color:#fff}
+@media(max-width:650px){.crm-app dialog.it-reset-dialog .it-edit-form{grid-template-columns:1fr}.crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions{grid-template-columns:1fr 1fr}.crm-app dialog.it-reset-dialog .it-compact-user-head{padding:15px}.crm-app dialog.it-reset-dialog .it-compact-modal-body{padding:14px}}
