@@ -74,7 +74,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
   {exportError&&<p role="alert" className="review-note">{exportError}</p>}
   <div className="tablewrap review-table" tabIndex={0} role="region" aria-label="Campaign call records, scroll horizontally to see all columns">
    <table className="crm-table"><thead><tr><th>Sr. No.</th><th>Call Date &amp; Time</th><th>Customer Details</th><th>Reg. No.</th><th>Model</th><th>Service Type</th><th>Attempt</th><th>Call Status</th><th>Duration</th><th>Call Summary</th><th>Actions</th></tr></thead>
-    <tbody>{filtered.slice(offset,offset+15).map((call,i)=><tr key={call.id} className="cp-clickable-call-row" role="button" tabIndex={0} aria-label={"View call details for "+(call.name||call.phone||"customer")} onClick={e=>
+    <tbody>{filtered.slice(offset,offset+15).map((call,i)=><tr key={call.id} className="cp-clickable-call-row" role="button" tabIndex={0} aria-label={"View call details for "+(call.name||call.phone||"customer")} onClick={e=>{if(e.target instanceof Element&&e.target.closest("button,a,input,select,textarea,[role='button']"))return;setSelected(call);}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelected(call);}}}>
      <td>{offset+i+1}</td><td><span className="cp-call-record-date">{(()=>{const {date,time}=stamp(call.reportingDate,call.reportingSource);return <><strong>{date}</strong>{time&&<small>{time}</small>}</>;})()}</span></td>
      <td><div className="cp-call-record-customer"><strong>{call.name||"—"}</strong><small>{call.phone||"—"}</small></div></td>
      <td>{call.registration||"—"}</td><td>{call.model||"—"}</td><td>{call.service||"—"}</td>
