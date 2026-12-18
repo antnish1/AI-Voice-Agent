@@ -2247,3 +2247,25 @@
 .crm-app .crm-ops-table tbody tr.crm-appointment-clickable-row:hover{background:#f0f7fb!important}
 .crm-app .crm-ops-table tbody tr.crm-appointment-clickable-row:focus-visible{outline:2px solid #1385a1;outline-offset:-2px;background:#edf8fb!important}
 .crm-appointment-hidden-action{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+
+
+/* New Appointment Request: reference-style centered modal instead of inline form. */
+.crm-appointment-create-inline,.crm-appointment-create-inline-section{display:contents}
+.crm-appointment-create-overlay{position:fixed;inset:0;z-index:2500;display:flex;align-items:center;justify-content:center;padding:20px;background:#11182770;backdrop-filter:blur(3px);overflow-y:auto}
+.crm-appointment-create-dialog{box-sizing:border-box;width:min(790px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;border:1px solid #e5e7eb;border-radius:18px;background:#fff;box-shadow:0 24px 70px #11182740;padding:26px 30px 24px}
+.crm-appointment-create-header{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+.crm-appointment-create-icon{display:grid;place-items:center;width:58px;height:58px;flex:none;border-radius:13px;background:#fff0ef;color:#d51b25;font-size:32px}
+.crm-appointment-create-header>div{flex:1;min-width:0}
+.crm-appointment-create-header h2{margin:0 0 5px;font-size:24px;font-weight:700;color:#111827}
+.crm-appointment-create-header p{margin:0;color:#5e6774;font-size:14px;line-height:1.5}
+.crm-appointment-create-header>button{align-self:flex-start;display:grid;place-items:center;width:38px;height:38px;flex:none;padding:0;border:1px solid #e1e5e9;border-radius:50%;background:#fff;color:#46515d;font-size:25px;line-height:1;cursor:pointer}
+.crm-appointment-create-dialog .crm-appointment-create-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 24px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.crm-appointment-create-dialog .crm-appointment-create-form>label{display:flex!important;flex-direction:column!important;gap:9px!important;min-width:0!important;font-size:14px!important;font-weight:600!important;color:#202b38!important}
+.crm-appointment-create-dialog .crm-appointment-create-form>label input,.crm-appointment-create-dialog .crm-appointment-create-form>label select{box-sizing:border-box;width:100%!important;height:46px!important;min-width:0!important;padding:0 14px!important;border:1px solid #cbd2d9!important;border-radius:9px!important;background:#fff!important;color:#1f2937!important;font-size:14px!important}
+.crm-appointment-create-dialog .crm-appointment-create-form>.crm-ops-notes{grid-column:1/-1!important}
+.crm-appointment-create-dialog .crm-appointment-create-form>.crm-ops-notes textarea{box-sizing:border-box;width:100%!important;min-height:95px!important;padding:13px 14px!important;border:1px solid #cbd2d9!important;border-radius:9px!important;background:#fff!important;font-size:14px!important}
+.crm-appointment-create-dialog .crm-appointment-create-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:12px;margin-top:6px}
+.crm-appointment-create-dialog .crm-appointment-create-actions button{min-height:44px;padding:0 20px;border-radius:9px;font-size:14px;font-weight:650}
+.crm-appointment-create-dialog .crm-appointment-create-actions button[type="button"]{background:#fff!important;color:#4b5563!important;border:1px solid #cfd5dc!important}
+.crm-appointment-create-dialog .crm-appointment-create-actions button[type="submit"]{background:#d71924!important;color:#fff!important;border:1px solid #c51720!important}
+@media(max-width:600px){.crm-appointment-create-overlay{padding:12px;align-items:flex-start}.crm-appointment-create-dialog{padding:20px 16px;max-height:calc(100dvh - 24px)}.crm-appointment-create-header h2{font-size:19px}.crm-appointment-create-header p{font-size:12px}.crm-appointment-create-icon{width:44px;height:44px;font-size:24px}.crm-appointment-create-dialog .crm-appointment-create-form{grid-template-columns:1fr!important;gap:15px!important}}
