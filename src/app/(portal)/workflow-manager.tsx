@@ -121,14 +121,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
       setSelected(closing?null:r.id);
       if(appointmentDesign)setError("");
       setNextStatus(r.status);setVerified(Boolean(r.workshop_confirmed));
-      if(kind==="callbacks"&&!closing){
-       const rect=e.currentTarget.getBoundingClientRect();
-       const panelWidth=Math.min(300,window.innerWidth-24);
-       const left=Math.max(12,Math.min(rect.right-panelWidth,window.innerWidth-panelWidth-12));
-       const panelHeight=240;
-       const top=rect.bottom+panelHeight>window.innerHeight-12?Math.max(12,rect.top-panelHeight-6):rect.bottom+6;
-       setCallbackAnchor({top,left});
-      }else setCallbackAnchor(null);
+      setCallbackAnchor(null);
      }}>Update status</button>:<span>View only</span>}</td>}
    </tr>)}
    {!filtered.length&&<tr><td colSpan={appointmentDesign?6:kind==="callbacks"?10:5} className="crm-ops-empty">No {cfg.label.toLowerCase()} records found. Counts are based on actual dealership data.</td></tr>}
