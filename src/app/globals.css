@@ -1657,3 +1657,11 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
    min-height:clamp(240px,calc(100dvh - 365px),650px);
  }
 }
+
+/* Header breadcrumb: prevent the tiny vertical scrollbar and its up/down arrows. */
+.ref-header-breadcrumbs{min-width:0;overflow:hidden}
+.ref-header-breadcrumbs .portal-breadcrumbs{display:flex;align-items:center;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap}
+.ref-header-breadcrumbs .portal-breadcrumbs::-webkit-scrollbar{display:none}
+.ref-header-breadcrumbs .portal-breadcrumbs ol{display:flex;align-items:center;flex-wrap:nowrap;min-width:max-content;margin:0;padding:0;list-style:none}
+.ref-header-breadcrumbs .portal-breadcrumbs li{display:flex;align-items:center;flex:0 0 auto}
+.ref-header-breadcrumbs .portal-crumb-pill{white-space:nowrap;line-height:1.25}
