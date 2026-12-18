@@ -717,3 +717,8 @@
 :root[data-theme="dark"] .crm-app.crm-app .fc-unified-campaign-panel>.fc-campaign-hero,:root[data-theme="dark"] .crm-app.crm-app .fc-unified-campaign-panel>.fc-list-toolbar{border-color:var(--dark-line,#354b63)!important}
 :root[data-theme="dark"] .crm-app.crm-app .fc-unified-campaign-panel .fc-hero-copy h1{color:var(--dark-ink,#edf4fc)!important}
 @media(max-width:800px){:root:root .crm-app.crm-app .fc-unified-campaign-panel>.fc-campaign-hero{align-items:flex-start}:root:root .crm-app.crm-app .fc-unified-campaign-panel>.fc-list-toolbar{align-items:stretch}}
+
+/* Campaigns: open the existing destination by clicking the full record row. */
+.crm-app .fc-campaign-page .fc-full-campaign-table tbody tr.fc-clickable-campaign-row{cursor:pointer;transition:background-color .15s ease}
+.crm-app .fc-campaign-page .fc-full-campaign-table tbody tr.fc-clickable-campaign-row:hover{background:#f0f7fb!important}
+.crm-app .fc-campaign-page .fc-full-campaign-table tbody tr.fc-clickable-campaign-row:focus-visible{outline:2px solid #1385a1;outline-offset:-2px;background:#edf8fb!important}

@@ -6,19 +6,20 @@ const driver=readFileSync("src/app/(portal)/booking-operations.tsx","utf8");
 const page=readFileSync("src/app/(portal)/driver-assignments/page-data.ts","utf8");
 const css=readFileSync("src/app/(portal)/booking-operations.css","utf8");
 const queue=driver.slice(driver.indexOf('<section className="bo-redesign-panel" aria-label="Pickup assignment queue">'),driver.indexOf('  {show&&<div className="bo-drawer-backdrop"'));
-test("ten pickup queue columns with dedicated reference and dealership",()=>{
- const fields=["Customer Details","Reference No.","Dealership","Pickup Date &amp; Time (IST)","Pickup Address","Driver Details","Departure Time","Customer Call Status","Pickup Status","Action"];
- assert.equal((queue.match(/<th>/g)??[]).length,10);
+test("nine pickup queue columns with dedicated reference and dealership",()=>{
+ const fields=["Customer Details","Reference No.","Dealership","Pickup Date &amp; Time (IST)","Pickup Address","Driver Details","Departure Time","Customer Call Status","Pickup Status"];
+ assert.equal((queue.match(/<th>/g)??[]).length,9);
  fields.forEach(f=>assert.ok(queue.includes("<th>"+f+"</th>"),f));
- assert.match(queue,/colSpan=\{10\}/);
+ assert.match(queue,/colSpan=\{9\}/);
  assert.doesNotMatch(queue,/<th>Vehicle Details<\/th>|bo-pickup-vehicle|vehicle\?\.vehicle_number|vehicle\?\.vehicle_model/);
  assert.match(queue,/r\.assignment\.driver_mobile/);
  assert.match(queue,/r\.assignment\.departure_at/);
  assert.doesNotMatch(queue,/Driver: \{r\.assignment\.driver_name\}/);
 });
 test("preserves driver operations, distinct call/pickup states and horizontal scrolling",()=>{
- for(const value of ['Assign Driver</button>','Review Booking','bo-pickup-call-status','bo-redesign-pill'])assert.ok(queue.includes(value),value);
+ for(const value of ['bo-clickable-driver-row','router.push("/appointments")','bo-pickup-call-status','bo-redesign-pill'])assert.ok(queue.includes(value),value);
  assert.match(queue,/<DriverStatusAction dealer=\{dealer\} id=\{r\.assignment!\.id\} mobile=\{r\.mobile\}\/>/);
+ assert.match(queue,/onKeyDown=\{e=>/);
  assert.match(driver,/function DriverStatusAction\(/);
  assert.match(driver,/>Update Status<\/button>/);
  assert.match(driver,/>Call Customer<\/a>/);
@@ -63,7 +64,7 @@ test("driver queue pages filtered records while retaining empty state and operat
  assert.match(queue,/!filteredRows\.length&&<tr>/);
  assert.match(queue,/<Pagination label="Driver assignment pages" page=\{currentPage\} pages=\{pages\} onChange=\{setPage\}\/>/);
  assert.match(queue,/className="bo-driver-pagination"/);
- assert.match(queue,/Assign Driver<\/button>/);
+ assert.match(queue,/open\(r\.booking\)/);
  assert.doesNotMatch(queue,/Assign Driver →/);
 });
 test("driver table fills height and fits desktop without hiding narrow-screen columns",()=>{

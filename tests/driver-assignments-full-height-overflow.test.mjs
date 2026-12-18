@@ -14,24 +14,25 @@ test("driver workspace expands to available viewport height with compact top spa
  assert.ok(queue.includes('className="bo-driver-pagination"'));
  assert.match(queue,/<Pagination label="Driver assignment pages"/);
 });
-test("all ten source columns remain present, and horizontal overflow is available even on desktop",()=>{
- const headers=["Customer Details","Reference No.","Dealership","Pickup Date &amp; Time (IST)","Pickup Address","Driver Details","Departure Time","Customer Call Status","Pickup Status","Action"];
- assert.equal((queue.match(/<th>/g)||[]).length,10);
+test("all nine visible source columns remain present with desktop overflow",()=>{
+ const headers=["Customer Details","Reference No.","Dealership","Pickup Date &amp; Time (IST)","Pickup Address","Driver Details","Departure Time","Customer Call Status","Pickup Status"];
+ assert.equal((queue.match(/<th>/g)||[]).length,9);
  for(const header of headers)assert.ok(queue.includes("<th>"+header+"</th>"),header);
  assert.match(block,/overflow-x:auto!important;overflow-y:auto!important/);
  assert.match(block,/@media\(min-width:1280px\)[\s\S]*?min-width:1200px!important/);
  assert.match(block,/table\.bo-pickup-expanded thead th\{\s*position:sticky;top:0/);
  assert.match(block,/thead th:first-child\{\s*left:0/);
- assert.match(block,/thead th:last-child\{\s*right:0/);
+ assert.match(ui,/className="bo-clickable-driver-row"/);
  assert.match(block,/max-width:100%;min-width:0/);
  assert.match(block,/@media\(max-width:650px\)/);
  assert.match(block,/width:140px!important;min-width:140px!important/);
  assert.match(block,/width:112px!important;min-width:112px!important/);
 });
-test("queue functionality and sticky right action styling remain intact",()=>{
- for(const s of ["DriverStatusAction","Assign Driver","Review Booking","bo-pickup-expanded","bo-redesign-person"])assert.ok(ui.includes(s),s);
- assert.match(css,/position:sticky!important;right:0!important;left:auto!important/);
- assert.ok(!block.includes("bo-reminder-table"));
+test("queue functionality and full-row keyboard actions remain intact",()=>{
+ for(const s of ["DriverStatusAction","Assign Driver","bo-clickable-driver-row","bo-pickup-expanded","bo-redesign-person"])assert.ok(ui.includes(s),s);
+ assert.match(queue,/onKeyDown=\{e=>/);
+ assert.match(queue,/router\.push\("\/appointments"\)/);
+ assert.match(queue,/className="bo-clickable-driver-row"/);
 });
 
 test("one integrated card row holds title, icon, search, status and both buttons",()=>{

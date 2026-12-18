@@ -823,3 +823,9 @@
 .crm-app .calllogs-reference .calllogs-distribution .calllogs-donut{width:128px;height:128px;flex-basis:128px}
 .crm-app .calllogs-reference .calllogs-distribution .calllogs-donut:before{width:77px;height:77px}
 .crm-app .calllogs-reference .calllogs-distribution .calllogs-ref-donut-foot{display:none}
+
+
+/* Entire Call Logs record row opens the existing call details dialog. */
+.calllogs-table tbody tr.calllogs-clickable-row{cursor:pointer;transition:background-color .15s ease}
+.calllogs-table tbody tr.calllogs-clickable-row:hover{background:#f0f7fb!important}
+.calllogs-table tbody tr.calllogs-clickable-row:focus-visible{outline:2px solid #1385a1;outline-offset:-2px;background:#edf8fb!important}

@@ -286,9 +286,9 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
       <label>Time (IST)<input type="time" name="time" value={bookingTime} onChange={e=>setBookingTime(e.target.value)} required/></label></div>
      <div className="ab-form-row"><label>Customer name<input name="customer_name" minLength={2} maxLength={150} placeholder="Customer full name" required/></label>
       <label>Mobile number<input name="mobile" inputMode="tel" placeholder="+919876543210" required/></label></div>
-     {mode==="pickup"&&<><label>Pickup address<input name="pickup_address" value={pickup} onChange={e=>setPickup(e.target.value)} placeholder="Building / house, locality, city" minLength={5} maxLength={500} required/></label>
-      <label className="ab-checkbox"><input type="checkbox" checked={sameReturn} onChange={e=>setSameReturn(e.target.checked)}/> Customer confirmed return to the same address</label>
-      {sameReturn?<input type="hidden" name="drop_address" value={pickup}/>:<label>Drop address<input name="drop_address" placeholder="Full return address" minLength={5} maxLength={500} required/></label>}</>}
+     {mode==="pickup"&&<><label className="ab-pickup-address">Pickup address<input name="pickup_address" value={pickup} onChange={e=>setPickup(e.target.value)} placeholder="Building / house, locality, city" minLength={5} maxLength={500} required/></label>
+      {sameReturn?<input type="hidden" name="drop_address" value={pickup}/>:<label className="ab-drop-address">Drop address<input name="drop_address" placeholder="Full return address" minLength={5} maxLength={500} required/></label>}
+      <label className="ab-checkbox ab-same-return"><input type="checkbox" checked={sameReturn} onChange={e=>setSameReturn(e.target.checked)}/> Customer confirmed return to the same address</label></>}
      <label>Notes (optional)<textarea name="notes" rows={2} maxLength={1800} placeholder="Service details or coordination notes"/></label>
      <label className="ab-checkbox ab-consent"><input type="checkbox" name="customer_approved" checked={consent} onChange={e=>setConsent(e.target.checked)}/> Customer explicitly approved this date, time and the relevant pickup/drop details</label>
      

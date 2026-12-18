@@ -2236,3 +2236,96 @@
  outline:2px solid #2563eb;outline-offset:3px;border-radius:2px;
 }
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .ab[data-appointment-view="all"] .ab-customer-details-trigger:hover{color:#a7cdfb}
+
+/* Center the close icon in the Update Status dialog's existing square background. */
+.ab-backdrop .ab-dialog .ab-dialog-top>button[aria-label="Close"]{display:grid!important;place-items:center!important;align-items:center!important;justify-content:center!important;width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;line-height:1!important;box-sizing:border-box!important}
+.ab-backdrop .ab-dialog .ab-dialog-top>button[aria-label="Close"] svg{display:block!important;width:16px!important;height:16px!important;margin:auto!important}
+
+
+/* Requests tab: row-level status action without a dedicated Actions column. */
+.crm-app .crm-ops-table tbody tr.crm-appointment-clickable-row{cursor:pointer;transition:background-color .15s ease}
+.crm-app .crm-ops-table tbody tr.crm-appointment-clickable-row:hover{background:#f0f7fb!important}
+.crm-app .crm-ops-table tbody tr.crm-appointment-clickable-row:focus-visible{outline:2px solid #1385a1;outline-offset:-2px;background:#edf8fb!important}
+.crm-appointment-hidden-action{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+
+
+/* New Appointment Request: reference-style centered modal instead of inline form. */
+.crm-appointment-create-inline,.crm-appointment-create-inline-section{display:contents}
+.crm-appointment-create-overlay{position:fixed;inset:0;z-index:2500;display:flex;align-items:center;justify-content:center;padding:20px;background:#11182770;backdrop-filter:blur(3px);overflow-y:auto}
+.crm-appointment-create-dialog{box-sizing:border-box;width:min(790px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;border:1px solid #e5e7eb;border-radius:18px;background:#fff;box-shadow:0 24px 70px #11182740;padding:26px 30px 24px}
+.crm-appointment-create-header{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+.crm-appointment-create-icon{display:grid;place-items:center;width:58px;height:58px;flex:none;border-radius:13px;background:#fff0ef;color:#d51b25;font-size:32px}
+.crm-appointment-create-header>div{flex:1;min-width:0}
+.crm-appointment-create-header h2{margin:0 0 5px;font-size:24px;font-weight:700;color:#111827}
+.crm-appointment-create-header p{margin:0;color:#5e6774;font-size:14px;line-height:1.5}
+.crm-appointment-create-header>button{align-self:flex-start;display:grid;place-items:center;width:38px;height:38px;flex:none;padding:0;border:1px solid #e1e5e9;border-radius:50%;background:#fff;color:#46515d;font-size:25px;line-height:1;cursor:pointer}
+.crm-appointment-create-dialog .crm-appointment-create-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 24px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.crm-appointment-create-dialog .crm-appointment-create-form>label{display:flex!important;flex-direction:column!important;gap:9px!important;min-width:0!important;font-size:14px!important;font-weight:600!important;color:#202b38!important}
+.crm-appointment-create-dialog .crm-appointment-create-form>label input,.crm-appointment-create-dialog .crm-appointment-create-form>label select{box-sizing:border-box;width:100%!important;height:46px!important;min-width:0!important;padding:0 14px!important;border:1px solid #cbd2d9!important;border-radius:9px!important;background:#fff!important;color:#1f2937!important;font-size:14px!important}
+.crm-appointment-create-dialog .crm-appointment-create-form>.crm-ops-notes{grid-column:1/-1!important}
+.crm-appointment-create-dialog .crm-appointment-create-form>.crm-ops-notes textarea{box-sizing:border-box;width:100%!important;min-height:95px!important;padding:13px 14px!important;border:1px solid #cbd2d9!important;border-radius:9px!important;background:#fff!important;font-size:14px!important}
+.crm-appointment-create-dialog .crm-appointment-create-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:12px;margin-top:6px}
+.crm-appointment-create-dialog .crm-appointment-create-actions button{min-height:44px;padding:0 20px;border-radius:9px;font-size:14px;font-weight:650}
+.crm-appointment-create-dialog .crm-appointment-create-actions button[type="button"]{background:#fff!important;color:#4b5563!important;border:1px solid #cfd5dc!important}
+.crm-appointment-create-dialog .crm-appointment-create-actions button[type="submit"]{background:#d71924!important;color:#fff!important;border:1px solid #c51720!important}
+@media(max-width:600px){.crm-appointment-create-overlay{padding:12px;align-items:flex-start}.crm-appointment-create-dialog{padding:20px 16px;max-height:calc(100dvh - 24px)}.crm-appointment-create-header h2{font-size:19px}.crm-appointment-create-header p{font-size:12px}.crm-appointment-create-icon{width:44px;height:44px;font-size:24px}.crm-appointment-create-dialog .crm-appointment-create-form{grid-template-columns:1fr!important;gap:15px!important}}
+
+/* Align the Requests Customer column heading centrally above its customer entries. */
+:root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="requests"] .ab-requests .crm-ops-table thead tr>th:first-child{text-align:center!important}
+
+
+/* Compact New Appointment popup: fit the pickup form on typical desktop screens. */
+@media(min-width:601px){
+ .ab-backdrop .ab-new-appointment-dialog{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+ .ab-backdrop .ab-new-appointment-dialog .ab-dialog-top{min-height:58px;padding:8px 16px}
+ .ab-new-dialog-heading{gap:10px}
+ .ab-new-heading-art{width:34px;height:34px}
+ .ab-new-heading-art svg{width:32px;height:32px}
+ .ab-new-heading-divider{height:30px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-dialog-top h2{font-size:19px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form{gap:8px;padding:10px 16px 12px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-segment{padding:3px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-segment button{min-height:34px;padding:6px;font-size:12px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form label{gap:3px;font-size:11px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form-row{gap:10px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form input:not([type=checkbox]){min-height:34px;height:36px;padding:6px 10px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form textarea{min-height:42px;height:44px;padding:7px 10px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form label.ab-checkbox{font-size:10.5px;line-height:1.2}
+ .ab-backdrop .ab-new-appointment-dialog .ab-consent{padding:7px 9px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-actions{margin-top:0;padding-top:7px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-actions .ab-button{min-height:34px;padding:7px 14px}
+}
+
+
+/* Further compact pickup booking: side-by-side addresses and no internal scroll at desktop heights. */
+@media(min-width:601px){
+ .ab-backdrop .ab-new-appointment-dialog{width:min(690px,calc(100vw - 24px))}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;row-gap:7px;align-content:start}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-segment,
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-form-row,
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-same-return,
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-consent,
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-actions,
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>label:not(.ab-pickup-address):not(.ab-drop-address):not(.ab-checkbox){grid-column:1/-1}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-pickup-address,
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-drop-address{min-width:0}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-pickup-address:has(+input[type="hidden"]){grid-column:1/-1}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-same-return{margin:0}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-consent{margin:0}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form textarea{min-height:38px;height:40px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form .ab-checkbox input{margin:0}
+}
+@media(max-width:600px){
+ .ab-backdrop .ab-new-appointment-dialog .ab-form{gap:9px}
+}
+
+
+/* Calendar: consume the full available viewport height below the app toolbar. */
+@media(min-width:901px){
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"]{min-height:calc(100dvh - 174px)!important;display:flex!important;flex-direction:column!important}
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"]>.ab-illustrated-panel{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-calendar-layout{flex:1 1 auto!important;min-height:0!important;height:auto!important;align-items:stretch!important}
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-month,
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-day-panel{height:100%!important;min-height:0!important}
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-month-grid{flex:1 1 auto!important;grid-auto-rows:minmax(45px,1fr)!important}
+}

@@ -18,7 +18,8 @@ test("Add Appointment is next to Total records group filter and preserves form",
  assert.match(toolbar,/appointmentDesign&&canManage&&<button/);
  assert.match(toolbar,/setOpen\(v=>!v\)/);
  assert.match(toolbar, /\+ Add Appointment/);
- assert.match(ui,/\{open&&canManage&&<form className="crm-ops-form" action=\{submit\}>/);
+ assert.match(ui,/\{open&&canManage&&<div className=\{appointmentDesign\?"crm-appointment-create-overlay"/);
+ assert.match(ui,/className=\{appointmentDesign\?"crm-ops-form crm-appointment-create-form":"crm-ops-form"\} action=\{submit\}/);
  assert.match(css,/\.crm-appointment-add-inline\{/);
 });
 
