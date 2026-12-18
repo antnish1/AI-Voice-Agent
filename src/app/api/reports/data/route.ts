@@ -31,7 +31,8 @@ export async function GET(request:Request){
    const ids=batch.map(x=>x.id);
    const linked=ids.length?await supabase.from("voice_test_call_results").select("request_id,status,duration_seconds,started_at,transcript").in("request_id",ids):{data:[],error:null};
    if(linked.error)testLoadError=true;
-   for(const t of batch){const call=(linked.data??[]).find(x=>x.request_id===t.id);testReports.push({...t,caller_number:t.caller_number?String(t.caller_number).slice(-4):null,outcome:call?.status??null,duration_seconds:call?.duration_seconds??null,started_at:call?.started_at??null,has_transcript:Array.isArray(call?.transcript)&&call.transcript.length>0});}
+   const resultsByRequest=new Map((linked.data??[]).map(x=>[x.request_id,x]));
+   for(const t of batch){const call=resultsByRequest.get(t.id);testReports.push({...t,caller_number:t.caller_number?String(t.caller_number).slice(-4):null,outcome:call?.status??null,duration_seconds:call?.duration_seconds??null,started_at:call?.started_at??null,has_transcript:Array.isArray(call?.transcript)&&call.transcript.length>0});}
    if(batch.length<200)break;
   }
  }})();
@@ -131,13 +132,25 @@ export async function GET(request:Request){
  for(const p of prospects.sort((a,b)=>str(a.updated_at).localeCompare(str(b.updated_at)))){
   put([str(p.customer_name),str(p.mobile),str(p.vehicle_model),str(p.registration_number),str(p.service_type),str(p.service_due),str(p.last_service),"","","",""],str(p.updated_at)||str(p.created_at),"prospect:"+str(p.id));
  }
- for(const p of people)if(!seenCustomers.has(str(p.id))&&!Array.from(rows.values()).some(r=>r.values[1]&&key(r.values[1],"")===key(str(p.mobile),"")))put([str(p.name),str(p.mobile),"","","","","","","","",""],str(p.created_at),"customer:"+str(p.id));
+ const existingCustomerKeys=new Set(Array.from(rows.values()).filter(r=>r.values[1]).map(r=>key(r.values[1],"")));
+ for(const p of people){
+  const customerKey=key(str(p.mobile),"");
+  if(!seenCustomers.has(str(p.id))&&!existingCustomerKeys.has(customerKey)){
+   put([str(p.name),str(p.mobile),"","","","","","","","",""],str(p.created_at),"customer:"+str(p.id));
+   existingCustomerKeys.add(customerKey);
+  }
+ }
  const inputs=Array.from(rows.entries());
  const linkMap=new Map(links.map(l=>[str(l.sarvam_campaign_id),str(l.campaign_id)]));
  const unique=<T,>(xs:T[])=>xs.length===1?xs[0]:undefined;
- const latest=(xs:Record<string,unknown>[],customerId:string)=>customerId?xs.filter(x=>str(x.customer_id)===customerId).sort((a,b)=>str(b.updated_at).localeCompare(str(a.updated_at)))[0]:undefined;
+ const latestByCustomer=(xs:Record<string,unknown>[])=>{
+  const index=new Map<string,Record<string,unknown>>();
+  for(const item of xs){const customerId=str(item.customer_id);if(!customerId)continue;const previous=index.get(customerId);if(!previous||str(item.updated_at)>str(previous.updated_at))index.set(customerId,item);}
+  return index;
+ };
+ const latestAppointments=latestByCustomer(appointments),latestPickups=latestByCustomer(pickups);
  const callbacksByCall=new Map(callbacks.filter(x=>str(x.source_call_record_id)).map(x=>[str(x.source_call_record_id),x]));
- const operations=(customerId:string,callId?:string)=>({appointment:latest(appointments,customerId),callback:callId?callbacksByCall.get(callId):undefined,pickup:latest(pickups,customerId)});
+ const operations=(customerId:string,callId?:string)=>({appointment:latestAppointments.get(customerId),callback:callId?callbacksByCall.get(callId):undefined,pickup:latestPickups.get(customerId)});
  const matched=new Set<string>();
  const testAttemptIds=new Set(testReports.map(t=>t.sarvam_attempt_id).filter(Boolean));
  const [verified,agentVersions]=await Promise.all([loadCallRecipientDetails(supabase,calls),resolveReportAgentVersions(calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))),links,launches,configs,mode==="full")]);
@@ -153,11 +166,12 @@ export async function GET(request:Request){
  for(const item of inputs){const phone=phoneKey(item[1].values[1]);inputsByPhone.set(phone,[...(inputsByPhone.get(phone)??[]),item]);}
  const peopleByPhone=new Map<string,typeof people>();
  for(const person of people){const phone=phoneKey(person.mobile);peopleByPhone.set(phone,[...(peopleByPhone.get(phone)??[]),person]);}
+ const historicalCampaignIds=new Set(listed.map(c=>c.id));
  const serviceRecords:OperationalReport[]=calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))).map(c=>{
   const phone=phoneKey(c.dialed_number);
   const external=str(c.sarvam_campaign_id);
   const campaign=linkMap.get(external)||(external?"historical:"+dealerId+":"+external:undefined);
-  if(campaign&&external&&!linkMap.has(external)&&!listed.some(x=>x.id===campaign))listed.push({id:campaign,name:external==="MG-Remainin-348e8be3-4718"?"MG Remaining november":external,status:"HISTORICAL",created_at:str(c.started_at),dealership_id:dealerId});
+  if(campaign&&external&&!linkMap.has(external)&&!historicalCampaignIds.has(campaign)){listed.push({id:campaign,name:external==="MG-Remainin-348e8be3-4718"?"MG Remaining november":external,status:"HISTORICAL",created_at:str(c.started_at),dealership_id:dealerId});historicalCampaignIds.add(campaign);}
   const p=campaign&&phone?unique(prospectsByCampaignPhone.get(campaign+"|"+phone)??[]):undefined;
   const recipient=verified.get(callRecipientKey(c));
   const candidates=phone?inputsByPhone.get(phone)??[]:[];
@@ -186,10 +200,12 @@ export async function GET(request:Request){
  const verifiedRosters:Awaited<ReturnType<typeof loadExportRecipientRosters>>=includeExport&&!(mode==="export"&&exportCampaignId.startsWith("historical:"))?await loadExportRecipientRosters(supabase,dealerId,mode==="export"?exportCampaignId:undefined):new Map();
  const exportRecipientRecords:OperationalReport[]=prospects.filter(p=>includeExport&&(mode!=="export"||str(p.campaign_id)===exportCampaignId)&&!verifiedRosters.has(str(p.campaign_id))).map(p=>({id:"export-prospect:"+str(p.id),campaignId:str(p.campaign_id),date:str(p.created_at),exportFields:detailedFields(undefined,undefined,p),values:[]}));
  for(const [campaignId,roster] of verifiedRosters)if(mode!=="export"||campaignId===exportCampaignId)for(const [mobile,recipient] of roster)exportRecipientRecords.push({id:"verified-export-recipient:"+campaignId+":"+mobile,campaignId,date:"",exportFields:detailedFields(undefined,recipient,{mobile}),values:[]});
+ const campaignCallsByPhone=new Map<string,OperationalReport[]>();
+ for(const record of campaignRecords){const k=str(record.campaignId)+"|"+phoneKey(record.values[1]);const group=campaignCallsByPhone.get(k)??[];group.push(record);campaignCallsByPhone.set(k,group);}
  for(const prospect of prospects){
   const campaignId=str(prospect.campaign_id),mobile=phoneKey(prospect.mobile);
-  if(campaignRecords.some(r=>r.campaignId===campaignId&&phoneKey(r.values[1])===mobile&&(normalize(r.values[2]??"")===normalize(str(prospect.registration_number))||(!str(prospect.registration_number)&&!!r.callId&&prospects.filter(x=>str(x.campaign_id)===campaignId&&phoneKey(x.mobile)===mobile).length===1))))continue;
-  const person=mobile?unique(people.filter(x=>phoneKey(x.mobile)===mobile)):undefined;
+  if((campaignCallsByPhone.get(campaignId+"|"+mobile)??[]).some(r=>normalize(r.values[2]??"")===normalize(str(prospect.registration_number))||(!str(prospect.registration_number)&&!!r.callId&&(prospectsByCampaignPhone.get(campaignId+"|"+mobile)??[]).length===1)))continue;
+  const person=mobile?unique(peopleByPhone.get(mobile)??[]):undefined;
   const input=[str(prospect.customer_name),str(prospect.mobile),str(prospect.vehicle_model),str(prospect.registration_number),str(prospect.service_type),str(prospect.service_due),str(prospect.last_service),"","","",""];
   campaignRecords.push({id:"campaign-prospect:"+str(prospect.id),campaignId,date:str(prospect.updated_at)||str(prospect.created_at),exportFields:detailedFields(undefined,undefined,prospect),values:reportValues(input,undefined,prospect,operations(str(person?.id)))});
  }
