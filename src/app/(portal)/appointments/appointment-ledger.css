@@ -2295,3 +2295,26 @@
  .ab-backdrop .ab-new-appointment-dialog .ab-actions{margin-top:0;padding-top:7px}
  .ab-backdrop .ab-new-appointment-dialog .ab-actions .ab-button{min-height:34px;padding:7px 14px}
 }
+
+
+/* Further compact pickup booking: side-by-side addresses and no internal scroll at desktop heights. */
+@media(min-width:601px){
+ .ab-backdrop .ab-new-appointment-dialog{width:min(690px,calc(100vw - 24px))}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;row-gap:7px;align-content:start}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-segment,
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-form-row,
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-same-return,
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-consent,
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-actions,
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>label:not(.ab-pickup-address):not(.ab-drop-address):not(.ab-checkbox){grid-column:1/-1}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-pickup-address,
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-drop-address{min-width:0}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-pickup-address:has(+input[type="hidden"]){grid-column:1/-1}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-same-return{margin:0}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form>.ab-consent{margin:0}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form textarea{min-height:38px;height:40px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form .ab-checkbox input{margin:0}
+}
+@media(max-width:600px){
+ .ab-backdrop .ab-new-appointment-dialog .ab-form{gap:9px}
+}
