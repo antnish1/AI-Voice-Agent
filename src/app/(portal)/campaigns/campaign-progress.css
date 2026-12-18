@@ -601,3 +601,7 @@
   flex:none;
  }
 }
+
+.cp-page .crm-table tbody tr.cp-clickable-call-row{cursor:pointer}
+.cp-page .crm-table tbody tr.cp-clickable-call-row:hover td{background:rgba(28,86,149,.055)}
+.cp-page .crm-table tbody tr.cp-clickable-call-row:focus-visible{outline:2px solid #2766a3;outline-offset:-2px}
