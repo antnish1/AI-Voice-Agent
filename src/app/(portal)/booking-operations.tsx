@@ -31,7 +31,7 @@ function DriverStatusAction({dealer,id,mobile}:{dealer:string;id:string;mobile:s
  const open=(button:HTMLButtonElement)=>{
   if(position){close();return;}
   // Anchor at the exact clicked button; never center the popup in the viewport.
-  const rect=button.getBoundingClientRect();
+  const rect=(button.closest("tr")??button).getBoundingClientRect();
   const width=Math.min(260,window.innerWidth-24);
   const height=156;
   const gap=4;
@@ -124,12 +124,12 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,deal
  
  <section className="bo-redesign-panel" aria-label="Pickup assignment queue">
   <header className="bo-redesign-toolbar bo-driver-unified-toolbar"><div className="bo-redesign-title"><img src="/assets/robot-icons/contacts.png" alt="" aria-hidden="true"/><h1>Driver Assignments</h1></div><label className="bo-redesign-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search pickups and assignments" placeholder="Search customer, driver or reference..." value={search} onChange={e=>setSearch(e.target.value)}/></label><select aria-label="Pickup status" value={filterStatus} onChange={e=>setFilterStatus(e.target.value)}><option value="all">All Status</option><option value="unassigned">Unassigned</option><option value="assigned">Assigned</option><option value="today">Today</option></select><div className="bo-header-actions"><a href="/booking-reminders" className="bo-button bo-redesign-outline">Booking Reminders</a><button className="bo-button bo-primary bo-redesign-primary" type="button" onClick={()=>open()}>＋ Assign Driver</button></div></header>
-  <div className="bo-redesign-table-scroll"><table className="bo-redesign-table bo-pickup-expanded"><thead><tr><th>Customer Details</th><th>Reference No.</th><th>Dealership</th><th>Pickup Date &amp; Time (IST)</th><th>Pickup Address</th><th>Driver Details</th><th>Departure Time</th><th>Customer Call Status</th><th>Pickup Status</th><th>Action</th></tr></thead><tbody>
+  <div className="bo-redesign-table-scroll"><table className="bo-redesign-table bo-pickup-expanded"><thead><tr><th>Customer Details</th><th>Reference No.</th><th>Dealership</th><th>Pickup Date &amp; Time (IST)</th><th>Pickup Address</th><th>Driver Details</th><th>Departure Time</th><th>Customer Call Status</th><th>Pickup Status</th></tr></thead><tbody>
   {pageRows.map(r=>{const minutes=Math.floor((new Date(r.pickupAt).getTime()-now)/60000),isPending=!r.assignment,priority=minutes<0?"Overdue":minutes<=120?"Urgent":dateIST(r.pickupAt)===today?"Today":"Upcoming",canAssign=isPending&&minutes>65;
    const callStatus=r.assignment? r.assignment.notice_status.replace(/_/g," "):"—";
    const canEditDealer=r.dealershipId===dealer;
    const pickupStatus=r.assignment?"Assigned":priority;
-   return <tr key={(isPending?"pending-":"assigned-")+r.id}>
+   return <tr key={(isPending?"pending-":"assigned-")+r.id} className="bo-clickable-driver-row" role="button" tabIndex={0} aria-label={(isPending?"Assign driver or review booking for ":"Update or review driver assignment for ")+r.customer} onClick={e=>{if(e.target instanceof Element&&e.target.closest("button,a"))return;if(isPending){if(canEditDealer&&canAssign&&r.booking)open(r.booking);else router.push("/appointments");}else if(canEditDealer&&["pending","due","missed"].includes(r.assignment!.notice_status)){e.currentTarget.querySelector<HTMLButtonElement>(".bo-status-trigger")?.click();}}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();e.currentTarget.click();}}}>
     <td><div className="bo-redesign-person"><span className="bo-redesign-avatar" aria-hidden="true">{r.customer.trim().slice(0,1).toUpperCase()||"?"}</span><div><strong>{r.customer}</strong><small>{r.mobile}</small></div></div></td>
     <td className="bo-pickup-reference">{r.reference??"—"}</td>
     <td className="bo-pickup-dealership">{dealershipNames[r.dealershipId]??"Unknown dealership"}</td>
@@ -139,9 +139,9 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,deal
     <td>{r.assignment?fmt(r.assignment.departure_at):"—"}</td>
     <td><span className={"bo-pickup-call-status"+(["due","missed"].includes(r.assignment?.notice_status??"")?" is-due":"")+(r.assignment?.notice_status==="cancelled"?" is-cancelled":"")}>{callStatus}</span></td>
     <td><span className={"bo-redesign-pill "+(isPending?"pending":"assigned")}>{pickupStatus}</span></td>
-    <td>{isPending?(canEditDealer&&canAssign&&r.booking?<button className="bo-button bo-primary" type="button" onClick={()=>open(r.booking!)}>Assign Driver</button>:<a className="bo-button" href="/appointments">Review Booking</a>):canEditDealer&&["pending","due","missed"].includes(r.assignment!.notice_status)?<DriverStatusAction dealer={dealer} id={r.assignment!.id} mobile={r.mobile}/>:<span className={"bo-row-done"+(r.assignment!.assignment_status==="assigned"?" bo-action-assigned":"")}>{r.assignment!.assignment_status.replace(/_/g," ")}</span>}</td>
+    {!isPending&&canEditDealer&&["pending","due","missed"].includes(r.assignment!.notice_status)&&<td className="bo-driver-hidden-action"><DriverStatusAction dealer={dealer} id={r.assignment!.id} mobile={r.mobile}/></td>}
    </tr>;})}
-  {!filteredRows.length&&<tr><td colSpan={10} className="bo-empty">No pickup bookings match these filters.</td></tr>}
+  {!filteredRows.length&&<tr><td colSpan={9} className="bo-empty">No pickup bookings match these filters.</td></tr>}
   </tbody></table></div>
   <footer className="bo-driver-pagination"><span role="status">Showing {filteredRows.length?pageStart+1:0}–{Math.min(pageStart+DRIVER_PAGE_SIZE,filteredRows.length)} of {filteredRows.length} records</span><Pagination label="Driver assignment pages" page={currentPage} pages={pages} onChange={setPage}/></footer>
  </section>
