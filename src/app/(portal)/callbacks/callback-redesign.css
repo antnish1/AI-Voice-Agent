@@ -303,3 +303,9 @@
 :root[data-theme="dark"] .crm-cb-reason-dialog :is(header,footer){border-color:#42546b}
 :root[data-theme="dark"] .crm-cb-reason-dialog header p{color:#b9c8d9}
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-ops-table td button.crm-cb-reason-more{color:#8fc5ff}
+
+/* Callback records are actionable across the entire row; inner View More retains its own dialog. */
+.crm-callback-redesign .crm-ops-table tr.crm-callback-clickable-row{cursor:pointer}
+.crm-callback-redesign .crm-ops-table tr.crm-callback-clickable-row:hover td{background:rgba(31,91,153,.055)}
+.crm-callback-redesign .crm-ops-table tr.crm-callback-clickable-row:focus-visible{outline:2px solid #286cb3;outline-offset:-2px}
+.crm-callback-redesign .crm-ops-table tr.crm-callback-clickable-row[aria-expanded="true"] td{background:rgba(31,91,153,.075)}
