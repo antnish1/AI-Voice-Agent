@@ -466,3 +466,32 @@ dialog.it-create-user-dialog .it-user-table-head>button{border:0;background:#edf
  .crm-app .it-user-page .it-account-register>.it-user-heading{flex-wrap:wrap;align-items:flex-start;padding:12px;gap:10px}
  .crm-app .it-user-page .it-account-register>.it-user-heading .it-user-heading-actions{width:100%;justify-content:flex-start}
 }
+
+
+/* Reference-matched Create Dealership User modal; existing form logic is unchanged. */
+dialog.it-create-user-dialog{width:min(890px,calc(100vw - 32px));max-width:890px;max-height:calc(100dvh - 32px);border:1px solid #e1e5eb;border-radius:16px;overflow:auto;background:#fff;box-shadow:0 24px 75px #15223c38}
+dialog.it-create-user-dialog::backdrop{background:#11182770;backdrop-filter:blur(3px)}
+dialog.it-create-user-dialog .it-user-card{padding:0;background:#fff}
+dialog.it-create-user-dialog .it-user-table-head.it-create-user-modal-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:0;padding:28px 28px 22px;border:0}
+dialog.it-create-user-dialog .it-create-user-heading-content{display:flex;align-items:center;gap:16px;min-width:0}
+dialog.it-create-user-dialog .it-create-user-heading-art{display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:12px;background:#f1f1ff}
+dialog.it-create-user-dialog .it-create-user-heading-art svg{width:39px;height:39px}
+dialog.it-create-user-dialog .it-create-user-modal-heading h2{margin:0;font-size:23px;font-weight:750;line-height:1.25;color:#101827}
+dialog.it-create-user-dialog .it-create-user-modal-heading p{margin:6px 0 0;font-size:14px;color:#5d6571}
+dialog.it-create-user-dialog .it-user-table-head.it-create-user-modal-heading>button{width:36px;height:36px;min-width:36px;border:1px solid #e0e4e9;border-radius:50%;background:#fff;color:#3c4552;font-size:25px;line-height:1}
+dialog.it-create-user-dialog .it-create-user-form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 18px;padding:0 28px 0;align-items:end}
+dialog.it-create-user-dialog .it-create-user-form>label{grid-column:span 2;min-width:0;display:flex;flex-direction:column;gap:8px}
+dialog.it-create-user-dialog .it-create-user-form>label:nth-of-type(4),dialog.it-create-user-dialog .it-create-user-form>label:nth-of-type(5){grid-column:span 1.5}
+dialog.it-create-user-dialog .it-create-user-form>label:nth-of-type(4){grid-column:span 2}
+dialog.it-create-user-dialog .it-create-user-form>label:nth-of-type(5){grid-column:span 2}
+dialog.it-create-user-dialog .it-create-user-form>label.it-create-user-role{grid-column:span 2}
+dialog.it-create-user-dialog .it-field-caption{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;color:#1b2432}
+dialog.it-create-user-dialog .it-field-caption svg{width:17px;height:17px}
+dialog.it-create-user-dialog .it-create-user-form :is(input,select){box-sizing:border-box;width:100%;min-width:0;height:43px;padding:0 13px;border:1px solid #cfd5dc;border-radius:9px;background:#fff;color:#17212f;font-size:14px;box-shadow:0 1px 2px #1b2b4010}
+dialog.it-create-user-dialog .it-create-user-form :is(input,select):focus-visible{outline:2px solid #e85c72;outline-offset:1px}
+dialog.it-create-user-dialog .it-create-user-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:12px;margin:5px -28px 0;padding:18px 28px;border-top:1px solid #e8ebef;background:#fbfcfd}
+dialog.it-create-user-dialog .it-create-user-actions button{width:auto;min-width:115px;min-height:43px;padding:0 19px;border-radius:9px;font-size:14px;font-weight:650}
+dialog.it-create-user-dialog .it-create-user-actions .it-create-user-cancel{border:1px solid #cfd5dc;background:#fff;color:#253142}
+dialog.it-create-user-dialog .it-create-user-actions button[type="submit"]{border:1px solid #df4560;background:linear-gradient(135deg,#ec6177,#dc405d);color:#fff}
+@media(max-width:700px){dialog.it-create-user-dialog .it-user-table-head.it-create-user-modal-heading{padding:20px 18px}dialog.it-create-user-dialog .it-create-user-modal-heading h2{font-size:18px}dialog.it-create-user-dialog .it-create-user-modal-heading p{font-size:12px}dialog.it-create-user-dialog .it-create-user-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 18px}dialog.it-create-user-dialog .it-create-user-form>label,dialog.it-create-user-dialog .it-create-user-form>label:nth-of-type(4),dialog.it-create-user-dialog .it-create-user-form>label:nth-of-type(5),dialog.it-create-user-dialog .it-create-user-form>label.it-create-user-role{grid-column:span 1}dialog.it-create-user-dialog .it-create-user-form>label:first-child,dialog.it-create-user-dialog .it-create-user-form>label:nth-of-type(3),dialog.it-create-user-dialog .it-create-user-form>label.it-create-user-role{grid-column:1/-1}dialog.it-create-user-dialog .it-create-user-actions{margin:4px -18px 0;padding:16px 18px}dialog.it-create-user-dialog .it-create-user-actions button{flex:1;min-width:0}}
+@media(max-width:420px){dialog.it-create-user-dialog .it-create-user-form>label{grid-column:1/-1!important}dialog.it-create-user-dialog .it-create-user-heading-art{width:42px;height:42px}dialog.it-create-user-dialog .it-create-user-heading-art svg{width:30px;height:30px}}
