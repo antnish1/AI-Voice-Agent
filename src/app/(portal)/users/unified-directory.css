@@ -521,3 +521,8 @@ dialog.it-create-dealer-dialog .it-create-dealer-actions button:first-child{bord
 dialog.it-create-dealer-dialog .it-create-dealer-actions button[type="submit"]{border:1px solid #d92050;background:linear-gradient(135deg,#ed2858,#d91f4c);color:#fff}
 dialog.it-create-dealer-dialog .it-create-dealer-actions button svg{width:18px;height:18px}
 @media(max-width:640px){dialog.it-create-dealer-dialog .it-create-dealer-header{padding:18px}dialog.it-create-dealer-dialog .it-create-dealer-header h2{font-size:18px}dialog.it-create-dealer-dialog .it-create-dealer-header p{font-size:12px}dialog.it-create-dealer-dialog .it-create-dealer-fields{grid-template-columns:1fr;gap:14px;padding:18px}dialog.it-create-dealer-dialog .it-create-dealer-actions{padding:15px 18px}dialog.it-create-dealer-dialog .it-create-dealer-actions button{flex:1;padding:0 10px}}
+
+
+/* Align User Management content to the top of the portal content area. */
+.crm-app .it-user-page{margin-top:0!important;padding-top:0!important}
+.crm-app .it-user-page>.it-account-register{margin-top:0!important}
