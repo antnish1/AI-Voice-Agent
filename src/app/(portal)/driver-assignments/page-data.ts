@@ -91,8 +91,10 @@ export async function loadPageData(){
   prospects.push(...(data??[]) as (AppointmentVehicleSource&{dealership_id:string})[]);
  }
  const verifiedBookingVehicles=await loadAppointmentCallVehicles(supabase,linkedAppointments.map(a=>({id:a.id,dealership_id:a.dealership_id,booking_reference:a.booking_reference})));
+ const prospectsByDealer=new Map<string,typeof prospects>();
+ for(const prospect of prospects){const list=prospectsByDealer.get(prospect.dealership_id)??[];list.push(prospect);prospectsByDealer.set(prospect.dealership_id,list);}
  const vehicleByAppointment=Object.fromEntries(linkedAppointments.map(booking=>[
-  booking.id,mergeLinkedAppointmentVehicle(appointmentVehicleData(booking,prospects.filter(p=>p.dealership_id===booking.dealership_id)),verifiedBookingVehicles.get(booking.id))
+  booking.id,mergeLinkedAppointmentVehicle(appointmentVehicleData(booking,prospectsByDealer.get(booking.dealership_id)??[]),verifiedBookingVehicles.get(booking.id))
  ]));
  let dealershipNames:Record<string,string>={};
  if(itUser){
