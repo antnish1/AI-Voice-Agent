@@ -84,9 +84,22 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
    </form></section></div>}
  {kind!=="callbacks"&&(appointmentDesign&&appointmentToolbarTarget?createPortal(operationsToolbar,appointmentToolbarTarget):operationsToolbar)}
   <div className="tablewrap"><table className="crm-ops-table">
-  <thead>{appointmentDesign?<tr><th>Customer</th><th>Booking Ref.</th><th>Appointment Date &amp; Time</th><th>Type</th><th>Status</th><th>Driver</th></tr>:<tr><th>Customer</th>{kind==="callbacks"&&<th>Dealership</th>}{kind==="callbacks"&&<><th>Registration No.</th><th>Vehicle Model</th><th>Callback Reason</th><th>Last Called</th><th>Next Callback</th></>}<th>Due date / time</th><th>Details</th><th>Status</th><th>Actions</th></tr>}</thead>
+  <thead>{appointmentDesign?<tr><th>Customer</th><th>Booking Ref.</th><th>Appointment Date &amp; Time</th><th>Type</th><th>Status</th><th>Driver</th></tr>:<tr><th>Customer</th>{kind==="callbacks"&&<th>Dealership</th>}{kind==="callbacks"&&<><th>Registration No.</th><th>Vehicle Model</th><th>Callback Reason</th><th>Last Called</th><th>Next Callback</th></>}<th>Due date / time</th><th>Details</th><th>Status</th>{kind!=="callbacks"&&<th>Actions</th>}</tr>}</thead>
   <tbody>
-   {visibleRecords.map(r=><tr key={r.id} className={appointmentDesign&&canManage?"crm-appointment-clickable-row":undefined} role={appointmentDesign&&canManage?"button":undefined} tabIndex={appointmentDesign&&canManage?0:undefined} aria-label={appointmentDesign&&canManage?"Update status for "+r.customer_name:undefined} onClick={e=>{if(!appointmentDesign||!canManage||e.target instanceof Element&&e.target.closest("button,a,input,select"))return;e.currentTarget.querySelector<HTMLButtonElement>(".crm-appointment-hidden-action button")?.click();}} onKeyDown={e=>{if(!appointmentDesign||!canManage||e.target!==e.currentTarget)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();e.currentTarget.click();}}}>
+   {visibleRecords.map(r=><tr key={r.id} className={appointmentDesign&&canManage?"crm-appointment-clickable-row":kind==="callbacks"&&canManage?"crm-callback-clickable-row":undefined} role={(appointmentDesign||kind==="callbacks")&&canManage?"button":undefined} tabIndex={(appointmentDesign||kind==="callbacks")&&canManage?0:undefined} aria-label={(appointmentDesign||kind==="callbacks")&&canManage?"Update status for "+r.customer_name:undefined} aria-expanded={kind==="callbacks"&&canManage?selected===r.id:undefined} onClick={e=>{
+     if(!canManage||e.target instanceof Element&&e.target.closest("button,a,input,select,textarea,[role='button']"))return;
+     if(appointmentDesign){e.currentTarget.querySelector<HTMLButtonElement>(".crm-appointment-hidden-action button")?.click();return;}
+     if(kind!=="callbacks")return;
+     const closing=selected===r.id;
+     setSelected(closing?null:r.id);setNextStatus(r.status);setVerified(Boolean(r.workshop_confirmed));
+     if(closing){setCallbackAnchor(null);return;}
+     const rect=e.currentTarget.getBoundingClientRect();
+     const panelWidth=Math.min(300,window.innerWidth-24);
+     const left=Math.max(12,Math.min(rect.right-panelWidth,window.innerWidth-panelWidth-12));
+     const panelHeight=240;
+     const top=rect.bottom+panelHeight>window.innerHeight-12?Math.max(12,rect.top-panelHeight-6):rect.bottom+6;
+     setCallbackAnchor({top,left});
+    }} onKeyDown={e=>{if(!canManage||e.target!==e.currentTarget)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();e.currentTarget.click();}}}>
     <td data-label={kind==="callbacks"?"Customer":undefined}>{appointmentDesign?<div className="crm-appointment-person"><span className="crm-appointment-avatar" aria-hidden="true">{r.customer_name.trim().slice(0,1).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong><small>{r.mobile}</small></div></div>:<><strong>{r.customer_name}</strong><small>{r.mobile}</small></>}{kind!=="callbacks"&&dealershipNames&&<small>{dealershipNames[r.dealership_id]??"Assigned dealership"}</small>}</td>
     {appointmentDesign?<><td><span className="crm-appointment-reference">{r.booking_reference?.trim()||"—"}</span></td>
     <td>{shownTime(r.appointment_at)}</td>
@@ -103,7 +116,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <td data-label={kind==="callbacks"?"Due date / time":undefined}>{kind==="callbacks"?(callbackTable?.[r.id]?.next_callback?shownTime(callbackTable[r.id].next_callback ?? undefined):callbackTable?.[r.id]?.next_callback_date?new Date(callbackTable[r.id].next_callback_date+"T12:00:00+05:30").toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium"})+" (time not agreed)":"Time to be agreed"):shownTime(r.appointment_at??r.requested_at)}</td>
     <td data-label={kind==="callbacks"?"Details":undefined}>{kind==="callbacks"?<><strong>{r.callback_mode==="ai"?"AI callback":"Human follow-up"}</strong><small>{r.priority} priority{r.callback_mode==="ai"?" · "+(r.ai_dispatch_status??"none"):""}</small></>:<><div>{r.pickup_address}</div><small>To: {r.drop_address}</small></>}</td>
     <td data-label={kind==="callbacks"?"Status":undefined}><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span></td></>}
-    {!appointmentDesign&&<td data-label={kind==="callbacks"?"Actions":undefined}>{canManage?<button type="button" aria-expanded={selected===r.id} onClick={e=>{
+    {!appointmentDesign&&kind!=="callbacks"&&<td data-label={undefined}>{canManage?<button type="button" aria-expanded={selected===r.id} onClick={e=>{
       const closing=selected===r.id;
       setSelected(closing?null:r.id);
       if(appointmentDesign)setError("");
@@ -118,7 +131,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
       }else setCallbackAnchor(null);
      }}>Update status</button>:<span>View only</span>}</td>}
    </tr>)}
-   {!filtered.length&&<tr><td colSpan={appointmentDesign?6:kind==="callbacks"?11:5} className="crm-ops-empty">No {cfg.label.toLowerCase()} records found. Counts are based on actual dealership data.</td></tr>}
+   {!filtered.length&&<tr><td colSpan={appointmentDesign?6:kind==="callbacks"?10:5} className="crm-ops-empty">No {cfg.label.toLowerCase()} records found. Counts are based on actual dealership data.</td></tr>}
   </tbody></table></div>
   {kind==="callbacks"&&<footer className="crm-callback-pagination"><span className="crm-callback-record-count" role="status">Showing {filtered.length?callbackOffset+1:0}–{Math.min(callbackOffset+CALLBACK_PAGE_SIZE,filtered.length)} of {filtered.length} records{records.length>=200?" (loaded)":""}</span><Pagination page={currentCallbackPage} pages={callbackPages} onChange={changeCallbackPage} label="Callback pages"/></footer>}
   {kind==="callbacks"&&callbackAnchor&&selected&&canManage&&typeof document!=="undefined"&&createPortal(
