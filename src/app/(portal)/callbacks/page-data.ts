@@ -68,8 +68,10 @@ export async function loadPageData(){
   if(prospectError)throw new Error("Unable to load callback vehicle details.");
   prospects.push(...(rows??[]) as (AppointmentVehicleSource&{dealership_id:string})[]);
  }
+ const prospectsByDealer=new Map<string,typeof prospects>();
+ for(const prospect of prospects){const list=prospectsByDealer.get(prospect.dealership_id)??[];list.push(prospect);prospectsByDealer.set(prospect.dealership_id,list);}
  const callbackTable=Object.fromEntries(callbackRows.map(cb=>{
-  const fallback=appointmentVehicleData(cb,prospects.filter(p=>p.dealership_id===cb.dealership_id));
+  const fallback=appointmentVehicleData(cb,prospectsByDealer.get(cb.dealership_id)??[]);
   const sourced=cb.source_call_record_id?callVehicles.get(cb.source_call_record_id):undefined;
   const vehicle=sourced&&callById.get(cb.source_call_record_id!)?.dealership_id===cb.dealership_id?sourced:fallback;
   const call=cb.source_call_record_id?callById.get(cb.source_call_record_id):undefined;
