@@ -138,8 +138,7 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,deal
     <td>{r.assignment?<div className="bo-driver-detail"><strong>{r.assignment.driver_name}</strong><small>{r.assignment.driver_mobile||"—"}</small></div>:<span className="bo-row-done">Unassigned</span>}</td>
     <td>{r.assignment?fmt(r.assignment.departure_at):"—"}</td>
     <td><span className={"bo-pickup-call-status"+(["due","missed"].includes(r.assignment?.notice_status??"")?" is-due":"")+(r.assignment?.notice_status==="cancelled"?" is-cancelled":"")}>{callStatus}</span></td>
-    <td><span className={"bo-redesign-pill "+(isPending?"pending":"assigned")}>{pickupStatus}</span></td>
-    {!isPending&&canEditDealer&&["pending","due","missed"].includes(r.assignment!.notice_status)&&<td className="bo-driver-hidden-action"><DriverStatusAction dealer={dealer} id={r.assignment!.id} mobile={r.mobile}/></td>}
+    <td><span className={"bo-redesign-pill "+(isPending?"pending":"assigned")}>{pickupStatus}</span>{!isPending&&canEditDealer&&["pending","due","missed"].includes(r.assignment!.notice_status)&&<span className="bo-driver-hidden-action"><DriverStatusAction dealer={dealer} id={r.assignment!.id} mobile={r.mobile}/></span>}</td>
    </tr>;})}
   {!filteredRows.length&&<tr><td colSpan={9} className="bo-empty">No pickup bookings match these filters.</td></tr>}
   </tbody></table></div>
