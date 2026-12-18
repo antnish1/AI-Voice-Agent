@@ -2236,3 +2236,7 @@
  outline:2px solid #2563eb;outline-offset:3px;border-radius:2px;
 }
 :root[data-theme="dark"] .crm-app .crm-main.ref-main .ab[data-appointment-view="all"] .ab-customer-details-trigger:hover{color:#a7cdfb}
+
+/* Center the close icon in the Update Status dialog's existing square background. */
+.ab-backdrop .ab-dialog .ab-dialog-top>button[aria-label="Close"]{display:grid!important;place-items:center!important;align-items:center!important;justify-content:center!important;width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;line-height:1!important;box-sizing:border-box!important}
+.ab-backdrop .ab-dialog .ab-dialog-top>button[aria-label="Close"] svg{display:block!important;width:16px!important;height:16px!important;margin:auto!important}
