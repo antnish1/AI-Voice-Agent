@@ -20,7 +20,7 @@ test("Driver Assignments heading matches Reports typography and robot dimensions
  assert.match(css,/width:46px!important;height:46px!important;flex-basis:46px!important/);
 });
 test("assignment, customer calling and existing safety workflow remain accessible",()=>{
- for(const text of ["assignDriver(f)","recordOperationalAction(f)","kind=\"driver\"","minutes>65","Review Booking","Call Customer","Mark called","Cancel"])assert.ok(source.includes(text),text);
+ for(const text of ["assignDriver(f)","recordOperationalAction(f)","kind=\"driver\"","minutes>65","router.push(\"/appointments\")","Call Customer","Mark called","Cancel"])assert.ok(source.includes(text),text);
  assert.ok(driver.includes("dateIST(r.pickupAt)"));
 });
 test("unwanted operational explanation copy is not rendered",()=>{
