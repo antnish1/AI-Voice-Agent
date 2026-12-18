@@ -11,14 +11,14 @@ export async function loadPageData(){
  const itUser=isItSuperUser(user.id,user.email??"",memberships.some(m=>m.role==="super_admin")?"super_admin":"");
  let query=supabase.from("crm_pickup_drop").select("*");
  if(!itUser)query=query.eq("dealership_id",membership.dealership_id);
- const recordsPromise=query.order("requested_at",{ascending:false}).limit(500);
- const dealerNamesPromise=itUser?supabase.from("dealerships").select("id,name").limit(500):Promise.resolve({data:null,error:null});
- const [recordResult,dealerResult,requests]=await Promise.all([recordsPromise,dealerNamesPromise,loadSarvamRequests("pickup-drop")]);
- const {data,error}=recordResult;
+ const {data,error}=await query.order("requested_at",{ascending:false}).limit(500);
  if(error)throw new Error("Unable to load pickup-drop records.");
- if(dealerResult.error)throw new Error("Unable to load dealership names.");
- const dealershipNames:Record<string,string>=itUser
-  ?Object.fromEntries((dealerResult.data??[]).map(d=>[d.id,d.name]))
-  :{[membership.dealership_id]:membership.dealerships?.name??"Your dealership"};
+ let dealershipNames:Record<string,string>={};
+ if(itUser){
+  const {data:dealers,error:dealerError}=await supabase.from("dealerships").select("id,name").limit(500);
+  if(dealerError)throw new Error("Unable to load dealership names.");
+  dealershipNames=Object.fromEntries((dealers??[]).map(d=>[d.id,d.name]));
+ }else dealershipNames[membership.dealership_id]=membership.dealerships?.name??"Your dealership";
+ const requests=await loadSarvamRequests("pickup-drop");
  return {requests,records:(data??[]) as WorkflowRecord[],dealershipId:membership.dealership_id,canManage:canPrepare(membership.role),dealershipNames};
 }
