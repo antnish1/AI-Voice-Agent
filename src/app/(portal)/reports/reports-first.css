@@ -230,3 +230,47 @@
 .crm-app .reports-first .reports-service-table tbody tr.reports-clickable-row{cursor:pointer;transition:background-color .15s ease}
 .crm-app .reports-first .reports-service-table tbody tr.reports-clickable-row:hover{background:#f0f7fb!important}
 .crm-app .reports-first .reports-service-table tbody tr.reports-clickable-row:focus-visible{outline:2px solid #1385a1;outline-offset:-2px;background:#edf8fb!important}
+
+/* KPI reference: white horizontal cards, clean line icons, left labels and right totals. */
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis{gap:14px!important;margin-bottom:12px!important}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card{
+ height:90px!important;min-height:90px!important;max-height:90px!important;
+ padding:12px 18px!important;gap:15px!important;
+ border:1px solid #e0e3e7!important;border-radius:14px!important;
+ background:#fff!important;box-shadow:0 2px 5px #13223816!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card[aria-pressed="true"]{
+ background:#fff6f7!important;border:2px solid #e82d61!important;
+ box-shadow:0 1px 4px #e82d6118!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>.reports-ref-kpi-icon{
+ flex:0 0 48px!important;width:48px!important;min-width:48px!important;height:48px!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card .reports-kpi-line-icon{
+ display:block!important;width:46px!important;height:46px!important;flex:none!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card.tone-blue .reports-kpi-line-icon{color:#d82b32!important}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card.tone-green .reports-kpi-line-icon{color:#2868d6!important}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card.tone-purple .reports-kpi-line-icon{color:#1da552!important}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card.tone-amber .reports-kpi-line-icon{color:#db8710!important}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div{gap:8px!important}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div>span{
+ font-size:18px!important;font-weight:600!important;line-height:1.2!important;
+ white-space:nowrap!important;color:#111a2e!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div>strong{
+ font-size:34px!important;font-weight:800!important;line-height:1!important;color:#111a2e!important;
+}
+@media(max-width:1450px){
+ :root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card{padding:10px 12px!important;gap:9px!important;height:78px!important;min-height:78px!important;max-height:78px!important}
+ :root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div>span{font-size:15px!important}
+ :root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div>strong{font-size:29px!important}
+ :root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>.reports-ref-kpi-icon{flex-basis:38px!important;width:38px!important;min-width:38px!important;height:40px!important}
+ :root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card .reports-kpi-line-icon{width:38px!important;height:38px!important}
+}
+@media(max-width:680px){
+ :root:root .crm-app.crm-app .reports-first .reports-ref-kpis{gap:8px!important}
+ :root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card{height:72px!important;min-height:72px!important;max-height:72px!important;padding:8px!important;gap:6px!important}
+ :root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div>span{font-size:12px!important;white-space:normal!important}
+ :root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div>strong{font-size:24px!important}
+}
