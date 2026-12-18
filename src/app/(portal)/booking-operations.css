@@ -993,3 +993,9 @@
 .bo-redesign-table tbody tr.bo-clickable-driver-row:hover{background:#f0f7fb!important}
 .bo-redesign-table tbody tr.bo-clickable-driver-row:focus-visible{outline:2px solid #1385a1;outline-offset:-2px;background:#edf8fb!important}
 .bo-driver-hidden-action{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+
+/* Booking Reminders: row actions without a dedicated Action column. */
+.bo-reminder-table tbody tr.bo-clickable-reminder-row{cursor:pointer;transition:background-color .15s ease}
+.bo-reminder-table tbody tr.bo-clickable-reminder-row:hover{background:#f0f7fb!important}
+.bo-reminder-table tbody tr.bo-clickable-reminder-row:focus-visible{outline:2px solid #1385a1;outline-offset:-2px;background:#edf8fb!important}
+.bo-reminder-row-action{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
