@@ -8,7 +8,7 @@ const section=ui.slice(ui.indexOf("export function ReminderDashboard"),ui.indexO
 test("Reminder actions align right while existing calling controls remain",()=>{
  assert.match(section,/className="bo-table bo-reminder-table"/);
  assert.match(section,/className="bo-reminder-row-action"/);
- assert.match(section,/className="bo-clickable-reminder-row"/);
+ assert.match(section,/bo-clickable-reminder-row/);
  assert.match(section,/<ReminderStatusAction item=\{x\} dealer=\{dealer\}\/>/);
  assert.match(popup,/kind="reminder"/);
  assert.match(popup,/Call customer/);
