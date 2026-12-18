@@ -141,14 +141,26 @@ export async function GET(request:Request){
  const matched=new Set<string>();
  const testAttemptIds=new Set(testReports.map(t=>t.sarvam_attempt_id).filter(Boolean));
  const [verified,agentVersions]=await Promise.all([loadCallRecipientDetails(supabase,calls),resolveReportAgentVersions(calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))),links,launches,configs,mode==="full")]);
+ // Index records once instead of rescanning the full customer and prospect rosters for every call.
+ const prospectsByCampaignPhone=new Map<string,typeof prospects>();
+ const prospectsByPhone=new Map<string,typeof prospects>();
+ for(const p of prospects){
+  const phone=phoneKey(p.mobile),campaign=str(p.campaign_id),key=campaign+"|"+phone;
+  prospectsByCampaignPhone.set(key,[...(prospectsByCampaignPhone.get(key)??[]),p]);
+  prospectsByPhone.set(phone,[...(prospectsByPhone.get(phone)??[]),p]);
+ }
+ const inputsByPhone=new Map<string,typeof inputs>();
+ for(const item of inputs){const phone=phoneKey(item[1].values[1]);inputsByPhone.set(phone,[...(inputsByPhone.get(phone)??[]),item]);}
+ const peopleByPhone=new Map<string,typeof people>();
+ for(const person of people){const phone=phoneKey(person.mobile);peopleByPhone.set(phone,[...(peopleByPhone.get(phone)??[]),person]);}
  const serviceRecords:OperationalReport[]=calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))).map(c=>{
   const phone=phoneKey(c.dialed_number);
   const external=str(c.sarvam_campaign_id);
   const campaign=linkMap.get(external)||(external?"historical:"+dealerId+":"+external:undefined);
   if(campaign&&external&&!linkMap.has(external)&&!listed.some(x=>x.id===campaign))listed.push({id:campaign,name:external==="MG-Remainin-348e8be3-4718"?"MG Remaining november":external,status:"HISTORICAL",created_at:str(c.started_at),dealership_id:dealerId});
-  const p=campaign&&phone?unique(prospects.filter(x=>str(x.campaign_id)===campaign&&phoneKey(x.mobile)===phone)):undefined;
+  const p=campaign&&phone?unique(prospectsByCampaignPhone.get(campaign+"|"+phone)??[]):undefined;
   const recipient=verified.get(callRecipientKey(c));
-  const candidates=phone?inputs.filter(([,x])=>phoneKey(x.values[1])===phone):[];
+  const candidates=phone?inputsByPhone.get(phone)??[]:[];
   const vars=c.output_variables&&typeof c.output_variables==="object"&&!Array.isArray(c.output_variables)?c.output_variables as Record<string,unknown>:{};
   const reg=recipient?.registration_number||str(p?.registration_number)||str(vars.registration_number)||str(vars.vehicle_registration_number);
   // Never infer a vehicle from a phone number alone. An exact registration is required.
@@ -162,8 +174,8 @@ export async function GET(request:Request){
  });
  for(const [k,row] of inputs)if(!matched.has(k)){
   const phone=phoneKey(row.values[1]);
-  const p=phone?unique(prospects.filter(x=>phoneKey(x.mobile)===phone&&normalize(str(x.registration_number))===normalize(row.values[3]??""))):undefined;
-  const person=phone?unique(people.filter(x=>phoneKey(x.mobile)===phone)):undefined;
+  const p=phone?unique((prospectsByPhone.get(phone)??[]).filter(x=>normalize(str(x.registration_number))===normalize(row.values[3]??""))):undefined;
+  const person=phone?unique(peopleByPhone.get(phone)??[]):undefined;
   serviceRecords.push({id:k,date:row.date,campaignId:p?str(p.campaign_id):undefined,values:reportValues(row.values,undefined,p,operations(str(person?.id)))});
  }
  serviceRecords.sort((a,b)=>b.date.localeCompare(a.date));
