@@ -2318,3 +2318,14 @@
 @media(max-width:600px){
  .ab-backdrop .ab-new-appointment-dialog .ab-form{gap:9px}
 }
+
+
+/* Calendar: consume the full available viewport height below the app toolbar. */
+@media(min-width:901px){
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"]{min-height:calc(100dvh - 174px)!important;display:flex!important;flex-direction:column!important}
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"]>.ab-illustrated-panel{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-calendar-layout{flex:1 1 auto!important;min-height:0!important;height:auto!important;align-items:stretch!important}
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-month,
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-day-panel{height:100%!important;min-height:0!important}
+ :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-month-grid{flex:1 1 auto!important;grid-auto-rows:minmax(45px,1fr)!important}
+}
