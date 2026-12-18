@@ -31,7 +31,8 @@ export async function GET(request:Request){
    const ids=batch.map(x=>x.id);
    const linked=ids.length?await supabase.from("voice_test_call_results").select("request_id,status,duration_seconds,started_at,transcript").in("request_id",ids):{data:[],error:null};
    if(linked.error)testLoadError=true;
-   for(const t of batch){const call=(linked.data??[]).find(x=>x.request_id===t.id);testReports.push({...t,caller_number:t.caller_number?String(t.caller_number).slice(-4):null,outcome:call?.status??null,duration_seconds:call?.duration_seconds??null,started_at:call?.started_at??null,has_transcript:Array.isArray(call?.transcript)&&call.transcript.length>0});}
+   const resultsByRequest=new Map((linked.data??[]).map(x=>[x.request_id,x]));
+   for(const t of batch){const call=resultsByRequest.get(t.id);testReports.push{...t,caller_number:t.caller_number?String(t.caller_number).slice(-4):null,outcome:call?.status??null,duration_seconds:call?.duration_seconds??null,started_at:call?.started_at??null,has_transcript:Array.isArray(call?.transcript)&&call.transcript.length>0});}
    if(batch.length<200)break;
   }
  }})();
