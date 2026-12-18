@@ -1660,8 +1660,12 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
 
 /* Header breadcrumb: prevent the tiny vertical scrollbar and its up/down arrows. */
 .ref-header-breadcrumbs{min-width:0;overflow:hidden}
-.ref-header-breadcrumbs .portal-breadcrumbs{display:flex;align-items:center;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap}
+.ref-header-breadcrumbs .portal-breadcrumbs{display:flex;align-items:center;min-width:0;max-width:100%;overflow:hidden!important;scrollbar-width:none!important;white-space:nowrap}
 .ref-header-breadcrumbs .portal-breadcrumbs::-webkit-scrollbar{display:none}
 .ref-header-breadcrumbs .portal-breadcrumbs ol{display:flex;align-items:center;flex-wrap:nowrap;min-width:max-content;margin:0;padding:0;list-style:none}
 .ref-header-breadcrumbs .portal-breadcrumbs li{display:flex;align-items:center;flex:0 0 auto}
 .ref-header-breadcrumbs .portal-crumb-pill{white-space:nowrap;line-height:1.25}
+
+/* Breadcrumb is navigation, not a scroll panel: suppress native scrollbar tracks and arrow buttons. */
+.ref-header-breadcrumbs,.ref-header-breadcrumbs .portal-breadcrumbs,.ref-header-breadcrumbs .portal-breadcrumbs ol{overflow-y:hidden!important}
+.ref-header-breadcrumbs .portal-breadcrumbs::-webkit-scrollbar,.ref-header-breadcrumbs .portal-breadcrumbs::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
