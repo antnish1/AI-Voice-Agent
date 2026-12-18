@@ -30,7 +30,8 @@ test("all nine visible source columns remain present with desktop overflow",()=>
 });
 test("queue functionality and full-row keyboard actions remain intact",()=>{
  for(const s of ["DriverStatusAction","Assign Driver","bo-clickable-driver-row","bo-pickup-expanded","bo-redesign-person"])assert.ok(ui.includes(s),s);
- assert.match(queue,/onKeyDown=\{e=>/);\n assert.match(queue,/router\.push\("\/appointments"\)/);
+ assert.match(queue,/onKeyDown=\{e=>/);
+ assert.match(queue,/router\.push\("\/appointments"\)/);
  assert.ok(!block.includes("bo-reminder-table"));
 });
 
