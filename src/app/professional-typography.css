@@ -1,9 +1,8 @@
-/* Frontier Voice CRM typography — scoped only to visual type, no layout or workflows. */
+/* Font-family only. Preserve all existing sizes, weights, spacing, colors and layout. */
 :root{
  --crm-font-body:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
  --crm-font-display:Manrope,"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,sans-serif;
  font-family:var(--crm-font-body);
- font-synthesis:none;
 }
 html,body,.crm-app,.app,.login-page,.crm-sidebar,.crm-main,.crm-content,
 .agent-directory,.customers-reference,.approvals-reference,.calllogs-reference,
@@ -20,20 +19,9 @@ button,input,select,textarea,option,table,th,td,nav,aside,dialog,[role="dialog"]
 .crm-app .page-title,.crm-app .section-title,
 .crm-app .crm-page-title,.crm-app .crm-section-title{
  font-family:var(--crm-font-display)!important;
- letter-spacing:-.025em;
 }
-.crm-app h1,.app h1{font-weight:750}
-.crm-app h2,.app h2{font-weight:700}
-.crm-app table,.app table{font-variant-numeric:tabular-nums}
-.crm-app th,.app th{font-weight:650;letter-spacing:.012em}
-.crm-app td,.app td{font-weight:500}
-.crm-app button,.app button,.crm-app nav a,.app nav a{font-weight:600}
 .crm-app .stat strong,.crm-app .metric strong,.crm-app .kpi strong,
 .crm-app [class*="kpi-value"],.crm-app [class*="metric-value"],
 .crm-app [class*="stat-value"],.crm-app [class*="kpi-count"]{
  font-family:var(--crm-font-display)!important;
- font-variant-numeric:tabular-nums;
- font-weight:750;
- letter-spacing:-.025em;
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
