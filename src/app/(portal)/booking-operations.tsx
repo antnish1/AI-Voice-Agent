@@ -17,36 +17,25 @@ function Actions({dealer,id,kind}:{dealer:string;id:string;kind:"reminder"|"driv
  return <div className="bo-action-wrap"><button type="button" disabled={busy} onClick={()=>run("called")} className="bo-button bo-primary">{busy?"Saving...":"Mark called"}</button><button type="button" disabled={busy} className="bo-button" onClick={()=>run("cancelled")}>Cancel</button>{message&&<small role="status">{message}</small>}</div>;
 }
 function DriverStatusAction({dealer,id,mobile}:{dealer:string;id:string;mobile:string}){
- const [position,setPosition]=useState<{top:number;left:number}|null>(null);
- const close=()=>setPosition(null);
+ const [open,setOpen]=useState(false);
+ const trigger=useRef<HTMLButtonElement>(null),closeButton=useRef<HTMLButtonElement>(null);
+ const close=()=>{setOpen(false);trigger.current?.focus({preventScroll:true});};
  useEffect(()=>{
-  if(!position)return;
-  const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")close();};
-  const onScroll=(event:Event)=>{if(event.target instanceof Element&&event.target.closest(".bo-status-popover"))return;close();};
+  if(!open)return;
+  const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();close();}};
   window.addEventListener("keydown",onKey);
-  window.addEventListener("scroll",onScroll,true);
-  window.addEventListener("resize",close);
-  return()=>{window.removeEventListener("keydown",onKey);window.removeEventListener("scroll",onScroll,true);window.removeEventListener("resize",close);};
- },[position]);
- const open=(button:HTMLButtonElement)=>{
-  if(position){close();return;}
-  // Anchor at the exact clicked button; never center the popup in the viewport.
-  const rect=(button.closest("tr")??button).getBoundingClientRect();
-  const width=Math.min(260,window.innerWidth-24);
-  const height=156;
-  const gap=4;
-  const left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12));
-  const fitsBelow=rect.bottom+gap+height<=window.innerHeight-12;
-  const top=fitsBelow?rect.bottom+gap:Math.max(12,rect.top-height-gap);
-  setPosition({left,top});
- };
+  closeButton.current?.focus({preventScroll:true});
+  return()=>window.removeEventListener("keydown",onKey);
+ },[open]);
  return <>
-  <button className="bo-button bo-status-trigger" type="button" aria-expanded={Boolean(position)} onClick={e=>open(e.currentTarget)}>Update Status</button>
-  {position&&typeof document!=="undefined"&&createPortal(
-   <div className="bo-status-popover" role="dialog" aria-label="Update driver call status" style={{position:"fixed",top:position.top,left:position.left,zIndex:3000}}>
-    <div className="bo-status-popover-header"><strong>Update Status</strong><button type="button" aria-label="Close status options" onClick={close}>×</button></div>
-    <a className="bo-button bo-status-call" href={"tel:"+mobile.replace(/[^+0-9]/g,"")}>Call Customer</a>
-    <Actions dealer={dealer} id={id} kind="driver"/>
+  <button ref={trigger} className="bo-button bo-status-trigger" type="button" aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>Update Status</button>
+  {open&&typeof document!=="undefined"&&createPortal(
+   <div className="bo-driver-status-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}>
+    <div className="bo-status-popover bo-driver-status-dialog" role="dialog" aria-modal="true" aria-labelledby={"driver-status-title-"+id}>
+     <div className="bo-status-popover-header"><strong id={"driver-status-title-"+id}>Update Status</strong><button ref={closeButton} type="button" aria-label="Close status options" onClick={close}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+     <a className="bo-button bo-status-call" href={"tel:"+mobile.replace(/[^+0-9]/g,"")}>Call Customer</a>
+     <Actions dealer={dealer} id={id} kind="driver"/>
+    </div>
    </div>,document.body)}
  </>;
 }
