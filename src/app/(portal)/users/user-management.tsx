@@ -152,7 +152,7 @@ export function UserManagement(){
   </dialog>
   <dialog ref={dialogRef} className="it-dealer-dialog it-create-dealer-dialog" aria-labelledby="create-dealer-title" onCancel={e=>{if(pending)e.preventDefault();}}>
    <section className="it-user-card">
-    <div className="it-create-dealer-header"><div className="it-create-dealer-identity"><span className="it-create-dealer-art"><ManagementIcon name="building"/></span><div><h2 id="create-dealer-title">Create Dealership</h2><p>Add a new franchise or location to the dealership network</p></div></div><button type="button" aria-label="Close dealership form" disabled={pending} onClick={()=>dialogRef.current?.close()}>×</button></div>
+    <div className="it-create-dealer-header"><div className="it-create-dealer-identity"><span className="it-create-dealer-art"><ManagementIcon name="building"/></span><div><h2 id="create-dealer-title">Create Dealership</h2><p>Add a new franchise or location to the dealership network</p></div></div><button type="button" className="it-create-dealer-close" aria-label="Close dealership form" disabled={pending} onClick={()=>dialogRef.current?.close()}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     {error&&<p role="alert" className="it-user-error">{error}</p>}
     <form className="it-user-form it-create-dealer-form" onSubmit={makeDealer}>
      <div className="it-create-dealer-fields">
