@@ -1,0 +1,27 @@
+/* Font-family only. Preserve all existing sizes, weights, spacing, colors and layout. */
+:root{
+ --crm-font-body:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ --crm-font-display:Manrope,"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,sans-serif;
+ font-family:var(--crm-font-body);
+}
+html,body,.crm-app,.app,.login-page,.crm-sidebar,.crm-main,.crm-content,
+.agent-directory,.customers-reference,.approvals-reference,.calllogs-reference,
+.appointments-reference,.cb-reference,.pd-reference,.reports-ref,.settings-ref,
+.docs-ref,.it-user-page,.crm-operations,.campaigns-page{
+ font-family:var(--crm-font-body)!important;
+}
+button,input,select,textarea,option,table,th,td,nav,aside,dialog,[role="dialog"]{
+ font-family:var(--crm-font-body)!important;
+}
+.crm-app h1,.crm-app h2,.crm-app h3,.crm-app h4,
+.app h1,.app h2,.app h3,.app h4,
+.login-page h1,.login-page h2,
+.crm-app .page-title,.crm-app .section-title,
+.crm-app .crm-page-title,.crm-app .crm-section-title{
+ font-family:var(--crm-font-display)!important;
+}
+.crm-app .stat strong,.crm-app .metric strong,.crm-app .kpi strong,
+.crm-app [class*="kpi-value"],.crm-app [class*="metric-value"],
+.crm-app [class*="stat-value"],.crm-app [class*="kpi-count"]{
+ font-family:var(--crm-font-display)!important;
+}
