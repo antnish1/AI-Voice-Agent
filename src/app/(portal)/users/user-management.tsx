@@ -225,7 +225,7 @@ export function UserManagement(){
     {resetNotice&&<p role="status" className="it-user-success">{resetNotice}</p>}
     {resetPassword&&<div className="it-user-temporary" role="status"><strong>New password — visible once</strong><div className="it-reset-secret"><code>{resetPassword}</code><button type="button" className="btn-outline small" onClick={async()=>{try{await navigator.clipboard.writeText(resetPassword);setResetNotice("Password copied.");}catch{setResetError("Could not copy. Select the password manually.");}}}>Copy</button></div><p>Share privately. Closing this popup clears the displayed password.</p></div>}
     </div>
-    <div className="it-compact-modal-footer"><button type="button" disabled={pending} onClick={()=>resetDialogRef.current?.close()}>Close</button></div>
+
    </section>}
   </dialog>
   <dialog id="create-dealership-user-dialog" ref={userDialogRef} className="it-dealer-dialog it-create-user-dialog" aria-labelledby="create-dealership-user-title" onCancel={e=>{if(pending)e.preventDefault();}}>
