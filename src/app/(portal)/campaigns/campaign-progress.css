@@ -521,3 +521,45 @@
  .crm-app .cp-page>.cp-uploaded-records>.review-panel>.review-table{flex:1 1 auto;min-height:140px;overflow:auto}
  .crm-app .cp-page>footer.cp-footer{margin-block:0;padding-block:7px}
 }
+
+/* Keep Campaign Progress records and pagination within the available viewport.
+   Only constrain the desktop layout while analytics are collapsed; expanded
+   analytics and smaller screens retain normal page scrolling. */
+@media (min-width: 761px) {
+  .crm-app .cp-page:not(:has(> .cp-analytics.is-expanded)) {
+    height: calc(100dvh - 115px);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .crm-app .cp-page:not(:has(> .cp-analytics.is-expanded)) > .cp-uploaded-records {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .crm-app .cp-page:not(:has(> .cp-analytics.is-expanded)) > .cp-uploaded-records > .review-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .crm-app .cp-page:not(:has(> .cp-analytics.is-expanded)) > .cp-uploaded-records > .review-panel > .review-table {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .crm-app .cp-page:not(:has(> .cp-analytics.is-expanded)) > .cp-uploaded-records > .review-panel > .review-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .crm-app .cp-page:not(:has(> .cp-analytics.is-expanded)) > .cp-uploaded-records > .review-panel > .review-pagination {
+    flex: 0 0 auto;
+  }
+}
+@media (max-height: 650px) and (min-width: 761px) {
+  .crm-app .cp-page:not(:has(> .cp-analytics.is-expanded)) {
+    height: auto;
+    min-height: calc(100dvh - 115px);
+    overflow: visible;
+  }
+}
