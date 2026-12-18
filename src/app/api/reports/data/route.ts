@@ -165,11 +165,12 @@ export async function GET(request:Request){
  for(const item of inputs){const phone=phoneKey(item[1].values[1]);inputsByPhone.set(phone,[...(inputsByPhone.get(phone)??[]),item]);}
  const peopleByPhone=new Map<string,typeof people>();
  for(const person of people){const phone=phoneKey(person.mobile);peopleByPhone.set(phone,[...(peopleByPhone.get(phone)??[]),person]);}
+ const historicalCampaignIds=new Set(listed.map(c=>c.id));
  const serviceRecords:OperationalReport[]=calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))).map(c=>{
   const phone=phoneKey(c.dialed_number);
   const external=str(c.sarvam_campaign_id);
   const campaign=linkMap.get(external)||(external?"historical:"+dealerId+":"+external:undefined);
-  if(campaign&&external&&!linkMap.has(external)&&!listed.some(x=>x.id===campaign))listed.push({id:campaign,name:external==="MG-Remainin-348e8be3-4718"?"MG Remaining november":external,status:"HISTORICAL",created_at:str(c.started_at),dealership_id:dealerId});
+  if(campaign&&external&&!linkMap.has(external)&&!historicalCampaignIds.has(campaign)){listed.push({id:campaign,name:external==="MG-Remainin-348e8be3-4718"?"MG Remaining november":external,status:"HISTORICAL",created_at:str(c.started_at),dealership_id:dealerId});historicalCampaignIds.add(campaign);}
   const p=campaign&&phone?unique(prospectsByCampaignPhone.get(campaign+"|"+phone)??[]):undefined;
   const recipient=verified.get(callRecipientKey(c));
   const candidates=phone?inputsByPhone.get(phone)??[]:[];
@@ -198,10 +199,12 @@ export async function GET(request:Request){
  const verifiedRosters:Awaited<ReturnType<typeof loadExportRecipientRosters>>=includeExport&&!(mode==="export"&&exportCampaignId.startsWith("historical:"))?await loadExportRecipientRosters(supabase,dealerId,mode==="export"?exportCampaignId:undefined):new Map();
  const exportRecipientRecords:OperationalReport[]=prospects.filter(p=>includeExport&&(mode!=="export"||str(p.campaign_id)===exportCampaignId)&&!verifiedRosters.has(str(p.campaign_id))).map(p=>({id:"export-prospect:"+str(p.id),campaignId:str(p.campaign_id),date:str(p.created_at),exportFields:detailedFields(undefined,undefined,p),values:[]}));
  for(const [campaignId,roster] of verifiedRosters)if(mode!=="export"||campaignId===exportCampaignId)for(const [mobile,recipient] of roster)exportRecipientRecords.push({id:"verified-export-recipient:"+campaignId+":"+mobile,campaignId,date:"",exportFields:detailedFields(undefined,recipient,{mobile}),values:[]});
+ const campaignCallsByPhone=new Map<string,OperationalReport[]>();
+ for(const record of campaignRecords){const k=str(record.campaignId)+"|"+phoneKey(record.values[1]);const group=campaignCallsByPhone.get(k)??[];group.push(record);campaignCallsByPhone.set(k,group);}
  for(const prospect of prospects){
   const campaignId=str(prospect.campaign_id),mobile=phoneKey(prospect.mobile);
-  if(campaignRecords.some(r=>r.campaignId===campaignId&&phoneKey(r.values[1])===mobile&&(normalize(r.values[2]??"")===normalize(str(prospect.registration_number))||(!str(prospect.registration_number)&&!!r.callId&&prospects.filter(x=>str(x.campaign_id)===campaignId&&phoneKey(x.mobile)===mobile).length===1))))continue;
-  const person=mobile?unique(people.filter(x=>phoneKey(x.mobile)===mobile)):undefined;
+  if((campaignCallsByPhone.get(campaignId+"|"+mobile)??[]).some(r=>normalize(r.values[2]??"")===normalize(str(prospect.registration_number))||(!str(prospect.registration_number)&&!!r.callId&&(prospectsByCampaignPhone.get(campaignId+"|"+mobile)??[]).length===1)))continue;
+  const person=mobile?unique(peopleByPhone.get(mobile)??[]):undefined;
   const input=[str(prospect.customer_name),str(prospect.mobile),str(prospect.vehicle_model),str(prospect.registration_number),str(prospect.service_type),str(prospect.service_due),str(prospect.last_service),"","","",""];
   campaignRecords.push({id:"campaign-prospect:"+str(prospect.id),campaignId,date:str(prospect.updated_at)||str(prospect.created_at),exportFields:detailedFields(undefined,undefined,prospect),values:reportValues(input,undefined,prospect,operations(str(person?.id)))});
  }
