@@ -27,7 +27,7 @@ test("Callbacks identity, search and actions share the toolbar inside the regist
 test("New Callback keeps existing workflow form and role enforcement",()=>{
  assert.match(ui,/canManage\?<button type="button" className="crm-callback-page-new"/);
  assert.match(ui,/setOpen\(v=>!v\)/);
- assert.match(ui,/\{open&&canManage&&<form className="crm-ops-form" action=\{submit\}>/);
+ assert.match(ui,/\{open&&canManage&&<div className=/);\n assert.match(ui,/className=\{appointmentDesign\?"crm-ops-form crm-appointment-create-form":"crm-ops-form"\} action=\{submit\}/);
  assert.doesNotMatch(ui,/className="crm-cb-kpis"/); // KPI cards were intentionally removed.
  assert.match(ui,/aria-label="Filter status"/); // Existing filter remains available.
  assert.match(ui,/className="crm-ops-table"/);
