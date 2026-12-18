@@ -224,3 +224,9 @@
  :root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div>span{font-size:10px!important}
  :root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div>strong{font-size:19px!important}
 }
+
+
+/* Customer Reports: row opens existing detail dialog; View column removed. */
+.crm-app .reports-first .reports-service-table tbody tr.reports-clickable-row{cursor:pointer;transition:background-color .15s ease}
+.crm-app .reports-first .reports-service-table tbody tr.reports-clickable-row:hover{background:#f0f7fb!important}
+.crm-app .reports-first .reports-service-table tbody tr.reports-clickable-row:focus-visible{outline:2px solid #1385a1;outline-offset:-2px;background:#edf8fb!important}
