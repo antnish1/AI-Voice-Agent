@@ -34,6 +34,6 @@ test("callback KPI and table require a real answered call and a valid callback v
  assert.equal(matchesReportCallback(row("call-a","answered","Requested")),true);
  const dir=readFileSync(new URL("../src/app/(portal)/reports/reports-directory.tsx",import.meta.url),"utf8");
  assert.ok(dir.includes("matchesReportCallback(r)"));
- assert.ok(dir.includes("periodScoped.filter(r=>matchesCategory(r,x.key))"));
+ assert.ok(!dir.includes('className="reports-ref-kpis"'));
  assert.ok(dir.includes("campaignScoped.filter(r=>matchesCategory(r,category)"));
 });
