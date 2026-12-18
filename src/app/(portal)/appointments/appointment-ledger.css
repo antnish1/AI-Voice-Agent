@@ -2240,3 +2240,10 @@
 /* Center the close icon in the Update Status dialog's existing square background. */
 .ab-backdrop .ab-dialog .ab-dialog-top>button[aria-label="Close"]{display:grid!important;place-items:center!important;align-items:center!important;justify-content:center!important;width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;line-height:1!important;box-sizing:border-box!important}
 .ab-backdrop .ab-dialog .ab-dialog-top>button[aria-label="Close"] svg{display:block!important;width:16px!important;height:16px!important;margin:auto!important}
+
+
+/* Requests tab: row-level status action without a dedicated Actions column. */
+.crm-app .crm-ops-table tbody tr.crm-appointment-clickable-row{cursor:pointer;transition:background-color .15s ease}
+.crm-app .crm-ops-table tbody tr.crm-appointment-clickable-row:hover{background:#f0f7fb!important}
+.crm-app .crm-ops-table tbody tr.crm-appointment-clickable-row:focus-visible{outline:2px solid #1385a1;outline-offset:-2px;background:#edf8fb!important}
+.crm-appointment-hidden-action{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
