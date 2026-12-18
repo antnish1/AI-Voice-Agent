@@ -2269,3 +2269,6 @@
 .crm-appointment-create-dialog .crm-appointment-create-actions button[type="button"]{background:#fff!important;color:#4b5563!important;border:1px solid #cfd5dc!important}
 .crm-appointment-create-dialog .crm-appointment-create-actions button[type="submit"]{background:#d71924!important;color:#fff!important;border:1px solid #c51720!important}
 @media(max-width:600px){.crm-appointment-create-overlay{padding:12px;align-items:flex-start}.crm-appointment-create-dialog{padding:20px 16px;max-height:calc(100dvh - 24px)}.crm-appointment-create-header h2{font-size:19px}.crm-appointment-create-header p{font-size:12px}.crm-appointment-create-icon{width:44px;height:44px;font-size:24px}.crm-appointment-create-dialog .crm-appointment-create-form{grid-template-columns:1fr!important;gap:15px!important}}
+
+/* Align the Requests Customer column heading centrally above its customer entries. */
+:root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="requests"] .ab-requests .crm-ops-table thead tr>th:first-child{text-align:center!important}
