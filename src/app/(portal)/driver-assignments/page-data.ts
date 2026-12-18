@@ -21,7 +21,7 @@ export async function loadPageData(){
  // confirmed pickup bookings, not just assigned bookings, are the source of truth.
  const bookings:PickupOption[]=[];
  const items:DriverItem[]=[];
- await Promise.all([ (async()=>{ for(let offset=0;;offset+=500){
+ for(let offset=0;;offset+=500){
   let query=supabase.from("crm_appointments")
    .select("id,dealership_id,customer_name,mobile,booking_reference,appointment_at,pickup_address,vehicle_registration_number")
    .eq("status","confirmed");
@@ -33,7 +33,7 @@ export async function loadPageData(){
   bookings.push(...(data??[]) as PickupOption[]);
   if((data??[]).length<500)break;
  }
- })(), (async()=>{ for(let offset=0;;offset+=500){
+ for(let offset=0;;offset+=500){
   let query=supabase.from("crm_driver_assignments")
    .select("id,dealership_id,driver_name,driver_mobile,departure_at,notice_due_at,notice_status,notice_called_at,assignment_status,crm_appointments(id,dealership_id,customer_name,mobile,appointment_at,booking_reference,pickup_address,vehicle_registration_number)");
   if(!itUser)query=query.eq("dealership_id",dealer);
@@ -42,7 +42,6 @@ export async function loadPageData(){
   items.push(...(data??[]) as unknown as DriverItem[]);
   if((data??[]).length<500)break;
  }
- })() ]);
  // Resolve vehicle metadata using the same conservative dealership-scoped
  // rules as Appointments. Never assume a vehicle from mobile number alone.
  const phones=new Set<string>();
@@ -92,10 +91,8 @@ export async function loadPageData(){
   prospects.push(...(data??[]) as (AppointmentVehicleSource&{dealership_id:string})[]);
  }
  const verifiedBookingVehicles=await loadAppointmentCallVehicles(supabase,linkedAppointments.map(a=>({id:a.id,dealership_id:a.dealership_id,booking_reference:a.booking_reference})));
- const prospectsByDealer=new Map<string,typeof prospects>();
- for(const prospect of prospects){const list=prospectsByDealer.get(prospect.dealership_id)??[];list.push(prospect);prospectsByDealer.set(prospect.dealership_id,list);}
  const vehicleByAppointment=Object.fromEntries(linkedAppointments.map(booking=>[
-  booking.id,mergeLinkedAppointmentVehicle(appointmentVehicleData(booking,prospectsByDealer.get(booking.dealership_id)??[]),verifiedBookingVehicles.get(booking.id))
+  booking.id,mergeLinkedAppointmentVehicle(appointmentVehicleData(booking,prospects.filter(p=>p.dealership_id===booking.dealership_id)),verifiedBookingVehicles.get(booking.id))
  ]));
  let dealershipNames:Record<string,string>={};
  if(itUser){
