@@ -492,3 +492,8 @@
 :root[data-theme="dark"] .crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis>.ref-kpi-card :is(.ref-kpi-label,.ref-kpi-value){
  color:var(--dark-ink,#edf6ff)!important;
 }
+
+/* Dashboard: eliminate the vertical gutter between the KPI strip and content panels. */
+.crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis{margin-bottom:0!important}
+.crm-app .ref-dashboard.dashboard-reference .ref-dashboard-columns{margin-top:0!important}
+.crm-app .ref-dashboard.dashboard-reference{row-gap:0!important}
