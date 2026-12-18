@@ -2329,3 +2329,42 @@
  :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-day-panel{height:100%!important;min-height:0!important}
  :root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-month-grid{flex:1 1 auto!important;grid-auto-rows:minmax(45px,1fr)!important}
 }
+
+
+/* Fill the available desktop workspace: the OUTER appointment panel, not only its children. */
+@media(min-width:901px){
+ .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"]{
+  box-sizing:border-box!important;
+  height:calc(100dvh - 166px)!important;
+  min-height:600px!important;
+  display:flex!important;
+  flex-direction:column!important;
+ }
+ .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"]>.ab-heading{
+  flex:0 0 auto!important;
+ }
+ .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"]>.ab-panel.ab-illustrated-panel{
+  flex:1 1 0%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  display:flex!important;
+  flex-direction:column!important;
+ }
+ .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-calendar-layout{
+  flex:1 1 0%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  align-items:stretch!important;
+ }
+ .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-calendar-layout>.ab-month,
+ .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-calendar-layout>.ab-day-panel{
+  box-sizing:border-box!important;
+  min-height:0!important;
+  height:100%!important;
+ }
+}
+@media(min-width:901px) and (max-height:740px){
+ .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"]{height:auto!important;min-height:600px!important}
+}
