@@ -119,7 +119,9 @@ export async function loadPageData({searchParams}:{searchParams:Promise<{days?:s
  const lifecycle=(c:Campaign)=>{const l=lifecycleRows.launches.get(c.id),s=lifecycleRows.configs.get(c.id);return {schedule:s?.dealership_id===c.dealership_id?s.schedule:undefined,launched:l?.dealership_id===c.dealership_id&&!!l.sarvam_campaign_id&&["cohort_submitted","cohort_completed"].includes(l.state),launchState:l?.dealership_id===c.dealership_id?l.state:undefined,historical:c.historical_read_only,now};};
  const display=(c:Campaign)=>{const l=lifecycleRows.launches.get(c.id);return campaignDisplayStatus(c.status,l?.dealership_id===c.dealership_id?l.provider_status:undefined,lifecycle(c));};
  const campaignHref=(c:Campaign)=>c.historical_read_only?"/reports":"/campaigns/"+c.id+(display(c)==="Active"?"/progress":"/outbound");
- const countStatus=(status:string)=>lifecycleRows.campaigns.filter(c=>display(c)===status).length;
+ const statusCounts=new Map<string,number>();
+ for(const campaign of lifecycleRows.campaigns){const status=display(campaign);statusCounts.set(status,(statusCounts.get(status)??0)+1);}
+ const countStatus=(status:string)=>statusCounts.get(status)??0;
  const imports=(recentImports.data??[]) as ImportBatch[];
  const records=periodCampaigns.data??[];
  const first=chartFrom||(records.length?localDate(records[0].created_at):today);
