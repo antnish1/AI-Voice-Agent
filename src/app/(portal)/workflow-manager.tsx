@@ -96,14 +96,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
       setSelected(closing?null:r.id);
       if(appointmentDesign)setError("");
       setNextStatus(r.status);setVerified(Boolean(r.workshop_confirmed));
-      if(kind==="callbacks"&&!closing){
-       const rect=e.currentTarget.getBoundingClientRect();
-       const panelWidth=Math.min(300,window.innerWidth-24);
-       const left=Math.max(12,Math.min(rect.right-panelWidth,window.innerWidth-panelWidth-12));
-       const panelHeight=240;
-       const top=rect.bottom+panelHeight>window.innerHeight-12?Math.max(12,rect.top-panelHeight-6):rect.bottom+6;
-       setCallbackAnchor({top,left});
-      }else setCallbackAnchor(null);
+      setCallbackAnchor(null);
      }}>Update status</button>:<span>View only</span>}</span>}</td>
     <td><span className="crm-appointment-driver">{r.purpose?.toLowerCase().includes("pickup")?(appointmentDrivers?.[r.id]||"Not assigned"):"N/A"}</span></td>
     </>:<>{kind==="callbacks"&&<td data-label="Dealership">{dealershipNames?.[r.dealership_id]??"Assigned dealership"}</td>}{kind==="callbacks"&&<><td data-label="Registration No.">{callbackTable?.[r.id]?.registration_number??"—"}</td><td data-label="Vehicle Model">{callbackTable?.[r.id]?.vehicle_model??"—"}</td><td data-label="Callback Reason" className="crm-cb-reason"><CallbackReason reason={callbackTable?.[r.id]?.callback_reason??"—"} customer={r.customer_name}/></td><td data-label="Last Called">{shownTime(callbackTable?.[r.id]?.last_called??undefined)}</td><td data-label="Next Callback">{callbackTable?.[r.id]?.next_callback?shownTime(callbackTable[r.id].next_callback ?? undefined):callbackTable?.[r.id]?.next_callback_date?new Date(callbackTable[r.id].next_callback_date+"T12:00:00+05:30").toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium"})+" (time not agreed)":"Time to be agreed"}</td></>}
