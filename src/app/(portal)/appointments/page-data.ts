@@ -15,7 +15,7 @@ export async function loadPageData(){
  const itUser=isItSuperUser(user.id,user.email??"",memberships.some(m=>m.role==="super_admin")?"super_admin":"");
  // Appointment records, not generated slot inventory, are the booking source of truth.
  // Pages are explicit so the standard PostgREST 1000-row limit does not hide bookings.
- const records:WorkflowRecord[]=[];
+ const recordsPromise=(async()=>{const records:WorkflowRecord[]=[];
  for(let offset=0;offset<5000;offset+=500){
   let query=supabase.from("crm_appointments").select("*").gte("created_at",CRM_LIVE_RECORDS_SINCE);
   if(!itUser)query=query.eq("dealership_id",dealer);
@@ -26,11 +26,19 @@ export async function loadPageData(){
   records.push(...(data??[]) as WorkflowRecord[]);
   if((data??[]).length<500)break;
  }
+ return records;})();
  let reminderQuery=supabase.from("crm_booking_reminders")
   .select("id,appointment_id,dealership_id,status,due_at,actual_contact_at,delivery_mode,dispatch_status,provider_outcome,sarvam_campaign_id,crm_appointments(id,customer_name,mobile,appointment_at,booking_reference,purpose,status)");
  if(!itUser)reminderQuery=reminderQuery.eq("dealership_id",dealer);
- const {data:reminders,error:remindersError}=await reminderQuery.order("due_at",{ascending:true}).limit(500);
+ const remindersPromise=reminderQuery.order("due_at",{ascending:true}).limit(500);
+ const driversQuery=supabase.from("crm_driver_assignments")
+  .select("appointment_id,dealership_id,assignment_status,driver_name,departure_at");
+ const assignmentsPromise=(itUser?driversQuery:driversQuery.eq("dealership_id",dealer)).limit(5000);
+ const [records,reminderResult,assignmentResult]=await Promise.all([recordsPromise,remindersPromise,assignmentsPromise]);
+ const {data:reminders,error:remindersError}=reminderResult;
  if(remindersError)throw new Error("Unable to load booking reminders.");
+ const {data:driverAssignments,error:driversError}=assignmentResult;
+ if(driversError)throw new Error("Unable to load driver assignment statuses.");
  // Only resolve metadata within the user's dealership. Phone-only matches are
  // never used to select a vehicle: the helper also requires an exact name and
  // a single distinct registration (or an explicit registration on the booking).
@@ -62,11 +70,6 @@ export async function loadPageData(){
   if(error)throw new Error("Unable to load appointment registration details.");
   prospects.push(...(data??[]) as (AppointmentVehicleSource&{dealership_id:string})[]);
  }
- let driversQuery=supabase.from("crm_driver_assignments")
-  .select("appointment_id,dealership_id,assignment_status,driver_name,departure_at");
- if(!itUser)driversQuery=driversQuery.eq("dealership_id",dealer);
- const {data:driverAssignments,error:driversError}=await driversQuery.limit(5000);
- if(driversError)throw new Error("Unable to load driver assignment statuses.");
  // Only dealership-scoped, active assignments can supply a driver name.
  // For multiple assignments, use the latest planned departure; never infer from mobile.
  const appointmentDrivers:Record<string,string>={};
@@ -88,10 +91,12 @@ export async function loadPageData(){
   driversByAppointment.set(d.appointment_id,[...(driversByAppointment.get(d.appointment_id)??[]),{assignment_status:d.assignment_status}]);
  }
  const verifiedBookingVehicles=await loadAppointmentCallVehicles(supabase,records.map(a=>({id:a.id,dealership_id:a.dealership_id,booking_reference:a.booking_reference})));
+ const prospectsByDealer=new Map<string,AppointmentVehicleSource[]>();
+ for(const prospect of prospects){const existing=prospectsByDealer.get(prospect.dealership_id)??[];existing.push(prospect);prospectsByDealer.set(prospect.dealership_id,existing);}
  const appointmentTable=Object.fromEntries(records.map(a=>{
   const kind=a.purpose?.toLowerCase().includes("pickup")?"pickup":"service";
   return [a.id,{
-   ...mergeLinkedAppointmentVehicle(appointmentVehicleData(a,prospects.filter(p=>p.dealership_id===a.dealership_id)),verifiedBookingVehicles.get(a.id)),
+   ...mergeLinkedAppointmentVehicle(appointmentVehicleData(a,prospectsByDealer.get(a.dealership_id)??[]),verifiedBookingVehicles.get(a.id)),
    reminder_status:reminderLabel(remindersByAppointment.get(a.id)??[]),
    driver_status:driverLabel(kind,driversByAppointment.get(a.id)??[])
   }];
