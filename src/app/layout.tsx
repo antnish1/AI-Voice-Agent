@@ -23,5 +23,6 @@ import "./record-actions.css";
 import "./premium-motion.css";
 import "./kpi-single-row.css";
 import "./portal-page-headings.css";
+import "./professional-typography.css";
 export const metadata: Metadata = { title: "Frontier Voice CRM", description: "AI-powered dealership voice CRM by Frontier Group", icons: { icon: "/autoreach-logo.png?v=79e52e1", shortcut: "/autoreach-logo.png?v=79e52e1", apple: "/autoreach-logo.png?v=79e52e1" } };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="en"><body><ThemeController/><DropdownDismiss/>{children}</body></html>; }
