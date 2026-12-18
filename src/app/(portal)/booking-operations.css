@@ -999,3 +999,12 @@
 .bo-reminder-table tbody tr.bo-clickable-reminder-row:hover{background:#f0f7fb!important}
 .bo-reminder-table tbody tr.bo-clickable-reminder-row:focus-visible{outline:2px solid #1385a1;outline-offset:-2px;background:#edf8fb!important}
 .bo-reminder-row-action{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+
+
+/* Driver status editor: centered modal rather than row-anchored popover. */
+.bo-driver-status-overlay{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:16px;background:rgba(12,25,45,.38)}
+.bo-driver-status-overlay .bo-driver-status-dialog{position:relative!important;top:auto!important;left:auto!important;width:min(320px,100%);max-width:100%;max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box}
+.bo-driver-status-overlay .bo-status-popover-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bo-driver-status-overlay .bo-status-popover-header button{display:grid!important;place-items:center!important;flex:0 0 30px;width:30px;height:30px;padding:0!important;line-height:1!important}
+.bo-driver-status-overlay .bo-status-popover-header button svg{display:block;flex:none}
+@media(prefers-reduced-motion:reduce){.bo-driver-status-overlay .bo-driver-status-dialog{animation:none}}
