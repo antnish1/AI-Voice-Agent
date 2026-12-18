@@ -264,3 +264,24 @@
 .crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions .it-edit-cancel{background:#fff;border:1px solid #cfd5dc;color:#384456}
 .crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions button[type="submit"]{background:linear-gradient(110deg,#119a8c,#13a99a);border:1px solid #10998c;color:#fff}
 @media(max-width:650px){.crm-app dialog.it-reset-dialog .it-edit-form{grid-template-columns:1fr}.crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions{grid-template-columns:1fr 1fr}.crm-app dialog.it-reset-dialog .it-compact-user-head{padding:15px}.crm-app dialog.it-reset-dialog .it-compact-modal-body{padding:14px}}
+
+
+/* Fit user information and the edit form in one desktop view, without hiding fields. */
+@media(min-width:651px){
+ .crm-app dialog.it-reset-dialog{width:min(800px,calc(100vw - 32px));max-width:800px;max-height:calc(100dvh - 32px)}
+ .crm-app dialog.it-reset-dialog .it-user-card{max-height:calc(100dvh - 32px)}
+ .crm-app dialog.it-reset-dialog .it-compact-user-head{min-height:60px;padding:10px 18px;gap:10px}
+ .crm-app dialog.it-reset-dialog .it-compact-user-avatar{width:40px;height:40px;flex-basis:40px}
+ .crm-app dialog.it-reset-dialog .it-compact-modal-body{padding:10px 18px 12px}
+ .crm-app dialog.it-reset-dialog .it-compact-section-heading{margin-bottom:6px;font-size:12px}
+ .crm-app dialog.it-reset-dialog .it-compact-info-grid{padding:10px 12px;gap:8px 14px}
+ .crm-app dialog.it-reset-dialog .it-compact-info-grid dt{margin-bottom:2px;font-size:10px}
+ .crm-app dialog.it-reset-dialog .it-compact-info-grid dd{font-size:11px;line-height:1.3}
+ .crm-app dialog.it-reset-dialog .it-compact-technical{margin-top:8px}
+ .crm-app dialog.it-reset-dialog .it-compact-technical>summary{padding:8px 32px 8px 12px}
+ .crm-app dialog.it-reset-dialog .it-edit-form{margin-top:10px;gap:9px 12px}
+ .crm-app dialog.it-reset-dialog .it-edit-form>label{gap:4px;font-size:11px}
+ .crm-app dialog.it-reset-dialog .it-edit-form>label input{height:35px;min-height:35px}
+ .crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions{gap:10px}
+ .crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions button{min-height:36px}
+}
