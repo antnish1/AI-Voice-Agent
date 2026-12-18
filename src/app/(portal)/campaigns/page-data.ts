@@ -16,8 +16,8 @@ export async function loadPageData({searchParams}:{searchParams:Promise<Filters>
  const itUser=isItSuperUser(user.id,user.email??"",memberships.some(m=>m.role==="super_admin")?"super_admin":"");
  const params=await searchParams;
  const dealerOptions:{id:string;name:string}[]=[];
- if(itUser){for(let offset=0;;offset+=500){const {data,error}=await supabase.from("dealerships").select("id,name").order("id").range(offset,offset+499);if(error)throw Error("Could not load dealerships.");dealerOptions.push(...(data??[]));if((data??[]).length<500)break;}dealerOptions.sort((a,b)=>a.name.localeCompare(b.name));}
- const dealerNames=new Map(dealerOptions.map(d=>[d.id,d.name]));
+ const dealerOptionsPromise=(async()=>{if(itUser){for(let offset=0;;offset+=500){const {data,error}=await supabase.from("dealerships").select("id,name").order("id").range(offset,offset+499);if(error)throw Error("Could not load dealerships.");dealerOptions.push(...(data??[]));if((data??[]).length<500)break;}dealerOptions.sort((a,b)=>a.name.localeCompare(b.name));} })();
+ const dealerNames=new Map<string,string>();
  const dealershipName=membership.dealerships?.name??"Assigned dealership";
  const nameFor=(id:string)=>itUser?(dealerNames.get(id)??"Dealership unavailable"):dealershipName;
  const scope=itUser?undefined:membership.dealership_id;
@@ -39,6 +39,8 @@ export async function loadPageData({searchParams}:{searchParams:Promise<Filters>
   if(error)throw Error("Could not load campaign lifecycle status.");
   launches.push(...(data??[]));if((data??[]).length<500)break;
  }})()]);
+ await dealerOptionsPromise;
+ for(const dealer of dealerOptions)dealerNames.set(dealer.id,dealer.name);
  const ownerByCampaign=new Map(campaigns.map(c=>[c.id,c.dealership_id]));
  await Promise.all([(async()=>{ for(let offset=0;;offset+=500){
   let q=supabase.from("campaign_draft_configs").select("campaign_id,dealership_id,configuration");if(scope)q=q.eq("dealership_id",scope);
