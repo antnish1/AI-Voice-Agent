@@ -2272,3 +2272,26 @@
 
 /* Align the Requests Customer column heading centrally above its customer entries. */
 :root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="requests"] .ab-requests .crm-ops-table thead tr>th:first-child{text-align:center!important}
+
+
+/* Compact New Appointment popup: fit the pickup form on typical desktop screens. */
+@media(min-width:601px){
+ .ab-backdrop .ab-new-appointment-dialog{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+ .ab-backdrop .ab-new-appointment-dialog .ab-dialog-top{min-height:58px;padding:8px 16px}
+ .ab-new-dialog-heading{gap:10px}
+ .ab-new-heading-art{width:34px;height:34px}
+ .ab-new-heading-art svg{width:32px;height:32px}
+ .ab-new-heading-divider{height:30px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-dialog-top h2{font-size:19px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form{gap:8px;padding:10px 16px 12px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-segment{padding:3px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-segment button{min-height:34px;padding:6px;font-size:12px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form label{gap:3px;font-size:11px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form-row{gap:10px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form input:not([type=checkbox]){min-height:34px;height:36px;padding:6px 10px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form textarea{min-height:42px;height:44px;padding:7px 10px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-form label.ab-checkbox{font-size:10.5px;line-height:1.2}
+ .ab-backdrop .ab-new-appointment-dialog .ab-consent{padding:7px 9px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-actions{margin-top:0;padding-top:7px}
+ .ab-backdrop .ab-new-appointment-dialog .ab-actions .ab-button{min-height:34px;padding:7px 14px}
+}
