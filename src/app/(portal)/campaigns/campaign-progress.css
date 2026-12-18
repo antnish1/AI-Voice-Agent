@@ -563,3 +563,41 @@
     overflow: visible;
   }
 }
+
+
+/* Campaign Progress: let the call-records table reach the bottom of the
+   available desktop workspace. Earlier 115px deduction left a visible
+   unused strip below the footer at common desktop browser heights. */
+@media (min-width:761px) and (min-height:651px){
+ .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded)){
+  height:calc(100dvh - 65px);
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+ }
+ .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded))>.cp-uploaded-records{
+  flex:1 1 0;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+ }
+ .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded))>.cp-uploaded-records>.review-panel{
+  flex:1 1 0;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+ }
+ .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded))>.cp-uploaded-records>.review-panel>.review-table{
+  flex:1 1 0;
+  min-height:0;
+  overflow:auto;
+ }
+ .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded))>.cp-uploaded-records>.review-panel>.review-pagination{
+  flex:none;
+  margin-top:auto;
+ }
+ .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded))>footer.cp-footer{
+  flex:none;
+ }
+}
