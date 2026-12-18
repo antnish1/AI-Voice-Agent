@@ -11,8 +11,8 @@ test("Reports all four KPI icon sources and heading reference tracked public ass
  }
  assert.doesNotMatch(section,/url\("\/assets\/reports-crisp\//);
 });
-test("Report KPI icons are visible, full-sized, independent and preserve categories",()=>{
- assert.match(ui,/reports-ref-kpi-icon/);
+test("Reports KPI cards are removed without removing report categories",()=>{
+ assert.doesNotMatch(ui,/className="reports-ref-kpis"/);
  for(const name of ["all","appointment","callback","pickup"])assert.ok(ui.includes(name),name);
  assert.match(section,/visibility:visible!important;opacity:1!important/);
  assert.match(section,/background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important/);
