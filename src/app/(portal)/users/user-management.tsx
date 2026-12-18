@@ -168,9 +168,9 @@ export function UserManagement(){
   </dialog>
   <dialog ref={resetDialogRef} className="it-dealer-dialog it-reset-dialog" aria-labelledby="reset-account-title" onClose={clearReset} onCancel={e=>{if(pending)e.preventDefault();}}>
    {selectedAccount&&<section className="it-user-card">
-    <div className="it-user-table-head it-compact-user-head"><div className="it-compact-user-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></div><div className="it-compact-user-identity"><h2 id="reset-account-title">{selectedAccount.name||"Dealership User"}</h2><p className="it-reset-subtitle">Dealership User / {selectedAccount.post||"Viewer"}</p></div><span className="it-compact-account-status">{accountStatus(selectedAccount)}</span><button className="it-compact-close-icon" type="button" disabled={pending} aria-label="Close user details" title="Close" onClick={()=>resetDialogRef.current?.close()}>×</button></div>
+    <div className="it-user-table-head it-compact-user-head"><div className="it-compact-user-avatar" aria-hidden="true">{(selectedAccount.name||"DU").trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase()}</div><div className="it-compact-user-identity"><h2 id="reset-account-title">{selectedAccount.name||"Dealership User"}</h2><p className="it-reset-subtitle">Dealership User / {selectedAccount.post||"Viewer"}</p></div><span className="it-compact-account-status">{accountStatus(selectedAccount)}</span><button className="it-compact-close-icon" type="button" disabled={pending} aria-label="Close user details" title="Close" onClick={()=>resetDialogRef.current?.close()}>×</button></div>
     <div className="it-compact-modal-body">
-     <h3 className="it-compact-section-heading">Account Information</h3>
+     <h3 className="it-compact-section-heading"><span aria-hidden="true">ⓘ</span> Account Information</h3>
      <dl className="it-reset-details it-compact-info-grid">
       {([["Dealership",selectedAccount.dealership],["Login Email",selectedAccount.email],["System Permission","Dealership Viewer"],["Login Method","Email"],["Auth Status",selectedAccount.activated?"Confirmed":"Unconfirmed"],["Account Status",accountStatus(selectedAccount)],["Employee ID",selectedAccount.employeeId||"—"],["Mobile",selectedAccount.mobile||"—"],["Role / Post",selectedAccount.post||"—"]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
      </dl>
@@ -180,7 +180,7 @@ export function UserManagement(){
      </dl></details>
     {!selectedAccount.activated&&<div className="it-reset-warning"><strong>Identity warnings</strong><p>Email unconfirmed</p></div>}
     {accountMode==="edit"&&<form className="it-user-form it-edit-form" onSubmit={saveEdit}>
-     <h3>Edit User Details</h3><label>Full Name<input required maxLength={100} minLength={2} value={edit.name} onChange={e=>setEdit(v=>({...v,name:e.target.value}))}/></label>
+     <h3><span aria-hidden="true">✎</span> Edit User Details</h3><label>Full Name<input required maxLength={100} minLength={2} value={edit.name} onChange={e=>setEdit(v=>({...v,name:e.target.value}))}/></label>
      <label>Mobile No.<input type="tel" maxLength={20} value={edit.mobile} onChange={e=>setEdit(v=>({...v,mobile:e.target.value}))}/></label>
      <label>Employee ID<input maxLength={40} value={edit.employeeId} onChange={e=>setEdit(v=>({...v,employeeId:e.target.value}))}/></label>
      <label>Role / Post<input maxLength={100} value={edit.post} onChange={e=>setEdit(v=>({...v,post:e.target.value}))}/></label>
