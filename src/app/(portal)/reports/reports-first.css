@@ -274,3 +274,12 @@
  :root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div>span{font-size:12px!important;white-space:normal!important}
  :root:root .crm-app.crm-app .reports-first .reports-ref-kpis>.reports-category-card>div>strong{font-size:24px!important}
 }
+
+/* Compact icon-only analytics toggle next to Reports heading. */
+.reports-first .reports-ref-heading-left{display:flex;align-items:center;gap:10px}
+.reports-first .reports-heading-analytics-trigger{display:inline-flex;align-items:center;justify-content:center;width:31px;height:31px;flex:0 0 31px;padding:0;border:1px solid #dce4ee;border-radius:9px;background:#fff;color:#193d64;cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s}
+.reports-first .reports-heading-analytics-trigger:hover{background:#edf5fd;border-color:#9bbbdc}
+.reports-first .reports-heading-analytics-trigger[aria-expanded="true"]{background:#fcecee;border-color:#e8a4ae;color:#b81c32}
+.reports-first .reports-heading-analytics-trigger:focus-visible{outline:2px solid #117f90;outline-offset:2px}
+:root[data-theme="dark"] .reports-first .reports-heading-analytics-trigger{background:#182538;border-color:#41546b;color:#e6edf6}
+:root[data-theme="dark"] .reports-first .reports-heading-analytics-trigger[aria-expanded="true"]{background:#482735;border-color:#ba6675;color:#ffbdc7}
