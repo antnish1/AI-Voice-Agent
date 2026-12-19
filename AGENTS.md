@@ -1,5 +1,31 @@
 # AGENTS.md — Frontier Voice CRM + Kajal Agent Handoff
 
+## AI agent usage and cost-control policy (19 December 2026)
+
+**Mandatory for all agents that read this file.** Optimize tool calls, context size and ChatGPT usage without compromising security, correctness or the approval gates below.
+
+### GitHub AI review controls
+- **Automatic AI code review is disabled by default.** Do not initiate, request, or re-trigger an AI-powered comprehensive PR review unless the user explicitly requests that review.
+- Do not review unchanged commits or PRs repeatedly, request extra AI reviewers, or run a second AI review merely to validate the first.
+- Inspect only changed files and directly relevant dependencies for routine implementation. Self-review and targeted validation of changes are permitted and required when appropriate; these are not authorization for a separate comprehensive PR review.
+- Prefer existing CI and targeted tests. Do not poll GitHub checks, comments, workflow runs, or deployments repeatedly without a concrete reason.
+- This instruction does **not** change GitHub/Codex automatic-review settings; disable those separately in the relevant service.
+
+### Minimal-context working rules
+- Read this file and only task-relevant code, documentation and dependencies. Use targeted search before opening large files; reuse already-fetched context when current.
+- Do not scan the full repository, retrieve full logs, or repeatedly fetch unchanged resources without a justified need.
+- Use one agent for routine work. Do not spawn parallel subagents, duplicate tool calls, or generate multiple plans for straightforward changes.
+- Prefer small, scoped edits and focused tests. Run full builds or broad security/regression checks when required by risk, release gates or existing instructions.
+- Use GitHub, Supabase, Vercel, Sarvam and other APIs only as needed; avoid repetitive status polling and unrelated queries.
+- Keep user-facing reports concise: **Changed, Validation, Status, Deployment (if applicable)**. Do not claim checks or deployment succeeded without evidence.
+- Never reduce required privacy, tenant isolation, safety, migration, security, approval or production checks merely to save tokens.
+
+### Required delivery and approval gates remain unchanged
+- Work on a feature/docs branch, validate, and open a PR for user review as specified below.
+- **No merge, direct main commit, production change, or deployment without the separate explicit approvals required below.**
+- Opening a PR does not authorize automated AI review, merging, or deployment.
+
+
 > Maintainer instructions for future coding/voice-agent assistants. Current agreed requirements take priority over old experimental drafts. **This repository is PUBLIC**: never commit customer lists, phone numbers, call recordings, transcripts containing private data, API keys or production credentials.
 
 ## A. Purpose and confirmed product requirements
