@@ -605,3 +605,19 @@
 .cp-page .crm-table tbody tr.cp-clickable-call-row{cursor:pointer}
 .cp-page .crm-table tbody tr.cp-clickable-call-row:hover td{background:rgba(28,86,149,.055)}
 .cp-page .crm-table tbody tr.cp-clickable-call-row:focus-visible{outline:2px solid #2766a3;outline-offset:-2px}
+
+/* Compact Call Outcomes panel only; keep chart data, legend and interactions intact. */
+.crm-app .cp-page .cp-charts>.cp-outcomes-panel{align-self:start;padding:12px 14px!important;min-height:0!important;height:auto!important}
+.crm-app .cp-page .cp-outcomes-panel h2{font-size:16px;line-height:1.25;gap:7px;margin:0}
+.crm-app .cp-page .cp-outcomes-heading-icon{width:16px;height:16px}
+.crm-app .cp-page .cp-outcomes-content{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px;margin-top:7px}
+.crm-app .cp-page .cp-outcomes-donut{width:min(126px,100%);box-shadow:0 2px 8px #1a30451a}
+.crm-app .cp-page .cp-outcomes-center{gap:1px}
+.crm-app .cp-page .cp-outcomes-center strong{font-size:22px}
+.crm-app .cp-page .cp-outcomes-center span{font-size:10px}
+.crm-app .cp-page .cp-outcomes-legend{gap:4px}
+.crm-app .cp-page .cp-outcomes-legend-row{font-size:11px;line-height:1.3;min-height:17px;gap:6px}
+.crm-app .cp-page .cp-outcomes-legend-row>span{gap:7px}
+.crm-app .cp-page .cp-outcomes-legend-row i{width:8px;height:8px;flex-basis:8px}
+.crm-app .cp-page .cp-outcomes-foot{font-size:10px;margin:7px 0 0!important}
+@media(max-width:500px){.crm-app .cp-page .cp-outcomes-content{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}.crm-app .cp-page .cp-outcomes-donut{width:min(105px,100%)}}
