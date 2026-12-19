@@ -807,3 +807,22 @@
   position:sticky;left:0;width:min(100%,calc(100cqw - 26px));
  }
 }
+
+/* Compact customer register with dedicated phone and registration columns. */
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table{width:100%;table-layout:fixed}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table :is(th,td){padding:8px 9px!important;vertical-align:middle!important;line-height:1.3!important}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table tbody tr{height:48px!important;min-height:48px!important}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table th:nth-child(1){width:15%}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table th:nth-child(2){width:10%}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table th:nth-child(3){width:13%}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table th:nth-child(4){width:11%}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table th:nth-child(5){width:19%}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table th:nth-child(6){width:6%}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table th:nth-child(7){width:8%}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table th:nth-child(8){width:11%}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table th:nth-child(9){width:7%}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table .customers-name-cell{gap:7px!important}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table .customers-list-avatar{width:27px!important;height:27px!important;min-width:27px!important}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table .customers-row-open{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table :is(.customers-contact-number,.customers-registration-number){white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums}
+@media(max-width:1100px){:root .crm-app .customers-reference .customers-list-panel>.tablewrap{overflow-x:auto}:root .crm-app .customers-reference .customers-list-panel .customers-records-table{min-width:1120px}}
