@@ -826,3 +826,7 @@
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table .customers-row-open{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table :is(.customers-contact-number,.customers-registration-number){white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums}
 @media(max-width:1100px){:root .crm-app .customers-reference .customers-list-panel>.tablewrap{overflow-x:auto}:root .crm-app .customers-reference .customers-list-panel .customers-records-table{min-width:1120px}}
+
+/* Left-align Contact Status badges in customer table. */
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table tbody td:nth-child(5){text-align:left!important}
+:root .crm-app .customers-reference .customers-list-panel .customers-records-table tbody td:nth-child(5)>.customers-consent-tag{display:inline-flex!important;align-items:center;justify-content:flex-start;margin-left:0!important;margin-right:auto!important;max-width:100%;width:max-content}
