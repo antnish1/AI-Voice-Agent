@@ -1669,3 +1669,7 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
 /* Breadcrumb is navigation, not a scroll panel: suppress native scrollbar tracks and arrow buttons. */
 .ref-header-breadcrumbs,.ref-header-breadcrumbs .portal-breadcrumbs,.ref-header-breadcrumbs .portal-breadcrumbs ol{overflow-y:hidden!important}
 .ref-header-breadcrumbs .portal-breadcrumbs::-webkit-scrollbar,.ref-header-breadcrumbs .portal-breadcrumbs::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
+
+/* Plain breadcrumb chevrons without circular backgrounds. */
+.ref-header-breadcrumbs .portal-breadcrumbs .portal-crumb-chevron{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;width:auto!important;height:auto!important;min-width:0!important;padding:0 2px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#526173!important;font-size:19px;line-height:1}
+.ref-header-breadcrumbs .portal-breadcrumbs ol,.ref-header-breadcrumbs .portal-breadcrumbs li{align-items:center!important}
