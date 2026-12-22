@@ -13,7 +13,7 @@ test("Reports uses its dedicated skeleton during initial loading and retains ref
  assert.ok(page.includes('onRefresh={refresh}'));
  assert.doesNotMatch(page,/Loading customer reports|Loading report data/);
  assert.ok(skeleton.includes('kind==="reports"?<ReportsSkeleton/>'));
- assert.ok(skeleton.includes('ps-report-current-kpis'));
+ assert.ok(!skeleton.slice(skeleton.indexOf('function ReportsSkeleton(){'),skeleton.indexOf('export function PortalTableSkeleton')).includes('ps-report-current-kpis'));
  assert.ok(skeleton.includes('ps-report-current-toolbar'));
  assert.ok(skeleton.includes('<Rows count={10}/>'));
  assert.doesNotMatch(skeleton.slice(skeleton.indexOf('function ReportsSkeleton(){'),skeleton.indexOf('export function PortalTableSkeleton')),/ps-reports-charts|ps-report-donut/);
