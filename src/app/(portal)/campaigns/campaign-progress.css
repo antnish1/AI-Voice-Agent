@@ -621,3 +621,30 @@
 .crm-app .cp-page .cp-outcomes-legend-row i{width:8px;height:8px;flex-basis:8px}
 .crm-app .cp-page .cp-outcomes-foot{font-size:10px;margin:7px 0 0!important}
 @media(max-width:500px){.crm-app .cp-page .cp-outcomes-content{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}.crm-app .cp-page .cp-outcomes-donut{width:min(105px,100%)}}
+
+/* Compact Campaign Progress call-record search without changing search behavior. */
+:root .crm-app .cp-page .review-record-head .review-search{
+ flex:0 1 210px!important;
+ width:210px!important;
+ max-width:210px!important;
+ min-width:0!important;
+ margin:0!important;
+}
+:root .crm-app .cp-page .review-record-head .review-search input{
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+ height:34px!important;
+ min-height:34px!important;
+ padding:6px 10px!important;
+ font-size:12px!important;
+ border-radius:8px!important;
+}
+@media(max-width:560px){
+ :root .crm-app .cp-page .review-record-head .review-search{
+  flex:1 1 100%!important;
+  width:100%!important;
+  max-width:100%!important;
+ }
+}
