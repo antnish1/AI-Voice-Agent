@@ -598,3 +598,8 @@
 @media(min-width:1100px) and (min-height:680px){.crm-app .dashboard-reference .dashboard-calendar-panel{max-height:calc(100dvh - 385px);min-height:325px}.crm-app .dashboard-reference .dashboard-calendar-layout{height:100%}}
 @media(max-width:1050px){.crm-app .dashboard-reference .dashboard-overview-grid,.crm-app .dashboard-reference .dashboard-calendar-layout{grid-template-columns:1fr!important}.crm-app .dashboard-reference .dashboard-overview-panel{height:auto!important;min-height:190px!important}.crm-app .dashboard-reference .dashboard-calendar-panel{max-height:none!important}.crm-app .dashboard-reference .dashboard-calendar-month{border-right:0;border-bottom:1px solid #e2e8f0}}
 @media(max-width:600px){.crm-app .dashboard-reference .dashboard-hero-copy h1{font-size:13px!important;white-space:normal}.crm-app .dashboard-reference .dashboard-compact-create{font-size:10px!important;padding:0 8px!important}.crm-app .dashboard-reference .dashboard-calendar-days button{min-height:38px!important}}
+
+
+/* Pending Campaigns: no default badge background; retain hover/focus affordance. */
+.crm-app .dashboard-reference .ref-campaign-table tbody td:last-child a{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:4px 6px!important;color:#1453a0!important}
+.crm-app .dashboard-reference .ref-campaign-table tbody td:last-child a:hover,.crm-app .dashboard-reference .ref-campaign-table tbody td:last-child a:focus-visible{background:#eaf2ff!important;border-radius:6px!important}
