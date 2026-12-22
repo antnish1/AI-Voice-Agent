@@ -8,6 +8,6 @@ test("advanced workspace controls render only in Advanced Settings, not Profile"
  assert.doesNotMatch(source,/<h3>Advanced Workspace Tools<\/h3>/);
 });
 test("personal advanced preferences remain available without granting admin sections",()=>{
- assert.match(source,/\["organization","api","security","billing"\]\.includes\(item.id\)/);
- assert.match(source,/item.id==="profile"\|\|item.id==="workspace"\|\|item.id==="advanced"/);
+ assert.match(source,/!canManageAccount&&<nav className="settings-ref-sidebar settings-ref-workspace-local-nav"/);
+ assert.match(source,/item.id==="profile"\|\|item.id==="workspace"\|\|item.id==="advanced"\|\|item.id==="voice"/);
 });
