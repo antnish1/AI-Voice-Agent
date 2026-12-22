@@ -769,3 +769,61 @@
  padding:0 27px 0 10px!important;border-radius:8px!important;font-size:11px!important;
  line-height:30px!important;box-shadow:none!important;
 }
+
+
+/* Dashboard-only compact appointment calendar; keep the Appointments page unchanged. */
+@media (min-width:1051px){
+  .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout.ab-calendar-layout{
+    grid-template-columns:minmax(0,420px) minmax(0,1fr)!important;
+    gap:8px!important;
+  }
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-month-top{
+  padding:7px 10px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-calendar-title{
+  gap:7px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-calendar-title strong{
+  font-size:16px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-calendar-symbol{
+  width:29px!important;height:29px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-calendar-symbol svg{
+  width:19px!important;height:19px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-calendar-nav button{
+  padding:6px 10px!important;font-size:11px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-month-grid{
+  gap:3px!important;padding:5px 7px 3px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-weekday{
+  height:30px!important;font-size:10px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-date,
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-date-empty{
+  min-height:48px!important;height:48px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-date{
+  gap:1px!important;padding:2px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-date-number{
+  font-size:12px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-date i{
+  min-width:15px!important;height:15px!important;font-size:10px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-calendar-legend{
+  flex-wrap:nowrap!important;gap:6px!important;margin:4px 6px 6px!important;
+  padding:6px!important;font-size:9px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-calendar-legend span{
+  gap:3px!important;white-space:nowrap!important;
+}
+@media(max-width:480px){
+  .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-calendar-legend{
+    flex-wrap:wrap!important;
+  }
+}
