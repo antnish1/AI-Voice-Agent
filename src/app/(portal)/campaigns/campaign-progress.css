@@ -621,3 +621,16 @@
 .crm-app .cp-page .cp-outcomes-legend-row i{width:8px;height:8px;flex-basis:8px}
 .crm-app .cp-page .cp-outcomes-foot{font-size:10px;margin:7px 0 0!important}
 @media(max-width:500px){.crm-app .cp-page .cp-outcomes-content{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}.crm-app .cp-page .cp-outcomes-donut{width:min(105px,100%)}}
+
+
+/* Campaign Progress: compact single-row records toolbar, no nested double outlines. */
+.crm-app .cp-page .cp-uploaded-records .review-record-head{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:10px!important;padding:7px 10px!important;margin:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+.crm-app .cp-page .cp-uploaded-records .review-record-head h2{flex:none!important;margin:0!important;white-space:nowrap!important}
+.crm-app .cp-page .cp-uploaded-records .review-record-head .review-search{flex:0 1 275px!important;width:275px!important;max-width:275px!important;min-width:120px!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+.crm-app .cp-page .cp-uploaded-records .review-record-head .review-search input{width:100%!important;max-width:none!important;height:34px!important;min-height:34px!important;border:1px solid #dce3ec!important;border-radius:8px!important;outline-offset:2px!important;box-shadow:none!important;padding:0 10px!important;font-size:12px!important}
+.crm-app .cp-page .cp-uploaded-records .review-record-head select{flex:0 0 168px!important;width:168px!important;max-width:168px!important;min-width:0!important;height:34px!important;min-height:34px!important;margin:0!important;padding:0 8px!important;border:1px solid #dce3ec!important;border-radius:8px!important;box-shadow:none!important;background-color:var(--surface,#fff)!important;font-size:12px!important}
+.crm-app .cp-page .cp-uploaded-records .review-record-head .cp-excel-download-group{margin-left:auto!important}
+.crm-app .cp-page .cp-header-progress{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;flex-wrap:nowrap!important}
+.crm-app .cp-page .cp-header-progress .campaign-status-badge{order:0!important;margin:0!important}
+.crm-app .cp-page .cp-header-progress .cp-analytics-toggle{order:1!important;margin:0!important}
+@media(max-width:740px){.crm-app .cp-page .cp-uploaded-records .review-record-head{flex-wrap:wrap!important}.crm-app .cp-page .cp-uploaded-records .review-record-head .review-search{flex:1 1 190px!important;width:auto!important;max-width:none!important}.crm-app .cp-page .cp-uploaded-records .review-record-head select{flex:0 1 168px!important}}
