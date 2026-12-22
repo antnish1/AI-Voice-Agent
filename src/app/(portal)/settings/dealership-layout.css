@@ -155,3 +155,13 @@
 .crm-app .settings-ref>.settings-ref-layout{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 .crm-app .settings-ref .settings-ref-main{width:100%;max-width:100%;min-width:0;align-items:stretch;box-sizing:border-box}
 .crm-app .settings-ref .settings-ref-main>:is(.settings-ref-profile-card,.settings-ref-other-panel,.settings-ref-card-grid,.settings-voice-tab){width:100%;max-width:100%;min-width:0;box-sizing:border-box;align-self:stretch}
+
+
+/* Unified workspace settings and compact privacy actions. */
+.settings-workspace-unified{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.settings-workspace-unified>.settings-ref-card{min-width:0;margin:0}
+.settings-workspace-unified .settings-ref-details{margin-top:10px}
+.settings-privacy-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.settings-privacy-actions>.settings-ref-card-action{min-width:0;margin:0}
+.settings-privacy-actions .settings-ref-card-action span{min-width:0}
+@media(max-width:900px){.settings-workspace-unified,.settings-privacy-actions{grid-template-columns:1fr}}
