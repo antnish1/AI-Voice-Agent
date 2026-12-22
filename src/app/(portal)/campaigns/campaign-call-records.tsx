@@ -66,8 +66,8 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
  return <section className="crm-panel review-panel">
   <div className="panel-title review-record-head">
    <h2><ReviewArtwork kind="excel"/>Call Records</h2>
-   <select aria-label="Filter call records by status" value={statusFilter} onChange={e=>{setStatusFilter(e.target.value);setPage(1);}}><option>All Statuses</option>{CALL_STATUS_GROUPS.map(status=><option key={status}>{status}</option>)}</select>
    <div className="review-search"><input type="search" placeholder="Search customer records…" aria-label="Search customer call records" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></div>
+   <select aria-label="Filter call records by status" value={statusFilter} onChange={e=>{setStatusFilter(e.target.value);setPage(1);}}><option>All Statuses</option>{CALL_STATUS_GROUPS.map(status=><option key={status}>{status}</option>)}</select>
    <div className="cp-excel-download-group"><span>Your Uploaded Excel</span>
     <button type="button" className="review-download-records" disabled={!canDownload} onClick={downloadRecords} title="Download uploaded customer Excel" aria-label="Download uploaded customer Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
    </div>
