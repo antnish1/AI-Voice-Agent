@@ -476,3 +476,9 @@ for(const version of [76,77,78,79,80,81,82,83,84]) agentCohortSchemas["Conversat
 agentCohortSchemas["Kajal---Ded-39fc1dd7-5b53"]={1:[
  ...agentCohortSchemas["Conversatio-95f7d6e8-61a2"][81]
 ]};
+
+// Anjali's confirmed PSF v23 input variables. The phone number remains the dial target.
+agentCohortSchemas["PSF-KIA-7061c807-0b27"]={23:[
+ "customer_name","user_name","vehicle_model","vehicle_registration_last4",
+ "service_date","service_advisor","work_type","workshop_name"
+]};
