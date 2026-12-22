@@ -769,3 +769,19 @@
  padding:0 27px 0 10px!important;border-radius:8px!important;font-size:11px!important;
  line-height:30px!important;box-shadow:none!important;
 }
+
+
+/* Dashboard booking rows: use the same detail columns and status treatment as /appointments. */
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .dashboard-appointment-meta{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;flex:1.1!important;min-width:0!important;color:#34445b!important;font-size:11px!important;white-space:nowrap!important}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .dashboard-appointment-reference{min-width:72px!important;flex:0 0 72px!important;font-size:12px!important;font-weight:700!important;color:#233951!important;border-left:1px solid #e4e9f0!important;padding-left:10px!important}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .dashboard-appointment-status{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-width:90px!important;width:auto!important;flex:0 0 auto!important;text-transform:capitalize!important;font-size:11px!important;font-weight:700!important;padding:6px 9px!important;border-radius:20px!important}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .dashboard-appointment-status.ab-confirmed{background:#e4f8ed!important;color:#087d43!important}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .dashboard-appointment-arrow{font-size:20px!important;color:#203950!important}
+@media(max-width:1150px){.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card{flex-wrap:wrap!important}.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .dashboard-appointment-meta{flex-basis:48%!important}}
+@media(max-width:650px){.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .dashboard-appointment-meta{flex-basis:100%!important;order:2!important}.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .dashboard-appointment-reference{margin-left:auto!important}}
+
+/* Override generic table-link button surfaces, including nested pseudo elements. */
+.crm-app .ref-dashboard.dashboard-reference .ref-campaign-table td a.dashboard-pending-plain-link:not(:hover):not(:focus-visible),
+.crm-app .ref-dashboard.dashboard-reference .ref-campaign-table td a.dashboard-pending-plain-link:not(:hover):not(:focus-visible)::before,
+.crm-app .ref-dashboard.dashboard-reference .ref-campaign-table td a.dashboard-pending-plain-link:not(:hover):not(:focus-visible)::after{background:none!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
+.crm-app .ref-dashboard.dashboard-reference .ref-campaign-table td a.dashboard-pending-plain-link:not(:hover):not(:focus-visible){display:inline!important;padding:0!important;border:0!important;border-radius:0!important;min-width:0!important;min-height:0!important}
