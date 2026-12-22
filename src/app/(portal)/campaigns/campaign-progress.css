@@ -648,3 +648,19 @@
   max-width:100%!important;
  }
 }
+
+/* Campaign Progress: equal-height Campaign Performance and Call Outcomes cards. */
+@media(min-width:761px){
+ :root .crm-app .cp-page .cp-analytics-inner .cp-charts{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+ }
+ :root .crm-app .cp-page .cp-analytics-inner .cp-charts > .cp-performance,
+ :root .crm-app .cp-page .cp-analytics-inner .cp-charts > .cp-outcomes-panel{
+  height:100%!important;
+  min-height:0!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
+ }
+}
