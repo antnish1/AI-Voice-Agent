@@ -829,3 +829,14 @@
 .calllogs-table tbody tr.calllogs-clickable-row{cursor:pointer;transition:background-color .15s ease}
 .calllogs-table tbody tr.calllogs-clickable-row:hover{background:#f0f7fb!important}
 .calllogs-table tbody tr.calllogs-clickable-row:focus-visible{outline:2px solid #1385a1;outline-offset:-2px;background:#edf8fb!important}
+
+
+/* Compact call-log table without changing record actions or status semantics */
+.crm-app .calllogs-expanded-table thead th{padding:10px 9px!important;line-height:1.25!important;vertical-align:middle;white-space:nowrap;font-size:12px!important}
+.crm-app .calllogs-expanded-table thead th:first-child{min-width:62px;white-space:nowrap}
+.crm-app .calllogs-expanded-table tbody td{padding:10px 9px;vertical-align:middle}
+.crm-app .calllogs-expanded-table .calllogs-date-one-line,.crm-app .calllogs-expanded-table .calllogs-name-one-line,.crm-app .calllogs-expanded-table .calllogs-mobile-one-line{white-space:nowrap}
+.crm-app .calllogs-expanded-table .calllogs-mobile-one-line{font-variant-numeric:tabular-nums}
+.crm-app .calllogs-compact-modal .ccm-header{display:flex;align-items:center}
+.crm-app .calllogs-compact-modal .ccm-header-close{margin-left:auto;display:grid;place-items:center;width:34px;height:34px;border:1px solid #e0e4e9;border-radius:9px;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer}
+.crm-app .calllogs-compact-modal .ccm-header-close:hover{background:#fce8ed;color:#b4233b}
