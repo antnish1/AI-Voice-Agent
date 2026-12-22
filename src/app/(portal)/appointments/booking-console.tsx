@@ -2,6 +2,7 @@
 import {cloneElement,isValidElement,useEffect,useMemo,useRef,useState,useTransition,type ReactNode} from "react";
 import {Pagination} from "@/components/pagination";
 import {usePortalRouter as useRouter} from "@/components/portal-data";
+import {useSearchParams} from "next/navigation";
 import {bookStaffAppointment,linkAppointmentVehicle} from "./booking-actions";
 import "./appointments-calendar-reference.css";
 import type {WorkflowRecord} from "../workflow-manager";
@@ -28,6 +29,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
  dealershipId:string;dealershipName:string;dealershipNames:Record<string,string>;isGlobalView:boolean;canManage:boolean;records:Appointment[];appointmentTable:Record<string,AppointmentTableDetails>;vehicleOptions:VehicleChoice[];children?:ReactNode;reminders?:ReactNode;
 }){
  const router=useRouter();
+ const searchParams=useSearchParams();
  const today=todayIST();
  const [day,setDay]=useState(today);
  const [month,setMonth]=useState(today.slice(0,7));
@@ -131,6 +133,14 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
   setMode("service");setPickup("");setSameReturn(false);setConsent(false);
   setError("");setBookingOpen(true);
  };
+ useEffect(()=>{
+  const requested=searchParams.get("bookingDate");
+  if(!requested||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(requested))return;
+  const parsed=new Date(requested+"T12:00:00+05:30");
+  if(!Number.isFinite(parsed.getTime())||parsed.toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"})!==requested)return;
+  setDay(requested);setMonth(requested.slice(0,7));setTab("calendar");
+  if(canManage)showBooking(requested);
+ },[searchParams,canManage]);
  const save=(form:FormData)=>{
   setError("");
   start(async()=>{
