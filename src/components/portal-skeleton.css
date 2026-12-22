@@ -136,3 +136,16 @@
 .ps-new-dashboard-booking .ps-icon{flex:none}
 @media(max-width:1000px){.ps-new-dashboard-overview,.ps-new-dashboard-appointments{grid-template-columns:1fr}.ps-new-dashboard-month{border-right:0;border-bottom:1px solid #e5eaf0}.ps-new-dashboard-campaign,.ps-new-dashboard-outcomes{min-height:170px}}
 @media(max-width:560px){.ps-new-dashboard-chart{grid-template-columns:1fr}.ps-new-dashboard-days>span{height:38px}.ps-new-dashboard-heading>.ps-bar:first-child{max-width:55%}}
+
+
+/* Compact directory loading states across portal pages. */
+.ps-directory{display:grid;gap:7px;min-width:0}
+.ps-directory-top{display:flex;align-items:center;gap:14px;min-height:36px;padding:0 4px}
+.ps-directory-end{margin-left:auto;min-width:115px}
+.ps-directory .ps-rows{min-height:0}
+.ps-directory .ps-row{min-height:37px;padding-top:7px;padding-bottom:7px}
+.ps-directory-footer{display:flex;justify-content:space-between;align-items:center;padding:7px 10px}
+.ps-root .ps-page-toolbar{min-height:38px}
+.ps-root .ps-page-heading{min-height:42px}
+.ps-root .ps-content{gap:9px}
+@media(max-width:700px){.ps-directory-top{flex-wrap:wrap}.ps-directory-top>.ps-bar:nth-child(2){max-width:48%}.ps-directory-end{margin-left:auto}}
