@@ -6,8 +6,7 @@ import {EmptyState} from "@/components/empty-state";
 import {Pagination} from "@/components/pagination";
 import {CallRecordingPlayer} from "@/components/call-recording-player";
 import {TranscriptViewer} from "@/components/transcript-viewer";
-import {reportCategoryColor} from "@/lib/report-fields";
-import {callStatusBadgeColor} from "@/lib/call-status-badge";
+import {groupCallStatus,groupedCallStatusColor,CALL_STATUS_GROUPS} from "@/lib/grouped-call-status";
 import {makeServiceReport} from "@/lib/campaign-excel";
 import {ReviewArtwork} from "./review-artwork";
 import "./campaign-review.css";
@@ -46,6 +45,7 @@ const stamp=(value:string|null,source:CampaignCallRecord["reportingSource"])=>{
  };
 };
 export function CampaignCallRecords({campaign,batch,columns,rows,recordError,calls,filter}:Props){
+ const [statusFilter,setStatusFilter]=useState("All Statuses");
  const [query,setQuery]=useState(""),[page,setPage]=useState(1),[selected,setSelected]=useState<CampaignCallRecord|null>(null),[exportError,setExportError]=useState("");
  const canDownload=!!batch&&!recordError&&columns.length>0&&rows.length>0&&rows.length===batch.eligible_records;
  function downloadRecords(){
@@ -61,11 +61,12 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
   }catch{setExportError("Unable to download the uploaded customer data. Please try again.");}
  }
  const q=query.trim().toLowerCase();
- const filtered=calls.filter(c=>matchesFilter(c,filter)&&(!q||[c.name,c.phone,c.registration,c.model,c.service,c.status,c.category,c.summary].some(v=>v.toLowerCase().includes(q))));
+ const filtered=calls.filter(c=>matchesFilter(c,filter)&&(statusFilter==="All Statuses"||groupCallStatus(c.status,c.category,c.humanStatus)===statusFilter)&&(!q||[c.name,c.phone,c.registration,c.model,c.service,c.status,c.category,c.summary].some(v=>v.toLowerCase().includes(q))));
  const pages=Math.max(1,Math.ceil(filtered.length/15)),current=Math.min(page,pages),offset=(current-1)*15;
  return <section className="crm-panel review-panel">
   <div className="panel-title review-record-head">
    <h2><ReviewArtwork kind="excel"/>Call Records</h2>
+   <select aria-label="Filter call records by status" value={statusFilter} onChange={e=>{setStatusFilter(e.target.value);setPage(1);}}><option>All Statuses</option>{CALL_STATUS_GROUPS.map(status=><option key={status}>{status}</option>)}</select>
    <div className="review-search"><input type="search" placeholder="Search customer records…" aria-label="Search customer call records" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></div>
    <div className="cp-excel-download-group"><span>Your Uploaded Excel</span>
     <button type="button" className="review-download-records" disabled={!canDownload} onClick={downloadRecords} title="Download uploaded customer Excel" aria-label="Download uploaded customer Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
@@ -79,7 +80,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
      <td><div className="cp-call-record-customer"><strong>{call.name||"—"}</strong><small>{call.phone||"—"}</small></div></td>
      <td>{call.registration||"—"}</td><td>{call.model||"—"}</td><td>{call.service||"—"}</td>
      <td><strong>{call.attemptNumber??1}</strong><small style={{display:"block",whiteSpace:"nowrap"}}>of {Math.max(call.attemptTotal??1,1)}</small></td>
-     <td><span className="cp-call-record-badge" style={{background:reportCategoryColor(call.status,call.category)||callStatusBadgeColor(call.status)}}>{label(call)}</span></td>
+     <td><span className="cp-call-record-badge" style={{background:groupedCallStatusColor(groupCallStatus(call.status,call.category,call.humanStatus))}} title={label(call)}>{groupCallStatus(call.status,call.category,call.humanStatus)}</span></td>
      <td>{call.duration===null?"—":call.duration+"s"}</td>
      <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td>
      <td><button type="button" className="cp-call-record-detail" onClick={()=>setSelected(call)} aria-label={"View call details for "+(call.name||call.phone||"customer")} title="View call details"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></td>
@@ -104,6 +105,7 @@ function CampaignCallDetails({call,onClose}:{call:CampaignCallRecord;onClose:()=
   <header className="ccm-header"><span className="ccm-icon rose"><DetailIcon kind="phone"/></span><h2 id="cp-call-detail-title">Call Details</h2><button type="button" className="ccm-close" aria-label="Close call details" onClick={onClose}>×</button></header>
   <div className="ccm-identity"><div className="ccm-person"><span className="ccm-avatar"><DetailIcon kind="user"/></span><div><strong>{call.name||"—"}</strong><small>Customer</small></div></div><div className="ccm-phone"><DetailIcon kind="phone"/><strong>{call.phone||"—"}</strong></div><div className="ccm-vehicle"><DetailIcon kind="car"/><div><strong>{call.registration||"—"}</strong><small>{call.model||"—"}</small></div></div></div>
   <dl className="ccm-metrics">{[{name:"Date & Time (IST)",value:(()=>{const {date,time}=stamp(call.reportingDate,call.reportingSource);return time?date+" · "+time:date;})(),icon:"calendar",tone:"blue"},{name:"Service Type",value:call.service||"—",icon:"service",tone:"violet"},{name:"Duration",value:call.duration===null?"—":call.duration+"s",icon:"clock",tone:"green"},{name:"Status",value:label(call),icon:"status",tone:"amber"}].map(f=><div key={f.name}><span className={"ccm-icon "+f.tone}><DetailIcon kind={f.icon}/></span><div><dt>{f.name}</dt><dd>{f.icon==="status"?<span className="ccm-status" style={{background:statusColor}}>{f.value}</span>:f.value}</dd></div></div>)}</dl>
+  <section className="ccm-summary"><h3>Detailed Call Outcome</h3><p>{label(call)}</p></section>
   <section className="ccm-summary"><h3><span className="ccm-icon violet"><DetailIcon kind="summary"/></span>Call Summary</h3><p>{call.summary||"Not available"}</p></section>
   <section className="ccm-action"><h3><span className="ccm-icon blue"><DetailIcon kind="action"/></span>Next Action</h3><p>{call.nextAction||"Not available"}</p></section>
   <section className="ccm-recording"><h3><span className="ccm-icon green"><DetailIcon kind="play"/></span>Call Recording</h3><div className="ccm-recording-body"><CallRecordingPlayer key={call.id} callId={call.id} duration={call.duration}/></div></section>
