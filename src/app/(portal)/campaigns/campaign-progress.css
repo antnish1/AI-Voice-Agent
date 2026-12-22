@@ -621,3 +621,81 @@
 .crm-app .cp-page .cp-outcomes-legend-row i{width:8px;height:8px;flex-basis:8px}
 .crm-app .cp-page .cp-outcomes-foot{font-size:10px;margin:7px 0 0!important}
 @media(max-width:500px){.crm-app .cp-page .cp-outcomes-content{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}.crm-app .cp-page .cp-outcomes-donut{width:min(105px,100%)}}
+
+/* Compact Campaign Progress call-record search without changing search behavior. */
+:root .crm-app .cp-page .review-record-head .review-search{
+ flex:0 1 210px!important;
+ width:210px!important;
+ max-width:210px!important;
+ min-width:0!important;
+ margin:0!important;
+}
+:root .crm-app .cp-page .review-record-head .review-search input{
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+ height:34px!important;
+ min-height:34px!important;
+ padding:6px 10px!important;
+ font-size:12px!important;
+ border-radius:8px!important;
+}
+@media(max-width:560px){
+ :root .crm-app .cp-page .review-record-head .review-search{
+  flex:1 1 100%!important;
+  width:100%!important;
+  max-width:100%!important;
+ }
+}
+
+/* Campaign Progress: equal-height Campaign Performance and Call Outcomes cards. */
+@media(min-width:761px){
+ :root .crm-app .cp-page .cp-analytics-inner .cp-charts{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+ }
+ :root .crm-app .cp-page .cp-analytics-inner .cp-charts > .cp-performance,
+ :root .crm-app .cp-page .cp-analytics-inner .cp-charts > .cp-outcomes-panel{
+  height:100%!important;
+  min-height:0!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
+ }
+}
+
+/* Campaign Progress toolbar: title, search, status filter, then Excel download. */
+.crm-app .cp-page .review-record-head{
+ display:flex!important;
+ align-items:center!important;
+ flex-wrap:wrap;
+ column-gap:10px!important;
+ row-gap:7px!important;
+}
+.crm-app .cp-page .review-record-head .review-search{order:2!important}
+.crm-app .cp-page .review-record-head select{
+ appearance:none;
+ -webkit-appearance:none;
+ height:34px;
+ border:1px solid #d9e1e9!important;
+ border-radius:8px!important;
+ background-color:var(--surface,#fff)!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231b3957' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;
+ background-position:right 10px center!important;
+ padding:0 32px 0 11px!important;
+ outline-offset:2px;
+ box-shadow:none!important;
+ font:inherit;
+ max-width:230px;
+}
+.crm-app .cp-page .review-record-head .cp-excel-download-group{margin-left:auto!important;order:5!important}
+.crm-app .cp-page .review-record-head .review-search input:focus-visible,
+.crm-app .cp-page .review-record-head select:focus-visible{outline:2px solid #1b527f}
+@media(max-width:560px){
+ .crm-app .cp-page .review-record-head .cp-excel-download-group{margin-left:0!important}
+}
+/* Status precedes the analytics disclosure without changing either action. */
+.crm-app .cp-page .cp-header-progress>.cp-analytics-toggle{order:2}
+.crm-app .cp-page .cp-header-progress>:not(.cp-analytics-toggle){order:1}

@@ -111,3 +111,7 @@
 @media(prefers-reduced-motion:reduce){
  .frontier-reference-sidebar *{transition:none!important}
 }
+
+/* Keep Need Help? and Contact Support closely stacked without changing the card action. */
+.frontier-reference-sidebar .frontier-help-text{gap:2px!important;justify-content:center!important}
+.frontier-reference-sidebar .frontier-help-text strong,.frontier-reference-sidebar .frontier-help-text small{margin:0!important;padding:0!important;line-height:1.15!important}

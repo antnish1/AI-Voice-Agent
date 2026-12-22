@@ -840,3 +840,78 @@
 .crm-app .calllogs-compact-modal .ccm-header{display:flex;align-items:center}
 .crm-app .calllogs-compact-modal .ccm-header-close{margin-left:auto;display:grid;place-items:center;width:34px;height:34px;border:1px solid #e0e4e9;border-radius:9px;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer}
 .crm-app .calllogs-compact-modal .ccm-header-close:hover{background:#fce8ed;color:#b4233b}
+
+/* Call Logs: correct Duration (9) and Summary (10) column sizing.
+   Previous rules accidentally gave Duration the summary's flexible width. */
+:root .crm-app .calllogs-reference .calllogs-records-card table.calllogs-expanded-table{
+ table-layout:fixed!important;
+ min-width:1320px!important;
+}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(1){width:4%!important;min-width:0!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(2){width:11%!important;min-width:0!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(3){width:10%!important;min-width:0!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(4){width:11%!important;min-width:0!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(5){width:9%!important;min-width:0!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(6){width:8%!important;min-width:0!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(7){width:9%!important;min-width:0!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(8){width:13%!important;min-width:0!important}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(9){width:6%!important;min-width:0!important;text-align:center}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table tr > :is(th,td):nth-child(10){width:19%!important;min-width:0!important;text-align:left}
+:root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table .calllogs-two-line{max-width:100%!important;overflow:hidden;text-overflow:ellipsis}
+
+/* Approved Call Logs mockup: dense, readable record grid with a useful summary column.
+   Keep source call timestamps/statuses and all existing filtering/row actions unchanged. */
+:root .crm-app .calllogs-reference .calllogs-table-card{
+ border-radius:12px!important;
+ overflow:hidden;
+}
+:root .crm-app .calllogs-reference .calllogs-expanded-table thead th{
+ background:#17395c!important;
+ color:#fff!important;
+ font-weight:650!important;
+ font-size:12px!important;
+ line-height:1.2!important;
+ padding:12px 9px!important;
+ text-align:left;
+ white-space:nowrap;
+}
+:root .crm-app .calllogs-reference .calllogs-expanded-table tbody td{
+ padding:9px 9px!important;
+ font-size:12px!important;
+ line-height:1.35!important;
+ vertical-align:middle!important;
+ border-bottom:1px solid #e9edf2!important;
+}
+:root .crm-app .calllogs-reference .calllogs-expanded-table tbody tr{
+ height:42px!important;
+}
+:root .crm-app .calllogs-reference .calllogs-expanded-table tbody tr:hover{
+ background:#f4f8fc!important;
+}
+:root .crm-app .calllogs-reference .calllogs-expanded-table tr > :is(th,td):nth-child(9){
+ text-align:center!important;
+ white-space:nowrap!important;
+}
+:root .crm-app .calllogs-reference .calllogs-expanded-table tr > :is(th,td):nth-child(10){
+ text-align:left!important;
+}
+:root .crm-app .calllogs-reference .calllogs-expanded-table .calllogs-two-line{
+ display:-webkit-box!important;
+ -webkit-line-clamp:2!important;
+ -webkit-box-orient:vertical!important;
+ white-space:normal!important;
+ overflow:hidden!important;
+ overflow-wrap:anywhere;
+ line-height:1.35!important;
+ max-width:100%!important;
+}
+:root .crm-app .calllogs-reference .calllogs-expanded-table .calllogs-status-highlight{
+ white-space:nowrap!important;
+ max-width:100%!important;
+ font-size:11px!important;
+}
+:root .crm-app .calllogs-reference .calllogs-expanded-table .calllogs-date-one-line,
+:root .crm-app .calllogs-reference .calllogs-expanded-table .calllogs-name-one-line,
+:root .crm-app .calllogs-reference .calllogs-expanded-table .calllogs-mobile-one-line{
+ white-space:nowrap!important;
+}

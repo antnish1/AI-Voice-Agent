@@ -1683,3 +1683,10 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
 .crm-app :is(.calllogs-table-footer,.customers-table-footer,.reports-table-footer,.fc-campaign-footer,.frontvox-table-footer){padding:6px 10px!important;min-height:40px!important;gap:8px!important}
 .crm-app .calllogs-table-footer{font-size:11px!important}
 @media(max-width:600px){.crm-app nav.frontvox-pagination{gap:3px!important}.crm-app :is(.calllogs-table-footer,.customers-table-footer,.reports-table-footer,.fc-campaign-footer,.frontvox-table-footer){padding:5px 8px!important}}
+
+/* Single-row compact animation preference selector. */
+.frontier-motion-settings-compact fieldset{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:8px 0 0!important;padding:0!important;border:0!important}
+.frontier-motion-settings-compact .frontier-motion-option{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-width:0!important;min-height:38px!important;padding:8px 10px!important;margin:0!important}
+.frontier-motion-settings-compact .frontier-motion-option strong{font-size:13px!important;line-height:1.2!important}
+.frontier-motion-settings-compact .frontier-motion-option input{flex-shrink:0}
+@media(max-width:420px){.frontier-motion-settings-compact fieldset{gap:4px!important}.frontier-motion-settings-compact .frontier-motion-option{padding:7px 4px!important;gap:4px!important}}
