@@ -1,42 +1,38 @@
 "use client";
+import {useState} from "react";
 import {PortalData} from "@/components/portal-data";
 import type {loadPageData} from "./page-data";
 import "./dashboard-crisp.css";
-import {EmptyState} from "@/components/empty-state";
 import {LoadingLink as Link} from "@/components/loading-link";
-import RecordLink from "next/link";
-import {CampaignPeriodFilter} from "@/components/motion/campaign-period-filter";
 import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh";
-import {CountUp} from "@/components/motion/count-up";
-import {CampaignActivityChart} from "@/components/motion/campaign-activity-chart";
 type Data=NonNullable<Awaited<ReturnType<typeof loadPageData>>>;
-export default function Page(){return <PortalData<Data> module="dashboard" title="Dashboard" query >{data=><PageView data={data}/>}</PortalData>;}
+export default function Page(){return <PortalData<Data> module="dashboard" title="Dashboard" query>{data=><PageView data={data}/>}</PortalData>;}
 function PageView({data}:{data:Data}){
- const {greeting,userName,canCreate,metrics,chartPeriod,params,today,daily,days,periodCampaignCount,chartInvalid,recent,activity,transitionTimes}=data;
- const recentDetails=new Map(data.recentDetails),dealerNames=new Map(data.dealerNames),displayMap=new Map(data.displayEntries),hrefMap=new Map(data.hrefEntries);
- const display=(c:Data["recent"][number])=>displayMap.get(c.id)??c.status;
- const campaignHref=(c:Data["recent"][number])=>hrefMap.get(c.id)??"/campaigns";
- const formatted=(date:string)=>new Date(date).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Kolkata"});
- return <div className="ref-dashboard dashboard-reference"><CampaignLifecycleRefresh times={transitionTimes}/>
- <section className="dashboard-hero" aria-label="Dashboard welcome"><div className="dashboard-hero-copy"><img className="portal-dashboard-heading-art" src="/assets/artwork/users-header.webp" alt="" aria-hidden="true"/><h1>{greeting}, <strong>{userName}!</strong></h1></div>
-<div className="dashboard-reference-toolbar"><div className="ref-dashboard-heading-actions">{canCreate&&<Link href="/campaigns/new" className="ref-create-button">＋ &nbsp; Create Campaign</Link>}</div></div></section>
- <div className="ref-kpi-grid dashboard-separated-kpis" aria-label="Dashboard key metrics">{metrics.map((m,index)=><Link key={m.name} href={["/customers?summary=all","/campaigns","/campaigns?status=Active","/campaigns?status=Ended","/campaigns?status=Pending","/call-logs"][index]} aria-label={"View "+m.name} className={"ref-kpi-card tone-"+m.tone+" unified-summary-card unified-summary-navigation"}><div className={"ref-kpi-icon tone-"+m.tone}>{index===3?<span className="ref-kpi-ended-robot" aria-hidden="true"/>:<span className={"ref-kpi-robot-art ref-kpi-robot-"+index} aria-hidden="true"/>}</div><span className="ref-kpi-label">{m.name}</span><CountUp className="ref-kpi-value" value={m.value}/></Link>)}</div>
- <div className="ref-dashboard-columns">
- <div className="ref-dashboard-left">
-  <section className="ref-dashboard-panel ref-performance"><div className="ref-panel-header"><div><h2><span className="ref-heading-icon dashboard-heading-art" aria-hidden="true"><img src="/assets/artwork/reports-icon.webp" alt="" width={26} height={26}/></span> Campaign <span className="dashboard-title-accent">Performance</span></h2></div><CampaignPeriodFilter period={chartPeriod} from={params.chartFrom??today} to={params.chartTo??today} today={today}/></div>
-   <CampaignActivityChart daily={daily} days={days}/>
-   <div className="ref-chart-footer"><span><i/> Campaigns created</span><span>{periodCampaignCount} records in selected period</span></div>
-   {chartInvalid&&<p role="alert">Select a valid chart date range within the dashboard period (IST).</p>}
-   {periodCampaignCount===0&&<p className="ref-chart-empty">No campaigns created in this period. Charts will update with real data.</p>}
-  </section>
-  <section className="ref-dashboard-panel ref-recent-campaigns"><div className="ref-panel-header"><h2><span className="ref-heading-icon dashboard-heading-art" aria-hidden="true"><img src="/assets/artwork/campaigns-megaphone.webp" alt="" width={26} height={26}/></span> Recent <span className="dashboard-title-accent">Campaigns</span></h2><Link href="/campaigns">View All</Link></div>
-   <div className="tablewrap"><table className="ref-campaign-table"><thead><tr><th>Campaign Name</th><th>Dealership Name</th><th>Agent</th><th>Type</th><th>Contacts</th><th>Status</th><th>Calls</th><th title="Answered calls divided by recorded call attempts">Answer Rate</th></tr></thead><tbody>{recent.length?recent.map(c=><tr key={c.id} className="dashboard-clickable-campaign"><td><RecordLink href={campaignHref(c)} prefetch={false} className="dashboard-campaign-row-link" aria-label={"Open campaign "+c.name}><strong>{c.name}</strong><small>{formatted(c.created_at)}</small></RecordLink></td><td>{dealerNames.get(c.dealership_id)??"Dealership unavailable"}</td><td>{recentDetails.get(c.id)?.agent??"—"}</td><td>{recentDetails.get(c.id)?.type??"—"}</td><td>{recentDetails.get(c.id)?.contacts??"—"}</td><td><span className={"ref-campaign-status campaign-status-badge campaign-status-"+display(c).toLowerCase()}>{display(c)}</span></td><td>{recentDetails.get(c.id)?.calls??"—"}</td><td>{recentDetails.get(c.id)?.answerRate??"—"}</td></tr>):<tr><td colSpan={8} className="ref-table-empty"><EmptyState compact kind="campaigns" title="No campaigns yet" description="Campaigns will appear here once created."/></td></tr>}</tbody></table></div>
-   {Array.from(recentDetails.values()).some(x=>x.unavailable)&&<p role="status">Some campaign metrics are unavailable. Refresh to try again.</p>}
-  </section>
+ const [dealer,setDealer]=useState("all");
+ const [month,setMonth]=useState(()=>Number(data.today.slice(5,7))-1);
+ const [year,setYear]=useState(()=>Number(data.today.slice(0,4)));
+ const [day,setDay]=useState(()=>Number(data.today.slice(8,10)));
+ const changeMonth=(delta:number)=>{const next=new Date(year,month+delta,1);setYear(next.getFullYear());setMonth(next.getMonth());setDay(1);};
+ const dayKey=(n:number)=>[year,String(month+1).padStart(2,"0"),String(n).padStart(2,"0")].join("-");
+ const dateKey=(iso:string)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(iso));
+ const visibleCalls=data.callOutcomes.filter(c=>dealer==="all"||c.dealershipId===dealer);
+ const outcomeNames=["Answered","Failed","Busy","No Answer","Other","Cancelled"];
+ const outcomeColors=["#10b981","#f43f5e","#3b82f6","#8b5cf6","#8293ad","#f59e0b"];
+ const normalize=(s:string)=>{const x=s.toLowerCase().replace(/[_-]/g," ");if(x==="answered"||x==="completed")return "Answered";if(x==="busy")return "Busy";if(x==="no answer"||x==="no answer timeout"||x==="not answered")return "No Answer";if(x==="failed")return "Failed";if(x==="cancelled"||x==="canceled")return "Cancelled";return "Other";};
+ const counts=outcomeNames.map(n=>visibleCalls.filter(c=>normalize(c.status)===n).length);
+ const total=counts.reduce((a,b)=>a+b,0);
+ let consumed=0;
+ const gradient=counts.map((count,i)=>{const start=consumed;consumed+=total?count/total*100:0;return outcomeColors[i]+" "+start+"% "+consumed+"%";}).join(", ");
+ const calendarRecords=data.appointmentRows.filter(a=>dealer==="all"||a.dealershipId===dealer);
+ const selected=calendarRecords.filter(a=>dateKey(a.at)===dayKey(day));
+ const firstDay=new Date(year,month,1).getDay(),lastDay=new Date(year,month+1,0).getDate();
+ const campaignUrl=(id:string,status?:string)=>"/campaigns?dealership="+encodeURIComponent(id)+(status?"&status="+encodeURIComponent(status):"");
+ return <div className="ref-dashboard dashboard-reference"><CampaignLifecycleRefresh times={data.transitionTimes}/>
+ <section className="dashboard-hero" aria-label="Dashboard welcome"><div className="dashboard-hero-copy"><img className="portal-dashboard-heading-art" src="/assets/artwork/users-header.webp" alt="" aria-hidden="true"/><h1>{data.greeting}, <strong>{data.userName}!</strong></h1></div><div className="dashboard-reference-toolbar"><div className="ref-dashboard-heading-actions">{data.canCreate&&<Link href="/campaigns/new" className="ref-create-button">＋ &nbsp; Create Campaign</Link>}</div></div></section>
+ <div className="dashboard-overview-grid">
+ <section className="ref-dashboard-panel dashboard-overview-panel"><div className="ref-panel-header"><h2>Dealership <span className="dashboard-title-accent">Campaign Overview</span></h2></div><div className="tablewrap"><table className="ref-campaign-table"><thead><tr><th>Dealership Name</th><th>Total Campaigns</th><th>Running Campaigns</th><th>Ended Campaigns</th><th>Pending Campaigns</th></tr></thead><tbody>{data.dealershipCampaigns.map(d=><tr key={d.id}><td><strong>{d.name}</strong></td><td><Link href={campaignUrl(d.id)}>{d.total}</Link></td><td><Link href={campaignUrl(d.id,"Active")}>{d.running}</Link></td><td><Link href={campaignUrl(d.id,"Ended")}>{d.ended}</Link></td><td><Link href={campaignUrl(d.id,"Pending")}>{d.pending}</Link></td></tr>)}</tbody></table></div></section>
+ <section className="ref-dashboard-panel dashboard-overview-panel"><div className="ref-panel-header"><h2>Call <span className="dashboard-title-accent">Outcomes</span></h2><select aria-label="Filter call outcomes by dealership" value={dealer} onChange={e=>setDealer(e.target.value)}><option value="all">All Dealerships</option>{data.dealershipCampaigns.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></div><div className="dashboard-outcomes"><div className="dashboard-donut" style={{background:total?"conic-gradient("+gradient+")":"#e5e7eb"}}><div className="dashboard-donut-center"><strong>{total}</strong><span>Total Calls</span></div></div><div className="dashboard-outcome-legend">{outcomeNames.map((n,i)=><div key={n}><span className="dashboard-outcome-dot" style={{background:outcomeColors[i]}}/>{n}<strong>{counts[i]}</strong></div>)}</div></div></section>
  </div>
- <div className="ref-dashboard-right">
-  <section className="ref-dashboard-panel ref-activity"><div className="ref-panel-header"><h2><span className="ref-heading-icon dashboard-heading-art" aria-hidden="true"><img src="/assets/artwork/average-call-duration-stopwatch.webp" alt="" width={26} height={26}/></span> Recent Activity</h2><Link href="/campaigns">View All</Link></div><div className="ref-activity-list">{activity.length?activity.map(item=><RecordLink href={item.href} prefetch={false} className="ref-activity-item dashboard-activity-link" key={item.key}><span className={"ref-activity-icon tone-"+item.tone+(item.tone.startsWith("campaign-")?" campaign-status-"+item.tone.slice(9):"")}>{item.icon}</span><div className={item.tone.startsWith("campaign-")?"dashboard-activity-campaign-name":undefined}>{item.tone.startsWith("campaign-")?<><strong>{item.detail}</strong><span className={"ref-campaign-status campaign-status-badge campaign-status-"+item.tone.slice(9)+" dashboard-activity-status"}>{item.title.replace("Campaign · ","")}</span></>:<strong>{item.title}</strong>}</div><time dateTime={item.at}>{formatted(item.at)}</time></RecordLink>):<EmptyState compact kind="activity" title="No recent activity" description="Campaign and import activity will appear here."/>}</div></section>
- </div>
- </div>
+ <section className="ref-dashboard-panel dashboard-calendar-panel"><div className="dashboard-calendar-layout"><div className="dashboard-calendar-month"><div className="dashboard-calendar-heading"><h2>▦ &nbsp;{new Date(year,month,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</h2><div><button onClick={()=>changeMonth(-1)} aria-label="Previous month">‹</button><button onClick={()=>{setMonth(Number(data.today.slice(5,7))-1);setYear(Number(data.today.slice(0,4)));setDay(Number(data.today.slice(8,10)));}}>Today</button><button onClick={()=>changeMonth(1)} aria-label="Next month">›</button></div></div><div className="dashboard-calendar-days">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=><strong key={d}>{d}</strong>)}{Array.from({length:firstDay},(_,i)=><span key={"blank"+i}/>)}{Array.from({length:lastDay},(_,i)=>{const n=i+1,count=calendarRecords.filter(a=>dateKey(a.at)===dayKey(n)).length;return <button key={n} className={day===n?"selected":""} onClick={()=>setDay(n)}><strong>{n}</strong>{count>0&&<small>{count}</small>}</button>;})}</div><p className="dashboard-calendar-note">● Numbers indicate actual appointments</p></div><div className="dashboard-calendar-detail"><div className="dashboard-calendar-detail-header"><div><h2>{new Date(year,month,day).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:"numeric"})}</h2><p>{selected.length} appointments</p></div><Link href={"/appointments?bookingDate="+dayKey(day)} className="ref-create-button">+ Book this date</Link></div>{selected.length?<div className="dashboard-calendar-bookings">{selected.map(a=><Link key={a.id} href="/appointments"><strong>{a.customer}</strong><span>{new Date(a.at).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit"})} · {a.status}</span></Link>)}</div>:<div className="dashboard-calendar-empty"><span>🗓️</span><h3>No appointments for this date</h3><p>Customer bookings will appear here, even when several share the same time.</p><Link href={"/appointments?bookingDate="+dayKey(day)} className="ref-create-button">+ Create booking</Link></div>}</div></div></section>
  </div>;
 }

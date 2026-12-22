@@ -497,3 +497,45 @@
 .crm-app .ref-dashboard.dashboard-reference .dashboard-separated-kpis{margin-bottom:0!important}
 .crm-app .ref-dashboard.dashboard-reference .ref-dashboard-columns{margin-top:0!important}
 .crm-app .ref-dashboard.dashboard-reference{row-gap:0!important}
+
+
+/* Operations dashboard: dealership comparison, outcomes and appointment calendar */
+.crm-app .dashboard-overview-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(340px,1fr);gap:12px;margin-top:12px}
+.crm-app .dashboard-overview-panel{min-width:0}
+.crm-app .dashboard-overview-panel .ref-panel-header select{max-width:190px;min-height:36px;padding:7px 12px;border:1px solid #d9e0e8;border-radius:9px;background:var(--surface,#fff);color:inherit}
+.crm-app .dashboard-overview-panel .ref-campaign-table th,.crm-app .dashboard-overview-panel .ref-campaign-table td{padding:14px 12px;text-align:center}
+.crm-app .dashboard-overview-panel .ref-campaign-table th:first-child,.crm-app .dashboard-overview-panel .ref-campaign-table td:first-child{text-align:left}
+.crm-app .dashboard-overview-panel .ref-campaign-table td a{font-weight:700;text-decoration:none;color:#1453a0;padding:6px 12px;border-radius:8px}
+.crm-app .dashboard-overview-panel .ref-campaign-table td a:hover{background:#eaf2ff;text-decoration:underline}
+.crm-app .dashboard-outcomes{display:flex;align-items:center;justify-content:space-evenly;gap:24px;padding:24px 18px;min-height:255px}
+.crm-app .dashboard-donut{width:174px;height:174px;flex-shrink:0;border-radius:50%;display:grid;place-items:center}
+.crm-app .dashboard-donut-center{width:120px;height:120px;background:var(--surface,#fff);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.crm-app .dashboard-donut-center strong{font-size:34px;line-height:1.1}
+.crm-app .dashboard-donut-center span{font-size:12px;color:#778494}
+.crm-app .dashboard-outcome-legend{flex:1;max-width:220px}
+.crm-app .dashboard-outcome-legend>div{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:13px}
+.crm-app .dashboard-outcome-legend strong{margin-left:auto}
+.crm-app .dashboard-outcome-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.crm-app .dashboard-calendar-panel{margin-top:12px}
+.crm-app .dashboard-calendar-layout{display:grid;grid-template-columns:minmax(340px,36%) minmax(0,1fr);min-height:450px}
+.crm-app .dashboard-calendar-month{padding:16px;border-right:1px solid #e2e8f0}
+.crm-app .dashboard-calendar-heading,.crm-app .dashboard-calendar-detail-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.crm-app .dashboard-calendar-heading h2,.crm-app .dashboard-calendar-detail-header h2{margin:0;font-size:20px}
+.crm-app .dashboard-calendar-heading button{border:1px solid #e1e7ef;background:transparent;color:inherit;border-radius:8px;padding:7px 10px;cursor:pointer}
+.crm-app .dashboard-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:18px}
+.crm-app .dashboard-calendar-days>strong{text-align:center;font-size:11px;padding:12px 0}
+.crm-app .dashboard-calendar-days button{min-height:48px;border:1px solid #e4e9f1;border-radius:8px;background:transparent;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px}
+.crm-app .dashboard-calendar-days button:hover{background:#e9f2ff;color:#102e58}
+.crm-app .dashboard-calendar-days button.selected{background:#103d7b;color:white}
+.crm-app .dashboard-calendar-days button small{font-size:10px;background:#d9e9ff;color:#174b86;border-radius:12px;padding:1px 5px}
+.crm-app .dashboard-calendar-note{font-size:11px;color:#6b7d96;margin:16px 0 0}
+.crm-app .dashboard-calendar-detail{padding:18px;display:flex;flex-direction:column;min-width:0}
+.crm-app .dashboard-calendar-detail-header p{font-size:12px;color:#7b8999;margin:6px 0}
+.crm-app .dashboard-calendar-empty{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:10px}
+.crm-app .dashboard-calendar-empty>span{font-size:42px}
+.crm-app .dashboard-calendar-empty h3{font-size:17px;margin:0}
+.crm-app .dashboard-calendar-empty p{max-width:340px;color:#81909f;font-size:13px}
+.crm-app .dashboard-calendar-bookings{display:grid;gap:8px;margin-top:20px;align-content:start}
+.crm-app .dashboard-calendar-bookings a{display:flex;justify-content:space-between;gap:12px;padding:12px;border:1px solid #e4e9f1;border-radius:8px;text-decoration:none;color:inherit}
+@media(max-width:1050px){.crm-app .dashboard-overview-grid{grid-template-columns:1fr}.crm-app .dashboard-calendar-layout{grid-template-columns:1fr}.crm-app .dashboard-calendar-month{border-right:0;border-bottom:1px solid #e2e8f0}}
+@media(max-width:600px){.crm-app .dashboard-outcomes{flex-wrap:wrap}.crm-app .dashboard-calendar-days button{min-height:39px}.crm-app .dashboard-calendar-detail-header{flex-wrap:wrap}}

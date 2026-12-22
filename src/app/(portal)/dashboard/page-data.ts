@@ -143,6 +143,14 @@ export async function loadPageData({searchParams}:{searchParams:Promise<{days?:s
   return "/customers"+(query.size?"?"+query.toString():"");
  };
  const activity=[...activityCampaigns.map(c=>({key:"c-"+c.id,href:campaignHref(c),title:"Campaign · "+display(c),detail:c.name,at:c.created_at,icon:"◫",tone:"campaign-"+display(c).toLowerCase()})),...imports.map(x=>({key:"i-"+x.id,href:importHref(x),title:"Customer list imported",detail:x.filename+" · "+x.imported_rows+" new",at:x.created_at,icon:"⇧",tone:"blue"}))].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,12);
+ const dealerList:{id:string;name:string}[]=itUser?await (async()=>{const result=await supabase.from("dealerships").select("id,name").order("name").limit(500);if(result.error)throw Error("Unable to load dealerships.");return result.data??[];})():[{id,name:membership.dealerships?.name??"Your dealership"}];
+ const dealershipCampaigns=dealerList.map(d=>({id:d.id,name:d.name,total:0,running:0,ended:0,pending:0}));
+ const campaignByDealer=new Map(dealershipCampaigns.map(d=>[d.id,d]));
+ for(const campaign of lifecycleRows.campaigns){const row=campaignByDealer.get(campaign.dealership_id);if(!row)continue;row.total++;const status=display(campaign);if(status==="Active")row.running++;else if(status==="Ended")row.ended++;else if(status==="Pending")row.pending++;}
+ const callOutcomes:{dealershipId:string;status:string}[]=[];
+ for(let offset=0;;offset+=500){let q=supabase.from("voice_call_records").select("dealership_id,status");if(!itUser)q=q.eq("dealership_id",id);const result=await q.order("id").range(offset,offset+499);if(result.error)throw Error("Unable to load call outcomes.");callOutcomes.push(...(result.data??[]).map(r=>({dealershipId:r.dealership_id,status:r.status??"other"})));if((result.data??[]).length<500)break;}
+ const appointmentRows:{id:string;dealershipId:string;at:string;customer:string;status:string}[]=[];
+ for(let offset=0;;offset+=500){let q=supabase.from("crm_appointments").select("id,dealership_id,appointment_at,customer_name,status");if(!itUser)q=q.eq("dealership_id",id);const result=await q.order("appointment_at",{ascending:false}).range(offset,offset+499);if(result.error)throw Error("Unable to load appointment calendar.");appointmentRows.push(...(result.data??[]).filter(r=>r.appointment_at).map(r=>({id:r.id,dealershipId:r.dealership_id,at:r.appointment_at,customer:r.customer_name??"Customer",status:r.status??""})));if((result.data??[]).length<500)break;}
  const hour=Number(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hour12:false,timeZone:"Asia/Kolkata"}).format(new Date()));
  const greeting=hour<12?"Good Morning":hour<17?"Good Afternoon":"Good Evening";
  const metrics=[{name:"Total Customers",value:String(customerCount.count??0),note:itUser?"All dealerships":"Dealership records",icon:"♙",tone:"blue"},
@@ -151,5 +159,5 @@ export async function loadPageData({searchParams}:{searchParams:Promise<{days?:s
  {name:"Ended Campaigns",value:String(countStatus("Ended")),note:"Ended",icon:"✓",tone:"mint"},
  {name:"Pending Campaigns",value:String(countStatus("Pending")),note:"Waiting to start",icon:"◷",tone:"amber"},
  {name:"Total Calls",value:String(callCount.count??0),note:String(answeredCount.count??0)+" answered",icon:"◕",tone:"blue"}];
- return {greeting,userName,canCreate,metrics,chartPeriod,params,today,daily,days,periodCampaignCount:(periodCampaigns.data??[]).length,chartInvalid,recent,recentDetails:[...recentDetails],dealerNames:[...dealerNames],displayEntries:recent.map(c=>[c.id,display(c)] as const),hrefEntries:recent.map(c=>[c.id,campaignHref(c)] as const),activity,transitionTimes:lifecycleRows.campaigns.flatMap(c=>campaignTransitionTimes(lifecycle(c)))};
+ return {greeting,userName,canCreate,dealershipCampaigns,callOutcomes,appointmentRows,chartPeriod,params,today,daily,days,periodCampaignCount:(periodCampaigns.data??[]).length,chartInvalid,recent,recentDetails:[...recentDetails],dealerNames:[...dealerNames],displayEntries:recent.map(c=>[c.id,display(c)] as const),hrefEntries:recent.map(c=>[c.id,campaignHref(c)] as const),activity,transitionTimes:lifecycleRows.campaigns.flatMap(c=>campaignTransitionTimes(lifecycle(c)))};
 }
