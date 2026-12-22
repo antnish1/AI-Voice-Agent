@@ -33,6 +33,7 @@ export function enrichPsfRecipients(rows:string[][],workshopName:string,blocked:
   const number=normalizePhone(get("Mobile"));
   const registration=get("Reg. Number").replace(/[^a-z0-9]/gi,"").toUpperCase();
   if(!registration||registration.length<4)throw Error("PSF registration must contain at least four characters.");
+  if(!get("Customer Name")||!get("Vehicle Model")||!get("Service Date"))throw Error("Every PSF record needs a customer name, vehicle model and last completed service date.");
   const consent=get("consent").toLowerCase();
   const doNotCall=get("do_not_call").toLowerCase();
   if(!["yes","true","1","opted_in","consented"].includes(consent)&&!["no","false","0",""].includes(consent))
