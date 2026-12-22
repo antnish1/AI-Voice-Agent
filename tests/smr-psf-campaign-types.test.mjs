@@ -24,7 +24,7 @@ test("PSF import uses its own data and consent mapping, never SMR enrichment",()
  assert.match(mapping,/service_advisor/);
  assert.match(mapping,/consent:allow\?"TRUE":"FALSE"/);
  assert.match(recipients,/crm_contact_suppressions/);
- assert.match(recipients,/campaignType.*SMR/);
+ assert.match(recipients,/workflow==="SMR"/);
 });
 test("PSF routing is server-approved, dealership-scoped, and isolated from SMR",()=>{
  assert.match(create,/campaign_voice_type_profiles/);
