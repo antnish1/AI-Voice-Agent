@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/nextjs-auth-dealership-foundation
+      - feat/seven-call-status-filters-20261222
   pull_request:
     branches:
       - main
