@@ -745,3 +745,19 @@
 .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-customer-info strong{color:#1b2e4c!important;font-size:12px!important}
 .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-customer-info small{color:#8391a5!important;font-size:11px!important}
 @media(max-width:1050px){.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout.ab-calendar-layout{grid-template-columns:1fr!important}}
+
+
+/* Pending Campaigns numbers must render as plain clickable text at rest. */
+.crm-app .ref-dashboard.dashboard-reference .ref-campaign-table tbody tr td a.dashboard-pending-plain-link,
+.crm-app .ref-dashboard.dashboard-reference .ref-campaign-table tbody tr td a.dashboard-pending-plain-link:link,
+.crm-app .ref-dashboard.dashboard-reference .ref-campaign-table tbody tr td a.dashboard-pending-plain-link:visited{
+ display:inline!important;appearance:none!important;background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;outline:0!important;border-radius:0!important;box-shadow:none!important;
+ padding:0!important;margin:0!important;min-width:0!important;min-height:0!important;
+ color:#1453a0!important;text-decoration:none!important;line-height:inherit!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .ref-campaign-table tbody tr td a.dashboard-pending-plain-link:hover,
+.crm-app .ref-dashboard.dashboard-reference .ref-campaign-table tbody tr td a.dashboard-pending-plain-link:focus-visible{
+ background:#eaf2ff!important;background-color:#eaf2ff!important;border-radius:5px!important;
+ box-shadow:0 0 0 4px #eaf2ff!important;
+}
