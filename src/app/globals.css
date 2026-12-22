@@ -1673,3 +1673,13 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
 /* Plain breadcrumb chevrons without circular backgrounds. */
 .ref-header-breadcrumbs .portal-breadcrumbs .portal-crumb-chevron{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;width:auto!important;height:auto!important;min-width:0!important;padding:0 2px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#526173!important;font-size:19px;line-height:1}
 .ref-header-breadcrumbs .portal-breadcrumbs ol,.ref-header-breadcrumbs .portal-breadcrumbs li{align-items:center!important}
+
+
+/* Site-wide compact pagination: preserve page size, handlers and table container. */
+.crm-app nav.frontvox-pagination{gap:5px!important}
+.crm-app nav.frontvox-pagination button{width:28px!important;height:28px!important;min-width:28px!important;border-radius:7px!important}
+.crm-app nav.frontvox-pagination button svg{width:14px;height:14px}
+.crm-app nav.frontvox-pagination .frontvox-page-count{font-size:11px!important;min-width:35px!important}
+.crm-app :is(.calllogs-table-footer,.customers-table-footer,.reports-table-footer,.fc-campaign-footer,.frontvox-table-footer){padding:6px 10px!important;min-height:40px!important;gap:8px!important}
+.crm-app .calllogs-table-footer{font-size:11px!important}
+@media(max-width:600px){.crm-app nav.frontvox-pagination{gap:3px!important}.crm-app :is(.calllogs-table-footer,.customers-table-footer,.reports-table-footer,.fc-campaign-footer,.frontvox-table-footer){padding:5px 8px!important}}
