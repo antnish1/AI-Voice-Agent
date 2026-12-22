@@ -91,6 +91,14 @@ export async function POST(request:Request){
     const reg=regIndex>=0?String(row[regIndex]??"").replace(/[^a-zA-Z0-9]/g,"").toUpperCase():"";
     if(dnc.has(number)||(workflow==="SMR"&&soldVehicles.has(number+"|"+reg)))dncCount++;else if(unverified.has(number))unverifiedCount++;else eligible++;
    }
+   // PSF consent and suppression status is computed by the dedicated enricher.
+   // Do not mistakenly count an explicitly non-consenting row as eligible.
+   if(workflow==="PSF"){
+    const psf=parseCSV(result.csv),h=psf[0];
+    const consentIndex=h.indexOf("consent"),dncIndex=h.indexOf("do_not_call");
+    const count=psf.slice(1).filter(row=>row[consentIndex]==="TRUE"&&row[dncIndex]==="FALSE").length;
+    eligible=count;
+   }
    screening={eligible,excluded:rows.length-1-eligible,unverified:unverifiedCount,dnc:dncCount};
    if(!eligible)return NextResponse.json({error:unverifiedCount||dncCount?`No eligible recipients: ${unverifiedCount} with explicitly negative consent, ${dncCount} on the DNC list. Explicit refusal and DNC restrictions remain enforced.`:"No valid unique recipients remain.",screening},{status:400,headers:{"Cache-Control":"no-store"}});
    csv=result.csv;mapping=result.mapping;
