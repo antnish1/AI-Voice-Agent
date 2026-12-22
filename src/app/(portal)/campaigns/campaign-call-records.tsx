@@ -6,8 +6,6 @@ import {EmptyState} from "@/components/empty-state";
 import {Pagination} from "@/components/pagination";
 import {CallRecordingPlayer} from "@/components/call-recording-player";
 import {TranscriptViewer} from "@/components/transcript-viewer";
-import {reportCategoryColor} from "@/lib/report-fields";
-import {callStatusBadgeColor} from "@/lib/call-status-badge";
 import {groupCallStatus,groupedCallStatusColor,CALL_STATUS_GROUPS} from "@/lib/grouped-call-status";
 import {makeServiceReport} from "@/lib/campaign-excel";
 import {ReviewArtwork} from "./review-artwork";
