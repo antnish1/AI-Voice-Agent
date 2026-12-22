@@ -761,3 +761,11 @@
  background:#eaf2ff!important;background-color:#eaf2ff!important;border-radius:5px!important;
  box-shadow:0 0 0 4px #eaf2ff!important;
 }
+
+
+/* Compact dealership filter in Call Outcomes, without changing its behavior. */
+.crm-app .ref-dashboard.dashboard-reference .dashboard-overview-panel .ref-panel-header select[aria-label="Filter call outcomes by dealership"]{
+ width:auto!important;min-width:145px!important;max-width:175px!important;height:32px!important;min-height:32px!important;
+ padding:0 27px 0 10px!important;border-radius:8px!important;font-size:11px!important;
+ line-height:30px!important;box-shadow:none!important;
+}
