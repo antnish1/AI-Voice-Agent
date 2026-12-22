@@ -1,5 +1,5 @@
-import {groupCallStatus,groupedCallStatusColor,CALL_STATUS_GROUPS} from "@/lib/grouped-call-status";
 "use client";
+import {groupCallStatus,groupedCallStatusColor,CALL_STATUS_GROUPS} from "@/lib/grouped-call-status";
 
 import "./premium-view-button.css";
 import {reportCategoryColor} from "@/lib/report-fields";
