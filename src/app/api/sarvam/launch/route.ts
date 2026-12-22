@@ -53,7 +53,8 @@ export async function POST(request:Request){
   const workflow=setup.campaign_type??"SMR";
   if(workflow!=="SMR"&&workflow!=="PSF")return NextResponse.json({error:"Unknown campaign workflow. No calls started."},{status:409});
   if(workflow==="PSF"){
-   const {data:profile,error:profileError}=await supabase.from("campaign_voice_type_profiles").select("agent_id,app_version,connection_id,caller_number,active").eq("dealership_id",campaign.dealership_id).eq("campaign_type","PSF").maybeSingle();
+   const {data:profile,error:profileError}=await supabase.from("campaign_voice_type_profiles").select("agent_id,app_version,connection_id,caller_number,active,intro_personalization_verified").eq("dealership_id",campaign.dealership_id).eq("campaign_type","PSF").maybeSingle();
+   if(profile?.active&&!profile.intro_personalization_verified)return NextResponse.json({error:"Anjali PSF intro still contains a fixed test vehicle. Verify per-recipient voice personalization before enabling live PSF calls. No calls started."},{status:409});
    if(profileError||!profile?.active||profile.agent_id!==agent||profile.app_version!==version||profile.connection_id!==connection||normalizePhone(profile.caller_number)!==sender||setup.voice_override!==true)
     return NextResponse.json({error:"The approved PSF agent profile has changed or is inactive. Refresh and re-approve the campaign; no calls started."},{status:409});
   }else{
