@@ -1,7 +1,9 @@
 import "server-only";
 import { requireMembership,canCreateCampaign } from "@/lib/auth";
 import {campaignRetryPolicy,type CampaignRetryPolicy} from "./campaign-retry-policy";
+import {type CampaignType} from "./psf-recipients";
 type WizardInput={dealershipId:string;name:string;period?:string;configuration:{
+ campaign_type:CampaignType;
  description:string;agent_label:string;agent_version_label:string;telephony_label:string;outgoing_number_label:string;
  schedule:{start_mode?:"now"|"custom";start:string;end:string;days:string[];from:string;to:string;cps:number;max_retries:number;retry_interval_minutes:number};
  recipient_preview:{filename:string;total_rows:number;phone_column:string;preview_only:true};
@@ -23,6 +25,7 @@ async function saveWizardDraft(input:WizardInput):Promise<{error?:string;id?:str
   // Do not accept recipient files, personal data, or guessed Sarvam IDs in a draft config.
   const clean=(v:string)=>String(v??"").slice(0,200);
   const safe={
+   campaign_type:c.campaign_type,
    description:clean(c.description).slice(0,200),
    agent_label:current?.agent_id??"",agent_version_label:current?String(current.app_version):"",
    telephony_label:current?.connection_id??"",outgoing_number_label:current?.caller_number??"",
@@ -38,7 +41,7 @@ async function saveWizardDraft(input:WizardInput):Promise<{error?:string;id?:str
  }catch{return {error:"Could not save this campaign draft."};}
 }
 /** Minimal InsureIT-style creation. Settings are server-controlled, never inferred from an Excel sheet. */
-export async function createValidatedCampaignDraft(dealershipId:string,filename:string,totalRows:number,description="",period?:string,retry?:CampaignRetryPolicy):Promise<{error?:string;id?:string;reference?:string}>{
+export async function createValidatedCampaignDraft(dealershipId:string,filename:string,totalRows:number,description="",period?:string,retry?:CampaignRetryPolicy,campaignType:CampaignType="SMR"):Promise<{error?:string;id?:string;reference?:string}>{
  try {
   const approvedRetry=campaignRetryPolicy(retry??{max_retries:0,retry_interval_minutes:60});
   const {supabase,membership}=await requireMembership(dealershipId);
@@ -47,6 +50,12 @@ export async function createValidatedCampaignDraft(dealershipId:string,filename:
   if(typeof description!=="string"||description.length>200)return {error:"Description must be 200 characters or fewer."};
   const {data:dealer,error}=await supabase.from("dealerships").select("name").eq("id",dealershipId).maybeSingle();
   if(error||!dealer?.name)return {error:"Could not verify the selected dealership."};
+  if(campaignType!=="SMR"&&campaignType!=="PSF")return {error:"Unknown campaign type."};
+  if(campaignType==="PSF"){
+   if(!/\\bkia\\b/i.test(dealer.name))return {error:"The current Anjali PSF profile is for Frontier Kia only. Select a Kia dealership."};
+   const {data:profile,error:profileError}=await supabase.from("campaign_voice_type_profiles").select("agent_id,app_version,active").eq("dealership_id",dealershipId).eq("campaign_type","PSF").maybeSingle();
+   if(profileError||!profile?.active||!profile.agent_id||!profile.app_version)return {error:"PSF agent profile is not configured or active for this dealership. Ask IT to configure Anjali before creating PSF campaigns."};
+  }
   // The date is based on IST, not the staff member's device clock. Start no sooner than tomorrow.
   const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
   const get=(name:string)=>Number(parts.find(x=>x.type===name)?.value??"0");
@@ -55,10 +64,11 @@ export async function createValidatedCampaignDraft(dealershipId:string,filename:
   const startUtc=Date.UTC(year,month-1,day+1);
   const date=(value:number)=>new Date(value).toISOString().slice(0,10);
   const start=date(startUtc),end=date(startUtc+7*86400000);
-  const name=(dealer.name+" Service Campaign "+start).slice(0,120);
+  const name=(dealer.name+(campaignType==="PSF"?" PSF Campaign ":" Service Campaign ")+start).slice(0,120);
   // saveWizardDraft performs its own authoritative profile lookup and authorization.
   const draft=await saveWizardDraft({dealershipId,name,period,configuration:{
-   description:description.trim()||"Service reminder calling",
+   campaign_type:campaignType,
+   description:description.trim()||(campaignType==="PSF"?"Post-service feedback calling":"Service reminder calling"),
    agent_label:"",agent_version_label:"",telephony_label:"",outgoing_number_label:"",
    schedule:{start,end,days:["Mon","Tue","Wed","Thu","Fri","Sat"],from:"10:00",to:"18:00",cps:1,max_retries:approvedRetry.max_retries,retry_interval_minutes:approvedRetry.retry_interval_minutes},
    recipient_preview:{filename,total_rows:totalRows,phone_column:"Mobile",preview_only:true}
