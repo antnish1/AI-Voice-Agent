@@ -4,6 +4,7 @@ import {createValidatedCampaignDraft} from "@/lib/sarvam/create-validated-campai
 import {requireMembership,canCreateCampaign} from "@/lib/auth";
 import {isItSuperUser} from "@/lib/it-access";
 import {enrichServiceRecipients} from "@/lib/sarvam/service-recipients";
+import {enrichPsfRecipients,campaignType as parseCampaignType} from "@/lib/sarvam/psf-recipients";
 import {prepareRecipients,parseCSV,normalizePhone} from "@/lib/sarvam/recipient-validation";
 import {sha256} from "@/lib/sarvam/outbound-provider";
 import {campaignRetryPolicy} from "@/lib/sarvam/campaign-retry-policy";
@@ -14,6 +15,8 @@ export async function POST(request:Request){
   const form=await request.formData();
   const creating=form.get("createCampaign")==="yes";
   const requestedDealer=String(form.get("dealershipId")??"");
+  let workflow=parseCampaignType(form.get("campaignType")??"SMR");
+  if(!workflow)return NextResponse.json({error:"Select SMR or PSF campaign type."},{status:400});
   const {supabase,user,membership,memberships}=await requireMembership(creating?requestedDealer:undefined);
   if(!membership)return NextResponse.json({error:"Assigned dealership access required."},{status:403});
   const it=isItSuperUser(user.id,user.email??"",memberships.some(m=>m.role==="super_admin")?"super_admin":"");
@@ -32,6 +35,12 @@ export async function POST(request:Request){
   if(existing.status!=="DRAFT")return NextResponse.json({error:"This campaign is no longer a draft. Open the existing campaign instead of retrying recipient screening."},{status:409});
    campaign=existing;
   }
+  if(!creating){
+   const {data:settings,error:settingsError}=await supabase.from("campaign_draft_configs").select("configuration").eq("campaign_id",campaignId).eq("dealership_id",campaign.dealership_id).maybeSingle();
+   if(settingsError||!settings)return NextResponse.json({error:"Campaign workflow configuration unavailable."},{status:409});
+   workflow=parseCampaignType((settings.configuration as {campaign_type?:string})?.campaign_type??"SMR");
+   if(!workflow)return NextResponse.json({error:"Unknown saved campaign type."},{status:409});
+  }
   const file=form.get("file");
   if(!(file instanceof File)||file.size>5*1024*1024||!file.size||!/\.csv$/i.test(file.name))
    return NextResponse.json({error:"Upload one CSV file (1 byte–5 MB)."},{status:400});
@@ -43,7 +52,7 @@ export async function POST(request:Request){
   if(form.get("certifyConsent")!=="yes")return NextResponse.json({error:"Confirm customer consent and DNC screening before staging."},{status:400});
   let csv=await file.text();
   let screening:{eligible:number;excluded:number;unverified:number;dnc:number}|undefined;
-  if(form.get("serviceTemplate")==="yes"){
+  if(form.get("serviceTemplate")==="yes"||workflow==="PSF"){
    const {data:dealer,error:dealerError}=await supabase.from("dealerships").select("name").eq("id",campaign.dealership_id).single();
    if(dealerError||!dealer)throw Error("Recipient dealership configuration unavailable.");
    // The authorized uploader has certified consent for this batch above. Missing or unverified master consent is not an additional veto; explicit negative consent and DNC are.
@@ -74,13 +83,13 @@ export async function POST(request:Request){
     if(sold.length<500)break;
    }
    const rows=parseCSV(csv);
-   const result=enrichServiceRecipients(rows,dealer.name,blocked,soldVehicles);
+   const result=workflow==="PSF"?enrichPsfRecipients(rows,dealer.name,blocked):enrichServiceRecipients(rows,dealer.name,blocked,soldVehicles);
    const idx=rows[0].map(h=>h.trim()).findIndex(h=>h==="user_phone_number"||h==="phone_number");
    const seen=new Set<string>();let eligible=0,unverifiedCount=0,dncCount=0;
    const regIndex=rows[0].findIndex(h=>/^(?:vehicle_registration_number|registration_number|Reg. Number)$/i.test(h.trim()));
    for(const row of rows.slice(1)){const number=normalizePhone(row[idx]??"");if(!number||seen.has(number))continue;seen.add(number);
     const reg=regIndex>=0?String(row[regIndex]??"").replace(/[^a-zA-Z0-9]/g,"").toUpperCase():"";
-    if(dnc.has(number)||soldVehicles.has(number+"|"+reg))dncCount++;else if(unverified.has(number))unverifiedCount++;else eligible++;
+    if(dnc.has(number)||(workflow==="SMR"&&soldVehicles.has(number+"|"+reg)))dncCount++;else if(unverified.has(number))unverifiedCount++;else eligible++;
    }
    screening={eligible,excluded:rows.length-1-eligible,unverified:unverifiedCount,dnc:dncCount};
    if(!eligible)return NextResponse.json({error:unverifiedCount||dncCount?`No eligible recipients: ${unverifiedCount} with explicitly negative consent, ${dncCount} on the DNC list. Explicit refusal and DNC restrictions remain enforced.`:"No valid unique recipients remain.",screening},{status:400,headers:{"Cache-Control":"no-store"}});
@@ -97,7 +106,7 @@ export async function POST(request:Request){
    const count=parseCSV(await file.text()).length-1;
    if(count<1||count>250)return NextResponse.json({error:"Select 1–250 customer records per campaign."},{status:400});
    const requestedRetry=campaignRetryPolicy({max_retries:Number(form.get("maxRetries")??0),retry_interval_minutes:Number(form.get("retryIntervalMinutes")??60)});
-   const created=await createValidatedCampaignDraft(requestedDealer,String(form.get("filename")??file.name),count,"",String(form.get("period")??""),requestedRetry);
+   const created=await createValidatedCampaignDraft(requestedDealer,String(form.get("filename")??file.name),count,"",String(form.get("period")??""),requestedRetry,workflow);
    if(!created.id)return NextResponse.json({error:created.error??"Could not allocate campaign."},{status:400});
    campaignId=created.id;campaign.id=created.id;reference=created.reference;
    cleanup=async()=>{
@@ -119,7 +128,7 @@ export async function POST(request:Request){
   },{onConflict:"campaign_id"});
   if(dbError)return NextResponse.json({error:"Could not lock the staged cohort. Check the campaign and migration."},{status:409});
 
-  const customerRows=prepared.users.map(u=>({mobile:u.user_phone_number,name:u.app_variables.customer_name??"",source_fields:{entry_type:"Campaign",...Object.fromEntries(Object.entries(u.app_variables).filter(([k])=>["customer_name","vehicle_model","registration_number","vehicle_registration_number","service_type","service_due_km","service_category","last_service_date","next_service_due_date","last_reported_mileage","customer_address","warranty_active"].includes(k)).map(([k,v])=>[k==="vehicle_registration_number"?"registration_number":k,v.slice(0,200)]))}}));
+  const customerRows=prepared.users.map(u=>({mobile:u.user_phone_number,name:u.app_variables.customer_name??"",source_fields:{entry_type:"Campaign",...Object.fromEntries(Object.entries(u.app_variables).filter(([k])=>["customer_name","vehicle_model","registration_number","vehicle_registration_number","service_type","service_due_km","service_category","last_service_date","next_service_due_date","last_reported_mileage","customer_address","warranty_active","vehicle_registration_last4","service_date","service_advisor","work_type","workshop_name"].includes(k)).map(([k,v])=>[k==="vehicle_registration_number"?"registration_number":k,v.slice(0,200)]))}}));
   const {error:syncError}=await admin.rpc("sync_verified_campaign_customers",{p_campaign:campaign.id,p_dealership:campaign.dealership_id,p_rows:customerRows});
   if(syncError)return NextResponse.json({error:"Customer synchronization failed. The campaign remains a draft; retry the upload before launching."},{status:503});
   const {data:finalized,error:finalizeError}=await supabase.from("campaigns").update({status:"PENDING"}).eq("id",campaignId).eq("dealership_id",campaign.dealership_id).eq("status","DRAFT").select("id");
