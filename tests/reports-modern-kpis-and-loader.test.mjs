@@ -18,11 +18,10 @@ test("Reports hide only tab scroller chrome, retain horizontal tab navigation",(
 });
 test("Reports first-load skeleton represents collapsed analytics and ten customer rows",()=>{
  const block=skeleton.slice(skeleton.indexOf("function ReportsSkeleton(){"),skeleton.indexOf("export function PortalTableSkeleton"));
- assert.match(block,/ps-report-current-kpis/);
- assert.match(block,/length:4/);
+ assert.doesNotMatch(block,/ps-report-current-kpis/);
  assert.match(block,/ps-report-current-analytics/);
  assert.match(block,/ps-report-current-toolbar/);
  assert.match(block,/<Rows count=\{10\}\/>/);
  assert.doesNotMatch(block,/ps-reports-charts|ps-report-donut/);
- assert.match(styles,/\.ps-report-current-kpi\{display:flex;flex-direction:row/);
+ assert.match(styles,/\.ps-report-current-toolbar\{display:flex/);
 });
