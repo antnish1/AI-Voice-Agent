@@ -99,7 +99,7 @@ function DetailIcon({kind}:{kind:string}){
 function CampaignCallDetails({call,onClose}:{call:CampaignCallRecord;onClose:()=>void}){
  const dialog=useRef<HTMLDialogElement>(null);
  useEffect(()=>{const node=dialog.current;node?.showModal();return()=>{if(node?.open)node.close();};},[]);
- const statusColor=reportCategoryColor(call.status,call.category)||callStatusBadgeColor(call.status);
+ const statusColor=groupedCallStatusColor(groupCallStatus(call.status,call.category,call.humanStatus));
  return <dialog ref={dialog} className="campaign-call-modal" aria-labelledby="cp-call-detail-title" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose();}}}>
  <div className="ccm-content">
   <header className="ccm-header"><span className="ccm-icon rose"><DetailIcon kind="phone"/></span><h2 id="cp-call-detail-title">Call Details</h2><button type="button" className="ccm-close" aria-label="Close call details" onClick={onClose}>×</button></header>
