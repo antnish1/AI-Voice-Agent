@@ -14,3 +14,5 @@ test("campaign table filters grouped outcomes and preserves original detail",()=
 test("no persistence mutation of original provider disposition",()=>{
  assert.doesNotMatch(helper,/update\(|insert\(|delete\(/);
 });
+
+// CI validation: status grouping remains display-only.
