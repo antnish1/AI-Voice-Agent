@@ -52,7 +52,7 @@ export async function createValidatedCampaignDraft(dealershipId:string,filename:
   if(error||!dealer?.name)return {error:"Could not verify the selected dealership."};
   if(campaignType!=="SMR"&&campaignType!=="PSF")return {error:"Unknown campaign type."};
   if(campaignType==="PSF"){
-   if(!/\\bkia\\b/i.test(dealer.name))return {error:"The current Anjali PSF profile is for Frontier Kia only. Select a Kia dealership."};
+   if(!/\bkia\b/i.test(dealer.name))return {error:"The current Anjali PSF profile is for Frontier Kia only. Select a Kia dealership."};
    const {data:profile,error:profileError}=await supabase.from("campaign_voice_type_profiles").select("agent_id,app_version,active").eq("dealership_id",dealershipId).eq("campaign_type","PSF").maybeSingle();
    if(profileError||!profile?.active||!profile.agent_id||!profile.app_version)return {error:"PSF agent profile is not configured or active for this dealership. Ask IT to configure Anjali before creating PSF campaigns."};
   }
