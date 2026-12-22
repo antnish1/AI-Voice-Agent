@@ -103,6 +103,7 @@ export async function POST(request:Request){
   start=new Date(resolveCampaignStart(approvedStart.getTime(),submitNow,schedule.start_mode));
   if(start.getTime()<earliestCampaignStart(submitNow)||start>=end||!hasCallingWindow(start,end,schedule.days,schedule.from!,schedule.to!))return NextResponse.json({error:"No valid calling window remains with the required five-minute scheduling buffer. Extend or edit the schedule before starting. No remote campaign was created."},{status:400});
   const schema=agentCohortSchemas[agent]?.[version];
+  if(workflow==="PSF"&&!schema)return NextResponse.json({error:"The selected Anjali version has no verified PSF variable schema. No calls started."},{status:409});
   // Unknown Kajal versions must be checked before Sarvam creates a scheduled KIA campaign.
   if(isKiaKajalRecipientBatch&&!schema)
    return NextResponse.json({error:"No verified cohort schema exists for this Kajal version. Have IT verify its committed agent variables before using it for Frontier KIA. No Sarvam campaign was created."},{status:409});
