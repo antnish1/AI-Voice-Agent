@@ -25,7 +25,7 @@ test("Agents gains a compact page title while keeping the existing banner",()=>{
 });
 test("Dashboard retains greeting and uses tracked icon without changing actions",()=>{
  const ui=readFileSync("src/app/(portal)/dashboard/page.tsx","utf8");
- assert.ok(ui.includes("{greeting}, <strong>{userName}!</strong>"));
+ assert.ok(ui.includes("{data.greeting}, <strong>{data.userName}!</strong>"));
  assert.ok(ui.includes('className="portal-dashboard-heading-art"'));
  assert.ok(ui.includes("Create Campaign"));
  assert.ok(existsSync("public/assets/artwork/users-header.webp"));
