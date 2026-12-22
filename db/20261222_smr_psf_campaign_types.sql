@@ -9,6 +9,7 @@ create table if not exists public.campaign_voice_type_profiles (
  connection_id text not null check (connection_id ~ '^[A-Za-z0-9_.-]{3,200}$'),
  caller_number text not null check (caller_number ~ '^[+][1-9][0-9]{7,14}$'),
  active boolean not null default false,
+ intro_personalization_verified boolean not null default false,
  updated_at timestamptz not null default now(),
  primary key(dealership_id,campaign_type)
 );
