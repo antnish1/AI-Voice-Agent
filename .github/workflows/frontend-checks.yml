@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/nextjs-auth-dealership-foundation
+      - fix/seven-status-main-rebased-20261222
   pull_request:
     branches:
       - main
