@@ -894,3 +894,26 @@
 @media(prefers-reduced-motion:reduce){
  :root .crm-app .calllogs-reference .calllogs-expanded-table tbody tr.calllogs-clickable-row > td{transition:none}
 }
+
+/* Call Logs: reliable full-width hover even when shared table rules paint cells.
+   Match Reports row highlighting without changing layout or click handling. */
+:root:root .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr.calllogs-clickable-row > td {
+ transition:background-color 160ms ease, box-shadow 160ms ease;
+}
+@media (hover:hover) and (pointer:fine) {
+ :root:root .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr.calllogs-clickable-row:hover > td {
+  background:#eaf3fc !important;
+  background-image:none !important;
+ }
+}
+:root:root .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr.calllogs-clickable-row:is(:focus-visible,:focus-within) > td {
+ background:#eaf3fc !important;
+ background-image:none !important;
+}
+:root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr.calllogs-clickable-row:is(:hover,:focus-visible,:focus-within) > td {
+ background:#243a50 !important;
+ background-image:none !important;
+}
+@media(prefers-reduced-motion:reduce) {
+ :root:root .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr.calllogs-clickable-row > td {transition:none}
+}
