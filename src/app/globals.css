@@ -1884,3 +1884,34 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
  .crm-app :is(div,label):has(> input[type="search"]),
  .crm-app :is(div,label):has(> input[placeholder^="Search "]){transition:none!important}
 }
+
+/* Shared glossy/water 3D treatment for status badges across CRM pages.
+   Preserve each badge's existing semantic background and foreground colors. */
+.crm-app :is(
+ .status-badge,.status-pill,.status-chip,.call-status-badge,
+ .calllogs-status,.calllogs-status-badge,.badge-status,
+ [data-status-badge]
+){
+ position:relative;
+ isolation:isolate;
+ border-radius:999px!important;
+ border:1px solid #ffffff65!important;
+ box-shadow:inset 0 2px 2px #ffffffa8,inset 0 -2px 3px #00000028,0 3px 6px #142b4933!important;
+ text-shadow:0 1px 1px #00000025;
+ overflow:hidden;
+}
+.crm-app :is(
+ .status-badge,.status-pill,.status-chip,.call-status-badge,
+ .calllogs-status,.calllogs-status-badge,.badge-status,
+ [data-status-badge]
+)::before{
+ content:"";position:absolute;inset:1px 5px auto;height:42%;
+ border-radius:999px;
+ background:linear-gradient(180deg,#ffffff8c,#ffffff0a);
+ pointer-events:none;z-index:0;
+}
+.crm-app :is(
+ .status-badge,.status-pill,.status-chip,.call-status-badge,
+ .calllogs-status,.calllogs-status-badge,.badge-status,
+ [data-status-badge]
+) > *{position:relative;z-index:1}
