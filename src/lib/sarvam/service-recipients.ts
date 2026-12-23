@@ -41,6 +41,12 @@ export function enrichServiceRecipients(rows:string[][],dealerName:string,blocke
     fields[key]=v[key]?.trim()??"";
    }
   }
+  // CRM-friendly uploads supply the scheduled follow-up date without claiming
+  // that service schedule, warranty or complimentary pickup/drop was verified.
+  if(!full){
+   const follow=row[input.indexOf("customer_followup_target_date")]?.trim()??"";
+   if(follow)fields.customer_followup_target_date=follow;
+  }
   // Never trust a separate CSV field to change the phone used by the live booking API.
   fields.customer_phone=number??"";
   return headers.map(h=>fields[h]??"");
