@@ -5,7 +5,7 @@ export const LEGACY_RECIPIENT_HEADERS=["phone_number","customer_name","vehicle_m
 export const RECIPIENT_BOOLEAN_HEADERS=["service_schedule_verified","time_due_verified","warranty_active","warranty_terms_verified","free_service_eligible","free_service_terms_verified","free_expiry_wording_approved","complimentary_pickup_drop_available","authorized_contact_for_crm","callback_is_followup"] as const;
 
 // Older complete service templates are accepted, but V71+ validates the additional essential fields at launch.
-export const REQUIRED_FULL_RECIPIENT_HEADERS=["user_phone_number","customer_name","vehicle_model"] as const;
+export const REQUIRED_FULL_RECIPIENT_HEADERS=RECIPIENT_TEMPLATE_HEADERS.filter(h=>!["vehicle_registration_number","customer_phone","warranty_expiry_date","dealership_official_phone","callback_is_followup","callback_context","customer_followup_target_date"].includes(h));
 
 // Normalize registration aliases only; other template fields retain their existing contract.
 export function normalizeRegistrationHeader(value:string):string {
