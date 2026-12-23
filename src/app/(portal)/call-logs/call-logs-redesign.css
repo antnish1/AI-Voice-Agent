@@ -876,3 +876,21 @@
 :root .crm-app .calllogs-reference .calllogs-records-card .calllogs-expanded-table td{
  overflow-wrap:break-word;
 }
+
+
+/* Match Reports table row hover: highlight the full row, including cells.
+   Cell backgrounds otherwise cover the existing tr:hover background. */
+:root .crm-app .calllogs-reference .calllogs-expanded-table tbody tr.calllogs-clickable-row > td{
+ transition:background-color 160ms ease;
+}
+:root .crm-app .calllogs-reference .calllogs-expanded-table tbody tr.calllogs-clickable-row:hover > td,
+:root .crm-app .calllogs-reference .calllogs-expanded-table tbody tr.calllogs-clickable-row:focus-visible > td,
+:root .crm-app .calllogs-reference .calllogs-expanded-table tbody tr.calllogs-clickable-row:focus-within > td{
+ background-color:#f0f7fb!important;
+}
+:root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-expanded-table tbody tr.calllogs-clickable-row:is(:hover,:focus-visible,:focus-within) > td{
+ background-color:#243a50!important;
+}
+@media(prefers-reduced-motion:reduce){
+ :root .crm-app .calllogs-reference .calllogs-expanded-table tbody tr.calllogs-clickable-row > td{transition:none}
+}
