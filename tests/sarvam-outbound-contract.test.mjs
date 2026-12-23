@@ -32,8 +32,8 @@ test("requires explicit consent, DNC and phone mapping headers",()=>{
 });
 test("rejects malformed CSV and excessive rows",()=>{
  assert.throws(()=>prepareRecipients('Mobile,consent,do_not_call\n"9876543210,yes,no',{phoneColumn:"Mobile",consentColumn:"consent",dncColumn:"do_not_call"}),/Unclosed/);
- const rows=["Mobile,consent,do_not_call",...Array.from({length:251},(_,i)=>`987654${String(i).padStart(4,"0")},yes,no`)].join("\n");
- assert.throws(()=>prepareRecipients(rows,{phoneColumn:"Mobile",consentColumn:"consent",dncColumn:"do_not_call"}),/250/);
+ const rows=["Mobile,consent,do_not_call",...Array.from({length:50001},(_,i)=>`987654${String(i).padStart(4,"0")},yes,no`)].join("\n");
+ assert.throws(()=>prepareRecipients(rows,{phoneColumn:"Mobile",consentColumn:"consent",dncColumn:"do_not_call"}),/50,000/);
 });
 test("provider calls are default-off with explicit server-only switches",()=>{
  const testRoute=readFileSync("src/app/api/sarvam/test-call/route.ts","utf8");
