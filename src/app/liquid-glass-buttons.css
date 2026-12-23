@@ -100,3 +100,28 @@
   .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-empty a.ab-primary,
   .crm-app .cp-footer .cp-action.cp-back {transition:none!important}
 }
+
+
+/* Shared site-wide liquid-glass breadcrumbs: compact, accessible and theme aware. */
+.crm-app .ref-header-breadcrumbs .portal-breadcrumbs :is(.portal-crumb-back,.portal-crumb-compass,.portal-crumb-pill){
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:30px;border:1px solid #d5e0e9!important;border-radius:999px!important;
+  background:radial-gradient(ellipse at 30% 0%,rgba(255,255,255,.95),transparent 75%),linear-gradient(180deg,#fff 0%,#f1f6fa 55%,#dce8f1 100%)!important;
+  color:#17324b!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.95),inset 0 -2px 3px rgba(73,111,143,.16),0 2px 0 #b6c7d5,0 4px 9px rgba(25,54,81,.15)!important;
+  text-decoration:none;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease!important;
+}
+.crm-app .ref-header-breadcrumbs .portal-breadcrumbs .portal-crumb-pill{padding:5px 13px!important;font-weight:600}
+.crm-app .ref-header-breadcrumbs .portal-breadcrumbs :is(.portal-crumb-back,.portal-crumb-compass){width:30px;min-width:30px;padding:0!important}
+.crm-app .ref-header-breadcrumbs .portal-breadcrumbs .portal-crumb-pill.active{
+  border-color:#f5a1b4!important;color:#a30931!important;
+  background:radial-gradient(ellipse at 30% 0%,rgba(255,255,255,.9),transparent 75%),linear-gradient(180deg,#fff1f5,#ffd7e2 58%,#ffb4c9)!important;
+  box-shadow:inset 0 2px 2px #fff,inset 0 -2px 3px rgba(192,42,78,.18),0 2px 0 #ec829e,0 4px 9px rgba(150,39,70,.15)!important;
+}
+@media(hover:hover) and (pointer:fine){
+ .crm-app .ref-header-breadcrumbs .portal-breadcrumbs :is(.portal-crumb-back,.portal-crumb-pill):hover{transform:translateY(-1px)!important;filter:brightness(1.03)}
+}
+.crm-app .ref-header-breadcrumbs .portal-breadcrumbs :is(.portal-crumb-back,.portal-crumb-pill):active{transform:translateY(1px)!important}
+.crm-app .ref-header-breadcrumbs .portal-breadcrumbs :is(.portal-crumb-back,.portal-crumb-pill):focus-visible{outline:2px solid #147ca6!important;outline-offset:3px}
+:root[data-theme="dark"] .crm-app .ref-header-breadcrumbs .portal-breadcrumbs :is(.portal-crumb-back,.portal-crumb-compass,.portal-crumb-pill):not(.active){background:linear-gradient(180deg,#41546a,#23364c)!important;border-color:#657b91!important;color:#f1f7fc!important;box-shadow:inset 0 1px 2px #8797a8,0 2px 0 #142338,0 4px 9px #07101a66!important}
+@media(prefers-reduced-motion:reduce){.crm-app .ref-header-breadcrumbs .portal-breadcrumbs :is(.portal-crumb-back,.portal-crumb-pill){transition:none!important;transform:none!important}}
