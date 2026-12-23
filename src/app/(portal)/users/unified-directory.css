@@ -571,3 +571,28 @@ dialog.it-create-user-dialog .it-create-user-actions button[type="submit"]:disab
  box-shadow:inset 0 1px 1px #fff,0 2px 4px #1b2b4018!important;
  cursor:not-allowed!important;
 }
+
+
+/* Ensure Create Dealership action label remains readable under global glass styling. */
+dialog.it-create-dealer-dialog .it-create-dealer-actions button[type="submit"]{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:8px!important;min-width:165px;min-height:42px;
+ opacity:1!important;visibility:visible!important;
+ font-size:14px!important;font-weight:700!important;line-height:1.2!important;
+ text-shadow:none!important;
+}
+dialog.it-create-dealer-dialog .it-create-dealer-actions button[type="submit"]:not(:disabled){
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ background-color:#153c60!important;background-image:linear-gradient(180deg,#32658a,#153c60)!important;
+ border-color:#153c60!important;
+}
+dialog.it-create-dealer-dialog .it-create-dealer-actions button[type="submit"]:disabled{
+ color:#526174!important;-webkit-text-fill-color:#526174!important;
+ background-color:#e7ebf0!important;background-image:none!important;
+ border-color:#cbd3dc!important;
+ box-shadow:inset 0 1px 1px #fff,0 2px 4px #1b2b4018!important;
+ cursor:not-allowed!important;
+}
+dialog.it-create-dealer-dialog .it-create-dealer-actions button[type="submit"] svg{
+ flex:none;opacity:1!important;color:inherit!important;
+}
