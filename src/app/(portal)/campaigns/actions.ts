@@ -29,7 +29,7 @@ export async function setUnlaunchedCampaignState(id:string,dealershipId:string,d
 export async function refreshCampaignVoice(id:string):Promise<{error?:string;ok?:boolean}>{try{const {requireItSuperUser}=await import("@/lib/it-access");const {supabase}=await requireItSuperUser();const {error}=await supabase.rpc("frontvox_refresh_campaign_voice",{p_campaign:id,p_missing_only:false});if(error)return {error:"Unable to refresh voice configuration. Verify that global voice defaults are active and the campaign is not locked."};revalidatePath("/campaigns/"+id+"/outbound");return {ok:true};}catch{return {error:"Unable to refresh voice configuration."};}}
 
 type CampaignVoiceFields={agentId:string;version:string;connectionId:string;callerNumber:string};
-export async function saveCampaignVoice(id:string,dealershipId:string,voice:CampaignVoiceFields,expected:CampaignVoiceFields):Promise<{error?:string;voice?:CampaignVoiceFields}>{
+export async function saveCampaignVoice(id:string,dealershipId:string,voice:CampaignVoiceFields,expected:CampaignVoiceFields,manualVersionAcknowledged=false):Promise<{error?:string;voice?:CampaignVoiceFields}>{
  try{
   const {requireItSuperUser}=await import("@/lib/it-access");const {supabase}=await requireItSuperUser();
   if(!/^[0-9a-f-]{36}$/i.test(id)||!/^[0-9a-f-]{36}$/i.test(dealershipId))return {error:"Invalid campaign."};
@@ -49,6 +49,9 @@ export async function saveCampaignVoice(id:string,dealershipId:string,voice:Camp
    const {data:profile,error:profileError}=await supabase.from("campaign_voice_type_profiles").select("agent_id,connection_id,caller_number,active").eq("dealership_id",dealershipId).eq("campaign_type","PSF").maybeSingle();
    if(profileError||!profile?.active||profile.agent_id!==agentId||profile.connection_id!==connectionId||profile.caller_number!==callerNumber)return {error:"The selected agent and telephony connection do not match the dealership's approved PSF profile."};
   }
+  // Manual PSF selection is explicit and opt-in. Do not claim a typed version was verified.
+  // The provider still receives the exact selected app_version at launch and can reject it.
+  if(!(workflow==="PSF"&&manualVersionAcknowledged)){
   try{
    const {requireProviderConfig}=await import("@/lib/sarvam/outbound-provider");
    const {key,base,org,workspace}=requireProviderConfig();
@@ -60,6 +63,7 @@ export async function saveCampaignVoice(id:string,dealershipId:string,voice:Camp
    const agent=record.config&&typeof record.config==="object"?record.config as Record<string,unknown>:record;
    if(agent.app_id!==agentId||Number(agent.app_version)!==version)return {error:"Sarvam did not confirm the exact requested agent version."};
   }catch{return {error:"Sarvam version verification is unavailable. No settings changed."};}
+  }
   const next={agentId,version:String(version),connectionId,callerNumber};
   const {error}=await supabase.rpc("frontvox_save_campaign_voice",{p_campaign:id,p_dealership:dealershipId,p_agent:agentId,p_version:version,p_connection:connectionId,p_caller:callerNumber,p_expected:expected});
   if(error)return {error:"Voice settings could not be saved. Refresh the campaign, check its launch state and verify the database migration."};
