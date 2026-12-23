@@ -1079,3 +1079,30 @@
 @media(prefers-reduced-motion:reduce){
  .bo-driver-unified-toolbar>select,.bo-driver-unified-toolbar .bo-redesign-outline{transition:none!important;transform:none!important}
 }
+
+/* Driver Assignments: glossy water-glass treatment for call and pickup statuses. */
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded :is(.bo-pickup-call-status.is-cancelled,.bo-redesign-pill.assigned,.bo-redesign-pill.pending){
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+ border:1px solid var(--driver-glass-edge);
+ background:linear-gradient(180deg,var(--driver-glass-top) 0%,var(--driver-glass-mid) 52%,var(--driver-glass-bottom) 100%);
+ box-shadow:inset 0 2px 2px #ffffffd9,inset 0 -2px 3px var(--driver-glass-shadow),0 3px 7px var(--driver-glass-shadow);
+ text-shadow:0 1px 0 #ffffffb8;
+ border-radius:10px;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-pickup-call-status.is-cancelled{
+ --driver-glass-top:#fff7fa;--driver-glass-mid:#f7e6ed;--driver-glass-bottom:#f0d9e2;--driver-glass-edge:#f2dce5;--driver-glass-shadow:#ad5f7b25;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-redesign-pill.assigned{
+ --driver-glass-top:#f5fff9;--driver-glass-mid:#e3f6eb;--driver-glass-bottom:#cdebdc;--driver-glass-edge:#d2eddf;--driver-glass-shadow:#3d9b712b;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded .bo-redesign-pill.pending{
+ --driver-glass-top:#f6faff;--driver-glass-mid:#e5efff;--driver-glass-bottom:#d4e3fc;--driver-glass-edge:#d7e5fa;--driver-glass-shadow:#4b79b32b;
+}
+.crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded :is(.bo-pickup-call-status.is-cancelled,.bo-redesign-pill.assigned,.bo-redesign-pill.pending)::before{
+ content:"";pointer-events:none;position:absolute;inset:1px 4px auto;height:42%;border-radius:9px 9px 60% 60%;background:linear-gradient(180deg,#ffffffa8,#ffffff08);
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-pickup-expanded :is(.bo-pickup-call-status.is-cancelled,.bo-redesign-pill.assigned,.bo-redesign-pill.pending){
+ box-shadow:inset 0 1px 2px #ffffff45,inset 0 -2px 4px #0003,0 3px 7px #0003;text-shadow:none;
+}
