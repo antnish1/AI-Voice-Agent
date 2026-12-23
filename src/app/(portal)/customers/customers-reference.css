@@ -830,3 +830,21 @@
 /* Left-align Contact Status badges in customer table. */
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table tbody td:nth-child(5){text-align:left!important}
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table tbody td:nth-child(5)>.customers-consent-tag{display:inline-flex!important;align-items:center;justify-content:flex-start;margin-left:0!important;margin-right:auto!important;max-width:100%;width:max-content}
+
+
+/* Customer names are plain text actions, not glossy/raised buttons. */
+.crm-app .customers-reference .customers-row-open,
+.crm-app .customers-reference .customers-row-open:hover,
+.crm-app .customers-reference .customers-row-open:active,
+.crm-app .customers-reference .customers-row-open:focus-visible {
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  filter:none!important;
+  transform:none!important;
+  border:0!important;
+  border-radius:0!important;
+  padding:0!important;
+  transition:color .15s ease!important;
+}
