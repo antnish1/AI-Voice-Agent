@@ -987,3 +987,49 @@
   border-radius:18px!important;flex-wrap:wrap!important;
  }
 }
+
+/* Dashboard appointment schedule: compact approved three-slot reference. */
+@media(min-width:1051px){
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-calendar-detail-header{
+  padding:10px 14px 12px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-calendar-detail-header h2{
+  font-size:18px!important;line-height:1.25!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-time-groups{
+  gap:14px!important;padding:0 8px 12px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-time-slot-card{
+  border-radius:12px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-time{
+  min-height:40px!important;gap:9px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-time>strong{
+  min-height:40px!important;padding:0 13px!important;font-size:13px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-customer-list{
+  padding:0 4px 4px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card,
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card:hover{
+  min-height:54px!important;padding:5px 10px!important;
+  grid-template-columns:36px minmax(140px,1.25fr) minmax(205px,1.45fr) minmax(72px,.45fr) auto 12px!important;
+  column-gap:9px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .ab-slot-avatar{
+  width:36px!important;height:36px!important;font-size:15px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .ab-customer-info strong{
+  font-size:13px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .ab-customer-info small{
+  font-size:11px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .ab-reference{
+  font-size:12px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .ab-status{
+  font-size:11px!important;padding:5px 9px!important;
+ }
+}
