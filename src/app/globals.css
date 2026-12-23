@@ -1932,3 +1932,26 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
  pointer-events:none;z-index:0;
 }
 .crm-app :is(.campaign-status-badge,.ref-campaign-status,.agent-card-status,.approvals-status,.calllogs-status-highlight,.it-user-viewer-pill,.it-user-active,.it-user-invited)>*{position:relative;z-index:1}
+
+/* One visible border per filter: the select/button owns the glossy surface,
+   while its structural wrapper remains visually transparent. */
+.crm-app :is(.calllogs-dropdown,.calllogs-filter,[class*="filter"],[class*="filters"]):has(> select),
+.crm-app :is(.calllogs-dropdown,.calllogs-filter,[class*="filter"],[class*="filters"]):has(> button[aria-haspopup]) {
+ border-color:transparent!important;
+ background:transparent!important;
+ background-image:none!important;
+ box-shadow:none!important;
+ outline:0!important;
+ filter:none!important;
+}
+.crm-app :is(.calllogs-dropdown,.calllogs-filter,[class*="filter"],[class*="filters"]):has(> select):focus-within,
+.crm-app :is(.calllogs-dropdown,.calllogs-filter,[class*="filter"],[class*="filters"]):has(> button[aria-haspopup]):focus-within {
+ border-color:transparent!important;
+ box-shadow:none!important;
+ outline:0!important;
+}
+.crm-app :is([class*="filter"] select,[class*="filters"] select,select[class*="filter"],select[class*="status"],select[class*="dealership"],select[class*="campaign"]):focus-visible {
+ outline:0!important;
+ border-color:#248bff!important;
+ box-shadow:inset 0 2px 2px #fff,inset 0 -2px 2px #c8d2dc80,0 0 0 2px #248bff,0 5px 10px #263e5726!important;
+}
