@@ -58,3 +58,20 @@ test("original date offsets are independent",()=>{
  assert.equal(followUpDate("2026-12-01",3),"2026-12-04");
  assert.equal(followUpDate("2026-12-01",7),"2026-12-08");
 });
+
+for(const phoneHeader of ["user_phone_number","phone_number"]){
+ test("minimal SMR CSV accepts missing address, dealership brand and optional fields with "+phoneHeader,()=>{
+  const headers=[phoneHeader,"customer_name","vehicle_model","service_advisor"];
+  const row=["9329861634","Test Customer","Kia Seltos","Amit"];
+  const output=enrichServiceRecipients([headers,row],"Frontier Kia",new Set());
+  const [outHeaders,outRow]=recipientValidation.parseCSV(output.csv);
+  const fields=Object.fromEntries(outHeaders.map((h,i)=>[h,outRow[i]]));
+  assert.equal(fields.phone_number,"+919329861634");
+  assert.equal(fields.customer_name,"Test Customer");
+  assert.equal(fields.vehicle_model,"Kia Seltos");
+  assert.equal(fields.customer_address,"");
+  assert.equal(fields.dealership_brand,"Frontier");
+  assert.equal(fields.consent,"TRUE");
+  assert.equal(fields.do_not_call,"FALSE");
+ });
+}
