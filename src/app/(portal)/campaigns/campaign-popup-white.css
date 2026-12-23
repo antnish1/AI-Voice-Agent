@@ -619,3 +619,16 @@
  transition:none!important;transform:none!important;
  }
 }
+
+/* Single-outline campaign selects: keep the glossy pill, never outline the rectangular label. */
+.crm-app .campaign-modal.fc-reference-create label:focus-within,
+.crm-app .campaign-modal.fc-reference-create .fc-reference-period:focus-within,
+.crm-app .campaign-modal.fc-reference-create .fc-period-fields:focus-within{
+ outline:0!important;outline-offset:0!important;
+}
+.crm-app .campaign-modal.fc-reference-create :is(.fc-create-dealer-select select.campaign-pill-input,.fc-period-fields select):is(:focus,:focus-visible){
+ outline:0!important;
+ border-color:#3a83b7!important;
+ border-radius:999px!important;
+ box-shadow:inset 0 2px 3px #ffffffd9,inset 0 -2px 3px #7794ad33,0 3px 7px #23394d2b,0 0 0 2px #3489bb77!important;
+}
