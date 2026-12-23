@@ -722,3 +722,23 @@
 .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr.fc-clickable-campaign-row{cursor:pointer;transition:background-color .15s ease}
 .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr.fc-clickable-campaign-row:hover{background:#f0f7fb!important}
 .crm-app .fc-campaign-page .fc-full-campaign-table tbody tr.fc-clickable-campaign-row:focus-visible{outline:2px solid #1385a1;outline-offset:-2px;background:#edf8fb!important}
+
+/* Campaign toolbar: a single visible border, including keyboard focus. */
+:root:root .crm-app.crm-app .fc-campaign-page .fc-filter-right label.fc-status{
+ outline:0!important;
+ outline-offset:0!important;
+}
+:root:root .crm-app.crm-app .fc-campaign-page .fc-filter-right label.fc-status select,
+:root:root .crm-app.crm-app .fc-campaign-page .fc-filter-right label.fc-status select:is(:focus,:focus-visible,:hover,:active){
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border-radius:0!important;
+}
+:root:root .crm-app.crm-app .fc-campaign-page .fc-filter-right label.fc-status:focus-within{
+ border-color:#3986cd!important;
+ outline:0!important;
+ box-shadow:0 0 0 1px #3986cd33!important;
+}
