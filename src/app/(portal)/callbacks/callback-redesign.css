@@ -463,3 +463,30 @@
 .cb-followups-action-details:not([open]) .cb-followups-action-full{display:none}
 .cb-followups-action-details summary:focus-visible{outline:2px solid #3986cd;outline-offset:3px;border-radius:4px}
 @media(max-width:600px){.cb-followups-hero{padding:10px 14px}.cb-followups-hero-icon{width:44px;height:44px;font-size:23px}.cb-followups-head{font-size:12px}}
+
+/* Callback modal: center the close glyph and keep Cancel white and legible. */
+:root:root .crm-app.crm-app .crm-callback-create-dialog .crm-appointment-create-header>button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 34px!important;width:34px!important;height:34px!important;
+ padding:0!important;margin:0!important;
+ line-height:1!important;font-size:22px!important;font-weight:500!important;
+ border-radius:50%!important;box-sizing:border-box!important;
+ color:#172d4c!important;-webkit-text-fill-color:#172d4c!important;
+ background:#fff!important;background-image:none!important;
+ box-shadow:0 2px 7px #12283d20!important;
+ transform:none!important;
+}
+:root:root .crm-app.crm-app .crm-callback-create-dialog .crm-appointment-create-header>button:hover:not(:disabled){
+ background:#f4f6f9!important;
+}
+:root:root .crm-app.crm-app .crm-callback-create-dialog .crm-appointment-create-actions button[type="button"]{
+ background:#fff!important;background-image:none!important;
+ color:#102746!important;-webkit-text-fill-color:#102746!important;
+ border:1px solid #cfd6df!important;
+ box-shadow:0 2px 6px #172c4226!important;
+ text-shadow:none!important;
+}
+:root:root .crm-app.crm-app .crm-callback-create-dialog .crm-appointment-create-actions button[type="button"]:hover:not(:disabled){
+ background:#f5f7fa!important;background-image:none!important;
+ color:#102746!important;-webkit-text-fill-color:#102746!important;
+}
