@@ -578,3 +578,16 @@
 .crm-app .campaign-modal.fc-reference-create .fc-reference-upload-success > button:disabled {
   opacity:.65!important;cursor:not-allowed;
 }
+
+/* Keep the create-campaign close control at the far-right header edge. */
+:root .crm-app .fc-reference-create .fc-reference-create-header .fc-create-close {
+  position:absolute!important;inset-block-start:12px!important;inset-inline-end:12px!important;
+  margin:0!important;transform:none!important;flex:none!important;
+  width:34px!important;height:34px!important;display:grid!important;place-items:center!important;
+  border:1px solid #dce2ea!important;border-radius:50%!important;
+  background:linear-gradient(155deg,#fff 0%,#f0f3f8 55%,#dfe5ee 100%)!important;
+  color:#18314d!important;box-shadow:0 3px 7px #263b5340,inset 0 1px 1px #fff!important;
+  z-index:20!important;
+}
+:root .crm-app .fc-reference-create .fc-reference-create-header .fc-create-close svg {display:block;width:16px;height:16px;filter:none;}
+:root .crm-app .fc-reference-create .fc-reference-create-header .fc-create-close:hover:not(:disabled) {background:linear-gradient(155deg,#fff,#e5eaf2)!important;}

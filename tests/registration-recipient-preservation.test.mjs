@@ -35,5 +35,5 @@ test("legacy upload without registration remains accepted with blank value",()=>
 });
 test("duplicate aliases cannot silently overwrite registration",()=>{
  const headers=[...LEGACY_RECIPIENT_HEADERS,"Reg No","registration_number"];
- assert.throws(()=>enrichServiceRecipients([headers,headers.map(()=> "")],"Frontier MG Noida",new Set()),/template/);
+ assert.throws(()=>enrichServiceRecipients([headers,headers.map(()=> "")],"Frontier MG Noida",new Set()),/Recipient CSV/);
 });
