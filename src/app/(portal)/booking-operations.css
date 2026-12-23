@@ -1029,3 +1029,18 @@
 }
 .bo-filters:has(.bo-reminder-driver-link) > select:active,
 .bo-filters .bo-reminder-driver-link:active {transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(31,60,89,.18)}
+
+/* Booking Reminder popup: far-right, precisely centered flat close control. */
+.bo-reminder-popover .bo-status-popover-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bo-reminder-popover .bo-status-popover-header .bo-reminder-close{
+  display:grid!important;place-items:center!important;align-self:center;
+  flex:0 0 28px;width:28px;height:28px;min-width:28px;min-height:28px;
+  margin:0 0 0 auto;padding:0!important;
+  border:0!important;border-radius:6px;
+  background:transparent!important;background-image:none!important;
+  box-shadow:none!important;transform:none!important;
+  color:#64748b;cursor:pointer;line-height:1;
+}
+.bo-reminder-popover .bo-status-popover-header .bo-reminder-close svg{display:block;width:16px;height:16px;flex:none}
+.bo-reminder-popover .bo-status-popover-header .bo-reminder-close:hover{background:#f1f5f9!important;color:#193b60}
+.bo-reminder-popover .bo-status-popover-header .bo-reminder-close:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
