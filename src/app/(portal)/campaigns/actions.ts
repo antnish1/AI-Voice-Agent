@@ -95,6 +95,24 @@ export async function saveCampaignVoice(id:string,dealershipId:string,voice:Camp
       headers,cache:"no-store",signal:AbortSignal.timeout(12000)
      });
      console.warn("Sarvam workspace credential probe",{endpoint:"deployments",httpStatus:probe.status});
+     // The workspace can be reachable while the selected agent belongs to a different workspace.
+     // Inspect the supported workspace agent directory without trusting it as committed-version proof.
+     try{
+      const directory=await fetch(base+"/api/app-authoring/v1/orgs/"+org+"/workspaces/"+workspace+"/apps?limit=100&offset=0",{
+       headers,cache:"no-store",signal:AbortSignal.timeout(12000)
+      });
+      let selectedAgentFound=false;
+      if(directory.ok){
+       const raw:unknown=await directory.json();
+       const object=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw as Record<string,unknown>:{};
+       const data=object.data&&typeof object.data==="object"&&!Array.isArray(object.data)?object.data as Record<string,unknown>:object;
+       const items=Array.isArray(data.items)?data.items:Array.isArray(data.apps)?data.apps:Array.isArray(data.agents)?data.agents:[];
+       selectedAgentFound=items.some((item:unknown)=>item!==null&&typeof item==="object"&&!Array.isArray(item)&&(item as Record<string,unknown>).app_id===agentId);
+      }
+      console.warn("Sarvam workspace agent directory diagnostic",{httpStatus:directory.status,selectedAgentFound,firstPageOnly:true});
+     }catch(error){
+      console.warn("Sarvam workspace agent directory diagnostic unavailable",{reason:error instanceof Error?error.name:"unknown"});
+     }
     }catch(error){
      console.warn("Sarvam workspace credential probe unavailable",{
       reason:error instanceof Error?error.name:"unknown"
