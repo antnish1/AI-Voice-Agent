@@ -547,6 +547,38 @@
 .fc-campaign-type-description{font-size:11px;color:#576d84;margin:7px 2px 0}
 @media(max-width:520px){.fc-campaign-type-options{grid-template-columns:1fr}}
 
+/* Campaign modal action polish: visible disabled CTA and centered red remove control. */
+.crm-app .campaign-modal.fc-reference-create .fc-reference-footer-buttons .campaign-modal-next,
+.crm-app .campaign-modal.fc-reference-create .fc-reference-footer-buttons .campaign-modal-next:disabled {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:8px!important;text-align:center!important;line-height:1.25!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  text-shadow:none!important;opacity:1!important;
+}
+.crm-app .campaign-modal.fc-reference-create .fc-reference-footer-buttons .campaign-modal-next:disabled {
+  background:#687b95!important;background-image:none!important;border-color:#687b95!important;
+}
+.crm-app .campaign-modal.fc-reference-create .fc-reference-footer-buttons .campaign-modal-next svg {
+  display:block;flex:0 0 17px;stroke:currentColor!important;
+}
+.crm-app .campaign-modal.fc-reference-create .fc-reference-upload-success > button {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:34px;height:34px;min-width:34px;padding:0!important;margin-left:auto;
+  border:1px solid #fecdd3!important;border-radius:9px!important;
+  color:#dc2626!important;-webkit-text-fill-color:#dc2626!important;
+  background:#fff1f2!important;background-image:none!important;
+  box-shadow:none!important;transform:none!important;
+}
+.crm-app .campaign-modal.fc-reference-create .fc-reference-upload-success > button svg {
+  display:block!important;width:18px;height:18px;stroke:#dc2626!important;
+}
+.crm-app .campaign-modal.fc-reference-create .fc-reference-upload-success > button:hover:not(:disabled) {
+  background:#ffe4e6!important;color:#b91c1c!important;
+}
+.crm-app .campaign-modal.fc-reference-create .fc-reference-upload-success > button:disabled {
+  opacity:.65!important;cursor:not-allowed;
+}
+
 /* Keep the create-campaign close control at the far-right header edge. */
 :root .crm-app .fc-reference-create .fc-reference-create-header .fc-create-close {
   position:absolute!important;inset-block-start:12px!important;inset-inline-end:12px!important;

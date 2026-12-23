@@ -914,3 +914,76 @@
 .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .ab-arrow{
   font-size:18px!important;
 }
+
+/* Dashboard appointment panel: approved white, full-width reference layout. */
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-calendar-detail{
+  background:#fff!important;background-image:none!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-calendar-detail-header{
+  padding:14px 16px 18px!important;align-items:flex-start!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-calendar-detail-header h2{
+  color:#132640!important;font-size:20px!important;font-weight:750!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-calendar-detail-header p{
+  color:#7b8390!important;font-size:12px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-time-groups{
+  display:flex!important;flex-direction:column!important;gap:18px!important;
+  padding:0 12px 20px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-time-slot-card{
+  background:#fff!important;background-image:none!important;
+  border:1px solid #e9edf2!important;border-radius:15px!important;
+  box-shadow:0 2px 8px rgba(19,40,62,.05)!important;
+  overflow:visible!important;padding:0!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-time{
+  background:#fff!important;background-image:none!important;
+  min-height:47px!important;padding:0!important;gap:12px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-time>strong{
+  min-height:47px!important;display:inline-flex!important;align-items:center!important;
+  padding:0 18px!important;font-size:15px!important;font-weight:750!important;
+  background:#103c5e!important;color:#fff!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-count{
+  background:#eaf1fc!important;color:#1b3155!important;font-size:11px!important;font-weight:700!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-customer-list{
+  padding:0 3px 4px!important;background:#fff!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card,
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card:hover{
+  background:#fff!important;background-image:none!important;
+  border:1px solid #e9edf2!important;border-left:1px solid #e9edf2!important;
+  border-radius:999px!important;box-shadow:0 6px 12px rgba(18,42,58,.17)!important;
+  transform:none!important;transition:box-shadow .15s ease!important;
+  min-height:70px!important;padding:9px 15px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .ab-slot-avatar{
+  width:42px!important;height:42px!important;font-size:18px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .ab-customer-info strong{
+  font-size:15px!important;font-weight:750!important;line-height:1.25!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .ab-customer-info small{
+  font-size:12px!important;color:#79818d!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .ab-reference{
+  font-size:14px!important;font-weight:750!important;color:#172d4e!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card .ab-status{
+  font-size:12px!important;font-weight:700!important;padding:7px 11px!important;
+}
+@media(min-width:1051px){
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card{
+  grid-template-columns:42px minmax(140px,1.25fr) minmax(205px,1.45fr) minmax(72px,.45fr) auto 16px!important;
+  column-gap:12px!important;
+ }
+}
+@media(max-width:1050px){
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card{
+  border-radius:18px!important;flex-wrap:wrap!important;
+ }
+}
