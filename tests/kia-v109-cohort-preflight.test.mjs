@@ -45,3 +45,12 @@ test("the CRM review screen explains the older global version and disables launc
  assert.match(review,/outdatedKiaVersion&&<p role="alert"/);
  assert.match(review,/campaign-specific override before approval/);
 });
+
+test("campaign voice changes verify committed versions without accepting drafts",()=>{
+ const actions=readFileSync("src/app/(portal)/campaigns/actions.ts","utf8");
+ assert.match(actions,/\/versions"/);
+ assert.match(actions,/\["committed","published","deployed"\]/);
+ assert.match(actions,/v===version&&isCommitted/);
+ assert.match(actions,/if\(!matches\(exact\)&&!matches\(versions,agentId\)\)/);
+ assert.match(actions,/frontvox_save_campaign_voice/);
+});
