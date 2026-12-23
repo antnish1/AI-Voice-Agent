@@ -733,3 +733,12 @@
  margin-top:auto;
  border-top:0!important;
 }
+
+/* Match Call Outcomes card height to Campaign Performance in the same chart row. */
+.crm-app .cp-page .cp-charts{align-items:stretch}
+.crm-app .cp-page .cp-charts>.cp-outcomes-panel{
+ align-self:stretch!important;
+ height:auto!important;
+ min-height:100%!important;
+ box-sizing:border-box;
+}
