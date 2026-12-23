@@ -20,5 +20,5 @@ test("Version change is verified with provider and cannot change agent workflow"
  assert.match(migration,/insert into private_global_voice\.campaign_voice_overrides/);
  assert.match(migration,/private_review_schedule.save_campaign_voice/);
  const launch=read("src/app/api/sarvam/launch/route.ts");
- assert.match(launch,/intro_personalization_verified/);
+ assert.doesNotMatch(launch,/intro_personalization_verified/);
 });
