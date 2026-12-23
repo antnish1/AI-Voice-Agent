@@ -30,7 +30,7 @@ test("requests table uses narrow outer gutters, centered Customer header only, a
  assert.match(scoped,/\.crm-appointment-requests>\.tablewrap/);
  assert.match(scoped,/\.crm-ops-table thead tr>th:first-child/);
  assert.match(scoped,/text-align:center!important;vertical-align:middle!important/);
- assert.match(workflow,/<th>Customer<\/th><th>Booking Ref\.<\/th>/);
+ assert.match(workflow,/<th>Customer Name<\/th><th>Mobile Number<\/th><th>Booking Ref\.<\/th>/);
  assert.match(workflow,/crm-appointment-person/);
  assert.match(workflow,/crm-appointment-add-inline/);
 });
