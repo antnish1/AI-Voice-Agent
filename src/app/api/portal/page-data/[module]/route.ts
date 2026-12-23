@@ -16,6 +16,7 @@ export const dynamic="force-dynamic";
 const headers={"Cache-Control":"private, no-store"};
 export async function GET(request:Request,{params}:{params:Promise<{module:string}>}){
  const {module}=await params;
+ const started=performance.now();
  const query=new URL(request.url).searchParams;
  const searchParams=Promise.resolve(Object.fromEntries(query.entries()));
  const id=query.get("id")??"";
@@ -36,5 +37,8 @@ export async function GET(request:Request,{params}:{params:Promise<{module:strin
  case "campaign-progress": data=await load12({params:Promise.resolve({id})});break;
  default:return NextResponse.json({error:"Unknown module"},{status:404,headers});
  }
- return NextResponse.json(data??{error:"Not authorized"},{status:data?200:403,headers});
+ const durationMs=Math.round(performance.now()-started);
+ // Module and elapsed time only: never log query strings, customer data, or session tokens.
+ console.info("[performance] portal page-data",JSON.stringify({module,durationMs}));
+ return NextResponse.json(data??{error:"Not authorized"},{status:data?200:403,headers:{...headers,"Server-Timing":`portal;dur=${durationMs}`}});
 }

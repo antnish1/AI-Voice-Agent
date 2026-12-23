@@ -23,7 +23,7 @@ test("appointment reader conditionally limits ordinary users and aggregates IT b
  assert.match(appointment,/if\(!itUser\)reminderQuery=reminderQuery\.eq\("dealership_id",dealer\)/);
  assert.match(appointment,/if\(!itUser\)driversQuery=driversQuery\.eq\("dealership_id",dealer\)/);
  assert.match(appointment,/dealership_id:a\.dealership_id,booking_reference:a\.booking_reference/);
- assert.match(appointment,/prospects\.filter\(p=>p\.dealership_id===a\.dealership_id\)/);
+ assert.match(appointment,/prospectsByDealer\.get\(a\.dealership_id\)\?\?\[\]/);
  assert.match(appointmentConsole,/dealershipNames\[r\.dealership_id\]/);
  assert.match(appointmentConsole,/details\.dealership_id===dealershipId/);
 });
