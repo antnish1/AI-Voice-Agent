@@ -48,10 +48,10 @@ export function CampaignProgress(p:Props){
   {label:"Voicemail",value:p.outcomeCounts.voicemail,filter:"Voicemail",art:"missed-call"},
   {label:"No Answer",value:p.outcomeCounts.no_answer,filter:"No Answer",art:"missed-call"},
   {label:"Busy",value:p.outcomeCounts.busy,filter:"Busy",art:"call-pending"},
-  {label:"Appointments",value:appointments,filter:"Appointments",art:"calendar"},
+  {label:"Appointments",value:p.campaignType==="PSF"?null:appointments,filter:"Appointments",art:"calendar"},
   {label:"Remaining",value:remaining,filter:"Pending",art:"scheduled-task"},
  ] as const;
- const visibleKpis=kpis.filter(k=>(p.campaignType!=="PSF"||k.label!=="Appointments")&&typeof k.value==="number"&&k.value>0);
+ const visibleKpis=kpis.filter(k=>typeof k.value==="number"&&k.value>0);
  const showKpis=visibleKpis.length>5;
  const activeFilter=showKpis&&(filter==="All"||visibleKpis.some(k=>k.filter===filter))?filter:"All";
  useEffect(()=>{if(filter!==activeFilter)setFilter(activeFilter);},[filter,activeFilter]);
