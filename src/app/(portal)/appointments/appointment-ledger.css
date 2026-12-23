@@ -2372,3 +2372,10 @@
 .ab .ab-appointments-expanded tbody tr.ab-clickable-appointment-row{cursor:pointer}
 .ab .ab-appointments-expanded tbody tr.ab-clickable-appointment-row:hover td{background:rgba(28,86,149,.055)}
 .ab .ab-appointments-expanded tbody tr.ab-clickable-appointment-row:focus-visible{outline:2px solid #2766a3;outline-offset:-2px}
+
+/* Appointments Requests: denser rows without affecting other tables or tabs. */
+.ab-requests .crm-appointment-requests .crm-ops-table tbody td{padding:6px 11px;line-height:1.25}
+.ab-requests .crm-appointment-person{gap:8px}
+.ab-requests .crm-appointment-avatar{width:27px;height:27px;font-size:11px}
+.ab-requests .crm-appointment-requests .crm-ops-status{padding:4px 8px;font-size:10px;line-height:1.15}
+.ab-requests .crm-appointment-requests .crm-ops-table tbody td small{margin-top:2px}
