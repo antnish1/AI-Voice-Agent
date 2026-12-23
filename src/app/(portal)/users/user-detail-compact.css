@@ -285,3 +285,28 @@
  .crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions{gap:10px}
  .crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions button{min-height:36px}
 }
+
+/* User Details editor: readable glossy actions, including disabled and hover states. */
+:root:root .crm-app.crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions button[type="submit"]{
+ background:linear-gradient(180deg,#fff4a6 0%,#ffdf37 34%,#ffc900 72%,#f2a900 100%)!important;
+ border:1px solid #e8ad00!important;
+ color:#102746!important;
+ -webkit-text-fill-color:#102746!important;
+ text-shadow:0 1px 0 #ffffffa6!important;
+ box-shadow:inset 0 2px 2px #ffffffd9,inset 0 -3px 3px #cc8a0040,0 3px 7px #71520035!important;
+ font-weight:750!important;
+ opacity:1!important;
+}
+:root:root .crm-app.crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions button[type="submit"]:hover:not(:disabled){
+ background:linear-gradient(180deg,#ffe66c,#ffd11a 50%,#e7a500)!important;
+}
+:root:root .crm-app.crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions button[type="submit"]:disabled{
+ opacity:.68!important;cursor:not-allowed!important;
+}
+:root:root .crm-app.crm-app dialog.it-reset-dialog .it-edit-form .it-edit-form-actions .it-edit-cancel{
+ background:linear-gradient(180deg,#fff,#f4f5f6 52%,#e2e5e9)!important;
+ color:#102746!important;-webkit-text-fill-color:#102746!important;
+ border:1px solid #d3d9df!important;
+ box-shadow:inset 0 2px 2px #fff,0 3px 6px #243b5326!important;
+ text-shadow:none!important;
+}
