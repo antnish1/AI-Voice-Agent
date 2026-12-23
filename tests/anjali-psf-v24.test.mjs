@@ -8,7 +8,7 @@ test("Anjali v24 supports customer-specific PSF variables",()=>{
  assert.match(schema,/vehicle_registration_last4/);
  assert.match(schema,/service_advisor/);
 });
-test("PSF live call remains guarded by intro verification",()=>{
- assert.match(launch,/intro_personalization_verified/);
+test("PSF launch requires matching configured agent version without a mandatory intro test",()=>{
+ assert.doesNotMatch(launch,/intro_personalization_verified/);
  assert.match(launch,/profile\.app_version!==version/);
 });
