@@ -1033,3 +1033,68 @@
   font-size:11px!important;padding:5px 9px!important;
  }
 }
+
+/* Dashboard only: reuse the compact Appointments slot composition. */
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-time-groups{
+  gap:12px!important;
+  padding:0 8px 12px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-time-slot-card{
+  overflow:hidden!important;
+  background:#f3f6fc!important;
+  border:1px solid #e1e7f0!important;
+  border-radius:12px!important;
+  box-shadow:0 3px 9px #16344c0b!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-heading{
+  min-height:40px!important;
+  padding:0!important;
+  background:#f3f6fc!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-time{
+  display:flex!important;
+  align-items:center!important;
+  gap:0!important;
+  min-height:40px!important;
+  background:transparent!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-clock{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  height:40px!important;
+  min-width:32px!important;
+  margin:0!important;
+  padding:0 8px!important;
+  background:#123e61!important;
+  color:#a4bfd6!important;
+  border-right:1px solid #416782!important;
+  font-size:17px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-time>strong{
+  display:inline-flex!important;
+  align-items:center!important;
+  height:40px!important;
+  min-height:40px!important;
+  padding:0 22px 0 8px!important;
+  margin:0!important;
+  color:#fff!important;
+  background:#123e61!important;
+  clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)!important;
+  font-size:13px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-count{
+  margin-left:9px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-customer-list{
+  padding:0 4px 4px!important;
+  background:transparent!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card,
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-appointment-card:hover{
+  min-height:52px!important;
+  padding:5px 10px!important;
+  background:#fff!important;
+  border-radius:999px!important;
+  box-shadow:0 3px 8px #17364a23!important;
+}
