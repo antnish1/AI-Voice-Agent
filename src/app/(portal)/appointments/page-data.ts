@@ -88,10 +88,12 @@ export async function loadPageData(){
   driversByAppointment.set(d.appointment_id,[...(driversByAppointment.get(d.appointment_id)??[]),{assignment_status:d.assignment_status}]);
  }
  const verifiedBookingVehicles=await loadAppointmentCallVehicles(supabase,records.map(a=>({id:a.id,dealership_id:a.dealership_id,booking_reference:a.booking_reference})));
+ const prospectsByDealer=new Map<string,typeof prospects>();
+ for(const prospect of prospects){const list=prospectsByDealer.get(prospect.dealership_id)??[];list.push(prospect);prospectsByDealer.set(prospect.dealership_id,list);}
  const appointmentTable=Object.fromEntries(records.map(a=>{
   const kind=a.purpose?.toLowerCase().includes("pickup")?"pickup":"service";
   return [a.id,{
-   ...mergeLinkedAppointmentVehicle(appointmentVehicleData(a,prospects.filter(p=>p.dealership_id===a.dealership_id)),verifiedBookingVehicles.get(a.id)),
+   ...mergeLinkedAppointmentVehicle(appointmentVehicleData(a,prospectsByDealer.get(a.dealership_id)??[]),verifiedBookingVehicles.get(a.id)),
    reminder_status:reminderLabel(remindersByAppointment.get(a.id)??[]),
    driver_status:driverLabel(kind,driversByAppointment.get(a.id)??[])
   }];
