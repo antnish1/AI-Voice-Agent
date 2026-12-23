@@ -942,3 +942,21 @@
 :root[data-theme="dark"] .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat {
   background:var(--panel,#192333)!important;
 }
+
+/* Match Call Logs filter outlines to the compact Export Report button. */
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-header-actions .calllogs-dropdown {
+  min-height:32px!important;
+  height:32px!important;
+  padding:3px 9px!important;
+  border:1px solid #e3e8f1!important;
+  border-radius:7px!important;
+  box-shadow:none!important;
+  background:#fff!important;
+  background-image:none!important;
+}
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-header-actions .calllogs-dropdown select {
+  height:100%!important;
+  min-height:0!important;
+  padding-block:0!important;
+  font-size:11px!important;
+}
