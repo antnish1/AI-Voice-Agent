@@ -107,3 +107,20 @@
 @media (min-width:901px) and (max-width:1150px){
  .crm-app .ab-illustrated-panel .ab-calendar-layout{grid-template-columns:minmax(265px, 30%) minmax(0,1fr)}
 }
+
+
+/* Appointment customer names must remain flat text links, not liquid-glass buttons. */
+.crm-app .ab-table-customer .ab-customer-details-trigger,
+.crm-app .ab-table-customer .ab-customer-details-trigger:hover,
+.crm-app .ab-table-customer .ab-customer-details-trigger:active,
+.crm-app .ab-table-customer .ab-customer-details-trigger:focus-visible {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
