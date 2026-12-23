@@ -27,3 +27,35 @@
  :where(.crm-app, .login-page) :where(button,input[type="submit"],input[type="button"],a.btn-primary,a.primary-link,a[class*="btn-"]):hover,
  :where(.crm-app, .login-page) :where(button,input[type="submit"],input[type="button"],a.btn-primary,a.primary-link,a[class*="btn-"]):active{transform:none!important}
 }
+
+/* Settings navigation is deliberately flat, not part of liquid-glass actions. */
+:where(.crm-app) .settings-ref .settings-ref-sidebar > button,
+:where(.crm-app) .settings-ref .settings-ref-sidebar > button:hover,
+:where(.crm-app) .settings-ref .settings-ref-sidebar > button:active,
+:where(.crm-app) .settings-ref .settings-ref-sidebar > button.active {
+  background-image:none!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  filter:none!important;
+  transform:none!important;
+  border-radius:9px!important;
+  transition:background-color .16s ease,color .16s ease!important;
+}
+:where(.crm-app) .settings-ref .settings-ref-sidebar > button:not(.active){
+  background-color:transparent!important;
+  border-color:transparent!important;
+}
+:where(.crm-app) .settings-ref .settings-ref-sidebar > button:not(.active):hover{
+  background-color:#f5f7fa!important;
+}
+:where(.crm-app) .settings-ref .settings-ref-sidebar > button.active{
+  background-color:#fff0f2!important;
+  border-color:#f3cbd1!important;
+}
+:root[data-theme="dark"] .crm-app .settings-ref .settings-ref-sidebar > button:not(.active):hover{
+  background-color:#263448!important;
+}
+:root[data-theme="dark"] .crm-app .settings-ref .settings-ref-sidebar > button.active{
+  background-color:#482a35!important;
+  border-color:#6e3b48!important;
+}
