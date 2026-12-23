@@ -487,3 +487,8 @@ agentCohortSchemas["PSF-KIA-7061c807-0b27"]={23:[
 agentCohortSchemas["PSF-KIA-7061c807-0b27"][24]=[
  ...agentCohortSchemas["PSF-KIA-7061c807-0b27"][23]
 ];
+
+// v25 removes unsafe test defaults. All per-recipient input keys are unchanged.
+agentCohortSchemas["PSF-KIA-7061c807-0b27"][25]=[
+ ...agentCohortSchemas["PSF-KIA-7061c807-0b27"][24]
+];
