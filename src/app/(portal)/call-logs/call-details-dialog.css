@@ -102,3 +102,21 @@
   border-top:1px solid var(--ccm-border,#e2e7ef);
  }
 }
+
+/* Align the Call Details close icon centrally inside its header button. */
+.crm-app dialog.campaign-call-modal.calllogs-compact-modal .ccm-header .ccm-header-close{
+ flex:0 0 32px;
+ width:32px;
+ height:32px;
+ min-width:32px;
+ min-height:32px;
+ padding:0;
+ margin:0 0 0 auto;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ line-height:1;
+ font-size:22px;
+ text-align:center;
+ align-self:center;
+}
