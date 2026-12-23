@@ -1814,3 +1814,29 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
 @media(prefers-reduced-motion:reduce){
  .crm-app :is(button.calllogs-view-icon,button[class*="view-icon"],button[class*="eye-icon"],button[aria-label^="View "]:has(svg):not(:has(span)),button[title^="View "]:has(svg):not(:has(span)),button:has(>svg>path[d^="M2 12s3.5-6"])){transition:none!important;transform:none!important}
 }
+
+/* Shared rounded water/glass treatment for CRM filter controls and custom option menus.
+   Browser-native select option popovers are OS rendered; full option styling requires
+   converting those controls to accessible custom listboxes. */
+.crm-app :is(select,[role="combobox"],button[aria-haspopup="listbox"],button[aria-haspopup="menu"]):not([disabled]){
+ border-radius:999px!important;
+ background-image:linear-gradient(180deg,#fff 0%,#f8fbff 47%,#e6f0fa 100%)!important;
+ border:1px solid #c8d9e8!important;
+ box-shadow:inset 0 2px 2px #fff, inset 0 -1px 1px #d3e0ec,0 3px 7px #214b7026!important;
+ color:#183953;
+}
+.crm-app :is([role="listbox"],[role="menu"],.ab-glossy-filter-menu){
+ border-radius:16px!important;
+ border:1px solid #d3e1ed!important;
+ background:linear-gradient(160deg,#fff,#f5faff)!important;
+ box-shadow:inset 0 2px 2px #fff,0 9px 20px #173d602b!important;
+ padding:6px!important;
+ overflow:hidden;
+}
+.crm-app :is([role="option"],[role="menuitem"],.ab-glossy-filter-option){
+ border-radius:10px!important;
+}
+.crm-app :is([role="option"],[role="menuitem"],.ab-glossy-filter-option):is(:hover,:focus-visible,[aria-selected="true"]){
+ background:linear-gradient(180deg,#eaf4ff,#dbeafa)!important;
+ box-shadow:inset 0 1px 1px #fff,0 2px 5px #25466a1c!important;
+}
