@@ -6,7 +6,7 @@ const css=readFileSync("src/app/(portal)/callbacks/callback-redesign.css","utf8"
 test("Callbacks identity, search and actions share the toolbar inside the register",()=>{
  const panel=ui.indexOf('className={"crm-operations"');
  const header=ui.indexOf('className="crm-ops-toolbar crm-callback-register-toolbar"');
- const table=ui.indexOf('className="crm-ops-table"');
+ const table=ui.indexOf('<div className="tablewrap"><table className={appointmentDesign?');
  assert.ok(panel>0&&header>panel&&table>header);
  const toolbar=ui.slice(header,ui.indexOf("</header>",header));
  for(const name of ["crm-callback-page-identity","crm-callback-search","crm-callback-toolbar-actions","crm-callback-page-new"])assert.ok(toolbar.includes(name),name);
@@ -31,6 +31,6 @@ test("New Callback keeps existing workflow form and role enforcement",()=>{
  assert.match(ui,/className=\{appointmentDesign\|\|kind==="callbacks"\?"crm-ops-form crm-appointment-create-form":"crm-ops-form"\} action=\{submit\}/);
  assert.doesNotMatch(ui,/className="crm-cb-kpis"/); // KPI cards were intentionally removed.
  assert.match(ui,/aria-label="Filter status"/); // Existing filter remains available.
- assert.match(ui,/className="crm-ops-table"/);
+ assert.match(ui,/<table className=\{appointmentDesign\?"crm-ops-table crm-appointment-requests-table":"crm-ops-table"\}/);
  assert.match(ui,/createWorkflow\(form\)/);
 });
