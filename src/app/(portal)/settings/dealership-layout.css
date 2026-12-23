@@ -165,3 +165,16 @@
 .settings-privacy-actions>.settings-ref-card-action{min-width:0;margin:0}
 .settings-privacy-actions .settings-ref-card-action span{min-width:0}
 @media(max-width:900px){.settings-workspace-unified,.settings-privacy-actions{grid-template-columns:1fr}}
+
+/* Keep the Security Settings change-password row flat, not glossy/3D. */
+.crm-app .settings-ref-card:has(>h3 svg) .settings-ref-card-action[type="button"]:has(strong){
+ box-shadow:none!important;
+ background-image:none!important;
+ transform:none!important;
+}
+.crm-app .settings-ref-card .settings-ref-card-action[type="button"]:has(strong):hover,
+.crm-app .settings-ref-card .settings-ref-card-action[type="button"]:has(strong):active{
+ box-shadow:none!important;
+ background-image:none!important;
+ transform:none!important;
+}
