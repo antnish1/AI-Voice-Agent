@@ -2452,3 +2452,13 @@
   left:auto!important;
   box-shadow:none!important;
 }
+
+/* Calendar appointment cards: keep the bright white hover appearance at rest.
+   Hover remains visually stable; only calendar cards are affected. */
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-slot-customer,
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-slot-customer:hover,
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="calendar"] .ab-illustrated-panel .ab-slot-customer:focus-visible {
+  background: #fff !important;
+  background-image: none !important;
+  border-color: #e5eaf2 !important;
+}
