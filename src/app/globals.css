@@ -1701,3 +1701,10 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
 @media(prefers-reduced-motion:reduce){
  .crm-app table tbody tr > td{transition:none}
 }
+
+/* Appointments calendar: white surface and white date tiles. */
+.crm-app .appointments-calendar-card,
+.crm-app .appointments-calendar-grid,
+.crm-app .appointments-calendar-grid .appointments-calendar-day:not(.selected){background-color:#fff}
+.crm-app .appointments-calendar-grid .appointments-calendar-day:not(.selected):hover{background-color:#f6faff}
+.crm-app .appointments-calendar-grid .appointments-calendar-day.selected{background-color:#12356f;color:#fff}
