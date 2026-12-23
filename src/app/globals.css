@@ -1736,3 +1736,41 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
 .crm-app .frontier-reference-sidebar .frontier-campaign-toggle::before,
 .crm-app .frontier-reference-sidebar .frontier-campaign-toggle::after{content:none!important;display:none!important}
 .crm-app .frontier-reference-sidebar .frontier-campaign-toggle svg{filter:none!important;box-shadow:none!important;text-shadow:none!important}
+
+
+/* Consistent raised water/glass appearance for filter dropdowns site-wide.
+   Excludes data-entry forms, dialogs, calendar dates, and table content. */
+.crm-app :is(
+ .calllogs-dropdown,
+ .calllogs-filter,
+ .reports-ref-filter-button,
+ .reports-ref-filters select,
+ .reports-ref-filter-expanded select,
+ .ref-date-filters select,
+ [class*="filter"] select,
+ [class*="filters"] select,
+ select[class*="filter"],
+ select[class*="status"],
+ select[class*="dealership"],
+ select[class*="campaign"]
+):not(dialog *):not(form *){
+ border:1px solid #d8e1e9!important;
+ border-radius:999px!important;
+ background-color:#fff!important;
+ background-image:radial-gradient(ellipse 90% 65% at 50% 0%,#ffffff,transparent 85%),linear-gradient(180deg,#fff 0%,#f8fafc 48%,#e8edf3 100%)!important;
+ color:#1d3853!important;
+ box-shadow:inset 0 2px 2px #ffffff,inset 0 -2px 2px #c8d2dc80,0 3px 5px #263e572e,0 6px 12px #263e5714!important;
+ text-shadow:none!important;
+ transition:box-shadow .16s ease,transform .16s ease,background-color .16s ease!important;
+}
+@media(hover:hover) and (pointer:fine){
+ .crm-app :is(.calllogs-dropdown,.calllogs-filter,.reports-ref-filter-button,.reports-ref-filters select,.reports-ref-filter-expanded select,.ref-date-filters select,[class*="filter"] select,[class*="filters"] select,select[class*="filter"],select[class*="status"],select[class*="dealership"],select[class*="campaign"]):not(dialog *):not(form *):hover{
+  transform:translateY(-1px);box-shadow:inset 0 2px 2px #fff,0 5px 10px #263e5730,0 8px 14px #263e5718!important;
+ }
+}
+.crm-app :is(.calllogs-dropdown,.calllogs-filter,.reports-ref-filter-button,.reports-ref-filters select,.reports-ref-filter-expanded select,.ref-date-filters select,[class*="filter"] select,[class*="filters"] select,select[class*="filter"],select[class*="status"],select[class*="dealership"],select[class*="campaign"]):not(dialog *):not(form *):focus-visible{
+ outline:2px solid #3b83b5!important;outline-offset:2px!important;
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-app :is(.calllogs-dropdown,.calllogs-filter,.reports-ref-filter-button,[class*="filter"] select,[class*="filters"] select,select[class*="filter"]){transition:none!important;transform:none!important}
+}
