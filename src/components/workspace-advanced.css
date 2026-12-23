@@ -64,3 +64,32 @@
 .frontier-advanced-result{min-height:44px}
 /* Dynamic connection checks, errors, status and timestamps remain readable. */
 .frontier-advanced-result small{display:block}
+
+
+/* Flat Advanced Settings controls: remove inherited liquid-glass/3D styling.
+   Scoped to the four section headers and their two action buttons only. */
+.crm-app .settings-ref .frontier-advanced-panel .frontier-advanced-section-toggle,
+.crm-app .settings-ref .frontier-advanced-panel .frontier-advanced-section-toggle:hover,
+.crm-app .settings-ref .frontier-advanced-panel .frontier-advanced-section-toggle:active {
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  filter:none!important;
+  transform:none!important;
+  border-radius:0!important;
+}
+.crm-app .settings-ref .frontier-advanced-panel .frontier-advanced-action,
+.crm-app .settings-ref .frontier-advanced-panel .frontier-advanced-action:hover,
+.crm-app .settings-ref .frontier-advanced-panel .frontier-advanced-action:active {
+  background-image:none!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  filter:none!important;
+  transform:none!important;
+  border-radius:7px!important;
+}
+.crm-app .settings-ref .frontier-advanced-panel .frontier-advanced-action:active:not(:disabled) {
+  background-color:color-mix(in srgb,var(--adv-accent) 17%,var(--adv-surface))!important;
+}
