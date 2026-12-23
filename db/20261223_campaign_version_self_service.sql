@@ -1,4 +1,4 @@
--- Authorized campaign edits synchronize the PSF profile; new versions reset voice verification.
+-- Authorized campaign edits pin the selected voice version per campaign; dealership profile is unchanged.
 CREATE OR REPLACE FUNCTION private_review_schedule.save_campaign_voice(p_campaign uuid, p_dealership uuid, p_agent text, p_version integer, p_connection text, p_caller text, p_expected jsonb)
  RETURNS void
  LANGUAGE plpgsql
@@ -18,7 +18,7 @@ begin
  if actual is distinct from p_expected then raise exception 'Voice configuration changed; refresh';end if;
  if cfg->>'campaign_type'='PSF' then
   if not exists(select 1 from public.campaign_voice_type_profiles p where p.dealership_id=p_dealership and p.campaign_type='PSF' and p.active and p.agent_id=p_agent and p.connection_id=p_connection and p.caller_number=p_caller) then raise exception 'PSF agent and caller must match approved dealership profile';end if;
-  update public.campaign_voice_type_profiles set app_version=p_version,intro_personalization_verified=case when app_version=p_version then intro_personalization_verified else false end,updated_at=now() where dealership_id=p_dealership and campaign_type='PSF';
+  -- Per-campaign version is stored in the override below. Do not modify the dealership-wide PSF profile.
  end if;
  proposed:=jsonb_build_object('agentId',p_agent,'version',p_version::text,'connectionId',p_connection,'callerNumber',p_caller);
  insert into private_global_voice.campaign_voice_overrides(campaign_id,dealership_id,agent_id,app_version,connection_id,caller_number,updated_by)
