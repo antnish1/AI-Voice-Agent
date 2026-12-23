@@ -183,3 +183,34 @@
   position:static!important;flex:0 0 auto!important;align-self:stretch!important;
   margin-top:4px!important;margin-bottom:7px!important;
 }
+
+/* Appointments only: flat month/year selectors and filter dropdowns, no liquid/glossy 3D. */
+.crm-app .ab-illustrated-panel .ab-calendar-period-pickers .ab-calendar-period-trigger,
+.crm-app .ab-illustrated-panel .ab-calendar-picker-menu,
+.crm-app .ab-illustrated-panel .ab-calendar-picker-menu button,
+.crm-app .ab-illustrated-panel .ab-glossy-filter-trigger,
+.crm-app .ab-illustrated-panel .ab-glossy-filter-menu,
+.crm-app .ab-illustrated-panel .ab-glossy-filter-option{
+ background-image:none!important;box-shadow:none!important;text-shadow:none!important;
+ filter:none!important;transform:none!important;
+}
+.crm-app .ab-illustrated-panel .ab-calendar-period-pickers .ab-calendar-period-trigger,
+.crm-app .ab-illustrated-panel .ab-glossy-filter-trigger{
+ background:#fff!important;border:1px solid #d9e0e7!important;border-radius:8px!important;
+}
+.crm-app .ab-illustrated-panel .ab-calendar-picker-menu,
+.crm-app .ab-illustrated-panel .ab-glossy-filter-menu{
+ background:#fff!important;border:1px solid #d9e0e7!important;border-radius:8px!important;
+}
+.crm-app .ab-illustrated-panel .ab-calendar-picker-menu button,
+.crm-app .ab-illustrated-panel .ab-glossy-filter-option{
+ background:#fff!important;border-radius:5px!important;
+}
+.crm-app .ab-illustrated-panel .ab-calendar-picker-menu button:hover,
+.crm-app .ab-illustrated-panel .ab-glossy-filter-option:hover{
+ background:#f1f5f9!important;
+}
+.crm-app .ab-illustrated-panel .ab-calendar-picker-menu button[aria-selected="true"],
+.crm-app .ab-illustrated-panel .ab-glossy-filter-option[aria-selected="true"]{
+ background:#e8f0fb!important;
+}
