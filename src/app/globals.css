@@ -1683,3 +1683,21 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
 .crm-app :is(.calllogs-table-footer,.customers-table-footer,.reports-table-footer,.fc-campaign-footer,.frontvox-table-footer){padding:6px 10px!important;min-height:40px!important;gap:8px!important}
 .crm-app .calllogs-table-footer{font-size:11px!important}
 @media(max-width:600px){.crm-app nav.frontvox-pagination{gap:3px!important}.crm-app :is(.calllogs-table-footer,.customers-table-footer,.reports-table-footer,.fc-campaign-footer,.frontvox-table-footer){padding:5px 8px!important}}
+
+
+/* Shared Reports-style table row hover for all CRM pages.
+   Target data cells rather than only tr: page-specific cell backgrounds
+   must not obscure the full-width highlight. */
+.crm-app table tbody tr:not(.skeleton-row):not([aria-hidden="true"]) > td{
+ transition:background-color 160ms ease;
+}
+:root:not([data-theme="dark"]) .crm-app table tbody tr:not(.skeleton-row):not([aria-hidden="true"]):hover > td,
+:root:not([data-theme="dark"]) .crm-app table tbody tr:not(.skeleton-row):not([aria-hidden="true"]):focus-within > td{
+ background-color:#f0f7fb!important;
+}
+:root[data-theme="dark"] .crm-app table tbody tr:not(.skeleton-row):not([aria-hidden="true"]):is(:hover,:focus-within) > td{
+ background-color:#243a50!important;
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-app table tbody tr > td{transition:none}
+}
