@@ -596,3 +596,39 @@ dialog.it-create-dealer-dialog .it-create-dealer-actions button[type="submit"]:d
 dialog.it-create-dealer-dialog .it-create-dealer-actions button[type="submit"] svg{
  flex:none;opacity:1!important;color:inherit!important;
 }
+
+
+/* Dealership confirmation: align the close control to the far-right edge. */
+.crm-app dialog.it-dealer-disable-dialog .it-dealer-disable-heading{
+ display:flex!important;align-items:center!important;width:100%;min-width:0;
+}
+.crm-app dialog.it-dealer-disable-dialog .it-dealer-disable-heading>div{min-width:0}
+.crm-app dialog.it-dealer-disable-dialog .it-dealer-disable-heading .it-dealer-modal-close{
+ position:static!important;inset:auto!important;transform:none!important;
+ margin:0 0 0 auto!important;flex:0 0 32px!important;
+ width:32px!important;height:32px!important;padding:0!important;
+ display:grid!important;place-items:center!important;line-height:1!important;
+ font-size:20px!important;color:#34445a!important;-webkit-text-fill-color:#34445a!important;
+ border:1px solid #e1e5ea!important;border-radius:50%!important;
+ background:#f6f8fa!important;background-image:none!important;
+ box-shadow:none!important;text-shadow:none!important;
+}
+/* Keep the confirmation label legible before and after the required phrase is entered. */
+.crm-app dialog.it-dealer-disable-dialog .it-dealer-disable-actions button[type="submit"]{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;min-width:0;line-height:1.2!important;
+ font-weight:700!important;font-size:14px!important;
+ opacity:1!important;visibility:visible!important;text-shadow:none!important;
+}
+.crm-app dialog.it-dealer-disable-dialog .it-dealer-disable-actions button[type="submit"]:disabled{
+ background:#e7ebf0!important;background-image:none!important;
+ border-color:#cbd3dc!important;color:#526174!important;
+ -webkit-text-fill-color:#526174!important;
+ box-shadow:inset 0 1px 1px #fff,0 2px 4px #1b2b4018!important;
+ cursor:not-allowed!important;
+}
+.crm-app dialog.it-dealer-disable-dialog .it-dealer-disable-actions button[type="submit"]:not(:disabled){
+ background:#153c60!important;background-image:linear-gradient(180deg,#32658a,#153c60)!important;
+ border-color:#153c60!important;color:#fff!important;
+ -webkit-text-fill-color:#fff!important;
+}
