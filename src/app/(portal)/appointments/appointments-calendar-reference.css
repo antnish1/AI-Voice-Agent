@@ -124,3 +124,19 @@
   border-radius: 0 !important;
   padding: 0 !important;
 }
+
+/* Keep the Appointments month grid content-sized, matching the compact dashboard calendar.
+   A stretched grid track previously created a large blank band after weekday labels. */
+@media (min-width:901px) {
+ .crm-app .ab-illustrated-panel .ab-month {display:flex;flex-direction:column;align-self:start;height:auto!important;min-height:0!important;}
+ .crm-app .ab-illustrated-panel .ab-month-grid {
+   display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));
+   grid-template-rows:22px repeat(6,42px)!important;
+   grid-auto-rows:42px!important;align-content:start!important;align-items:stretch!important;
+   height:auto!important;min-height:0!important;max-height:none!important;
+   padding:5px 9px 5px!important;row-gap:3px!important;column-gap:3px!important;
+ }
+ .crm-app .ab-illustrated-panel .ab-month-grid .ab-weekday {height:22px!important;min-height:0!important;line-height:16px!important;padding:2px 0 4px!important;align-self:center!important;}
+ .crm-app .ab-illustrated-panel .ab-month-grid .ab-date,
+ .crm-app .ab-illustrated-panel .ab-month-grid .ab-date-spacer {height:42px!important;min-height:0!important;max-height:42px!important;}
+}
