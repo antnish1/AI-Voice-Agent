@@ -22,7 +22,7 @@ export function parseCSV(value:string):string[][]{
 }
 export function prepareRecipients(text:string,options:{phoneColumn:string;consentColumn:string;dncColumn:string;variableMapping?:Record<string,string>}):PreparedRecipients{
  const records=parseCSV(text);
- if(records.length<2||records.length>251)throw Error("Supply 1–250 recipient rows with headers.");
+ if(records.length<2||records.length>50001)throw Error("Supply 1–50,000 recipient rows with headers.");
  const headers=records[0].map(x=>x.trim());
  if(headers.some(x=>!x||x.length>100)||new Set(headers).size!==headers.length)throw Error("CSV headers must be unique and nonempty.");
  for(const key of [options.phoneColumn,options.consentColumn,options.dncColumn])if(!headers.includes(key))throw Error("Missing required column: "+key);

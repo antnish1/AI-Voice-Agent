@@ -112,7 +112,7 @@ export async function POST(request:Request){
   let reference:string|undefined;
   if(creating){
    const count=parseCSV(await file.text()).length-1;
-   if(count<1||count>250)return NextResponse.json({error:"Select 1–250 customer records per campaign."},{status:400});
+   if(count<1||count>50000)return NextResponse.json({error:"Select 1–50,000 customer records per campaign."},{status:400});
    const requestedRetry=campaignRetryPolicy({max_retries:Number(form.get("maxRetries")??0),retry_interval_minutes:Number(form.get("retryIntervalMinutes")??60)});
    const created=await createValidatedCampaignDraft(requestedDealer,String(form.get("filename")??file.name),count,"",String(form.get("period")??""),requestedRetry,workflow);
    if(!created.id)return NextResponse.json({error:created.error??"Could not allocate campaign."},{status:400});
