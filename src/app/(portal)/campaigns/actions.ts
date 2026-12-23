@@ -87,8 +87,21 @@ export async function saveCampaignVoice(id:string,dealershipId:string,voice:Camp
    };
    const exact=await fetchVersion(url,"exact");
    const versions=matches(exact)?null:await fetchVersion(base+"/api/app-authoring/v1/orgs/"+org+"/workspaces/"+workspace+"/apps/"+encodeURIComponent(agentId)+"/versions","versions");
-   if(!matches(exact)&&!matches(versions,agentId))
+   if(!matches(exact)&&!matches(versions,agentId)){
+    // Probe a documented read-only workspace endpoint to distinguish credentials
+    // from an unavailable agent route. Never log credentials or provider bodies.
+    try{
+     const probe=await fetch(base+"/api/app-authoring/v1/orgs/"+org+"/workspaces/"+workspace+"/deployments?limit=1",{
+      headers,cache:"no-store",signal:AbortSignal.timeout(12000)
+     });
+     console.warn("Sarvam workspace credential probe",{endpoint:"deployments",httpStatus:probe.status});
+    }catch(error){
+     console.warn("Sarvam workspace credential probe unavailable",{
+      reason:error instanceof Error?error.name:"unknown"
+     });
+    }
     return {error:"Sarvam could not confirm this exact committed agent version. Ask IT to check Sarvam version access; no settings changed."};
+   }
   }catch{return {error:"Sarvam version verification is unavailable. No settings changed."};}
   }
   const next={agentId,version:String(version),connectionId,callerNumber};
