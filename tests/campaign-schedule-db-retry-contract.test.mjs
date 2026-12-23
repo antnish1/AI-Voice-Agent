@@ -33,11 +33,12 @@ test("existing web editor and provider policy both accept the same three-by-five
  assert.match(retry,/RETRY_INTERVALS=\[5,30,60,120\]/);
 });
 
-test("early source follow-up dates can be overridden only for an explicitly approved KIA campaign",()=>{
+test("internal source follow-up dates do not override the approved campaign schedule",()=>{
  const source=readFileSync("src/app/api/sarvam/launch/route.ts","utf8");
  assert.match(source,/allow_early_kia_outreach\?:boolean/);
- assert.match(source,/version>=108&&setup\.allow_early_kia_outreach!==true/);
- assert.match(source,/blocked_recipient_rows:earlyKiaRows\.slice\(0,30\)/);
+ assert.doesNotMatch(source,/earlyKiaRows/);
+ assert.match(source,/const approvedStart=/);
+ assert.match(source,/hasCallingWindow\(start,end,schedule\.days/);
  assert.match(source,/privacyIssues\.length/);
  assert.match(source,/confirmedLaunch!==true/);
  assert.match(source,/frontvox_reserve_direct_launch/);
