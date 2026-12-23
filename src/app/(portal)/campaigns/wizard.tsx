@@ -58,6 +58,23 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
   try{
    const rows=/\.xlsx$/i.test(file.name)?await excelToRows(file):parseCsv(await file.text());
    if(rows.length<2||rows.length>251)throw Error("Upload 1–250 recipient rows per campaign.");
+   // CRM-friendly SMR workbook: convert to the existing validated service recipient contract.
+   // The dealership, consent screening and voice profile remain server-controlled.
+   if(campaignType==="SMR"&&rows[0].includes("Mobile Number")&&rows[0].includes("Customer Name")){
+    const source=rows[0].map(h=>h.trim());
+    const mandatory=["Customer Name","Mobile Number","Vehicle Model","Followup Date","Service Type"];
+    for(const key of mandatory)if(!source.includes(key))throw Error("Missing CRM column: "+key);
+    const names=["phone_number","customer_name","vehicle_model","last_service_date","next_service_due_date","service_type","service_category","last_reported_mileage","complimentary_pickup_drop_available","active_offer_description","vehicle_registration_number","customer_followup_target_date","vin_chassis_number","customer_id","follow_up_id"];
+    const date=(raw:string)=>{const v=(raw??"").trim();if(!v)return "";if(/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return v;if(/^\\d+(?:\\.\\d+)?$/.test(v)){const n=Number(v);if(n>20000&&n<100000)return new Date(Date.UTC(1899,11,30)+Math.floor(n)*86400000).toISOString().slice(0,10);}const m=v.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);if(m){const d=new Date(Date.UTC(+m[3],+m[2]-1,+m[1]));if(d.getUTCFullYear()===+m[3]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[1])return d.toISOString().slice(0,10);}throw Error("Invalid CRM date: "+v);};
+    const get=(r:string[],key:string)=>r[source.indexOf(key)]?.trim()??"";
+    const converted=rows.slice(1).map((r,i)=>{const follow=date(get(r,"Followup Date"));if(!follow)throw Error("Missing follow-up date at row "+(i+2));return [
+      get(r,"Mobile Number"),get(r,"Customer Name"),get(r,"Vehicle Model"),date(get(r,"Last Service Date")),
+      date(get(r,"Due Date")),get(r,"Service Type"),get(r,"Service Type"),get(r,"Last Service Mileage"),
+      "FALSE",get(r,"Special Message"),get(r,"Registration Number"),follow,
+      get(r,"VIN / Chassis Number"),get(r,"Customer ID"),get(r,"Follow Up ID")
+    ];});
+    rows.splice(0,rows.length,names,...converted);
+   }
    const rawHeaders=rows[0].map(x=>x.trim());
    const headers=rawHeaders.includes("user_phone_number")||rawHeaders.includes("phone_number")?rawHeaders.map(normalizeRegistrationHeader):rawHeaders;
    rows[0]=headers;
