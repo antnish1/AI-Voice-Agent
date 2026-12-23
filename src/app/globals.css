@@ -1840,3 +1840,47 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
  background:linear-gradient(180deg,#eaf4ff,#dbeafa)!important;
  box-shadow:inset 0 1px 1px #fff,0 2px 5px #25466a1c!important;
 }
+
+/* Global CRM search fields: a single rounded glossy outer focus surface.
+   Scoped to identifiable search inputs, not form fields or editable dialogs. */
+.crm-app :is(
+ input[type="search"],
+ input[placeholder^="Search "],
+ input[placeholder^="Search..."],
+ input[placeholder^="Search by"],
+ input[aria-label^="Search "]
+){
+ border:0!important;outline:0!important;box-shadow:none!important;
+ background:transparent!important;min-width:0;
+}
+.crm-app :is(
+ input[type="search"],
+ input[placeholder^="Search "],
+ input[placeholder^="Search..."],
+ input[placeholder^="Search by"],
+ input[aria-label^="Search "]
+):is(:focus,:focus-visible){
+ outline:0!important;box-shadow:none!important;border:0!important;
+}
+.crm-app :is(div,label):has(> input[type="search"]),
+.crm-app :is(div,label):has(> input[placeholder^="Search "]),
+.crm-app :is(div,label):has(> input[placeholder^="Search..."]),
+.crm-app :is(div,label):has(> input[placeholder^="Search by"]),
+.crm-app :is(div,label):has(> input[aria-label^="Search "]){
+ border:1px solid #c8dceb!important;border-radius:999px!important;
+ background:linear-gradient(180deg,#fff 0%,#fbfdff 44%,#e9f4fd 100%)!important;
+ box-shadow:inset 0 2px 2px #fff,inset 0 -2px 2px #d3e4f1,0 4px 10px #194b722a!important;
+ transition:border-color .16s ease,box-shadow .16s ease!important;
+}
+.crm-app :is(div,label):has(> input[type="search"]):focus-within,
+.crm-app :is(div,label):has(> input[placeholder^="Search "]):focus-within,
+.crm-app :is(div,label):has(> input[placeholder^="Search..."]):focus-within,
+.crm-app :is(div,label):has(> input[placeholder^="Search by"]):focus-within,
+.crm-app :is(div,label):has(> input[aria-label^="Search "]):focus-within{
+ border-color:#248bff!important;
+ box-shadow:inset 0 2px 2px #fff,inset 0 -2px 2px #d3e4f1,0 0 0 2px #248bff,0 6px 15px #2371bb45!important;
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-app :is(div,label):has(> input[type="search"]),
+ .crm-app :is(div,label):has(> input[placeholder^="Search "]){transition:none!important}
+}
