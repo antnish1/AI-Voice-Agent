@@ -1032,3 +1032,18 @@
 @media(prefers-reduced-motion:reduce){
  :root:root .crm-app.crm-app .calllogs-reference .calllogs-search{transition:none!important}
 }
+
+/* Call Logs filters: one border on the outer control, not on the nested select. */
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-header-actions .calllogs-dropdown select,
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-header-actions .calllogs-dropdown select:is(:hover,:focus,:active){
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border-radius:0!important;
+}
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-header-actions .calllogs-dropdown:focus-within{
+ outline:2px solid #3986cd;
+ outline-offset:2px;
+}
