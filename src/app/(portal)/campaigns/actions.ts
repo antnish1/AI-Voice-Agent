@@ -56,12 +56,35 @@ export async function saveCampaignVoice(id:string,dealershipId:string,voice:Camp
    const {requireProviderConfig}=await import("@/lib/sarvam/outbound-provider");
    const {key,base,org,workspace}=requireProviderConfig();
    const url=base+"/api/app-authoring/v1/orgs/"+org+"/workspaces/"+workspace+"/apps/"+encodeURIComponent(agentId)+"?app_version="+version;
-   const response=await fetch(url,{headers:{"X-API-Key":key,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(12000)});
-   if(!response.ok)return {error:"Could not verify this agent version with Sarvam. Select a committed version and retry."};
-   const data:unknown=await response.json();
-   const record=data&&typeof data==="object"?data as Record<string,unknown>:{};
-   const agent=record.config&&typeof record.config==="object"?record.config as Record<string,unknown>:record;
-   if(agent.app_id!==agentId||Number(agent.app_version)!==version)return {error:"Sarvam did not confirm the exact requested agent version."};
+   const headers={"X-API-Key":key,Accept:"application/json"};
+   const fetchVersion=async(target:string)=>{
+    const response=await fetch(target,{headers,cache:"no-store",signal:AbortSignal.timeout(12000)});
+    if(!response.ok)return null;
+    return response.json() as Promise<unknown>;
+   };
+   const asObject=(value:unknown):Record<string,unknown>|null=>value!==null&&typeof value==="object"&&!Array.isArray(value)?value as Record<string,unknown>:null;
+   const isCommitted=(value:unknown)=>typeof value==="string"&&["committed","published","deployed"].includes(value.toLowerCase());
+   // Sarvam may wrap a version in config/data or return a versions collection.
+   // Never approve the mutable draft, an unrelated agent, or an unversioned record.
+   const matches=(value:unknown,parentAgentId?:string):boolean=>{
+    const obj=asObject(value);
+    if(!obj)return false;
+    const id=obj.app_id??obj.agent_id??parentAgentId;
+    const v=Number(obj.app_version??obj.version);
+    if(id===agentId&&v===version&&isCommitted(obj.status??obj.version_status))return true;
+    for(const key of ["config","data","agent","app","result"]){
+     const nested=asObject(obj[key]);
+     if(nested&&matches(nested,typeof id==="string"?id:parentAgentId))return true;
+    }
+    for(const key of ["versions","items"]){
+     if(Array.isArray(obj[key])&&(obj[key] as unknown[]).some(item=>matches(item,typeof id==="string"?id:parentAgentId)))return true;
+    }
+    return false;
+   };
+   const exact=await fetchVersion(url);
+   const versions=matches(exact)?null:await fetchVersion(base+"/api/app-authoring/v1/orgs/"+org+"/workspaces/"+workspace+"/apps/"+encodeURIComponent(agentId)+"/versions");
+   if(!matches(exact)&&!matches(versions,agentId))
+    return {error:"Sarvam could not confirm this exact committed agent version. Ask IT to check Sarvam version access; no settings changed."};
   }catch{return {error:"Sarvam version verification is unavailable. No settings changed."};}
   }
   const next={agentId,version:String(version),connectionId,callerNumber};

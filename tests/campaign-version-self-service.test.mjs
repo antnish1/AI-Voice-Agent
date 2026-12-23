@@ -13,7 +13,7 @@ test("Campaign editor looks up latest Sarvam version without allowing automatic 
 });
 test("Version change is verified with provider and cannot change agent workflow",()=>{
  const actions=read("src/app/(portal)/campaigns/actions.ts");
- assert.match(actions,/Sarvam did not confirm the exact requested agent version/);
+ assert.match(actions,/Sarvam could not confirm this exact committed agent version/);
  assert.match(actions,/PSF campaigns must use the configured Anjali agent/);
  const migration=read("db/20261223_campaign_version_self_service.sql");
  assert.doesNotMatch(migration,/update public\.campaign_voice_type_profiles set app_version/);
