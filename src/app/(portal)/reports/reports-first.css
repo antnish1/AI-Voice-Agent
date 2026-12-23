@@ -283,3 +283,19 @@
 .reports-first .reports-heading-analytics-trigger:focus-visible{outline:2px solid #117f90;outline-offset:2px}
 :root[data-theme="dark"] .reports-first .reports-heading-analytics-trigger{background:#182538;border-color:#41546b;color:#e6edf6}
 :root[data-theme="dark"] .reports-first .reports-heading-analytics-trigger[aria-expanded="true"]{background:#482735;border-color:#ba6675;color:#ffbdc7}
+
+/* Reports category tabs: flat controls, no global glossy/water/3D button treatment. */
+:root:root .crm-app.crm-app .reports-first .reports-ref-toolbar .reports-ref-tabs button,
+:root:root .crm-app.crm-app .reports-first .reports-ref-toolbar .reports-ref-tabs button:is(:hover,:focus-visible,:active){
+ background-image:none!important;
+ box-shadow:none!important;
+ text-shadow:none!important;
+ filter:none!important;
+ transform:none!important;
+ border-radius:8px 8px 0 0!important;
+ transition:color .15s ease,background-color .15s ease!important;
+}
+:root:root .crm-app.crm-app .reports-first .reports-ref-toolbar .reports-ref-tabs button::before,
+:root:root .crm-app.crm-app .reports-first .reports-ref-toolbar .reports-ref-tabs button::after{
+ box-shadow:none!important;filter:none!important;
+}
