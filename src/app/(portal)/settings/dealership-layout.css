@@ -203,3 +203,22 @@
  .crm-app .settings-workspace-unified .frontier-motion-settings .frontier-motion-option{padding:8px 3px!important;gap:4px!important}
  .crm-app .settings-workspace-unified .frontier-motion-settings .frontier-motion-option strong{font-size:11px!important}
 }
+
+/* Settings overview: remove redundant second-line descriptions, keep status and controls. */
+.crm-app .settings-ref-card-grid > .settings-ref-card > p,
+.crm-app .settings-ref-card-grid .frontier-motion-settings > p,
+.crm-app .settings-ref-card-grid .frontier-motion-option small,
+.crm-app .settings-ref-card-grid .settings-ref-card-action small,
+.crm-app .settings-ref-card-grid .settings-ref-footnote {
+ display:none!important;
+}
+.crm-app .settings-ref-card-grid .frontier-motion-settings fieldset{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:8px!important;margin-top:10px!important;
+}
+.crm-app .settings-ref-card-grid .frontier-motion-option{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:40px!important;padding:8px!important;gap:8px!important;
+}
+.crm-app .settings-ref-card-grid .frontier-motion-option strong{white-space:nowrap}
+@media(max-width:480px){.crm-app .settings-ref-card-grid .frontier-motion-settings fieldset{gap:4px!important}.crm-app .settings-ref-card-grid .frontier-motion-option{padding:6px 2px!important}}
