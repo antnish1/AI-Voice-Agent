@@ -25,7 +25,6 @@ export async function loadCustomers(params:{q?:string;page?:string;campaign?:str
  const campaignNames=new Map(campaigns.map(c=>[c.id,c.name]));
  const linkNames=new Map(links.map(l=>[l.dealership_id+"|"+l.sarvam_campaign_id,campaignNames.get(l.campaign_id)??l.sarvam_campaign_id]));
  const makeQuery=()=>{let q=scope(supabase.from("customers").select("id,name,mobile,consent_status,do_not_call,created_at,dealership_id"));if(query)q=q.or(`name.ilike.%${query}%,mobile.ilike.%${query}%`);return q.order("created_at",{ascending:false}).order("id");};
- const [calls,active,total,callbacks]=await Promise.all([readAll<{customer_id:string|null;started_at:string|null;status:string;sarvam_campaign_id:string|null;dealership_id:string}>(()=>scope(supabase.from("voice_call_records").select("customer_id,started_at,status,sarvam_campaign_id,dealership_id")).not("customer_id","is",null).order("id")),scope(supabase.from("customers").select("id",{head:true,count:"exact"})).eq("consent_status","verified").eq("do_not_call",false),scope(supabase.from("customers").select("id",{head:true,count:"exact"})),readAll<{customer_id:string|null}>(()=>scope(supabase.from("crm_callbacks").select("customer_id")).in("status",["pending","requested","scheduled"]).not("customer_id","is",null).order("id"))]);
  const simplePage=!exportAll&&campaignFilter==="all"&&(summary==="all"||summary==="active");
  const customerQuery=()=>summary==="active"?makeQuery().eq("consent_status","verified").eq("do_not_call",false):makeQuery();
  let countQuery=scope(supabase.from("customers").select("id",{count:"exact",head:true}));if(query)countQuery=countQuery.or(`name.ilike.%${query}%,mobile.ilike.%${query}%`);if(summary==="active")countQuery=countQuery.eq("consent_status","verified").eq("do_not_call",false);
@@ -35,6 +34,19 @@ export async function loadCustomers(params:{q?:string;page?:string;campaign?:str
  const pageResult=simplePage?await customerQuery().range((sqlPage-1)*PAGE_SIZE,sqlPage*PAGE_SIZE-1):null;
  if(pageResult?.error)throw Error("Unable to load customer page.");
  const allCustomers=simplePage?(pageResult?.data??[]) as (CustomerRow&{dealership_id:string})[]:await readAll<CustomerRow&{dealership_id:string}>(makeQuery);
+ // Fetch detailed call and callback data only for the current customer page on
+ // ordinary directory views. Filtered exports and cross-customer views retain
+ // their full scoped history so campaign/summary matching stays correct.
+ const visibleIds=allCustomers.map(c=>c.id);
+ const callQuery=()=>{let q=scope(supabase.from("voice_call_records").select("customer_id,started_at,status,sarvam_campaign_id,dealership_id")).not("customer_id","is",null);if(simplePage)q=q.in("customer_id",visibleIds);return q.order("id");};
+ const callbackQuery=()=>{let q=scope(supabase.from("crm_callbacks").select("customer_id")).in("status",["pending","requested","scheduled"]).not("customer_id","is",null);if(simplePage)q=q.in("customer_id",visibleIds);return q.order("id");};
+ const [calls,callbacks,aggregated]=await Promise.all([
+  simplePage&&!visibleIds.length?Promise.resolve([]):readAll<{customer_id:string|null;started_at:string|null;status:string;sarvam_campaign_id:string|null;dealership_id:string}>(callQuery),
+  simplePage&&!visibleIds.length?Promise.resolve([]):readAll<{customer_id:string|null}>(callbackQuery),
+  supabase.rpc("crm_customer_directory_metrics",{p_dealership_id:it&&dealerFilter==="all"?null:dealerFilter==="all"?id:dealerFilter})
+ ]);
+ if(aggregated.error)throw Error("Unable to load customer summary counts.");
+ const aggregatedMetrics=aggregated.data as {total:number;active:number;contacted:number;followup:number};
  const campaignCustomers=new Set<string>();
  if(campaignFilter!=="all"){
   const target=campaigns.find(c=>c.id===campaignFilter)!;
@@ -71,7 +83,7 @@ export async function loadCustomers(params:{q?:string;page?:string;campaign?:str
   detailCallbacks.data.push(...chunkCallbacks);
  }
  const latest=new Map<string,typeof calls[number]>();for(const call of calls){if(!call.customer_id)continue;const old=latest.get(call.customer_id);if(!old||(call.started_at??"")>(old.started_at??""))latest.set(call.customer_id,call);}
- const metrics={total:total.error?null:total.count??0,active:active.error?null:active.count??0,contacted:new Set(calls.filter(c=>c.status==="answered").map(c=>c.customer_id)).size,followup:new Set(callbacks.map(c=>c.customer_id)).size};
+ const metrics=aggregatedMetrics;
  const staffRemarks:{customer_id:string;dealership_id:string;body:string;created_at:string}[]=[];let staffRemarksAvailable=true;
  for(let i=0;i<customerIds.length;i+=100){const chunk=customerIds.slice(i,i+100);try{staffRemarks.push(...await readAll<typeof staffRemarks[number]>(()=>scope(supabase.from("customer_staff_remarks").select("customer_id,dealership_id,body,created_at")).in("customer_id",chunk).order("created_at",{ascending:false}).order("id")));}catch{staffRemarksAvailable=false;break;}}
  const remarksByCustomer=new Map<string,typeof staffRemarks>();for(const remark of staffRemarks){const key=remark.dealership_id+"|"+remark.customer_id;const group=remarksByCustomer.get(key)??[];group.push(remark);remarksByCustomer.set(key,group);}
