@@ -372,3 +372,33 @@
  .crm-app .crm-callback-create-dialog .crm-ops-form{grid-template-columns:1fr!important}
  .crm-app .crm-callback-create-dialog .crm-ops-form>label{grid-column:1/-1}
 }
+
+/* Keep Add Callback in the viewport center, above the full-height register. */
+.crm-app .cb-reference .crm-appointment-create-overlay:has(.crm-callback-create-dialog){
+ position:fixed!important;
+ inset:0!important;
+ z-index:10000!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100vw!important;
+ height:100dvh!important;
+ max-width:none!important;
+ margin:0!important;
+ padding:16px!important;
+ box-sizing:border-box!important;
+ overflow-y:auto!important;
+ background:rgba(12,27,46,.55)!important;
+}
+.crm-app .cb-reference .crm-appointment-create-overlay .crm-callback-create-dialog{
+ position:relative!important;
+ inset:auto!important;
+ margin:auto!important;
+ flex:0 1 520px!important;
+ box-sizing:border-box!important;
+ max-height:calc(100dvh - 32px)!important;
+}
+@media(max-width:520px){
+ .crm-app .cb-reference .crm-appointment-create-overlay:has(.crm-callback-create-dialog){padding:12px!important}
+ .crm-app .cb-reference .crm-appointment-create-overlay .crm-callback-create-dialog{max-height:calc(100dvh - 24px)!important}
+}
