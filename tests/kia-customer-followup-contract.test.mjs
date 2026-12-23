@@ -53,16 +53,16 @@ test("date-only follow-ups and idempotency are persisted and shown correctly",()
  assert.match(ui,/time not agreed/);
  assert.match(data,/cb\.customer_followup_date/);
 });
-test("KIA source follow-up dates are optional input but pre-dial checked at launch",()=>{
+test("KIA source follow-up dates are validated input but not an SMR launch restriction",()=>{
  const template=source("src/lib/sarvam/recipient-template.ts");
  const integrity=source("src/lib/sarvam/cohort-integrity.ts");
  const launch=source("src/app/api/sarvam/launch/route.ts");
  assert.match(template,/customer_followup_target_date/);
  assert.match(integrity,/KIA verified service reminder schedule flag must be TRUE/);
  assert.match(integrity,/customer_followup_target_date must be an actual YYYY-MM-DD date/);
- assert.match(launch,/earlyKiaRows/);
- assert.match(launch,/blocked_recipient_rows/);
- assert.match(launch,/No calls were initiated/);
+ assert.doesNotMatch(launch,/earlyKiaRows/);
+ assert.match(launch,/hasCallingWindow\(start,end,schedule\.days/);
+ assert.match(launch,/privacyIssues\.length/);
 });
 
 test("campaign-certified imported KIA customers can use the verified tool without a second consent-status update",()=>{

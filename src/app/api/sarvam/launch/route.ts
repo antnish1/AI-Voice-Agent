@@ -164,25 +164,10 @@ export async function POST(request:Request){
   });
   if(privacyIssues.length)return NextResponse.json({error:"The uploaded list includes recently opted-out or sold-vehicle records. Restage a screened cohort before launching; no calls initiated.",details:privacyIssues},{status:409});
   if(incompatible.size)return NextResponse.json({error:"Selected agent version does not support these populated fields: "+[...incompatible].sort().join(", ")+". Review the approved mapping or choose a compatible committed version. No remote campaign was created."},{status:400});
-  // A source-row KIA Followup Date remains the default earliest outreach day.
-  // An IT-approved, campaign-scoped exception permits an earlier date only
-  // when the specific campaign is explicitly flagged in the locked configuration.
-  // Launch still requires manager approval, authenticated operator confirmation,
-  // allowed calling hours, suppression checks and an immutable launch snapshot.
-  if(agent==="Conversatio-95f7d6e8-61a2"&&version>=108&&setup.allow_early_kia_outreach!==true){
-   const campaignStartDay=istDate(start);
-   const earlyKiaRows=cohortUsers.flatMap((u,index)=>{
-    const v=u.app_variables;
-    const target=String(v.customer_followup_target_date??"").trim();
-    return String(v.vehicle_manufacturer??"").toUpperCase()==="KIA"&&
-     target&&target>campaignStartDay?[index+1]:[];
-   });
-   if(earlyKiaRows.length)
-    return NextResponse.json({
-     error:"KIA reminder list contains recipient follow-up dates later than the scheduled campaign start. No calls were initiated. Reschedule the campaign or restage eligible rows after manager review.",
-     blocked_recipient_rows:earlyKiaRows.slice(0,30),count:earlyKiaRows.length
-    },{status:409,headers:{"Cache-Control":"no-store"}});
-  }
+  // Source-sheet KIA Followup Date is an internal reminder, not a customer-requested
+  // restriction. The approved campaign schedule controls ordinary SMR outreach.
+  // Keep the existing consent, DNC, vehicle suppression, operating-hours,
+  // explicit confirmation, and cohort integrity checks unchanged.
   // For Kajal V61/V62 use the exact original IST campaign date and verified inputs.
   // Reject missing or conflicting thresholds before any provider side effect.
   const inputProblems=validateKajalInputs(cohortUsers,agent,version,followUpDate(istDate(start),3),followUpDate(istDate(start),7));
