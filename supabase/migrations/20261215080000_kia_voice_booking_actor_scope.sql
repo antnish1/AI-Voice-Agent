@@ -67,7 +67,7 @@ BEGIN
   );
  END IF;
  RETURN QUERY SELECT v_row.id,v_row.booking_reference,v_row.status,false;
-END $function$
+END $function$;
 
 
 CREATE OR REPLACE FUNCTION public.frontvox_reserve_vehicle_appointment(p_dealership_id uuid, p_created_by uuid, p_customer_name text, p_mobile text, p_slot_at timestamp with time zone, p_kind text, p_pickup_address text, p_drop_address text, p_notes text, p_request_key text, p_vehicle_registration text, p_allow_separate boolean DEFAULT false)
@@ -133,5 +133,5 @@ begin
   where a.id=v_created.appointment_id and a.dealership_id=p_dealership_id;
  return query select v_created.appointment_id,v_created.booking_reference,
                      v_created.appointment_status,v_created.duplicate_request;
-end $function$
+end $function$;
 
