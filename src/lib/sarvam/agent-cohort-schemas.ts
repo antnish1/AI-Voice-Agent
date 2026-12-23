@@ -492,3 +492,11 @@ agentCohortSchemas["PSF-KIA-7061c807-0b27"][24]=[
 agentCohortSchemas["PSF-KIA-7061c807-0b27"][25]=[
  ...agentCohortSchemas["PSF-KIA-7061c807-0b27"][24]
 ];
+
+// Sarvam Anjali v27 config checked on 2026-12-23: the per-recipient input
+// variables are unchanged (customer_name, user_name, vehicle_model,
+// vehicle_registration_last4, service_date, service_advisor, work_type,
+// workshop_name). Output variables are generated after the call.
+agentCohortSchemas["PSF-KIA-7061c807-0b27"][27]=[
+ ...agentCohortSchemas["PSF-KIA-7061c807-0b27"][25]
+];
