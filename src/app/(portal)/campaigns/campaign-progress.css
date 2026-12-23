@@ -711,3 +711,25 @@
  text-shadow:0 1px 1px rgba(0,0,0,.15);
  padding:5px 11px!important;
 }
+
+/* Campaign progress: one uninterrupted full-height call records surface.
+   Remove the inner table frame/divider; outer review panel owns the boundary. */
+.crm-app .cp-page > .cp-uploaded-records > .review-panel {
+ display:flex;
+ flex-direction:column;
+ min-height:0;
+}
+.crm-app .cp-page > .cp-uploaded-records > .review-panel > .review-table {
+ flex:1 1 auto;
+ min-height:0;
+ border:0!important;
+ border-bottom:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ background:transparent!important;
+}
+.crm-app .cp-page > .cp-uploaded-records > .review-panel > .review-pagination {
+ flex:0 0 auto;
+ margin-top:auto;
+ border-top:0!important;
+}
