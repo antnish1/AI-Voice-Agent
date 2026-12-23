@@ -27,7 +27,7 @@ test("appointments use exact booking reference, not phone or customer guess",()=
  assert.match(resolver,/if\(regs\.size!==1\)return undefined/);
  assert.match(resolver,/if\(rosterReg&&outputReg&&rosterReg!==outputReg\)return ""/);
  assert.match(appointments,/verifiedBookingVehicles=await loadAppointmentCallVehicles/);
- assert.match(appointments,/mergeLinkedAppointmentVehicle\(appointmentVehicleData\(a,prospects\.filter\(p=>p\.dealership_id===a\.dealership_id\)\)/);
+ assert.match(appointments,/mergeLinkedAppointmentVehicle\(appointmentVehicleData\(a,prospectsByDealer\.get\(a\.dealership_id\)\?\?\[\]\)/);
 });
 test("driver assignments shares same booking lookup and explicit registration precedence",()=>{
  assert.match(drivers,/loadAppointmentCallVehicles\(supabase,linkedAppointments/);
