@@ -57,7 +57,7 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
   setReading(true);
   try{
    const rows=/\.xlsx$/i.test(file.name)?await excelToRows(file):parseCsv(await file.text());
-   if(rows.length<2||rows.length>251)throw Error("Upload 1–250 recipient rows per campaign.");
+   if(rows.length<2||rows.length>50001)throw Error("Upload 1–50,000 recipient rows per campaign.");
    // CRM-friendly SMR workbook: convert to the existing validated service recipient contract.
    // The dealership, consent screening and voice profile remain server-controlled.
    if(campaignType==="SMR"&&rows[0].includes("Mobile Number")&&rows[0].includes("Customer Name")){
