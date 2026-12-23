@@ -917,3 +917,12 @@
 @media(prefers-reduced-motion:reduce) {
  :root:root .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr.calllogs-clickable-row > td {transition:none}
 }
+
+/* Call Records: subtle full-width horizontal separators, matching User Management.
+   Draw on cells so collapsed borders and row hover backgrounds cannot hide them. */
+:root:root .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr:not(:last-child) > td {
+ border-bottom:1px solid #e5e7eb !important;
+}
+:root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr:not(:last-child) > td {
+ border-bottom-color:#354b63 !important;
+}
