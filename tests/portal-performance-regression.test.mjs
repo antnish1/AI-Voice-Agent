@@ -9,7 +9,7 @@ test("directory caching remains scoped to the authenticated portal and excludes 
  assert.match(ui,/cache:"no-store"/);
  assert.match(ui,/response.status===401\|\|response.status===403/);
  assert.match(ui,/pagehide/);
- assert.match(ui,/visibilitychange/);
+ assert.doesNotMatch(ui,/addEventListener\("visibilitychange"/);
  assert.match(layout,/PortalCacheProvider key=\{JSON.stringify\(\[user.id,membership.dealership_id,membership.role,isItAdmin\]\)\}/);
  assert.doesNotMatch(ui.match(/const CACHEABLE_MODULES=.*;/)[0],/"settings"|"users"|"voice-profiles"/);
 });
@@ -39,6 +39,6 @@ test("navigation prefetch is triggered by intent, not every sidebar entry",()=>{
 
 test("tab revalidation preserves mounted forms and filters",()=>{
  const ui=read("src/components/portal-data.tsx");
- assert.match(ui,/const onVisibility=\(\)=>\{if\(document.visibilityState==="visible"&&canCache\)reload\(\);\};/);
+ assert.doesNotMatch(ui,/const onVisibility=/);
  assert.match(ui,/const reload=useCallback\(\(\)=>\{cache\?\.clear\(\);setRevision\(v=>v\+1\);\}/);
 });
