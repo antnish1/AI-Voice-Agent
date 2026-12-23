@@ -482,3 +482,8 @@ agentCohortSchemas["PSF-KIA-7061c807-0b27"]={23:[
  "customer_name","user_name","vehicle_model","vehicle_registration_last4",
  "service_date","service_advisor","work_type","workshop_name"
 ]};
+
+// v24 removes the hardcoded prerecorded vehicle intro; input variables remain unchanged.
+agentCohortSchemas["PSF-KIA-7061c807-0b27"][24]=[
+ ...agentCohortSchemas["PSF-KIA-7061c807-0b27"][23]
+];
