@@ -969,3 +969,42 @@
 :root[data-theme="dark"] .crm-app.crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr.calllogs-clickable-row > td {
   border-bottom-color:#354b63!important;
 }
+
+/* Approved mockup: glossy, rounded water/3D KPI filter cards. */
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat {
+ position:relative!important;isolation:isolate;
+ border-radius:22px!important;
+ border:1px solid #d3e3f1!important;
+ background:linear-gradient(175deg,#fff 0%,#fff 42%,#eef7ff 82%,#e0f0fc 100%)!important;
+ box-shadow:inset 0 2px 2px #fff,inset 0 -2px 2px #c9ddeb,0 5px 10px #163d6029,0 12px 20px #214e7220!important;
+ text-shadow:none!important;filter:none!important;
+ transform:none!important;
+ transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease!important;
+ overflow:visible!important;
+}
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat::before {
+ content:""!important;position:absolute!important;inset:2px 7px auto!important;height:38%!important;
+ border-radius:20px 20px 60% 60%!important;
+ background:linear-gradient(180deg,#ffffffb8,#ffffff08)!important;
+ box-shadow:none!important;pointer-events:none!important;z-index:-1!important;
+}
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat::after {
+ content:none!important;
+}
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat[aria-pressed="true"]{
+ border-color:#43a7fb!important;
+ box-shadow:inset 0 2px 2px #fff,inset 0 -2px 2px #c9ddeb,0 0 0 2px #6cbeff,0 7px 16px #1e78c84a!important;
+}
+@media(hover:hover) and (pointer:fine){
+ :root:root .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat:hover{
+ transform:translateY(-2px)!important;
+ box-shadow:inset 0 2px 2px #fff,inset 0 -2px 2px #c9ddeb,0 9px 16px #163d6038,0 16px 24px #214e7226!important;
+ }
+}
+:root[data-theme="dark"] .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat{
+ background:linear-gradient(175deg,#243c54,#15293e)!important;
+ border-color:#49647b!important;color:#f4f8fc!important;
+}
+@media(prefers-reduced-motion:reduce){
+ :root:root .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat{transition:none!important}
+}
