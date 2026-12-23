@@ -9,6 +9,25 @@ import type {WorkflowRecord} from "../workflow-manager";
 
 type Appointment=WorkflowRecord & {booking_reference?:string|null;booking_source?:string|null;booking_slot_id?:string|null};
 type Kind="all"|"service"|"pickup";
+
+function GlossyFilter({label,value,options,onChange}:{label:string;value:string;options:{value:string;label:string}[];onChange:(value:string)=>void}){
+ const [open,setOpen]=useState(false);
+ const root=useRef<HTMLDivElement>(null);
+ useEffect(()=>{
+  if(!open)return;
+  const close=(e:PointerEvent)=>{if(!root.current?.contains(e.target as Node))setOpen(false);};
+  document.addEventListener("pointerdown",close);
+  return()=>document.removeEventListener("pointerdown",close);
+ },[open]);
+ const selected=options.find(o=>o.value===value)?.label??options[0]?.label;
+ return <div className="ab-glossy-filter" ref={root}>
+  <button type="button" className="ab-glossy-filter-trigger" aria-label={label} aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpen(v=>!v)} onKeyDown={e=>{if(e.key==="Escape")setOpen(false);if(e.key==="ArrowDown"){e.preventDefault();setOpen(true);}}}>{selected}<span aria-hidden="true">⌄</span></button>
+  {open&&<div className="ab-glossy-filter-menu" role="listbox" aria-label={label} onKeyDown={e=>{if(e.key==="Escape"){setOpen(false);root.current?.querySelector("button")?.focus();}if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const buttons=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]'));const index=buttons.indexOf(document.activeElement as HTMLButtonElement);buttons[(index+(e.key==="ArrowDown"?1:-1)+buttons.length)%buttons.length]?.focus();}}}>
+   {options.map(o=><button key={o.value} type="button" role="option" aria-selected={value===o.value} className="ab-glossy-filter-option" onClick={()=>{onChange(o.value);setOpen(false);}}>{o.label}</button>)}
+  </div>}
+ </div>;
+}
+
 type AppointmentTableDetails={vehicle_number:string;vehicle_model:string;service_type:string;reminder_status:string;driver_status:string};
 type VehicleChoice={registration_number:string;vehicle_model:string;service_type:string;customer_name:string};
 const zone="Asia/Kolkata";
@@ -169,8 +188,8 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
    {tab==="reminders"&&<div className="ab-reminder-toolbar-slot" ref={setReminderToolbarTarget}/>}
    {tab!=="requests"&&tab!=="reminders"&&<div className="ab-filters ab-redesigned-filters">
     <label className="ab-search-field"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={e=>{setSearch(e.target.value);changePage(1);}} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/></label>
-    <select value={kind} onChange={e=>{setKind(e.target.value as Kind);changePage(1);}} aria-label="Booking type"><option value="all">All types</option><option value="service">Self-visit</option><option value="pickup">Pickup & drop</option></select>
-    <select value={status} onChange={e=>{setStatus(e.target.value);changePage(1);}} aria-label="Status">{statusOptions.map(s=><option key={s} value={s}>{s==="all"?"All statuses":s[0].toUpperCase()+s.slice(1)}</option>)}</select>
+    <GlossyFilter label="Booking type" value={kind} options={[{value:"all",label:"All types"},{value:"service",label:"Self-visit"},{value:"pickup",label:"Pickup & drop"}]} onChange={v=>{setKind(v as Kind);changePage(1);}}/>
+    <GlossyFilter label="Status" value={status} options={statusOptions.map(v=>({value:v,label:v==="all"?"All statuses":v[0].toUpperCase()+v.slice(1)}))} onChange={v=>{setStatus(v);changePage(1);}}/>
    </div>}
    </div>
    {tab==="calendar"&&<div className="ab-calendar-layout">
