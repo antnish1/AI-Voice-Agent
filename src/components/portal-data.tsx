@@ -14,11 +14,9 @@ export function PortalCacheProvider({children}:{children:ReactNode}){
  const [cache]=useState(createPortalPageCache);
  useEffect(()=>{
   const clear=()=>cache.clear();
-  const onVisibility=()=>{if(document.visibilityState==="hidden")clear();};
   window.addEventListener(PORTAL_REFRESH_EVENT,clear);
   window.addEventListener("pagehide",clear);
-  document.addEventListener("visibilitychange",onVisibility);
-  return ()=>{clear();window.removeEventListener(PORTAL_REFRESH_EVENT,clear);window.removeEventListener("pagehide",clear);document.removeEventListener("visibilitychange",onVisibility);};
+  return ()=>{clear();window.removeEventListener(PORTAL_REFRESH_EVENT,clear);window.removeEventListener("pagehide",clear);};
  },[cache]);
  return <CacheContext.Provider value={cache}>{children}</CacheContext.Provider>;
 }
@@ -34,11 +32,9 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
  const data=result?.scope===scope?result.data:(!error&&canCache?cache?.read<T>(scope)??null:null);
  const reload=useCallback(()=>{cache?.clear();setRevision(v=>v+1);},[cache]);
  useEffect(()=>{
-  const onVisibility=()=>{if(document.visibilityState==="visible"&&canCache)reload();};
   window.addEventListener(PORTAL_REFRESH_EVENT,reload);
-  document.addEventListener("visibilitychange",onVisibility);
-  return()=>{window.removeEventListener(PORTAL_REFRESH_EVENT,reload);document.removeEventListener("visibilitychange",onVisibility);};
- },[reload,canCache]);
+  return()=>{window.removeEventListener(PORTAL_REFRESH_EVENT,reload);};
+ },[reload]);
  useEffect(()=>{
   const controller=new AbortController();setLoading(true);setError("");
   let active=true;
