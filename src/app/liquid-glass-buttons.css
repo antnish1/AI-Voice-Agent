@@ -59,3 +59,44 @@
   background-color:#482a35!important;
   border-color:#6e3b48!important;
 }
+
+/* Explicit glossy-water treatment for the four requested dashboard and campaign actions.
+   Keep the rest of the navigation, labels and controls unchanged. */
+.crm-app .ref-dashboard.dashboard-reference a.dashboard-compact-create,
+.crm-app .ref-dashboard.dashboard-reference a.dashboard-book-date,
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-empty a.ab-primary,
+.crm-app .cp-footer .cp-action.cp-back {
+  position: relative!important;
+  isolation: isolate;
+  background-color: #073b62!important;
+  background-image: radial-gradient(ellipse 85% 65% at 50% 0%,rgba(255,255,255,.46),transparent 77%),linear-gradient(180deg,#337b9d 0%,#155579 38%,#073452 72%,#0a466b 100%)!important;
+  border: 1px solid rgba(149,215,239,.75)!important;
+  border-radius: 999px!important;
+  color: #fff!important;
+  text-shadow: 0 1px 2px rgba(0,24,44,.65)!important;
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.65),inset 0 -3px 4px rgba(0,19,37,.42),0 3px 0 rgba(2,40,65,.9),0 7px 13px rgba(4,35,57,.27)!important;
+  transition: transform .18s ease,box-shadow .18s ease,filter .18s ease!important;
+}
+@media (hover:hover) and (pointer:fine) {
+  .crm-app .ref-dashboard.dashboard-reference a.dashboard-compact-create:hover,
+  .crm-app .ref-dashboard.dashboard-reference a.dashboard-book-date:hover,
+  .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-empty a.ab-primary:hover,
+  .crm-app .cp-footer .cp-action.cp-back:hover {
+    transform:translateY(-2px)!important;
+    filter:brightness(1.1)!important;
+    box-shadow:inset 0 2px 3px rgba(255,255,255,.75),inset 0 -3px 4px rgba(0,19,37,.35),0 4px 0 rgba(2,40,65,.9),0 10px 18px rgba(4,35,57,.32)!important;
+  }
+}
+.crm-app .ref-dashboard.dashboard-reference a.dashboard-compact-create:active,
+.crm-app .ref-dashboard.dashboard-reference a.dashboard-book-date:active,
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-empty a.ab-primary:active,
+.crm-app .cp-footer .cp-action.cp-back:active {
+  transform:translateY(2px)!important;
+  box-shadow:inset 0 3px 7px rgba(0,19,37,.4),0 1px 2px rgba(4,35,57,.2)!important;
+}
+@media (prefers-reduced-motion:reduce) {
+  .crm-app .ref-dashboard.dashboard-reference a.dashboard-compact-create,
+  .crm-app .ref-dashboard.dashboard-reference a.dashboard-book-date,
+  .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-empty a.ab-primary,
+  .crm-app .cp-footer .cp-action.cp-back {transition:none!important}
+}
