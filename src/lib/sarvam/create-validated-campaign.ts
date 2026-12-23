@@ -46,7 +46,7 @@ export async function createValidatedCampaignDraft(dealershipId:string,filename:
   const approvedRetry=campaignRetryPolicy(retry??{max_retries:0,retry_interval_minutes:60});
   const {supabase,membership}=await requireMembership(dealershipId);
   if(!membership||!canCreateCampaign(membership.role)||membership.dealership_id!==dealershipId)return {error:"You cannot create campaigns for another dealership."};
-  if(!Number.isInteger(totalRows)||totalRows<1||totalRows>250)return {error:"Select 1–250 customer records per campaign."};
+  if(!Number.isInteger(totalRows)||totalRows<1||totalRows>50000)return {error:"Select 1–50,000 customer records per campaign."};
   if(typeof description!=="string"||description.length>200)return {error:"Description must be 200 characters or fewer."};
   const {data:dealer,error}=await supabase.from("dealerships").select("name").eq("id",dealershipId).maybeSingle();
   if(error||!dealer?.name)return {error:"Could not verify the selected dealership."};
