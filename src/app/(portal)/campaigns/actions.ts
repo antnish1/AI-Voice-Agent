@@ -38,6 +38,28 @@ export async function saveCampaignVoice(id:string,dealershipId:string,voice:Camp
   if(!/^[A-Za-z0-9_.-]{3,200}$/.test(agentId)||!Number.isSafeInteger(version)||version<1||version>2147483647||!/^[A-Za-z0-9_.-]{3,200}$/.test(connectionId)||!/^\+[1-9]\d{7,14}$/.test(callerNumber))return {error:"Enter a real Sarvam agent ID, committed version, telephony connection ID and valid caller number."};
   if(agentId==="Conversatio-95f7d6e8-61a2"&&version===77)
    return {error:"Kajal V77 is callback-only. Choose committed Kajal V76 for a normal service reminder campaign."};
+  // Never trust a typed version: check that Sarvam can return this exact immutable version.
+  // Do not let a PSF version switch bypass per-recipient introduction verification.
+  const {data:campaignConfig,error:configError}=await supabase.from("campaign_draft_configs").select("configuration").eq("campaign_id",id).eq("dealership_id",dealershipId).maybeSingle();
+  if(configError||!campaignConfig)return {error:"Campaign configuration unavailable."};
+  const workflow=(campaignConfig.configuration as {campaign_type?:string})?.campaign_type??"SMR";
+  if(workflow==="PSF"&&agentId!=="PSF-KIA-7061c807-0b27")return {error:"PSF campaigns must use the configured Anjali agent."};
+  if(workflow==="SMR"&&agentId==="PSF-KIA-7061c807-0b27")return {error:"Anjali PSF cannot be selected for SMR calling."};
+  if(workflow==="PSF"){
+   const {data:profile,error:profileError}=await supabase.from("campaign_voice_type_profiles").select("agent_id,connection_id,caller_number,active").eq("dealership_id",dealershipId).eq("campaign_type","PSF").maybeSingle();
+   if(profileError||!profile?.active||profile.agent_id!==agentId||profile.connection_id!==connectionId||profile.caller_number!==callerNumber)return {error:"The selected agent and telephony connection do not match the dealership's approved PSF profile."};
+  }
+  try{
+   const {requireProviderConfig}=await import("@/lib/sarvam/outbound-provider");
+   const {key,base,org,workspace}=requireProviderConfig();
+   const url=base+"/api/app-authoring/v1/orgs/"+org+"/workspaces/"+workspace+"/apps/"+encodeURIComponent(agentId)+"?app_version="+version;
+   const response=await fetch(url,{headers:{"X-API-Key":key,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(12000)});
+   if(!response.ok)return {error:"Could not verify this agent version with Sarvam. Select a committed version and retry."};
+   const data:unknown=await response.json();
+   const record=data&&typeof data==="object"?data as Record<string,unknown>:{};
+   const agent=record.config&&typeof record.config==="object"?record.config as Record<string,unknown>:record;
+   if(agent.app_id!==agentId||Number(agent.app_version)!==version)return {error:"Sarvam did not confirm the exact requested agent version."};
+  }catch{return {error:"Sarvam version verification is unavailable. No settings changed."};}
   const next={agentId,version:String(version),connectionId,callerNumber};
   const {error}=await supabase.rpc("frontvox_save_campaign_voice",{p_campaign:id,p_dealership:dealershipId,p_agent:agentId,p_version:version,p_connection:connectionId,p_caller:callerNumber,p_expected:expected});
   if(error)return {error:"Voice settings could not be saved. Refresh the campaign, check its launch state and verify the database migration."};
