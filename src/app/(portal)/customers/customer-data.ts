@@ -39,7 +39,8 @@ export async function loadCustomers(params:{q?:string;page?:string;campaign?:str
  if(campaignFilter!=="all"){
   const target=campaigns.find(c=>c.id===campaignFilter)!;
   const external=new Set(links.filter(l=>l.campaign_id===target.id&&l.dealership_id===target.dealership_id).map(l=>l.sarvam_campaign_id));
-  const callRows=await readAll<{customer_id:string|null;sarvam_campaign_id:string|null}>(()=>supabase.from("voice_call_records").select("customer_id,sarvam_campaign_id").eq("dealership_id",target.dealership_id).not("customer_id","is",null).order("id"));
+  // Reuse the already scoped call records rather than downloading the same calls again.
+  const callRows=calls.filter(row=>row.dealership_id===target.dealership_id);
   for(const v of callRows)if(v.customer_id&&v.sarvam_campaign_id&&external.has(v.sarvam_campaign_id))campaignCustomers.add(v.customer_id);
   const batches=await readAll<{id:string}>(()=>supabase.from("customer_import_batches").select("id").eq("dealership_id",target.dealership_id).eq("filename","campaign-"+target.id+".csv").order("id"));
   for(const b of batches){const rows=await readAll<{customer_id:string|null}>(()=>supabase.from("customer_import_rows").select("customer_id").eq("dealership_id",target.dealership_id).eq("batch_id",b.id).order("id"));for(const v of rows)if(v.customer_id)campaignCustomers.add(v.customer_id);}
