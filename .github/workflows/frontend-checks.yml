@@ -1,8 +1,10 @@
 name: Frontend checks
 
 on:
+  workflow_dispatch:
   push:
     branches:
+      - main
       - feature/nextjs-auth-dealership-foundation
       - fix/seven-status-main-rebased-20261222
   pull_request:
