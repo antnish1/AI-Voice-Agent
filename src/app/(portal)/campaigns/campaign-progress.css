@@ -742,3 +742,43 @@
  min-height:100%!important;
  box-sizing:border-box;
 }
+
+/* Campaign Progress: let Call Records determine its content height.
+   Previously the fixed viewport flex pane clipped rows at the sticky header
+   and left a large empty scroll surface under short result sets. */
+@media (min-width:761px){
+ .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded)){
+  height:auto!important;
+  min-height:calc(100dvh - 65px)!important;
+  overflow:visible!important;
+ }
+ .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded))>.cp-uploaded-records{
+  flex:0 0 auto!important;
+  min-height:0!important;
+  display:block!important;
+ }
+ .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded))>.cp-uploaded-records>.review-panel{
+  flex:0 0 auto!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+  display:flex!important;
+  flex-direction:column!important;
+ }
+ .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded))>.cp-uploaded-records>.review-panel>.review-table{
+  flex:0 0 auto!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:auto!important;
+  overflow-y:visible!important;
+  overscroll-behavior-x:contain;
+ }
+ .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded))>.cp-uploaded-records>.review-panel>.review-pagination{
+  flex:0 0 auto!important;
+  margin-top:10px!important;
+ }
+ .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded))>.cp-uploaded-records .review-table th{
+  position:static!important;
+ }
+}
