@@ -3,7 +3,7 @@ const ui=readFileSync("src/app/(portal)/appointments/booking-console.tsx","utf8"
 const css=readFileSync("src/app/(portal)/appointments/appointment-ledger.css","utf8");
 test("summary KPI state is removed without disturbing appointment tabs and filters",()=>{
  assert.doesNotMatch(ui,/summaryFilter|selectSummary|className="ab-stats"/);
- for(const token of ['setTab("calendar")','setTab("all")','setTab("requests")','setTab("reminders")','setKind(e.target.value as Kind)','setStatus(e.target.value)','setSearch(e.target.value)'])assert.ok(ui.includes(token),token);
+ for(const token of ['setTab("calendar")','setTab("all")','setTab("requests")','setTab("reminders")','setKind(v as Kind)','setStatus(v)','setSearch(e.target.value)'])assert.ok(ui.includes(token),token);
  assert.match(ui,/const matched=useMemo\(\(\)=>real\.filter/);
 });
 test("appointment headers and horizontal scrolling remain available with Dealership in global view",()=>{
