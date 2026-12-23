@@ -178,3 +178,28 @@
  background-image:none!important;
  transform:none!important;
 }
+
+/* Compact workspace settings: single-row animation selection and no redundant section subtitles. */
+.crm-app .settings-workspace-unified .frontier-motion-settings fieldset{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:8px!important;margin:8px 0 0!important;min-width:0;
+}
+.crm-app .settings-workspace-unified .frontier-motion-settings .frontier-motion-option{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;min-width:0!important;padding:10px 6px!important;
+ margin:0!important;min-height:38px!important;
+}
+.crm-app .settings-workspace-unified .frontier-motion-settings .frontier-motion-option span{
+ display:inline-flex!important;align-items:center!important;min-width:0;
+}
+.crm-app .settings-workspace-unified .frontier-motion-settings .frontier-motion-option strong{
+ font-size:13px!important;white-space:nowrap;
+}
+.crm-app .settings-workspace-unified>.settings-ref-card>p{
+ display:none!important;
+}
+@media(max-width:480px){
+ .crm-app .settings-workspace-unified .frontier-motion-settings fieldset{gap:4px!important}
+ .crm-app .settings-workspace-unified .frontier-motion-settings .frontier-motion-option{padding:8px 3px!important;gap:4px!important}
+ .crm-app .settings-workspace-unified .frontier-motion-settings .frontier-motion-option strong{font-size:11px!important}
+}
