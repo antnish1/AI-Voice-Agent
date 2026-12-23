@@ -50,8 +50,8 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
  const router=useRouter();
  const searchParams=useSearchParams();
  const today=todayIST();
- const [day,setDay]=useState(today);
- const [month,setMonth]=useState(today.slice(0,7));
+ const [day,setDay]=useState("2026-12-10");
+ const [month,setMonth]=useState("2026-12");
  const [calendarPicker,setCalendarPicker]=useState<"month"|"year"|null>(null);
  const calendarPickerRef=useRef<HTMLDivElement>(null);
  const calendarMenuRef=useRef<HTMLDivElement>(null);
@@ -78,7 +78,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
   if(menu&&selected)menu.scrollTop=selected.offsetTop-menu.offsetTop-menu.clientHeight/2+selected.offsetHeight/2;
   return()=>{document.removeEventListener("pointerdown",closeOutside);document.removeEventListener("keydown",closeOnEscape);};
  },[calendarPicker]);
- const [tab,setTab]=useState<"calendar"|"all"|"requests"|"reminders">("all");
+ const [tab,setTab]=useState<"calendar"|"all"|"requests"|"reminders">("calendar");
  const [requestToolbarTarget,setRequestToolbarTarget]=useState<HTMLDivElement|null>(null);
  const [reminderToolbarTarget,setReminderToolbarTarget]=useState<HTMLDivElement|null>(null);
  const [kind,setKind]=useState<Kind>("all");
