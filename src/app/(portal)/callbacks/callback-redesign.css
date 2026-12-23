@@ -309,3 +309,26 @@
 .crm-callback-redesign .crm-ops-table tr.crm-callback-clickable-row:hover td{background:rgba(31,91,153,.055)}
 .crm-callback-redesign .crm-ops-table tr.crm-callback-clickable-row:focus-visible{outline:2px solid #286cb3;outline-offset:-2px}
 .crm-callback-redesign .crm-ops-table tr.crm-callback-clickable-row[aria-expanded="true"] td{background:rgba(31,91,153,.075)}
+
+/* Callbacks: match the New Callback button's glossy water/3D finish on the status filter. */
+:root:root .crm-app.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-callback-register-toolbar .crm-callback-toolbar-actions select{
+ background-color:#f3f8fd!important;
+ background-image:linear-gradient(180deg,#fff 0%,#f9fcff 38%,#dce9f5 100%)!important;
+ border:1px solid #aabfd2!important;
+ border-radius:13px!important;
+ color:#193b60!important;
+ box-shadow:inset 0 2px 2px #fff,inset 0 -2px 3px #b7cddd,0 4px 9px #1f426126!important;
+ text-shadow:0 1px 0 #fff;
+ transition:box-shadow .18s ease,transform .18s ease!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-callback-register-toolbar .crm-callback-toolbar-actions select:hover{
+ transform:translateY(-1px);
+ box-shadow:inset 0 2px 2px #fff,0 7px 13px #1f42613b!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-callback-register-toolbar .crm-callback-toolbar-actions select:active{transform:translateY(1px)}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .crm-callback-register-toolbar .crm-callback-toolbar-actions select{
+ background-image:linear-gradient(180deg,#4c6682,#273f59)!important;color:#f1f7ff!important;border-color:#7189a4!important;text-shadow:none;
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-callback-register-toolbar .crm-callback-toolbar-actions select{transition:none!important;transform:none!important}
+}
