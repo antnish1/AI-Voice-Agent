@@ -76,3 +76,16 @@
  .crm-app .ab-illustrated-panel .ab-calendar-layout{gap:8px;padding:7px}
  .crm-app .ab-illustrated-panel .ab-day-panel{flex:1 1 auto;min-height:180px}
 }
+
+/* Appointments page only: shrink month calendar cells and spacing by ~20%.
+   Do not change the dashboard calendar or the appointment detail cards. */
+@media (min-width:801px){
+ .crm-app .ab-illustrated-panel .ab-month-top{padding:10px 14px}
+ .crm-app .ab-illustrated-panel .ab-month-grid{padding:8px 12px 6px;gap:4px}
+ .crm-app .ab-illustrated-panel .ab-month-grid .ab-date,
+ .crm-app .ab-illustrated-panel .ab-month-grid .ab-date-spacer{min-height:49px;border-radius:8px}
+ .crm-app .ab-illustrated-panel .ab-month-grid .ab-date{gap:2px;padding:4px 2px}
+ .crm-app .ab-illustrated-panel .ab-month-grid .ab-date .ab-date-number{font-size:16px}
+ .crm-app .ab-illustrated-panel .ab-month-grid .ab-date i{height:16px;line-height:16px;min-width:19px;font-size:10px}
+ .crm-app .ab-illustrated-panel .ab-calendar-legend{margin:0 12px 8px;padding:6px 9px;gap:6px 10px}
+}
