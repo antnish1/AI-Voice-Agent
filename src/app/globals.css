@@ -1779,3 +1779,38 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
 .reports-ref-table .test-call-clickable-row{cursor:pointer;transition:background-color .15s ease}
 .reports-ref-table .test-call-clickable-row:hover{background-color:#f0f6fc}
 .reports-ref-table .test-call-clickable-row:focus-visible{outline:2px solid #2574ac;outline-offset:-2px;background-color:#edf5fc}
+
+
+/* Unified water/3D styling for eye-only View actions across the portal.
+   Targets explicit view-icon classes and buttons containing the standard eye glyph,
+   leaving text-based View actions and download controls unchanged. */
+.crm-app :is(
+ button.calllogs-view-icon,
+ button[class*="view-icon"],
+ button[class*="eye-icon"],
+ button[aria-label^="View "]:has(svg):not(:has(span)),
+ button[title^="View "]:has(svg):not(:has(span)),
+ button:has(>svg>path[d^="M2 12s3.5-6"])
+){
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:34px!important;height:34px!important;min-width:34px!important;
+ padding:0!important;border-radius:12px!important;
+ border:1px solid #d8e1e9!important;
+ background-color:#fff!important;
+ background-image:linear-gradient(180deg,#fff 0%,#fafcff 38%,#e9eef4 100%)!important;
+ color:#264d70!important;
+ box-shadow:inset 0 2px 2px #fff,inset 0 -1px 2px #cad4de,0 3px 5px #253c552a,0 6px 11px #253c5514!important;
+ text-shadow:none!important;transition:transform .15s ease,box-shadow .15s ease!important;
+}
+.crm-app :is(button.calllogs-view-icon,button[class*="view-icon"],button[class*="eye-icon"],button[aria-label^="View "]:has(svg):not(:has(span)),button[title^="View "]:has(svg):not(:has(span)),button:has(>svg>path[d^="M2 12s3.5-6"])) svg{
+ width:17px!important;height:17px!important;flex:none!important;color:inherit!important;
+}
+@media(hover:hover) and (pointer:fine){
+ .crm-app :is(button.calllogs-view-icon,button[class*="view-icon"],button[class*="eye-icon"],button[aria-label^="View "]:has(svg):not(:has(span)),button[title^="View "]:has(svg):not(:has(span)),button:has(>svg>path[d^="M2 12s3.5-6"])):hover{
+ transform:translateY(-1px)!important;
+ box-shadow:inset 0 2px 2px #fff,0 5px 9px #253c5538,0 7px 14px #253c5518!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .crm-app :is(button.calllogs-view-icon,button[class*="view-icon"],button[class*="eye-icon"],button[aria-label^="View "]:has(svg):not(:has(span)),button[title^="View "]:has(svg):not(:has(span)),button:has(>svg>path[d^="M2 12s3.5-6"])){transition:none!important;transform:none!important}
+}
