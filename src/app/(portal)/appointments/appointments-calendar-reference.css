@@ -214,3 +214,43 @@
 .crm-app .ab-illustrated-panel .ab-glossy-filter-option[aria-selected="true"]{
  background:#e8f0fb!important;
 }
+
+/* Appointments calendar: consistently flat controls and open menus in every state.
+   Overrides legacy glossy styles without changing picker interaction. */
+:root .crm-app .crm-main.ref-main .ab .ab-illustrated-panel :is(
+ .ab-calendar-period-trigger,.ab-glossy-filter-trigger,
+ .ab-calendar-picker-menu,.ab-glossy-filter-menu,
+ .ab-calendar-picker-menu button,.ab-glossy-filter-option){
+ background-image:none!important;
+ box-shadow:none!important;
+ text-shadow:none!important;
+ filter:none!important;
+ transform:none!important;
+ backdrop-filter:none!important;
+}
+:root .crm-app .crm-main.ref-main .ab .ab-illustrated-panel :is(.ab-calendar-period-trigger,.ab-glossy-filter-trigger){
+ background-color:#fff!important;
+ border:1px solid #d9e0e7!important;
+ border-radius:9px!important;
+ color:#17304d!important;
+}
+:root .crm-app .crm-main.ref-main .ab .ab-illustrated-panel :is(.ab-calendar-picker-menu,.ab-glossy-filter-menu){
+ background-color:#fff!important;
+ border:1px solid #d9e0e7!important;
+ border-radius:9px!important;
+}
+:root .crm-app .crm-main.ref-main .ab .ab-illustrated-panel :is(.ab-calendar-picker-menu button,.ab-glossy-filter-option){
+ background-color:#fff!important;
+ border:0!important;
+ border-radius:5px!important;
+}
+:root .crm-app .crm-main.ref-main .ab .ab-illustrated-panel :is(.ab-calendar-picker-menu button,.ab-glossy-filter-option):is(:hover,:focus-visible){
+ background-color:#f1f5f9!important;
+}
+:root .crm-app .crm-main.ref-main .ab .ab-illustrated-panel :is(.ab-calendar-picker-menu button,.ab-glossy-filter-option)[aria-selected="true"]{
+ background-color:#e8f0fb!important;
+}
+:root .crm-app .crm-main.ref-main .ab .ab-illustrated-panel :is(.ab-calendar-period-trigger,.ab-glossy-filter-trigger):focus-visible{
+ outline:2px solid #3986cd!important;
+ outline-offset:2px!important;
+}
