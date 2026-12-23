@@ -57,10 +57,14 @@ export async function saveCampaignVoice(id:string,dealershipId:string,voice:Camp
    const {key,base,org,workspace}=requireProviderConfig();
    const url=base+"/api/app-authoring/v1/orgs/"+org+"/workspaces/"+workspace+"/apps/"+encodeURIComponent(agentId)+"?app_version="+version;
    const headers={"X-API-Key":key,Accept:"application/json"};
-   const fetchVersion=async(target:string)=>{
+   // Record only status and response shape, never credentials, provider bodies or customer data.
+   const fetchVersion=async(target:string,label:"exact"|"versions")=>{
     const response=await fetch(target,{headers,cache:"no-store",signal:AbortSignal.timeout(12000)});
-    if(!response.ok)return null;
-    return response.json() as Promise<unknown>;
+    if(!response.ok){console.warn("Sarvam committed-version lookup rejected",{endpoint:label,httpStatus:response.status});return null;}
+    const body:unknown=await response.json();
+    const shape=body&&typeof body==="object"&&!Array.isArray(body)?Object.keys(body as Record<string,unknown>).filter(k=>["config","data","app_id","app_version","status","versions","items","result"].includes(k)):[];
+    console.info("Sarvam committed-version lookup response",{endpoint:label,httpStatus:response.status,shape});
+    return body;
    };
    const asObject=(value:unknown):Record<string,unknown>|null=>value!==null&&typeof value==="object"&&!Array.isArray(value)?value as Record<string,unknown>:null;
    const isCommitted=(value:unknown)=>typeof value==="string"&&["committed","published","deployed"].includes(value.toLowerCase());
@@ -81,8 +85,8 @@ export async function saveCampaignVoice(id:string,dealershipId:string,voice:Camp
     }
     return false;
    };
-   const exact=await fetchVersion(url);
-   const versions=matches(exact)?null:await fetchVersion(base+"/api/app-authoring/v1/orgs/"+org+"/workspaces/"+workspace+"/apps/"+encodeURIComponent(agentId)+"/versions");
+   const exact=await fetchVersion(url,"exact");
+   const versions=matches(exact)?null:await fetchVersion(base+"/api/app-authoring/v1/orgs/"+org+"/workspaces/"+workspace+"/apps/"+encodeURIComponent(agentId)+"/versions","versions");
    if(!matches(exact)&&!matches(versions,agentId))
     return {error:"Sarvam could not confirm this exact committed agent version. Ask IT to check Sarvam version access; no settings changed."};
   }catch{return {error:"Sarvam version verification is unavailable. No settings changed."};}
