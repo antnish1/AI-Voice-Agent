@@ -170,3 +170,16 @@
 .ab-glossy-filter-option[aria-selected="true"]{
  background:linear-gradient(180deg,#e8f3ff,#d9e9fa);color:#123d69;font-weight:700;
 }
+
+/* Keep the booking-count legend directly below the final calendar week. */
+.crm-app .ab-illustrated-panel .ab-calendar-layout > .ab-month{
+  height:max-content!important;min-height:0!important;align-self:start!important;
+  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+}
+.crm-app .ab-illustrated-panel .ab-calendar-layout > .ab-month > .ab-month-grid{
+  flex:0 0 auto!important;align-self:stretch!important;
+}
+.crm-app .ab-illustrated-panel .ab-calendar-layout > .ab-month > .ab-calendar-legend{
+  position:static!important;flex:0 0 auto!important;align-self:stretch!important;
+  margin-top:4px!important;margin-bottom:7px!important;
+}
