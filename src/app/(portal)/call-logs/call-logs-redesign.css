@@ -917,3 +917,28 @@
 @media(prefers-reduced-motion:reduce) {
  :root:root .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr.calllogs-clickable-row > td {transition:none}
 }
+
+/* Flat KPI cards: remove liquid-glass/water styling without changing icons, data or filtering. */
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat,
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat:hover,
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat:active {
+  background:#fff!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  filter:none!important;
+  transform:none!important;
+  border-radius:9px!important;
+}
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat::before,
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat::after {
+  background:none!important;
+  box-shadow:none!important;
+}
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat[aria-pressed="true"] {
+  border-color:#c81e36!important;
+  box-shadow:none!important;
+}
+:root[data-theme="dark"] .crm-app.crm-app .calllogs-reference .calllogs-stats > .calllogs-stat {
+  background:var(--panel,#192333)!important;
+}
