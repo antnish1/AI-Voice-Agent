@@ -782,3 +782,51 @@
   position:static!important;
  }
 }
+
+/* Campaign Progress: show all seven KPI filters without horizontal scrolling. */
+@media(min-width:1000px){
+ :root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-scroll{
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  overflow-x:visible!important;
+  overflow-y:visible!important;
+  gap:7px!important;
+ }
+ :root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-scroll>.cp-kpi{
+  flex:initial!important;width:100%!important;min-width:0!important;
+  min-height:62px!important;padding:7px 8px!important;
+ }
+ :root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-scroll .cp-kpi-robot{
+  width:30px!important;height:30px!important;flex:0 0 30px!important;
+ }
+ :root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-scroll .cp-kpi-robot .reference-robot-summary-icon{
+  width:30px!important;height:30px!important;
+ }
+ :root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-scroll .cp-kpi-robot .cp-kpi-individual-robot{
+  width:100%!important;height:100%!important;
+ }
+ :root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-scroll .cp-kpi strong{
+  font-size:19px!important;line-height:1.1!important;
+ }
+ :root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-scroll .cp-kpi>span{
+  font-size:11px!important;line-height:1.2!important;overflow-wrap:anywhere;
+ }
+}
+@media(min-width:700px) and (max-width:999px){
+ :root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-scroll{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  overflow:visible!important;
+ }
+ :root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-scroll>.cp-kpi{
+  flex:initial!important;width:100%!important;min-width:0!important;
+ }
+}
+@media(max-width:699px){
+ :root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-scroll{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  overflow:visible!important;
+ }
+ :root:root .crm-app.crm-app .cp-page .cp-kpis.cp-kpis-scroll>.cp-kpi{
+  flex:initial!important;width:100%!important;min-width:0!important;
+ }
+}
