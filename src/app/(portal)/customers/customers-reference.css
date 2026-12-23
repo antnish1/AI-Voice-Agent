@@ -848,3 +848,20 @@
   padding:0!important;
   transition:color .15s ease!important;
 }
+
+/* Glossy, water-like 3D treatment for Customers > Contact Status only. */
+.customers-records-table .customers-consent-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  border: 1px solid rgba(255,255,255,.34);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  background-image: linear-gradient(180deg,rgba(255,255,255,.36) 0%,rgba(255,255,255,.12) 37%,rgba(0,0,0,.09) 100%);
+  background-blend-mode: soft-light;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.62), inset 0 -2px 3px rgba(0,0,0,.12), 0 3px 7px rgba(20,40,60,.16);
+  text-shadow: 0 1px 1px rgba(0,0,0,.22);
+}
