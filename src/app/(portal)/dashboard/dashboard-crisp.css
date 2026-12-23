@@ -827,3 +827,46 @@
     flex-wrap:wrap!important;
   }
 }
+
+/* Dashboard appointment cards: match the reference's compact phone and pickup text. */
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-meta{
+  display:inline-flex!important;align-items:center!important;gap:5px!important;
+  font-size:11px!important;line-height:1.2!important;font-weight:400!important;
+  white-space:nowrap!important;min-width:0!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-meta svg{
+  width:13px!important;height:13px!important;flex:none!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-meta-divider{
+  font-size:10px!important;opacity:.5!important;margin:0 2px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-meta>span:not(.ab-slot-meta-divider){
+  font-size:11px!important;font-weight:400!important;letter-spacing:0!important;
+}
+
+/* Approved Operations Dashboard mockup: appointment card alignment only. */
+@media (min-width:1051px){
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-customer-row{
+   gap:10px!important;min-height:56px!important;padding:6px 10px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-customer-info{
+   flex:1 1 30%!important;min-width:110px!important;gap:3px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-meta{
+   flex:1 1 35%!important;justify-content:flex-start!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-reference{
+   flex:0 0 78px!important;text-align:left!important;font-size:11px!important;font-weight:700!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-status{
+   flex:none!important;display:inline-flex!important;align-items:center!important;
+   gap:4px!important;border-radius:14px!important;padding:4px 7px!important;
+   font-size:10px!important;line-height:1.2!important;font-weight:650!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-status svg{
+   width:13px!important;height:13px!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-arrow{
+   flex:none!important;font-size:19px!important;
+ }
+}

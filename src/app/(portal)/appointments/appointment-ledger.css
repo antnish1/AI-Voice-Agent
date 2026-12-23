@@ -2372,3 +2372,38 @@
 .ab .ab-appointments-expanded tbody tr.ab-clickable-appointment-row{cursor:pointer}
 .ab .ab-appointments-expanded tbody tr.ab-clickable-appointment-row:hover td{background:rgba(28,86,149,.055)}
 .ab .ab-appointments-expanded tbody tr.ab-clickable-appointment-row:focus-visible{outline:2px solid #2766a3;outline-offset:-2px}
+
+/* Appointments Requests: denser rows without affecting other tables or tabs. */
+.ab-requests .crm-appointment-requests .crm-ops-table tbody td{padding:6px 11px;line-height:1.25}
+.ab-requests .crm-appointment-person{gap:8px}
+.ab-requests .crm-appointment-avatar{width:27px;height:27px;font-size:11px}
+.ab-requests .crm-appointment-requests .crm-ops-status{padding:4px 8px;font-size:10px;line-height:1.15}
+.ab-requests .crm-appointment-requests .crm-ops-table tbody td small{margin-top:2px}
+
+/* Requests table: enforce 40–42px compact rows over shared CRM table defaults. */
+:root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="requests"] .ab-requests .crm-appointment-requests .crm-ops-table{
+ width:100%!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="requests"] .ab-requests .crm-appointment-requests .crm-ops-table tbody tr{
+ height:42px!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="requests"] .ab-requests .crm-appointment-requests .crm-ops-table tbody td{
+ box-sizing:border-box!important;height:42px!important;padding:5px 10px!important;
+ line-height:1.2!important;vertical-align:middle!important;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="requests"] .crm-appointment-person{
+ display:flex!important;align-items:center!important;gap:8px!important;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="requests"] .crm-appointment-avatar{
+ width:27px!important;height:27px!important;min-width:27px!important;
+ font-size:11px!important;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="requests"] .crm-appointment-requests .crm-ops-status{
+ padding:3px 7px!important;font-size:10px!important;line-height:1.2!important;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="requests"] .crm-appointment-requests .crm-ops-table tbody tr:hover td{
+ background:#f0f7fb!important;
+}
+:root[data-theme="dark"] .crm-app .ab[data-appointment-view="requests"] .crm-appointment-requests .crm-ops-table tbody tr:hover td{
+ background:#263b50!important;
+}
