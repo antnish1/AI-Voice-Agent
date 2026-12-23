@@ -44,7 +44,7 @@ export async function saveCampaignVoice(id:string,dealershipId:string,voice:Camp
   if(configError||!campaignConfig)return {error:"Campaign configuration unavailable."};
   const workflow=(campaignConfig.configuration as {campaign_type?:string})?.campaign_type??"SMR";
   if(workflow==="PSF"&&agentId!=="PSF-KIA-7061c807-0b27")return {error:"PSF campaigns must use the configured Anjali agent."};
-  if(workflow==="SMR"&&agentId==="PSF-KIA-7061c807-0b27")return {error:"Anjali PSF cannot be selected for SMR calling."};
+  if(workflow==="SMR"&&agentId!=="Conversatio-95f7d6e8-61a2")return {error:"SMR campaigns must use the configured Kajal agent."};
   if(workflow==="PSF"){
    const {data:profile,error:profileError}=await supabase.from("campaign_voice_type_profiles").select("agent_id,connection_id,caller_number,active").eq("dealership_id",dealershipId).eq("campaign_type","PSF").maybeSingle();
    if(profileError||!profile?.active||profile.agent_id!==agentId||profile.connection_id!==connectionId||profile.caller_number!==callerNumber)return {error:"The selected agent and telephony connection do not match the dealership's approved PSF profile."};
