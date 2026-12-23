@@ -827,3 +827,19 @@
     flex-wrap:wrap!important;
   }
 }
+
+/* Dashboard appointment cards: match the reference's compact phone and pickup text. */
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-meta{
+  display:inline-flex!important;align-items:center!important;gap:5px!important;
+  font-size:11px!important;line-height:1.2!important;font-weight:400!important;
+  white-space:nowrap!important;min-width:0!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-meta svg{
+  width:13px!important;height:13px!important;flex:none!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-meta-divider{
+  font-size:10px!important;opacity:.5!important;margin:0 2px!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-slot-meta>span:not(.ab-slot-meta-divider){
+  font-size:11px!important;font-weight:400!important;letter-spacing:0!important;
+}
