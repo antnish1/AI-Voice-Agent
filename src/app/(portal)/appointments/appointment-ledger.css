@@ -2407,3 +2407,36 @@
 :root[data-theme="dark"] .crm-app .ab[data-appointment-view="requests"] .crm-appointment-requests .crm-ops-table tbody tr:hover td{
  background:#263b50!important;
 }
+
+
+/* Final compact Requests grid: prevent shared button/avatar sizing from stretching rows. */
+@media (min-width: 801px) {
+ .crm-app .ab[data-appointment-view="requests"] .ab-requests .crm-ops-table tbody tr {
+   height: 42px !important;
+   max-height: 42px !important;
+ }
+ .crm-app .ab[data-appointment-view="requests"] .ab-requests .crm-ops-table tbody td {
+   height: 42px !important;
+   padding-block: 3px !important;
+   line-height: 1.15 !important;
+ }
+ .crm-app .ab[data-appointment-view="requests"] .crm-appointment-person {
+   min-height: 0 !important;
+   gap: 8px !important;
+ }
+ .crm-app .ab[data-appointment-view="requests"] .crm-appointment-avatar {
+   width: 27px !important;
+   height: 27px !important;
+   min-height: 27px !important;
+   flex: 0 0 27px !important;
+ }
+ .crm-app .ab[data-appointment-view="requests"] .crm-ops-table tbody td button {
+   min-height: 0 !important;
+   padding-block: 0 !important;
+   line-height: 1.2 !important;
+ }
+ .crm-app .ab[data-appointment-view="requests"] .crm-ops-table tbody td small {
+   margin-top: 1px !important;
+   line-height: 1.15 !important;
+ }
+}
