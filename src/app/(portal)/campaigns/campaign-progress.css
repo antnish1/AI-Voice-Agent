@@ -646,3 +646,57 @@
 .fc-psf-ratings>div{display:flex;flex-direction:column;gap:3px;border:1px solid var(--border,#e5e7eb);padding:12px;border-radius:10px}
 .fc-psf-ratings strong{font-size:18px;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.fc-psf-totals{grid-template-columns:1fr}}
+
+
+/* PSF progress: preserve readable call rows rather than forcing the entire
+   feedback dashboard into one viewport. The page scrolls naturally. */
+@media(min-width:761px){
+ .crm-app .crm-main.ref-main .cp-page:has(> .fc-psf-insights):not(:has(> .cp-analytics.is-expanded)){
+  height:auto!important;min-height:calc(100dvh - 65px)!important;overflow:visible!important;
+  display:flex;flex-direction:column;gap:12px;
+ }
+ .crm-app .crm-main.ref-main .cp-page:has(> .fc-psf-insights)>.cp-uploaded-records{
+  flex:0 0 auto!important;min-height:260px!important;display:block!important;
+ }
+ .crm-app .crm-main.ref-main .cp-page:has(> .fc-psf-insights)>.cp-uploaded-records>.review-panel{
+  min-height:260px!important;height:auto!important;overflow:visible!important;
+  display:flex!important;flex-direction:column;
+ }
+ .crm-app .crm-main.ref-main .cp-page:has(> .fc-psf-insights)>.cp-uploaded-records>.review-panel>.review-table{
+  flex:0 0 auto!important;min-height:105px!important;height:auto!important;
+  max-height:430px;overflow:auto!important;
+ }
+ .crm-app .crm-main.ref-main .cp-page:has(> .fc-psf-insights)>.cp-uploaded-records>.review-panel>.review-pagination{
+  margin-top:12px!important;
+ }
+}
+.crm-app .cp-page .fc-psf-insights{gap:17px;padding:20px!important;background:linear-gradient(135deg,rgba(22,160,133,.045),transparent 42%),var(--surface,#fff)}
+.crm-app .cp-page .fc-psf-insights-head{align-items:center}
+.crm-app .cp-page .fc-psf-insights-head h2{font-size:21px;font-weight:750;letter-spacing:-.4px;margin:3px 0}
+.crm-app .cp-page .fc-psf-insights-head p{font-size:12px;color:var(--muted,#64748b);margin:3px 0 0}
+.crm-app .cp-page .fc-psf-eyebrow{font-size:10px!important;letter-spacing:1.3px;font-weight:800;color:#15987d!important}
+.crm-app .cp-page .fc-psf-agent-pill{border:1px solid #b8e9d9;background:#eafaf4;border-radius:999px;padding:8px 12px;color:#16735d!important;font-weight:700;white-space:nowrap}
+.crm-app .cp-page .fc-psf-totals{gap:12px}
+.crm-app .cp-page .fc-psf-totals>div{position:relative;overflow:hidden;min-height:98px;padding:18px 20px;border:1px solid #e1e8f0;border-radius:15px;background:var(--surface,#fff);box-shadow:0 4px 18px #20334b0a}
+.crm-app .cp-page .fc-psf-totals>div:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 6px 6px 0;background:#19a68a}
+.crm-app .cp-page .fc-psf-totals>div:nth-child(2):before{background:#e6aa38}
+.crm-app .cp-page .fc-psf-totals>div:nth-child(3):before{background:#5e83d6}
+.crm-app .cp-page .fc-psf-totals strong{font-size:32px;line-height:1.1}
+.crm-app .cp-page .fc-psf-ratings{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.crm-app .cp-page .fc-psf-ratings>.fc-psf-rating-card{display:flex;flex-direction:column;gap:12px;justify-content:space-between;min-height:123px;padding:15px;border:1px solid #e2e8ef;border-radius:14px;background:var(--surface,#fff)}
+.crm-app .cp-page .fc-psf-rating-heading{display:flex;flex-direction:column;gap:8px}
+.crm-app .cp-page .fc-psf-rating-heading>span{font-size:13px;font-weight:650;line-height:1.3}
+.crm-app .cp-page .fc-psf-rating-heading>strong{font-size:25px;line-height:1;font-variant-numeric:tabular-nums}
+.crm-app .cp-page .fc-psf-rating-heading>strong small{font-size:12px;font-weight:500;margin-left:3px;color:var(--muted,#64748b)}
+.crm-app .cp-page .fc-psf-rating-track{height:7px;background:#e8edf2;border-radius:20px;overflow:hidden}
+.crm-app .cp-page .fc-psf-rating-track>div{height:100%;border-radius:20px;transition:width .25s ease}
+.crm-app .cp-page .fc-psf-rating-card>small{font-size:11px;color:var(--muted,#64748b)}
+:root[data-theme="dark"] .crm-app .cp-page .fc-psf-agent-pill{background:#123c35;border-color:#285f53;color:#9be8cf!important}
+:root[data-theme="dark"] .crm-app .cp-page .fc-psf-totals>div,
+:root[data-theme="dark"] .crm-app .cp-page .fc-psf-ratings>.fc-psf-rating-card{border-color:#35465a}
+@media(max-width:760px){
+ .crm-app .cp-page .fc-psf-totals{grid-template-columns:1fr}
+ .crm-app .cp-page .fc-psf-ratings{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .crm-app .cp-page .fc-psf-agent-pill{white-space:normal}
+ .crm-app .cp-page>.cp-uploaded-records .review-table{min-height:110px!important;overflow:auto}
+}
