@@ -1774,3 +1774,8 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
 @media(prefers-reduced-motion:reduce){
  .crm-app :is(.calllogs-dropdown,.calllogs-filter,.reports-ref-filter-button,[class*="filter"] select,[class*="filters"] select,select[class*="filter"]){transition:none!important;transform:none!important}
 }
+
+/* Test Call Reports: entire row opens the existing detail dialog. */
+.reports-ref-table .test-call-clickable-row{cursor:pointer;transition:background-color .15s ease}
+.reports-ref-table .test-call-clickable-row:hover{background-color:#f0f6fc}
+.reports-ref-table .test-call-clickable-row:focus-visible{outline:2px solid #2574ac;outline-offset:-2px;background-color:#edf5fc}
