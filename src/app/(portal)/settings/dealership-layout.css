@@ -222,3 +222,20 @@
 }
 .crm-app .settings-ref-card-grid .frontier-motion-option strong{white-space:nowrap}
 @media(max-width:480px){.crm-app .settings-ref-card-grid .frontier-motion-settings fieldset{gap:4px!important}.crm-app .settings-ref-card-grid .frontier-motion-option{padding:6px 2px!important}}
+
+/* Advanced Settings: remove the dark embossed shadows, keeping a clean white surface. */
+:root .crm-app .settings-ref-advanced-panel,
+:root .crm-app .settings-ref-advanced-panel #workspace-advanced-settings,
+:root .crm-app .settings-ref-advanced-panel #workspace-advanced-settings * {
+  box-shadow:none!important;
+  text-shadow:none!important;
+  filter:none!important;
+}
+:root .crm-app .settings-ref-advanced-panel #workspace-advanced-settings section,
+:root .crm-app .settings-ref-advanced-panel #workspace-advanced-settings button,
+:root .crm-app .settings-ref-advanced-panel #workspace-advanced-settings [role="button"] {
+  background-image:none!important;
+}
+:root .crm-app .settings-ref-advanced-panel,
+:root .crm-app .settings-ref-advanced-panel #workspace-advanced-settings {background:#fff!important;}
+:root .crm-app .settings-ref-workspace-local-nav button {box-shadow:none!important;text-shadow:none!important;filter:none!important;background-image:none!important;}
