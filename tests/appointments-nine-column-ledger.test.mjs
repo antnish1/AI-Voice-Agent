@@ -37,10 +37,10 @@ test("seven columns keep appointment statuses and dedicated reference, eight for
 });
 test("vehicle fields come from scoped actual campaign data, reminders and driver assignments from appointment IDs",()=>{
  assert.match(page,/if\(!itUser\)query=query\.eq\("dealership_id",dealer\)/);
- assert.match(page,/prospects\.filter\(p=>p\.dealership_id===a\.dealership_id\)/);
+ assert.match(page,/prospectsByDealer\.get\(a\.dealership_id\)\?\?\[\]/);
  assert.match(page,/\.from\("crm_driver_assignments"\)/);
  assert.match(page,/\.select\("id,appointment_id,dealership_id,status,due_at/);
- assert.match(page,/appointmentVehicleData\(a,prospects\.filter\(p=>p\.dealership_id===a\.dealership_id\)\)/);
+ assert.match(page,/appointmentVehicleData\(a,prospectsByDealer\.get\(a\.dealership_id\)\?\?\[\]\)/);
  assert.match(page,/reminderLabel\(remindersByAppointment\.get\(a.id\)/);
  assert.match(page,/driverLabel\(kind,driversByAppointment\.get\(a.id\)/);
 });
