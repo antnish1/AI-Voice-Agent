@@ -82,7 +82,7 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
    if(campaignType==="PSF"&&PSF_REQUIRED_HEADERS.some(h=>!headers.includes(h)))throw Error("Missing PSF template column. Download the PSF template.");
    const full=campaignType==="PSF"?false:headers.includes("user_phone_number");
    const simple=campaignType==="PSF"?false:full||headers.includes("phone_number");
-   for(const required of campaignType==="PSF"?PSF_REQUIRED_HEADERS:simple?(full?REQUIRED_FULL_RECIPIENT_HEADERS:LEGACY_RECIPIENT_HEADERS):["Mobile","consent","do_not_call"])if(!headers.includes(required))throw Error("Missing required column: "+required+". Download the template.");
+   for(const required of campaignType==="PSF"?PSF_REQUIRED_HEADERS:simple?(full?REQUIRED_FULL_RECIPIENT_HEADERS:["phone_number","customer_name","vehicle_model"]):["Mobile","consent","do_not_call"])if(!headers.includes(required))throw Error("Missing required column: "+required+". Download the template.");
    if(simple&&/\.xlsx$/i.test(file.name))for(const row of rows.slice(1))while(row.length<headers.length)row.push("");
    if(rows.some((r,i)=>i>0&&r.length!==headers.length))throw Error("Some rows have a different column count.");
    const idx=headers.indexOf(simple?(full?"user_phone_number":"phone_number"):"Mobile"),ci=headers.indexOf("consent"),di=headers.indexOf("do_not_call");
