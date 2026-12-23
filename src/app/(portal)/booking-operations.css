@@ -1044,3 +1044,38 @@
 .bo-reminder-popover .bo-status-popover-header .bo-reminder-close svg{display:block;width:16px;height:16px;flex:none}
 .bo-reminder-popover .bo-status-popover-header .bo-reminder-close:hover{background:#f1f5f9!important;color:#193b60}
 .bo-reminder-popover .bo-status-popover-header .bo-reminder-close:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+
+/* Driver Assignments: Pickup Status scrolls with the table, not pinned right. */
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded tbody td:last-child{
+ position:static!important;right:auto!important;left:auto!important;z-index:auto!important;
+ box-shadow:none!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign table.bo-pickup-expanded thead th:last-child{
+ position:sticky!important;top:0!important;right:auto!important;left:auto!important;z-index:5!important;
+ box-shadow:none!important;
+}
+/* Glass-water styling is limited to the Driver Assignments toolbar controls. */
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign .bo-driver-unified-toolbar>select,
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign .bo-driver-unified-toolbar>.bo-header-actions .bo-redesign-outline{
+ background-color:rgba(255,255,255,.76)!important;
+ background-image:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(245,251,255,.72) 43%,rgba(196,218,237,.48) 100%)!important;
+ border:1px solid rgba(158,185,207,.72)!important;
+ border-radius:13px!important;color:#193b60!important;
+ box-shadow:inset 0 2px 2px rgba(255,255,255,.96),inset 0 -2px 3px rgba(129,163,192,.20),0 4px 8px rgba(31,66,97,.18)!important;
+ text-shadow:0 1px 0 rgba(255,255,255,.7);
+ transition:box-shadow .18s ease,transform .18s ease!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign .bo-driver-unified-toolbar>select:hover,
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign .bo-driver-unified-toolbar>.bo-header-actions .bo-redesign-outline:hover{
+ transform:translateY(-1px);
+ box-shadow:inset 0 2px 2px #fff,0 7px 13px rgba(31,66,97,.24)!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .bo-redesign .bo-driver-unified-toolbar>.bo-header-actions .bo-redesign-outline:active{transform:translateY(1px)}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-driver-unified-toolbar>select,
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .bo-redesign .bo-driver-unified-toolbar>.bo-header-actions .bo-redesign-outline{
+ background-image:linear-gradient(180deg,#4c6682,#273f59)!important;color:#f1f7ff!important;border-color:#7189a4!important;
+ text-shadow:none;
+}
+@media(prefers-reduced-motion:reduce){
+ .bo-driver-unified-toolbar>select,.bo-driver-unified-toolbar .bo-redesign-outline{transition:none!important;transform:none!important}
+}
