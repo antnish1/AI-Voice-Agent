@@ -2440,3 +2440,15 @@
    line-height: 1.15 !important;
  }
 }
+
+/* All Appointments: Customer remains a regular scrolling column, not frozen. */
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tbody tr > td:first-child {
+  position:static!important;
+  left:auto!important;
+  z-index:auto!important;
+  box-shadow:none!important;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded thead tr > th:first-child {
+  left:auto!important;
+  box-shadow:none!important;
+}
