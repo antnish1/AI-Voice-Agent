@@ -18,9 +18,9 @@ function escapeCsv(value:string):string{
 }
 export function enrichPsfRecipients(rows:string[][],workshopName:string,blocked:Set<string>){
  const headers=rows[0]?.map(h=>h.trim())??[];
- if(rows.length<2||rows.length>251||new Set(headers).size!==headers.length||
+ if(rows.length<2||rows.length>50001||new Set(headers).size!==headers.length||
   PSF_REQUIRED_HEADERS.some(h=>!headers.includes(h))||
-  headers.some(h=>!h))throw Error("PSF CSV must contain the required PSF template columns and 1–250 rows.");
+  headers.some(h=>!h))throw Error("PSF CSV must contain the required PSF template columns and 1–50,000 rows.");
  const index=(field:string)=>headers.indexOf(field);
  const outputHeaders=[
   "phone_number","customer_name","vehicle_model","vehicle_registration_last4",
