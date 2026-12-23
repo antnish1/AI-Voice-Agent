@@ -140,3 +140,33 @@
  .crm-app .ab-illustrated-panel .ab-month-grid .ab-date,
  .crm-app .ab-illustrated-panel .ab-month-grid .ab-date-spacer {height:42px!important;min-height:0!important;max-height:42px!important;}
 }
+
+/* Rounded glossy dropdown menus for appointment filters. */
+.ab-redesigned-filters .ab-glossy-filter{position:relative;min-width:125px;flex:0 0 auto;z-index:12}
+.ab-redesigned-filters .ab-glossy-filter:has(.ab-glossy-filter-menu){z-index:100}
+.ab-glossy-filter-trigger{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+ min-height:36px;padding:7px 12px;border-radius:999px;
+ border:1px solid #cbd7e2;background:linear-gradient(180deg,#fff 0%,#f8fbfe 54%,#e8f1f8 100%);
+ box-shadow:inset 0 2px 2px #fff,0 3px 7px #1b405c26;
+ color:#24445e;font:inherit;font-size:12px;cursor:pointer;
+}
+.ab-glossy-filter-trigger span{font-size:17px;line-height:1}
+.ab-glossy-filter-menu{
+ position:absolute;top:calc(100% + 6px);left:0;min-width:100%;width:max-content;max-width:min(280px,85vw);
+ padding:6px;border:1px solid #d6e2ed;border-radius:14px;
+ background:linear-gradient(160deg,#fff,#f8fbff);
+ box-shadow:inset 0 2px 2px #fff,0 8px 18px #1a395d30,0 2px 5px #1a395d18;
+ z-index:100;overflow:hidden;
+}
+.ab-glossy-filter-option{
+ display:block;width:100%;padding:9px 13px;border:0;border-radius:9px;
+ background:transparent;color:#243b52;font:inherit;font-size:12px;
+ text-align:left;cursor:pointer;white-space:nowrap;
+}
+.ab-glossy-filter-option:hover,.ab-glossy-filter-option:focus-visible{
+ background:linear-gradient(180deg,#fff,#eaf2fc);box-shadow:0 2px 5px #173b5b20;outline:none;
+}
+.ab-glossy-filter-option[aria-selected="true"]{
+ background:linear-gradient(180deg,#e8f3ff,#d9e9fa);color:#123d69;font-weight:700;
+}
