@@ -8,6 +8,7 @@ import {agentSnapshot} from "@/lib/sarvam/voice-discovery-snapshot";
 import {verifiedRecipientIndex} from "@/lib/sarvam/call-recipient-details";
 import {normalizePhone,parseCSV} from "@/lib/sarvam/recipient-validation";
 import {textValue,reportCallCategory} from "@/lib/report-fields";
+import {newPsfReport,addPsfFeedback} from "@/lib/psf-report";
 import {type ProgressCustomer,type CallOutcomeCounts,type PerformanceDay} from "../../campaign-progress";
 import type {CampaignCallRecord} from "../../campaign-call-records";
 export async function loadPageData({params}:{params:Promise<{id:string}>}){
@@ -21,7 +22,7 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
  supabase.from("dealerships").select("name").eq("id",dealer).maybeSingle()
  ]);
  if(configResult.error||batchResult.error||launchResult.error||dealerResult.error)throw Error("Unable to load campaign progress.");
- const config=configResult.data?.configuration as {agent_label?:string;agent_version_label?:string;outgoing_number_label?:string;telephony_label?:string;schedule?:{start_mode?:string;start?:string;end?:string;from?:string;to?:string;days?:string[]}}|null;
+ const config=configResult.data?.configuration as {campaign_type?:"SMR"|"PSF";agent_label?:string;agent_version_label?:string;outgoing_number_label?:string;telephony_label?:string;schedule?:{start_mode?:string;start?:string;end?:string;from?:string;to?:string;days?:string[]}}|null;
  const launch=launchResult.data,batch=batchResult.data;
  const lifecycle={schedule:config?.schedule,launchState:launch?.state,launched:!!launch?.sarvam_campaign_id&&["cohort_submitted","cohort_completed"].includes(launch.state)};
  const status=campaignDisplayStatus(campaign.status,launch?.provider_status,lifecycle);
@@ -31,6 +32,7 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
  const uploadedByPhone=new Map<string,string[]>();
  const serviceByPhone=new Map<string,string>();
  const outcomeCounts:CallOutcomeCounts={answered:0,voicemail:0,failed:0,busy:0,no_answer:0,other:0,cancelled:0};
+ const psfReport=newPsfReport();
  const daily=new Map<string,PerformanceDay>();
  let cohortVerified=false,columns:string[]=[],rows:string[][]=[],recordError="No locked recipient file is available for this campaign." ;
  if(batch&&batch.object_path===dealer+"/"+id+"/"+batch.csv_sha256+".csv"){
@@ -58,6 +60,7 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
    const bucket: keyof CallOutcomeCounts=providerStatus==="answered"?(call.human_status==="voicemail"?"voicemail":call.human_status==="human"?"answered":"other"):providerStatus==="failed"?"failed":providerStatus==="busy"?"busy":providerStatus==="no_answer"||providerStatus==="not_answered"?"no_answer":providerStatus==="cancelled"||providerStatus==="canceled"?"cancelled":"other";
    outcomeCounts[bucket]++;
    const output=call.output_variables&&typeof call.output_variables==="object"&&!Array.isArray(call.output_variables)?call.output_variables as Record<string,unknown>:{};
+   if(config?.campaign_type==="PSF"&&bucket==="answered")addPsfFeedback(psfReport,output.psf_feedback_json);
    const timestamp=callReportingDate(call).date;
    if(timestamp&&Number.isFinite(Date.parse(timestamp))){
     const day=new Date(timestamp).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
@@ -77,9 +80,9 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
     id:call.id,
     phone:call.dialed_number??phone??"",
     name:textValue(output.customer_name)||customer?.name||uploaded("customer_name","name"),
-    registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number)||customer?.registration||uploaded("vehicle_registration_number","registration_number"),
+    registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number)||customer?.registration||uploaded("vehicle_registration_number","registration_number","vehicle_registration_last4"),
     model:textValue(output.vehicle_model)||customer?.vehicle||uploaded("vehicle_model"),
-    service:textValue(output.service_type)||textValue(output.service_category)||(phone?serviceByPhone.get(phone):undefined)||uploaded("service_type"),
+    service:textValue(output.service_type)||textValue(output.service_category)||(phone?serviceByPhone.get(phone):undefined)||uploaded("service_type","work_type"),
     status:providerStatus||"other",
     humanStatus:call.human_status==="human"?"human":call.human_status==="voicemail"?"voicemail":"unknown",
     category:bucket==="answered"?reportCallCategory(call):bucket==="voicemail"?"Voicemail":"",
@@ -117,5 +120,5 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
   });
   for(let i=0;i<group.length;i++){group[i].attemptNumber=i+1;group[i].attemptTotal=group.length;}
  }
- return {calls:campaignCalls,columns:columns,rows:rows,phoneColumn:batch?.phone_column??"",recordError:recordError,id:id,name:campaign.name,dealership:dealerResult.data?.name??"Assigned dealership",agent:agentSnapshot.find(a=>a.id===config?.agent_label)?.name??config?.agent_label??"Not configured",version:config?.agent_version_label??"",caller:config?.outgoing_number_label??"",schedule:config?.schedule??null,status:status,readOnly:readOnly,outcomeCounts:outcomeCounts,daily:[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day)),customers:[...customers.values()],total:batch?.eligible_records??null,cohortVerified:cohortVerified,transitionTimes:campaignTransitionTimes(lifecycle),canPause:!readOnly&&campaign.status==="APPROVED"&&status==="Active",canCancel:!readOnly&&campaign.status==="APPROVED"&&["Active","Hold","Pending"].includes(status),canResume:!readOnly&&campaign.status==="APPROVED"&&status==="Hold"&&launch.state==="cohort_completed"&&launch.provider_status==="paused"&&process.env.ENABLE_LIVE_CALLS==="true"};
+ return {campaignType:config?.campaign_type==="PSF"?"PSF" as const:"SMR" as const,psfReport,calls:campaignCalls,columns:columns,rows:rows,phoneColumn:batch?.phone_column??"",recordError:recordError,id:id,name:campaign.name,dealership:dealerResult.data?.name??"Assigned dealership",agent:agentSnapshot.find(a=>a.id===config?.agent_label)?.name??config?.agent_label??"Not configured",version:config?.agent_version_label??"",caller:config?.outgoing_number_label??"",schedule:config?.schedule??null,status:status,readOnly:readOnly,outcomeCounts:outcomeCounts,daily:[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day)),customers:[...customers.values()],total:batch?.eligible_records??null,cohortVerified:cohortVerified,transitionTimes:campaignTransitionTimes(lifecycle),canPause:!readOnly&&campaign.status==="APPROVED"&&status==="Active",canCancel:!readOnly&&campaign.status==="APPROVED"&&["Active","Hold","Pending"].includes(status),canResume:!readOnly&&campaign.status==="APPROVED"&&status==="Hold"&&launch.state==="cohort_completed"&&launch.provider_status==="paused"&&process.env.ENABLE_LIVE_CALLS==="true"};
 }

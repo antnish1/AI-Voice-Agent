@@ -533,3 +533,16 @@
 @media(max-width:360px){
  .campaign-modal.fc-reference-create.fc-compact-campaign .fc-create-retry-grid{grid-template-columns:1fr}
 }
+
+/* Campaign workflow selector: compact, accessible and consistent with existing white popup. */
+.fc-campaign-type-picker{border:0;margin:0 0 14px;padding:0;min-width:0}
+.fc-campaign-type-picker legend{font-size:13px;font-weight:700;color:#162b44;margin-bottom:8px}
+.fc-campaign-type-picker legend span{color:#e33b54}
+.fc-campaign-type-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fc-campaign-type-options label{display:grid;gap:4px;position:relative;padding:12px 12px 12px 36px;border:1px solid #d8e1ed;border-radius:13px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s}
+.fc-campaign-type-options label.is-selected{border:2px solid #2d71d2;background:#f1f7ff;padding:11px 11px 11px 35px}
+.fc-campaign-type-options input{position:absolute;left:13px;top:15px;accent-color:#286ed6}
+.fc-campaign-type-options strong{font-size:13px;color:#17283a}
+.fc-campaign-type-options small{font-size:11px;color:#617083;line-height:1.4}
+.fc-campaign-type-description{font-size:11px;color:#576d84;margin:7px 2px 0}
+@media(max-width:520px){.fc-campaign-type-options{grid-template-columns:1fr}}

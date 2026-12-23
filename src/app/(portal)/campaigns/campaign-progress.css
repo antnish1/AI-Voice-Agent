@@ -634,3 +634,15 @@
 .crm-app .cp-page .cp-header-progress .campaign-status-badge{order:0!important;margin:0!important}
 .crm-app .cp-page .cp-header-progress .cp-analytics-toggle{order:1!important;margin:0!important}
 @media(max-width:740px){.crm-app .cp-page .cp-uploaded-records .review-record-head{flex-wrap:wrap!important}.crm-app .cp-page .cp-uploaded-records .review-record-head .review-search{flex:1 1 190px!important;width:auto!important;max-width:none!important}.crm-app .cp-page .cp-uploaded-records .review-record-head select{flex:0 1 168px!important}}
+
+.fc-psf-insights{display:grid;gap:14px}
+.fc-psf-insights-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.fc-psf-insights-head h2{margin:0;font-size:17px}
+.fc-psf-insights-head span,.fc-psf-totals span,.fc-psf-ratings small{font-size:12px;color:var(--muted,#66778b)}
+.fc-psf-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fc-psf-totals>div{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--border,#e5e7eb);border-radius:12px}
+.fc-psf-totals strong{font-size:24px;font-variant-numeric:tabular-nums}
+.fc-psf-ratings{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.fc-psf-ratings>div{display:flex;flex-direction:column;gap:3px;border:1px solid var(--border,#e5e7eb);padding:12px;border-radius:10px}
+.fc-psf-ratings strong{font-size:18px;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.fc-psf-totals{grid-template-columns:1fr}}

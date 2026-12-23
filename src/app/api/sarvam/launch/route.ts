@@ -29,7 +29,7 @@ export async function POST(request:Request){
   ]);
   if(batchError||!batch)return NextResponse.json({error:"The locked recipient cohort is missing or unavailable."},{status:409});
   if(configError||!config)return NextResponse.json({error:"Campaign configuration is missing or unavailable."},{status:409});
-  const setup=config.configuration as {voice_override?:boolean;allow_early_kia_outreach?:boolean;agent_label?:string;agent_version_label?:string;telephony_label?:string;outgoing_number_label?:string;schedule?:{start_mode?:"now"|"custom";start?:string;end?:string;days?:string[];from?:string;to?:string;max_retries?:number;retry_interval_minutes?:number}};
+  const setup=config.configuration as {campaign_type?:"SMR"|"PSF";voice_override?:boolean;allow_early_kia_outreach?:boolean;agent_label?:string;agent_version_label?:string;telephony_label?:string;outgoing_number_label?:string;schedule?:{start_mode?:"now"|"custom";start?:string;end?:string;days?:string[];from?:string;to?:string;max_retries?:number;retry_interval_minutes?:number}};
   const agent=String(input.agentId??""),version=Number(input.appVersion),connection=String(input.connectionId??""),sender=normalizePhone(String(input.callerNumber??""));
   if(!/^[\w.\-]{3,200}$/.test(agent)||!Number.isInteger(version)||version<1||
      !/^[\w.\-]{3,200}$/.test(connection)||!sender||
@@ -50,7 +50,17 @@ export async function POST(request:Request){
   return NextResponse.json({error:"KIA Kajal v108 contains a retired QA vehicle example and is not approved for new live campaigns. Publish a tested personalized v109+ and select that committed version."},{status:409});
  const {data:global,error:globalError}=await supabase.from("global_voice_defaults").select("agent_id,app_version,connection_id,caller_number,active").eq("singleton",true).maybeSingle();
   if(globalError||!global?.active)return NextResponse.json({error:"Global voice defaults are unavailable or inactive. Ask IT to check Voice Agent Defaults."},{status:409});
-  if(setup.voice_override!==true&&(global.agent_id!==agent||global.app_version!==version||global.connection_id!==connection||normalizePhone(global.caller_number)!==sender))return NextResponse.json({error:"Voice defaults changed. Refresh the campaign configuration and review the latest version before starting."},{status:409});
+  const workflow=setup.campaign_type??"SMR";
+  if(workflow!=="SMR"&&workflow!=="PSF")return NextResponse.json({error:"Unknown campaign workflow. No calls started."},{status:409});
+  if(workflow==="PSF"){
+   const {data:profile,error:profileError}=await supabase.from("campaign_voice_type_profiles").select("agent_id,app_version,connection_id,caller_number,active,intro_personalization_verified").eq("dealership_id",campaign.dealership_id).eq("campaign_type","PSF").maybeSingle();
+   if(profile?.active&&!profile.intro_personalization_verified)return NextResponse.json({error:"Anjali PSF intro still contains a fixed test vehicle. Verify per-recipient voice personalization before enabling live PSF calls. No calls started."},{status:409});
+   if(profileError||!profile?.active||profile.agent_id!==agent||profile.app_version!==version||profile.connection_id!==connection||normalizePhone(profile.caller_number)!==sender||setup.voice_override!==true)
+    return NextResponse.json({error:"The approved PSF agent profile has changed or is inactive. Refresh and re-approve the campaign; no calls started."},{status:409});
+  }else{
+   if(agent==="PSF-KIA-7061c807-0b27")return NextResponse.json({error:"Anjali PSF agent cannot run an SMR campaign."},{status:409});
+   if(setup.voice_override!==true&&(global.agent_id!==agent||global.app_version!==version||global.connection_id!==connection||normalizePhone(global.caller_number)!==sender))return NextResponse.json({error:"Voice defaults changed. Refresh the campaign configuration and review the latest version before starting."},{status:409});
+  }
   const schedule=setup.schedule;
   const approvedStart=new Date((schedule?.start??"")+"T"+(schedule?.from??"")+":00+05:30"),end=new Date((schedule?.end??"")+"T"+(schedule?.to??"")+":00+05:30");
   const initialNow=Date.now();
@@ -93,9 +103,12 @@ export async function POST(request:Request){
   start=new Date(resolveCampaignStart(approvedStart.getTime(),submitNow,schedule.start_mode));
   if(start.getTime()<earliestCampaignStart(submitNow)||start>=end||!hasCallingWindow(start,end,schedule.days,schedule.from!,schedule.to!))return NextResponse.json({error:"No valid calling window remains with the required five-minute scheduling buffer. Extend or edit the schedule before starting. No remote campaign was created."},{status:400});
   const schema=agentCohortSchemas[agent]?.[version];
+  if(workflow==="PSF"&&!schema)return NextResponse.json({error:"The selected Anjali version has no verified PSF variable schema. No calls started."},{status:409});
   // Unknown Kajal versions must be checked before Sarvam creates a scheduled KIA campaign.
   if(isKiaKajalRecipientBatch&&!schema)
    return NextResponse.json({error:"No verified cohort schema exists for this Kajal version. Have IT verify its committed agent variables before using it for Frontier KIA. No Sarvam campaign was created."},{status:409});
+  // PSF sends only its dedicated post-service variables. Kajal SMR is unchanged.
+  if(workflow==="PSF"&&batch.phone_column!=="phone_number")return NextResponse.json({error:"PSF requires the approved typed recipient cohort."},{status:409});
   // Other manual versions retain their existing behavior; known schemas get compatibility filtering.
   if(!/^[A-Za-z0-9_ -]{1,50}$/.test(batch.cohort_name))return NextResponse.json({error:"Cohort name must contain 1–50 letters, numbers, spaces, underscores or hyphens."},{status:400});
   const allowed=new Set(schema??[]),incompatible=new Set<string>();

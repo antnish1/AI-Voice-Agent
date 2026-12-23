@@ -7,6 +7,7 @@ import {useRouter} from "next/navigation";
 
 import {OperationProgress} from "@/components/motion/operation-progress";
 import {excelToRows,makeRecipientTemplate,rowsToCsv} from "@/lib/campaign-excel";
+import {PSF_REQUIRED_HEADERS,psfTemplateCsv,type CampaignType} from "@/lib/sarvam/psf-recipients";
 
 type Dealer={id:string;name:string;configured:boolean};
 type Preview={filename:string;csv:string;total:number;eligible:number;excluded:number;invalid:number;duplicate:number;sample:string[][];headers:string[];simple:boolean};
@@ -38,6 +39,7 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
  const [stage,setStage]=useState("");
  useEffect(()=>{setModalHost(document.querySelector<HTMLElement>(".crm-app"));},[]);
  const [dealershipId,setDealershipId]=useState(initialDealershipId);
+ const [campaignType,setCampaignType]=useState<CampaignType>("SMR");
  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit"}).formatToParts(new Date());
  const currentYear=Number(today.find(p=>p.type==="year")?.value??"2026");
  const [month,setMonth]=useState(today.find(p=>p.type==="month")?.value??"01"),[year,setYear]=useState(String(currentYear));
@@ -60,9 +62,10 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
    const headers=rawHeaders.includes("user_phone_number")||rawHeaders.includes("phone_number")?rawHeaders.map(normalizeRegistrationHeader):rawHeaders;
    rows[0]=headers;
    if(headers.some(x=>!x)||new Set(headers).size!==headers.length)throw Error("Excel headers must be unique and non-empty, including registration number aliases.");
-   const full=headers.includes("user_phone_number");
-   const simple=full||headers.includes("phone_number");
-   for(const required of simple?(full?REQUIRED_FULL_RECIPIENT_HEADERS:LEGACY_RECIPIENT_HEADERS):["Mobile","consent","do_not_call"])if(!headers.includes(required))throw Error("Missing required column: "+required+". Download the template.");
+   if(campaignType==="PSF"&&PSF_REQUIRED_HEADERS.some(h=>!headers.includes(h)))throw Error("Missing PSF template column. Download the PSF template.");
+   const full=campaignType==="PSF"?false:headers.includes("user_phone_number");
+   const simple=campaignType==="PSF"?false:full||headers.includes("phone_number");
+   for(const required of campaignType==="PSF"?PSF_REQUIRED_HEADERS:simple?(full?REQUIRED_FULL_RECIPIENT_HEADERS:LEGACY_RECIPIENT_HEADERS):["Mobile","consent","do_not_call"])if(!headers.includes(required))throw Error("Missing required column: "+required+". Download the template.");
    if(simple&&/\.xlsx$/i.test(file.name))for(const row of rows.slice(1))while(row.length<headers.length)row.push("");
    if(rows.some((r,i)=>i>0&&r.length!==headers.length))throw Error("Some rows have a different column count.");
    const idx=headers.indexOf(simple?(full?"user_phone_number":"phone_number"):"Mobile"),ci=headers.indexOf("consent"),di=headers.indexOf("do_not_call");
@@ -88,11 +91,11 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
   startTransition(async()=>{
    try{
    const form=new FormData();
-   form.set("createCampaign","yes");form.set("dealershipId",dealershipId);form.set("filename",preview.filename);form.set("period",year+"-"+month+"-01");
+   form.set("createCampaign","yes");form.set("campaignType",campaignType);form.set("dealershipId",dealershipId);form.set("filename",preview.filename);form.set("period",year+"-"+month+"-01");
    form.set("file",new File([preview.csv],"recipients.csv",{type:"text/csv"}));
-   form.set("cohortName","Service Reminders");form.set("phoneColumn",preview.simple?"phone_number":"Mobile");
+   form.set("cohortName",campaignType==="PSF"?"Post Service Feedback":"Service Reminders");form.set("phoneColumn",preview.simple?"phone_number":"Mobile");
    form.set("maxRetries",String(retryCount));form.set("retryIntervalMinutes",String(retryMinutes));
-   if(preview.simple)form.set("serviceTemplate","yes");
+   if(preview.simple||campaignType==="PSF")form.set("serviceTemplate","yes");
    form.set("consentColumn","consent");form.set("dncColumn","do_not_call");
    form.set("variableMapping","{}");form.set("certifyConsent","yes");
    try{
@@ -135,6 +138,14 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
     <button type="button" className="fc-create-close" aria-label="Close Create Campaign" title="Close" disabled={busy} onClick={dismiss}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button>
    </header>
    <div className="campaign-modal-scroll fc-compact-scroll fc-reference-create-scroll">
+    <fieldset className="fc-campaign-type-picker" disabled={busy||reading||!!existingDraft}>
+     <legend>Campaign Type <span aria-hidden="true">*</span></legend>
+     <div className="fc-campaign-type-options" role="group" aria-label="Select calling workflow">
+      <label className={campaignType==="SMR"?"is-selected":""}><input type="radio" name="campaignType" value="SMR" checked={campaignType==="SMR"} onChange={()=>{setCampaignType("SMR");removeUploadedFile();}}/><strong>SMR Calling</strong><small>Kajal · Service reminders and bookings</small></label>
+      <label className={campaignType==="PSF"?"is-selected":""}><input type="radio" name="campaignType" value="PSF" checked={campaignType==="PSF"} onChange={()=>{setCampaignType("PSF");removeUploadedFile();}}/><strong>PSF Calling</strong><small>Anjali · Post-service feedback and ratings</small></label>
+     </div>
+     <p className="fc-campaign-type-description">{campaignType==="PSF"?"PSF uses a separate service-completed template and Anjali voice profile.":"SMR preserves the existing Kajal reminder and appointment workflow."}</p>
+    </fieldset>
     <div className="fc-compact-fields">
      {canOpenOutbound&&<label className="campaign-form-label">Dealership <span>*</span>
       <span className="fc-create-dealer-select"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10h18l-2-6H5l-2 6Zm2 0v10h14V10M9 20v-6h6v6M2 10c0 2 3 3 5 1 2 2 4 2 5 0 2 2 4 2 5 0 2 2 5 1 5-1"/></svg>
@@ -162,7 +173,7 @@ export function CampaignWizard({dealerships,initialDealershipId,canOpenOutbound,
     </fieldset>
     <div className="fc-compact-excel-head">
      <strong>Customer Excel / CSV</strong>
-     <button type="button" className="fc-template-icon fc-template-text" title="Download Excel template" aria-label="Download Excel template" onClick={()=>downloadBlob(makeRecipientTemplate(),"Frontier_Voice_CRM_Recipient_Template.xlsx")}>
+     <button type="button" className="fc-template-icon fc-template-text" title="Download Excel template" aria-label="Download Excel template" onClick={()=>campaignType==="PSF"?downloadBlob(new Blob([psfTemplateCsv()],{type:"text/csv;charset=utf-8"}),"Frontier_PSF_Recipient_Template.csv"):downloadBlob(makeRecipientTemplate(),"Frontier_SMR_Recipient_Template.xlsx")}>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Download Template</span>
      </button>
     </div>
