@@ -960,3 +960,12 @@
   padding-block:0!important;
   font-size:11px!important;
 }
+
+/* Visible horizontal separators for each Call Records row; retain compact rows and hover. */
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr.calllogs-clickable-row > td {
+  border-bottom:1px solid #e5e7eb!important;
+  border-left:0!important;border-right:0!important;
+}
+:root[data-theme="dark"] .crm-app.crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr.calllogs-clickable-row > td {
+  border-bottom-color:#354b63!important;
+}
