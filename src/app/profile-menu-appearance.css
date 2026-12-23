@@ -57,3 +57,26 @@
 :root[data-theme="dark"] .crm-app .portal-profile-panel .portal-profile-layout-switch label{background:#223a52!important}
 :root[data-theme="dark"] .crm-app .portal-profile-panel .portal-profile-layout-switch label.selected{background:#144758!important}
 @media(prefers-reduced-motion:reduce){:root .crm-app .portal-profile-panel .portal-profile-actions .portal-logout{transition:none!important;transform:none!important}}
+
+/* Profile popover: remove glossy water effects from detail toggle and account actions. */
+:root:root .crm-app.crm-app .portal-profile-panel :is(.portal-profile-details-toggle,.portal-profile-edit-details),
+:root:root .crm-app.crm-app .portal-profile-panel .portal-profile-actions>button:not(.portal-logout),
+:root:root .crm-app.crm-app .portal-profile-panel .portal-profile-actions> :is(a,button):not(.portal-logout),
+:root:root .crm-app.crm-app .portal-profile-panel .portal-profile-actions :is(button,a):not(.portal-logout):is(:hover,:active,:focus-visible),
+:root:root .crm-app.crm-app .portal-profile-panel :is(.portal-profile-details-toggle,.portal-profile-edit-details):is(:hover,:active,:focus-visible){
+ background-image:none!important;
+ box-shadow:none!important;
+ text-shadow:none!important;
+ filter:none!important;
+ transform:none!important;
+}
+:root:root .crm-app.crm-app .portal-profile-panel :is(.portal-profile-details-toggle,.portal-profile-edit-details)::before,
+:root:root .crm-app.crm-app .portal-profile-panel :is(.portal-profile-details-toggle,.portal-profile-edit-details)::after,
+:root:root .crm-app.crm-app .portal-profile-panel .portal-profile-actions :is(button,a):not(.portal-logout)::before,
+:root:root .crm-app.crm-app .portal-profile-panel .portal-profile-actions :is(button,a):not(.portal-logout)::after{
+ background-image:none!important;box-shadow:none!important;filter:none!important;
+}
+:root:root .crm-app.crm-app .portal-profile-panel :is(.portal-profile-details-toggle,.portal-profile-edit-details):focus-visible,
+:root:root .crm-app.crm-app .portal-profile-panel .portal-profile-actions :is(button,a):not(.portal-logout):focus-visible{
+ outline:2px solid #3986cd!important;outline-offset:2px!important;
+}
