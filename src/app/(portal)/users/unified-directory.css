@@ -632,3 +632,39 @@ dialog.it-create-dealer-dialog .it-create-dealer-actions button[type="submit"] s
  border-color:#153c60!important;color:#fff!important;
  -webkit-text-fill-color:#fff!important;
 }
+
+
+/* Delete dealership modal: selectors work even when native dialog is outside .crm-app. */
+dialog.it-dealer-action-dialog.it-dealer-delete-dialog .it-dealer-disable-heading{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ gap:12px!important;width:100%!important;box-sizing:border-box!important;
+}
+dialog.it-dealer-action-dialog.it-dealer-delete-dialog .it-dealer-disable-heading>div{
+ flex:1 1 auto!important;min-width:0!important;
+}
+dialog.it-dealer-action-dialog.it-dealer-delete-dialog .it-dealer-disable-heading>button.it-dealer-modal-close{
+ position:relative!important;top:auto!important;right:auto!important;left:auto!important;
+ transform:none!important;margin-left:auto!important;margin-right:0!important;
+ flex:0 0 32px!important;width:32px!important;height:32px!important;
+ padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ border-radius:50%!important;background:#f6f8fa!important;background-image:none!important;
+ border:1px solid #e1e5ea!important;box-shadow:none!important;
+ color:#34445a!important;-webkit-text-fill-color:#34445a!important;
+ font-size:20px!important;line-height:1!important;text-shadow:none!important;
+}
+dialog.it-dealer-action-dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;font-weight:700!important;font-size:14px!important;
+ opacity:1!important;text-shadow:none!important;
+}
+dialog.it-dealer-action-dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:disabled{
+ background:#e7ebf0!important;background-image:none!important;
+ border:1px solid #cbd3dc!important;color:#526174!important;
+ -webkit-text-fill-color:#526174!important;
+ box-shadow:none!important;cursor:not-allowed!important;
+}
+dialog.it-dealer-action-dialog.it-dealer-delete-dialog .it-dealer-disable-actions button[type="submit"]:not(:disabled){
+ background:#b42335!important;background-image:none!important;
+ border:1px solid #b42335!important;color:#fff!important;
+ -webkit-text-fill-color:#fff!important;
+}
