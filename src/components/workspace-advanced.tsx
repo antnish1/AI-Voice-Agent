@@ -36,6 +36,7 @@ export function WorkspaceAdvanced({userId}:{userId:string}){
  <AdvancedSection title="Keyboard Shortcuts" icon="code" defaultOpen={false}>
   <div className="frontier-advanced-shortcuts">{shortcuts.map(([k,label])=><div className="frontier-advanced-shortcut" key={k}><span>{label}</span><span className="frontier-advanced-keys"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>{k}</kbd></span></div>)}</div>
  </AdvancedSection>
+ <div className="frontier-advanced-health-connection-row">
  <AdvancedSection title="System Health" icon="shield">
   <div className="frontier-advanced-health"><div className="frontier-advanced-browser"><strong>Browser status</strong><span role="status" className={"frontier-advanced-status "+(online?"is-online":"is-offline")}><i aria-hidden="true"/>Browser {online?"Online":"Offline"}</span></div></div>
  </AdvancedSection>
@@ -44,5 +45,6 @@ export function WorkspaceAdvanced({userId}:{userId:string}){
    {busy?<div className="frontier-advanced-result" role="status"><AdvancedIcon name="refresh"/><div><strong>Checking connection…</strong><small>Contacting the application database.</small></div></div>:error?<div className="frontier-advanced-result is-error" role="alert"><AdvancedIcon name="alert"/><div><strong>Connection check unavailable</strong><small>{error}</small></div></div>:health?<div className={"frontier-advanced-result "+(health.database==="Reachable"?"is-success":"is-error")} role="status"><AdvancedIcon name={health.database==="Reachable"?"check":"alert"}/><div><strong>{health.database==="Reachable"?"Connection successful":"Database status unavailable"}</strong><small>Database: {health.database??"Unknown"}{typeof health.durationMs==="number"?" ("+health.durationMs+" ms)":""} · Last recorded call sync: {date(health.lastCallSync)}</small><small>Sarvam, telephony and webhook live health are not tested by this check.</small></div><small className="frontier-advanced-checked">Last checked: {date(health.checkedAt)} IST</small></div>:<div className="frontier-advanced-result" role="status"><AdvancedIcon name="info"/><div><strong>{online?"Ready to check connection":"Browser offline"}</strong></div></div>}
   </div>
  </AdvancedSection>
+ </div>
  </div>,settingsHost):null}</>;
 }
