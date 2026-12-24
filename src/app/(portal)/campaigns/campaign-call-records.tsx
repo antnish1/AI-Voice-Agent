@@ -79,7 +79,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
      <td>{offset+i+1}</td><td><span className="cp-call-record-date">{(()=>{const {date,time}=stamp(call.reportingDate,call.reportingSource);return <><strong>{date}</strong>{time&&<small>{time}</small>}</>;})()}</span></td>
      <td><div className="cp-call-record-customer"><strong>{call.name||"—"}</strong><small>{call.phone||"—"}</small></div></td>
      <td>{call.registration||"—"}</td><td>{call.model||"—"}</td><td>{call.service||"—"}</td>
-     <td><strong>{call.attemptNumber??1}</strong><small style={{display:"block",whiteSpace:"nowrap"}}>of {Math.max(call.attemptTotal??1,1)}</small></td>
+     <td><strong>{call.attemptNumber??1}</strong></td>
      <td><span className="cp-call-record-badge" style={{background:groupedCallStatusColor(groupCallStatus(call.status,call.category,call.humanStatus))}} title={label(call)}>{groupCallStatus(call.status,call.category,call.humanStatus)}</span></td>
      <td>{call.duration===null?"—":call.duration+"s"}</td>
      <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td>
