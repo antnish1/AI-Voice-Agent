@@ -929,3 +929,24 @@
 :root[data-theme="dark"] .crm-app .customers-reference :is(.customers-pagination,.customers-table-footer,.customers-list-footer){
  background:#0e0e0e!important;color:#bcbcbc!important;border-color:#303030!important;
 }
+
+
+/* Customer Export: emerald-green, water-glossy 3D pill in both themes. */
+:root .crm-app .customers-reference .customers-table-header .customers-table-actions button.customers-export,
+:root[data-theme="dark"] .crm-app .customers-reference .customers-table-header .customers-table-actions button.customers-export {
+  color:#fff!important;
+  border:1px solid #07802d!important;
+  border-radius:999px!important;
+  background:linear-gradient(180deg,#7affad 0%,#19d65d 26%,#05952f 57%,#006b1d 82%,#0bc34d 100%)!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.82),inset 0 -3px 4px rgba(0,60,20,.5),0 4px 9px rgba(0,105,38,.28)!important;
+  text-shadow:0 1px 2px rgba(0,60,20,.65)!important;
+}
+:root .crm-app .customers-reference .customers-table-header .customers-table-actions button.customers-export:hover:not(:disabled),
+:root[data-theme="dark"] .crm-app .customers-reference .customers-table-header .customers-table-actions button.customers-export:hover:not(:disabled) {
+  background:linear-gradient(180deg,#a2ffc3 0%,#35ed7b 26%,#09ad41 58%,#007e29 84%,#1ad65d 100%)!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.9),inset 0 -3px 4px rgba(0,60,20,.5),0 7px 13px rgba(0,105,38,.34)!important;
+}
+:root .crm-app .customers-reference .customers-table-header .customers-table-actions button.customers-export:active:not(:disabled){
+  transform:translateY(1px);
+  box-shadow:inset 0 3px 6px rgba(0,58,20,.45),0 1px 3px rgba(0,105,38,.25)!important;
+}
