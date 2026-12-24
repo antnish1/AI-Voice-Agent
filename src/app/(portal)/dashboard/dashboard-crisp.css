@@ -1103,3 +1103,12 @@
 /* Keep the selected date and first appointment close together. */
 .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-day-heading.dashboard-calendar-detail-header{margin-bottom:0!important;padding:10px 14px 8px!important}
 .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-time-groups{padding-top:0!important;row-gap:12px!important}
+
+/* Dashboard campaign overview: Pending counts are unboxed at rest, like Ended counts. */
+.crm-app .ref-dashboard.dashboard-reference .ref-campaign-table tbody td:last-child a.dashboard-pending-plain-link:not(:hover):not(:focus-visible){
+ display:inline!important;background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;min-height:0!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .ref-campaign-table tbody td:last-child a.dashboard-pending-plain-link:is(:hover,:focus-visible){
+ background:#eaf2ff!important;background-image:none!important;border-radius:6px!important;box-shadow:none!important;
+}
