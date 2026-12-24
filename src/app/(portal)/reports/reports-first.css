@@ -331,3 +331,15 @@
  :root:root .crm-app.crm-app .reports-first .reports-ref-toolbar .reports-ref-filters{flex:1 1 100%;width:100%;min-width:0}
  :root:root .crm-app.crm-app .reports-first .reports-ref-toolbar .reports-ref-search{flex:1 1 100%;min-width:0!important}
 }
+
+
+/* True-black Reports surface; dark mode only, keep call status badge colors. */
+:root[data-theme="dark"] .crm-app .reports-ref.reports-first{--r-panel:#0b0b0b;--r-line:#343434;background:#080808!important;color:#f0f0f0!important}
+:root[data-theme="dark"] .crm-app .reports-first :is(.reports-ref-heading,.reports-ref-tabs,.reports-ref-filters,.reports-ref-table-card,.reports-ref-table-footer,.reports-first-analytics-panel,.reports-ref-chart,.reports-ref-plot){background:#101010!important;background-image:none!important;border-color:#333!important;color:#f1f1f1!important}
+:root[data-theme="dark"] .crm-app .reports-first .reports-ref-table{background:#101010!important;color:#f0f0f0!important}
+:root[data-theme="dark"] .crm-app .reports-first .reports-ref-table thead :is(tr,th){background:#1b1b1b!important;color:#f3f3f3!important;border-color:#383838!important}
+:root[data-theme="dark"] .crm-app .reports-first .reports-ref-table tbody tr{background:#101010!important}
+:root[data-theme="dark"] .crm-app .reports-first .reports-ref-table tbody tr:nth-child(even){background:#171717!important}
+:root[data-theme="dark"] .crm-app .reports-first .reports-ref-table tbody td{background:transparent!important;color:#ededed!important;border-color:#303030!important}
+:root[data-theme="dark"] .crm-app .reports-first .reports-ref-table tbody tr:hover{background:#282828!important}
+:root[data-theme="dark"] .crm-app .reports-first :is(.reports-customer-name,.reports-customer-mobile,.reports-ref-heading h1){color:#f0f0f0!important}
