@@ -409,3 +409,25 @@
 .crm-app .settings-ref-card-grid .settings-api-heading .settings-api-test-connection{
  margin-left:auto;flex:0 0 auto;
 }
+
+/* Dedicated password action: override the older flat security-action rules. */
+:root .crm-app .settings-ref-card-grid .settings-security-privacy-stack button.settings-change-password-glossy,
+:root .crm-app .settings-ref-card-grid .settings-security-privacy-stack button.settings-change-password-glossy[type="button"]{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ align-self:flex-start!important;width:auto!important;min-width:0!important;min-height:35px!important;
+ gap:7px!important;padding:7px 15px!important;
+ border:1px solid #c92e38!important;border-radius:999px!important;
+ background:linear-gradient(180deg,#ff858a 0%,#f0444b 29%,#e01928 67%,#bc0c1b 100%)!important;
+ background-image:linear-gradient(180deg,#ff858a 0%,#f0444b 29%,#e01928 67%,#bc0c1b 100%)!important;
+ color:#fff!important;box-shadow:inset 0 2px 2px #ffffff9c,inset 0 -2px 2px #7c00004d,0 3px 7px #9d17284d!important;
+ text-shadow:0 1px 1px #73000080!important;filter:none!important;transform:none!important;
+}
+:root .crm-app .settings-ref-card-grid .settings-security-privacy-stack button.settings-change-password-glossy:is(:hover,:focus-visible){
+ background:linear-gradient(180deg,#ff989a,#ef3741 40%,#c91020)!important;
+ background-image:linear-gradient(180deg,#ff989a,#ef3741 40%,#c91020)!important;
+ box-shadow:inset 0 2px 2px #ffffff9c,0 5px 9px #9d17285c!important;
+}
+:root .crm-app .settings-ref-card-grid .settings-security-privacy-stack button.settings-change-password-glossy:active{
+ background:linear-gradient(180deg,#c91423,#ee3b45)!important;
+ background-image:linear-gradient(180deg,#c91423,#ee3b45)!important;
+}
