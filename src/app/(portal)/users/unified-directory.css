@@ -668,3 +668,16 @@ dialog.it-dealer-action-dialog.it-dealer-delete-dialog .it-dealer-disable-action
  border:1px solid #b42335!important;color:#fff!important;
  -webkit-text-fill-color:#fff!important;
 }
+
+
+/* True-black User Management dark mode; preserve badges and action-button colors. */
+:root[data-theme="dark"] .crm-app .it-user-page{background:#080808!important;color:#f1f1f1!important}
+:root[data-theme="dark"] .crm-app .it-user-page :is(.it-user-card,.it-user-table-head,.it-user-table-wrap,.it-user-toolbar,.it-user-tabs,.it-user-table,.it-dealer-directory,.it-user-pagination){background:#101010!important;background-image:none!important;border-color:#333!important;color:#eee!important}
+:root[data-theme="dark"] .crm-app .it-user-page table{background:#101010!important;color:#eee!important}
+:root[data-theme="dark"] .crm-app .it-user-page table thead :is(tr,th){background:#1b1b1b!important;color:#f5f5f5!important;border-color:#373737!important}
+:root[data-theme="dark"] .crm-app .it-user-page table tbody tr{background:#101010!important;color:#eee!important}
+:root[data-theme="dark"] .crm-app .it-user-page table tbody tr:nth-child(even){background:#171717!important}
+:root[data-theme="dark"] .crm-app .it-user-page table tbody td{background:transparent!important;color:#eaeaea!important;border-color:#333!important}
+:root[data-theme="dark"] .crm-app .it-user-page table tbody tr:hover{background:#292929!important}
+:root[data-theme="dark"] .crm-app .it-user-page :is(h1,h2,h3,td strong,td small){color:#f1f1f1!important}
+:root[data-theme="dark"] .crm-app .it-user-page :is(input[type="search"],.it-user-search){background:#1b1b1b!important;color:#eee!important;border-color:#484848!important}
