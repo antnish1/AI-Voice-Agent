@@ -972,3 +972,27 @@
 :root .crm-app .customers-reference .customers-table-header .customers-table-actions .customers-view-group button.active {
   outline:1px solid #6fa6e9;outline-offset:1px;
 }
+
+
+/* Customers Export: dedicated emerald-green water-gloss button in both themes.
+   Override the shared white glossy toolbar styling without affecting filters. */
+:root .crm-app .customers-reference .customers-table-header .customers-table-actions button.customers-export,
+:root[data-theme="dark"] .crm-app .customers-reference .customers-table-header .customers-table-actions button.customers-export {
+  color:#fff!important;
+  border:1px solid #087348!important;
+  border-radius:999px!important;
+  background:linear-gradient(180deg,#b8ffe0 0%,#36d99a 18%,#0ba66d 43%,#067b50 73%,#095a3e 100%)!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.78),inset 0 -3px 4px rgba(0,55,33,.5),0 4px 9px rgba(4,100,63,.28)!important;
+  text-shadow:0 1px 2px rgba(0,59,37,.8)!important;
+}
+:root .crm-app .customers-reference .customers-table-header .customers-table-actions button.customers-export:hover:not(:disabled),
+:root[data-theme="dark"] .crm-app .customers-reference .customers-table-header .customers-table-actions button.customers-export:hover:not(:disabled) {
+  color:#fff!important;
+  background:linear-gradient(180deg,#d5ffeb 0%,#62ebba 18%,#16bb7d 43%,#078e5c 73%,#096747 100%)!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.85),inset 0 -3px 4px rgba(0,55,33,.5),0 7px 13px rgba(4,100,63,.34)!important;
+}
+:root .crm-app .customers-reference .customers-table-header .customers-table-actions button.customers-export:active:not(:disabled),
+:root[data-theme="dark"] .crm-app .customers-reference .customers-table-header .customers-table-actions button.customers-export:active:not(:disabled) {
+  background:linear-gradient(180deg,#087b51,#0c9d68)!important;
+  box-shadow:inset 0 3px 6px rgba(0,52,33,.5),0 1px 2px rgba(4,100,63,.2)!important;
+}
