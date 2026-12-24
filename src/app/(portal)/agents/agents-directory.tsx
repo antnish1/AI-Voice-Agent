@@ -154,7 +154,7 @@ export function AgentsDirectory({provider,profiles,globalProfile,testEnabled,loa
  }),[agents,search,version]);
  const clear=()=>{preview.stop();setSearch("");setVersion("all");};
  return <div className="agent-directory">
-  <header className="portal-standard-heading" aria-label="AI Agents page heading"><div className="portal-standard-heading-identity"><img src="/assets/artwork/agents-total.webp" alt="" aria-hidden="true"/><h1>AI Agents</h1></div></header>
+  <header className="portal-standard-heading" aria-label="AI Agents page heading"><div className="portal-standard-heading-identity"><h1>AI Agents</h1></div></header>
   <section className="agent-dealership-banner" aria-label="AI Voice Agent for Your Dealership">
    <div className="agent-banner-portrait"><Image src="/assets/artwork/kajal-updated.png" alt="" width={180} height={180} unoptimized /></div>
    <div className="agent-banner-copy"><h2>AI Voice Agent for Your <span>Dealership</span></h2></div>
