@@ -134,3 +134,25 @@
  width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;
  inset:auto -3px -3px auto!important;
 }
+
+
+/* True-black profile popover in dark mode; retain active accents and logout style. */
+:root[data-theme="dark"] .ref-topbar .portal-profile-panel,
+:root[data-theme="dark"] .portal-profile-panel{
+ background:#101010!important;background-image:none!important;color:#f2f2f2!important;border:1px solid #3c3c3c!important;
+}
+:root[data-theme="dark"] .portal-profile-panel :is(.portal-profile-identity,.portal-profile-actions,.portal-profile-appearance,.portal-profile-appearance-group,.portal-profile-theme-row,.portal-profile-layout-switch){
+ background:#101010!important;background-image:none!important;border-color:#353535!important;color:#ededed!important;
+}
+:root[data-theme="dark"] .portal-profile-panel :is(.portal-profile-appearance-label,.portal-profile-identity-copy strong,.portal-profile-identity-copy small){
+ color:#ededed!important;
+}
+:root[data-theme="dark"] .portal-profile-panel .portal-profile-layout-switch label{
+ background:#1c1c1c!important;color:#e5e5e5!important;border-color:#484848!important;
+}
+:root[data-theme="dark"] .portal-profile-panel .portal-profile-layout-switch label.selected{
+ background:#124044!important;color:#d3ffff!important;border-color:#23a9b2!important;
+}
+:root[data-theme="dark"] .portal-profile-panel :is(.portal-profile-details-toggle,.portal-profile-edit-details){
+ background:#1c1c1c!important;color:#f0f0f0!important;border-color:#444!important;
+}
