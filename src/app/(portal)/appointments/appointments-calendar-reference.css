@@ -285,3 +285,8 @@
 /* Compact date heading-to-first-slot spacing, matching the dashboard. */
 .crm-app .ab .ab-day-heading{margin-bottom:0!important;padding-bottom:8px!important}
 .crm-app .ab .ab-time-groups{margin-top:0!important;padding-top:0!important}
+
+/* Lift the custom dropdown chevron slightly so its optical center matches the label. */
+.crm-app .crm-main.ref-main .ab .ab-glossy-filter-trigger>span[aria-hidden="true"]{
+ top:calc(50% - 3px)!important;
+}
