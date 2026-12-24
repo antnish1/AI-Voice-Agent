@@ -13,7 +13,7 @@ export function SarvamConnectionCard({compact=false,workspace=false}:{compact?:b
   finally{setLoading(false);}
  },[]);
  useEffect(()=>{void check();},[check]);
- const testButton=<button type="button" disabled={loading} onClick={()=>void check()} className={compact?"":"btn-outline small"}>{loading?"Checking…":"Test Connection"}</button>;
+ const testButton=<button type="button" disabled={loading} onClick={()=>void check()} className="settings-api-test-connection">{loading?"Checking…":"Test Connection"}</button>;
  const statusLabel=loading?"Checking":state?.connected?"Connected":state?.configured?"Connection failed":"Not connected";
  const liveCalling=<div className="settings-ref-api-status"><strong>Live Calling</strong><span>Disabled</span></div>;
  const details=state&&!state.connected?<p role="alert" className="settings-ref-footnote" style={{color:"#ad5d22"}}>{state.message}{state.httpStatus?" (HTTP "+state.httpStatus+")":""}</p>:state?.connected?<p role="status" className="settings-ref-footnote" style={{color:"#147f63"}}>{state.message}</p>:null;
