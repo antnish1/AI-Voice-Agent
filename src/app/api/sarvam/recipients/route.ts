@@ -53,8 +53,9 @@ export async function POST(request:Request){
   let csv=await file.text();
   let screening:{eligible:number;excluded:number;unverified:number;dnc:number}|undefined;
   if(form.get("serviceTemplate")==="yes"||workflow==="PSF"){
-   const {data:dealer,error:dealerError}=await supabase.from("dealerships").select("name").eq("id",campaign.dealership_id).single();
+   const {data:dealer,error:dealerError}=await supabase.from("dealerships").select("name,contact,mobile").eq("id",campaign.dealership_id).single();
    if(dealerError||!dealer)throw Error("Recipient dealership configuration unavailable.");
+   if(workflow==="SMR"&&!normalizePhone(dealer.contact||dealer.mobile||""))throw Error("Set a valid official contact or mobile number in the selected dealership settings before importing SMR recipients.");
    // The authorized uploader has certified consent for this batch above. Missing or unverified master consent is not an additional veto; explicit negative consent and DNC are.
    const blocked=new Set<string>(),unverified=new Set<string>(),dnc=new Set<string>();
    for(let offset=0;;offset+=500){
@@ -83,7 +84,7 @@ export async function POST(request:Request){
     if(sold.length<500)break;
    }
    const rows=parseCSV(csv);
-   const result=workflow==="PSF"?enrichPsfRecipients(rows,dealer.name,blocked):enrichServiceRecipients(rows,dealer.name,blocked,soldVehicles);
+   const result=workflow==="PSF"?enrichPsfRecipients(rows,dealer.name,blocked):enrichServiceRecipients(rows,dealer.name,blocked,soldVehicles,dealer.contact||dealer.mobile||"");
    const idx=rows[0].map(h=>h.trim()).findIndex(h=>h==="user_phone_number"||h==="phone_number");
    const seen=new Set<string>();let eligible=0,unverifiedCount=0,dncCount=0;
    const regIndex=rows[0].findIndex(h=>/^(?:vehicle_registration_number|registration_number|Reg. Number)$/i.test(h.trim()));

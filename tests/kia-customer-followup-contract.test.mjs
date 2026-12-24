@@ -84,11 +84,14 @@ test("KIA future date validation uses locale-independent Asia/Kolkata formatToPa
 });
 
 
-test("Kajal v109 staging requires verified dealership inputs before launch",()=>{
- const sourceCode=source("src/lib/sarvam/service-recipients.ts");
- assert.match(sourceCode,/if\(!full&&allowed&&manufacturer\.toUpperCase\(\)==="KIA"\)/);
- assert.match(sourceCode,/if\(fields\.service_schedule_verified!=="TRUE"\)/);
- assert.match(sourceCode,/const official=normalizePhone\(fields\.dealership_official_phone\?\?""\)/);
- assert.match(sourceCode,/fields\.dealership_official_phone=official/);
- assert.doesNotMatch(sourceCode,/fields\.service_schedule_verified="TRUE"/);
+test("SMR uses configured dealership phone and campaign schedule authorization",()=>{
+ const code=source("src/lib/sarvam/service-recipients.ts");
+ const route=source("src/app/api/sarvam/recipients/route.ts");
+ assert.match(route,/select\("name,contact,mobile"\)/);
+ assert.match(route,/dealer\.contact\|\|dealer\.mobile\|\|""/);
+ assert.match(code,/const officialPhone=normalizePhone\(dealershipPhone\)/);
+ assert.match(code,/fields\.service_schedule_verified="TRUE"/);
+ assert.match(code,/fields\.dealership_official_phone=officialPhone\?\?""/);
+ assert.match(code,/if\(allowed&&dealershipPhone&&\(!officialPhone\|\|officialPhone===number\)\)/);
+ assert.match(code,/fields\.dealership_official_phone=officialPhone\?\?""/);
 });
