@@ -1986,3 +1986,21 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
  outline:2px solid #3986cd!important;outline-offset:2px!important;
 }
 @media(prefers-reduced-motion:reduce){.crm-app :is([class*="filter"] select,[class*="filters"] select,[class*="filter"] button,[class*="filters"] button){transition:none!important}}
+
+
+/* Settings > Animation Preferences: matching raised aqua-glass selection controls. */
+.crm-app .frontier-motion-settings fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-width:0}
+.crm-app .frontier-motion-settings .frontier-motion-option{
+ position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;
+ padding:10px 12px;cursor:pointer;border:1px solid #9bc7e8;border-radius:999px;
+ background:linear-gradient(180deg,#fff 0%,#f6fbff 26%,#dceeff 67%,#c5e2fa 88%,#f5fbff 100%);
+ box-shadow:inset 0 2px 1px #fff,inset 0 -3px 3px #85bde544,0 3px 5px #153d5b29,0 1px 0 #fff;
+ color:#102b4e;transition:box-shadow .18s ease,filter .18s ease,border-color .18s ease;
+}
+.crm-app .frontier-motion-settings .frontier-motion-option:hover{filter:brightness(1.025);box-shadow:inset 0 2px 2px #fff,inset 0 -3px 4px #7db8e055,0 5px 9px #153d5b33}
+.crm-app .frontier-motion-settings .frontier-motion-option:has(input:checked){border-color:#438fe0;background:linear-gradient(180deg,#fff 0%,#e4f4ff 30%,#b5dbfc 70%,#d8edff 100%);box-shadow:inset 0 2px 2px #fff,inset 0 -3px 4px #76b6e466,0 4px 8px #23649d3d}
+.crm-app .frontier-motion-settings .frontier-motion-option:focus-within{outline:2px solid #3986cd;outline-offset:2px}
+.crm-app .frontier-motion-settings .frontier-motion-option input{accent-color:#e21d31;flex:none}
+.crm-app .frontier-motion-settings .frontier-motion-option strong{font-weight:600;color:#102b4e}
+@media(max-width:550px){.crm-app .frontier-motion-settings fieldset{gap:6px}.crm-app .frontier-motion-settings .frontier-motion-option{padding:9px 5px;gap:5px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.crm-app .frontier-motion-settings .frontier-motion-option{transition:none}}
