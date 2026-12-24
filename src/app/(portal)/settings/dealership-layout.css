@@ -398,3 +398,14 @@
  background:linear-gradient(180deg,#c91423,#ee3b45)!important;
  box-shadow:inset 0 2px 4px #76000055!important;
 }
+
+
+/* Keep verified Sarvam connection message inline beside API Integration. */
+.crm-app .settings-ref-card-grid .settings-api-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.crm-app .settings-ref-card-grid .settings-api-heading .settings-api-inline-connected{
+ color:#147f63;font-size:11px;font-weight:500;line-height:1.35;
+ min-width:0;flex:1 1 220px;
+}
+.crm-app .settings-ref-card-grid .settings-api-heading .settings-api-test-connection{
+ margin-left:auto;flex:0 0 auto;
+}
