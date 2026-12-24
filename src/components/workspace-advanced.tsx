@@ -51,6 +51,5 @@ export function WorkspaceAdvanced({userId}:{userId:string}){
     {health&&<div className="frontier-advanced-connection-details"><small>Database: {health.database??"Unknown"}{typeof health.durationMs==="number"?" ("+health.durationMs+" ms)":""} · Last recorded call sync: {date(health.lastCallSync)}</small><small>Last checked: {date(health.checkedAt)} IST</small><small>Sarvam, telephony and webhook live health are not tested by this check.</small></div>}
    </div>
   </AdvancedSection>
- </div>
  </div>,settingsHost):null}</>;
 }
