@@ -3,7 +3,7 @@ import {reportCallCategory} from "@/lib/report-fields";
 import {requireMembership,canPrepare} from "@/lib/auth";
 import type {CustomerRow} from "./customers-directory";
 import {isItSuperUser} from "@/lib/it-access";
-const PAGE_SIZE=12;
+const PAGE_SIZE=15;
 export async function loadCustomers(params:{q?:string;page?:string;campaign?:string;dealer?:string;summary?:string},exportAll=false){
  const {supabase,membership,user}=await requireMembership();if(!membership)return null;
  const query=String(params.q??"").trim().replace(/[%,()"'\\]/g,"").slice(0,80);
