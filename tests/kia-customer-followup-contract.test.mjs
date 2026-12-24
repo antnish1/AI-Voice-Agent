@@ -82,3 +82,13 @@ test("KIA future date validation uses locale-independent Asia/Kolkata formatToPa
  assert.match(code,/const local=part\("year"\)\+"-"\+part\("month"\)\+"-"\+part\("day"\)/);
  assert.doesNotMatch(code,/\.format\(new Date\(\)\)/);
 });
+
+
+test("Kajal v109 staging requires verified dealership inputs before launch",()=>{
+ const sourceCode=source("src/lib/sarvam/service-recipients.ts");
+ assert.match(sourceCode,/if\(!full&&allowed&&manufacturer\.toUpperCase\(\)==="KIA"\)/);
+ assert.match(sourceCode,/if\(fields\.service_schedule_verified!=="TRUE"\)/);
+ assert.match(sourceCode,/const official=normalizePhone\(fields\.dealership_official_phone\?\?""\)/);
+ assert.match(sourceCode,/fields\.dealership_official_phone=official/);
+ assert.doesNotMatch(sourceCode,/fields\.service_schedule_verified="TRUE"/);
+});
