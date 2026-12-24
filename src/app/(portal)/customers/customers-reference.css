@@ -929,3 +929,24 @@
 :root[data-theme="dark"] .crm-app .customers-reference :is(.customers-pagination,.customers-table-footer,.customers-list-footer){
  background:#0e0e0e!important;color:#bcbcbc!important;border-color:#303030!important;
 }
+
+
+/* Customers: show a persistent dropdown chevron on both glossy filter selects.
+   Layer the icon above the existing water-gloss gradient in every interaction state. */
+:root:root .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions > select,
+:root:root .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions > select:is(:hover,:focus,:active){
+ appearance:none!important;-webkit-appearance:none!important;
+ padding-right:30px!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23203955' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"),linear-gradient(180deg,#ffffff 0%,#f7fbff 35%,#d6ebfa 76%,#b7d8f0 100%)!important;
+ background-position:right 10px center,center!important;
+ background-repeat:no-repeat,no-repeat!important;
+ background-size:15px 15px,100% 100%!important;
+}
+:root[data-theme="dark"] .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions > select,
+:root[data-theme="dark"] .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions > select:is(:hover,:focus,:active){
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f3f6fa' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+ background-color:#191919!important;
+ background-position:right 10px center!important;
+ background-repeat:no-repeat!important;
+ background-size:15px 15px!important;
+}
