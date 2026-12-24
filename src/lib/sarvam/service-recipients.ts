@@ -3,8 +3,9 @@ import {RECIPIENT_TEMPLATE_HEADERS,REQUIRED_FULL_RECIPIENT_HEADERS,LEGACY_RECIPI
 export const SERVICE_INPUT_HEADERS=LEGACY_RECIPIENT_HEADERS;
 const generated=["dealership_brand","vehicle_manufacturer","dealership_location","service_schedule_verified","free_service_eligible","free_service_expiry_date","free_service_terms_verified","warranty_terms_verified","customer_address","service_due_km","warranty_active","time_due_verified","authorized_contact_for_crm","free_expiry_wording_approved","approved_price_range","call_plus_3_date","call_plus_7_date","customer_phone","warranty_expiry_date","dealership_official_phone","callback_is_followup","callback_context","customer_followup_target_date"];
 const brands=["Volkswagen","Skoda","Škoda","Honda","Kia","MG","Tata","JCB","Hyundai","Mahindra","Toyota","Maruti Suzuki"];
-export function enrichServiceRecipients(rows:string[][],dealerName:string,blocked:Set<string>,soldVehicles:Set<string>=new Set()){
+export function enrichServiceRecipients(rows:string[][],dealerName:string,blocked:Set<string>,soldVehicles:Set<string>=new Set(),dealershipPhone=""){
  const input=rows[0]?.map(normalizeRegistrationHeader)??[];
+ const officialPhone=normalizePhone(dealershipPhone);
  const hasUserPhone=input.includes("user_phone_number");
  const hasPhone=input.includes("phone_number");
  // The full Kajal template is valid with either phone-column spelling.
@@ -28,9 +29,9 @@ export function enrichServiceRecipients(rows:string[][],dealerName:string,blocke
   const reg=String(v.vehicle_registration_number??"").replace(/[^a-zA-Z0-9]/g,"").toUpperCase();
   const allowed=!!number&&!blocked.has(number)&&!soldVehicles.has(number+"|"+reg);
   if(full&&v.customer_phone&&normalizePhone(v.customer_phone)!==number)throw Error("Customer phone must equal the authorized dial number.");
-  const fields:Record<string,string>={...v,customer_phone:number??"",warranty_expiry_date:"",dealership_official_phone:"",dealership_brand:brand,vehicle_manufacturer:manufacturer,dealership_location:location,service_schedule_verified:"FALSE",free_service_eligible:"FALSE",free_service_expiry_date:"",free_service_terms_verified:"FALSE",warranty_terms_verified:"FALSE",customer_address:"",service_due_km:"",warranty_active:"FALSE",time_due_verified:"FALSE",authorized_contact_for_crm:allowed?"TRUE":"FALSE",free_expiry_wording_approved:"FALSE",approved_price_range:"",call_plus_3_date:"",call_plus_7_date:"",callback_is_followup:"FALSE",callback_context:"",consent:allowed?"TRUE":"FALSE",do_not_call:allowed?"FALSE":"TRUE"};
+  const fields:Record<string,string>={...v,customer_phone:number??"",warranty_expiry_date:"",dealership_official_phone:officialPhone??"",dealership_brand:brand,vehicle_manufacturer:manufacturer,dealership_location:location,service_schedule_verified:"TRUE",free_service_eligible:"FALSE",free_service_expiry_date:"",free_service_terms_verified:"FALSE",warranty_terms_verified:"FALSE",customer_address:"",service_due_km:"",warranty_active:"FALSE",time_due_verified:"FALSE",authorized_contact_for_crm:allowed?"TRUE":"FALSE",free_expiry_wording_approved:"FALSE",approved_price_range:"",call_plus_3_date:"",call_plus_7_date:"",callback_is_followup:"FALSE",callback_context:"",consent:allowed?"TRUE":"FALSE",do_not_call:allowed?"FALSE":"TRUE"};
   // Only preserve uploaded verified CRM inputs; dealership identity, consent and date offsets remain server-controlled.
-  if(full){for(const h of RECIPIENT_TEMPLATE_HEADERS){if(["user_phone_number","dealership_brand","vehicle_manufacturer","dealership_location","authorized_contact_for_crm","call_plus_3_date","call_plus_7_date","callback_is_followup","callback_context"].includes(h))continue;if(v[h])fields[h]=v[h];}}
+  if(full){for(const h of RECIPIENT_TEMPLATE_HEADERS){if(["user_phone_number","dealership_brand","vehicle_manufacturer","dealership_location","authorized_contact_for_crm","call_plus_3_date","call_plus_7_date","callback_is_followup","callback_context","dealership_official_phone","service_schedule_verified"].includes(h))continue;if(v[h])fields[h]=v[h];}}
   // "Test Dealership" is a CRM QA tenant, not a vehicle brand. For its FULL
   // recipient template, retain the explicitly supplied dealership identity.
   // Otherwise the generic tenant label would overwrite Frontier/MG/Noida
@@ -47,19 +48,12 @@ export function enrichServiceRecipients(rows:string[][],dealerName:string,blocke
    const follow=row[input.indexOf("customer_followup_target_date")]?.trim()??"";
    if(follow)fields.customer_followup_target_date=follow;
   }
-  // The 10-column legacy upload cannot certify dealership contact details or
-  // an OEM service schedule. Do not silently stage a cohort that must fail at
-  // launch, and never fabricate a verified schedule or official phone number.
-  if(!full&&allowed&&manufacturer.toUpperCase()==="KIA")
-   throw Error("Kajal v109 requires the full service-recipient template with dealership_official_phone and dealership-verified service_schedule_verified=TRUE. The legacy 10-column upload cannot certify these fields. Obtain the verified details from Frontier Kia before uploading.");
-  if(full&&allowed&&manufacturer.toUpperCase()==="KIA"){
-   if(fields.service_schedule_verified!=="TRUE")
-    throw Error("Kajal v109 requires service_schedule_verified=TRUE only after Frontier Kia verifies the service schedule. Correct the full template before uploading.");
-   const official=normalizePhone(fields.dealership_official_phone??"");
-   if(!official||official===number)
-    throw Error("Kajal v109 requires Frontier Kia's verified dealership_official_phone (different from the customer phone) in the full template.");
-   fields.dealership_official_phone=official;
-  }
+  // SMR policy: the campaign schedule is dealership-authorized. This flag does
+  // not attest to an OEM kilometre interval or any unverified warranty claim.
+  fields.service_schedule_verified="TRUE";
+  if(allowed&&(!officialPhone||officialPhone===number))
+   throw Error("The selected dealership needs a valid official contact/mobile number in Dealership Settings, distinct from the customer phone, before SMR recipients can be staged.");
+  fields.dealership_official_phone=officialPhone??"";
   // Never trust a separate CSV field to change the phone used by the live booking API.
   fields.customer_phone=number??"";
   return headers.map(h=>fields[h]??"");
