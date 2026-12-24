@@ -651,3 +651,31 @@
 :root[data-theme="dark"] .crm-app :is(.fc-compact-campaign,.fc-reference-create) :is(.fc-campaign-type-options label,.fc-campaign-type-picker label){
  background:#1b1b1b!important;color:#f1f1f1!important;border-color:#444!important;
 }
+
+
+/* Create Campaign CTA: red liquid-glass finish matching the Save Request button.
+   Preserve existing validation/disabled state and form submission behavior. */
+:root .crm-app .campaign-modal.fc-reference-create .fc-reference-footer-buttons .campaign-modal-next:not(:disabled){
+  background:linear-gradient(180deg,#ff8b91 0%,#fa4d5b 15%,#e91b31 48%,#d30920 73%,#a70016 100%)!important;
+  border:1px solid #a80b1d!important;
+  border-top-color:#ff929b!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  border-radius:999px!important;
+  text-shadow:0 1px 2px #79000c!important;
+  box-shadow:inset 0 2px 2px #ffffffb0,inset 0 -3px 4px #79000c88,0 3px 7px #7d081b52,0 7px 13px #7d081b26!important;
+  transition:transform .15s ease,box-shadow .15s ease,filter .15s ease!important;
+}
+:root .crm-app .campaign-modal.fc-reference-create .fc-reference-footer-buttons .campaign-modal-next:hover:not(:disabled){
+  transform:translateY(-1px)!important;filter:brightness(1.06)!important;
+  box-shadow:inset 0 2px 3px #ffffffc0,inset 0 -3px 4px #79000c88,0 5px 12px #a0062166!important;
+}
+:root .crm-app .campaign-modal.fc-reference-create .fc-reference-footer-buttons .campaign-modal-next:active:not(:disabled){
+  transform:translateY(1px)!important;filter:brightness(.96)!important;
+}
+:root .crm-app .campaign-modal.fc-reference-create .fc-reference-footer-buttons .campaign-modal-next:focus-visible{
+  outline:2px solid #ff5c70!important;outline-offset:3px!important;
+}
+@media(prefers-reduced-motion:reduce){
+  :root .crm-app .campaign-modal.fc-reference-create .fc-reference-footer-buttons .campaign-modal-next:not(:disabled){transition:none!important}
+  :root .crm-app .campaign-modal.fc-reference-create .fc-reference-footer-buttons .campaign-modal-next:is(:hover,:active):not(:disabled){transform:none!important}
+}
