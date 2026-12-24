@@ -882,3 +882,50 @@
 .crm-app .customers-reference .customers-table-header .customers-table-actions .customers-view-group button.active{background:linear-gradient(180deg,#60778f 0%,#273e58 47%,#11243e 100%)!important;border-color:#1e344e!important;color:#fff!important;text-shadow:0 1px 2px #08192c!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.25),0 5px 10px rgba(24,45,71,.3)!important}
 .crm-app .customers-reference .customers-table-header .customers-table-actions :is(.customers-export,select,.customers-view-group button):disabled{opacity:.55;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.crm-app .customers-reference .customers-table-header .customers-table-actions :is(.customers-export,select,.customers-view-group button){transition:none!important;transform:none!important}}
+
+
+/* Customers black theme: eliminate blue/slate page, header, table and row surfaces.
+   Scoped to dark mode only, preserving light mode and colored contact statuses. */
+:root[data-theme="dark"] .crm-app .customers-reference{
+ --customer-navy:#090909;--customer-line:#292929;--customer-ink:#f4f4f4;--customer-muted:#b6b6b6;
+ background:#080808!important;color:#f4f4f4!important;
+}
+:root[data-theme="dark"] .crm-app .customers-reference :is(.customers-list-panel,.customers-table-header,.customers-toolbar,.customers-list-title,.customers-data-table,.tablewrap,.customers-ref-header){
+ background:#0e0e0e!important;background-image:none!important;border-color:#303030!important;color:#f4f4f4!important;
+ box-shadow:none!important;
+}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-ref-header:before{display:none!important}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-list-panel table.customers-records-table,
+:root[data-theme="dark"] .crm-app .customers-reference .customers-list-panel .customers-records-table :is(thead,tbody){
+ background:#0b0b0b!important;color:#eee!important;
+}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-list-panel .customers-records-table thead :is(tr,th){
+ background:#171717!important;background-image:none!important;color:#eaeaea!important;border-color:#343434!important;
+}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-list-panel .customers-records-table tbody tr,
+:root[data-theme="dark"] .crm-app .customers-reference .customers-list-panel .customers-records-table tbody tr>td{
+ background:#0e0e0e!important;background-image:none!important;color:#e5e5e5!important;border-color:#282828!important;
+}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-list-panel .customers-records-table tbody tr:nth-child(even)>td{
+ background:#141414!important;
+}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-list-panel .customers-records-table tbody tr:is(:hover,:focus-within)>td{
+ background:#232323!important;
+}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-list-panel .customers-records-table :is(.customers-row-open,.customers-contact-number,.customers-registration-number,.customer-cell-stack strong,.customer-cell-stack small){
+ color:#f0f0f0!important;
+}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-list-panel .customers-records-table .customers-consent-tag{
+ color:#fff!important;
+}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-toolbar :is(.customers-search,input,select),
+:root[data-theme="dark"] .crm-app .customers-reference .customers-table-actions :is(.customers-export,select,.customers-view-group button){
+ background:#191919!important;background-image:none!important;color:#f0f0f0!important;border-color:#414141!important;
+}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-toolbar input::placeholder{color:#a8a8a8!important}
+:root[data-theme="dark"] .crm-app .customers-reference .customers-table-actions .customers-view-group button.active{
+ background:#363636!important;color:#fff!important;border-color:#777!important;
+}
+:root[data-theme="dark"] .crm-app .customers-reference :is(.customers-pagination,.customers-table-footer,.customers-list-footer){
+ background:#0e0e0e!important;color:#bcbcbc!important;border-color:#303030!important;
+}
