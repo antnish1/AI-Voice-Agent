@@ -899,3 +899,31 @@
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow:visible!important;
  }
 }
+
+/* Keep glossy status pills readable, including pale/white status variants. */
+.crm-app .cp-page .review-table .cp-call-record-badge,
+.crm-app .cp-page .cp-table .cp-call-status{
+ color:#26364b!important;
+ background-color:#e8edf4!important;
+ background-image:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.18) 46%,rgba(30,49,70,.1))!important;
+ text-shadow:none!important;
+ font-weight:700!important;
+ opacity:1!important;
+ min-width:max-content;
+}
+.crm-app .cp-page .review-table .cp-call-record-badge[class*="unsuccess"],
+.crm-app .cp-page .cp-table .cp-call-status[class*="unsuccess"]{
+ color:#fff!important;background-color:#bd1838!important;
+ background-image:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.04) 43%,rgba(71,0,20,.3))!important;
+ text-shadow:0 1px 1px rgba(50,0,10,.45)!important;
+}
+
+/* Incomplete needs its own amber treatment; white-on-white is unreadable. */
+:root:root .crm-app .cp-page .review-table .cp-call-record-badge.cp-call-status-incomplete{
+ color:#382400!important;
+ background:#f3b739!important;
+ background-image:linear-gradient(180deg,#ffe8a0 0%,#f3b739 52%,#ce870d 100%)!important;
+ border:1px solid #d69b29!important;
+ text-shadow:none!important;
+ opacity:1!important;
+}
