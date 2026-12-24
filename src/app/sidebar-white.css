@@ -282,3 +282,23 @@
   background:radial-gradient(ellipse 80% 35% at 45% 9%,#fff9,transparent 90%),linear-gradient(180deg,#ff9aa7,#ed0b2b 40%,#9c0018 85%);
   box-shadow:inset 0 2px 2px #fff9,inset 0 -4px 5px #57000b9c,0 3px 8px #9c002c75!important;
 }
+
+
+/* Keep the active All Campaigns label legible above the liquid-glass sheen. */
+:root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-campaign-subnav a[aria-current="page"]{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  opacity:1!important;
+}
+:root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-campaign-subnav a[aria-current="page"] > svg,
+:root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-campaign-subnav a[aria-current="page"] > span{
+  position:relative;
+  z-index:2;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  opacity:1!important;
+  filter:drop-shadow(0 1px 1px rgba(72,0,10,.65));
+}
+:root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-campaign-subnav a[aria-current="page"]::before{
+  z-index:0;
+}
