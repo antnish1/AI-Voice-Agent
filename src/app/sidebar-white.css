@@ -118,3 +118,55 @@
 .frontier-reference-sidebar .frontier-campaign-subnav a:focus-visible{outline:2px solid #078d9b;outline-offset:2px}
 :root[data-theme="dark"] .frontier-reference-sidebar .frontier-campaign-subnav a[aria-current="page"]{background:#f8fafc;border-color:#f8fafc;color:#24364b;box-shadow:none}
 :root[data-theme="dark"] .frontier-reference-sidebar .frontier-campaign-subnav a[aria-current="page"] svg{color:#078d9b}
+
+
+/* Dark-only red liquid-glass sidebar. Retain the original Frontier logo asset and wordmark. */
+:root[data-theme="dark"] .frontier-reference-sidebar.ref-sidebar{
+  background:radial-gradient(ellipse 85% 25% at 0% 0%,rgba(150,0,17,.13),transparent 75%),linear-gradient(180deg,#09090b 0%,#050506 100%);
+  color:#f8f8fb;border-right:1px solid #4a171d;
+  box-shadow:inset -1px 0 0 rgba(255,85,95,.12),4px 0 22px rgba(0,0,0,.4);
+}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-sidebar-brand .frontier-brand-text{color:#fff!important}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-sidebar-brand .frontier-brand-text small{color:#e63d4d!important}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-sidebar-logo{background:transparent!important;box-shadow:none!important}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link{color:#f6f2f3}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-nav-link .nav-icon{
+  width:29px;min-width:29px;height:29px;border-radius:9px;color:#fff;
+  background:linear-gradient(165deg,#ff8a91 0%,#ed2737 26%,#a50017 64%,#50000b 100%);
+  border:1px solid #ff6875;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.62),inset 0 -3px 5px rgba(60,0,8,.7),0 2px 7px rgba(219,15,39,.35);
+  text-shadow:0 1px 2px #560009;transition:transform .18s ease,box-shadow .18s ease;
+}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-nav-link .nav-icon svg{width:17px;height:17px;stroke-width:2.15}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-nav-row:is(:hover,:focus-within) .nav-icon{transform:translateY(-1px);box-shadow:inset 0 2px 3px rgba(255,255,255,.7),0 4px 12px rgba(235,18,46,.55)}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-nav-row:not(.selected):hover{background:rgba(115,12,24,.23)}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-motion-active-nav{
+  background:linear-gradient(180deg,rgba(244,63,81,.24),rgba(119,0,17,.34));
+  border:1px solid rgba(255,94,109,.6);
+  box-shadow:inset 0 1px 0 rgba(255,190,195,.35),inset 0 -2px 5px rgba(40,0,6,.35),0 3px 12px rgba(180,5,30,.2);
+  border-radius:12px;
+}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link.active,
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-sidebar-nav .frontier-nav-link:hover{color:#fff}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-campaign-subnav a{color:#e4d7da;border-radius:13px}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-campaign-subnav a[aria-current="page"]{
+  color:#fff;background:linear-gradient(180deg,#ff777f 0%,#ec1b32 35%,#9d0016 75%,#58000d 100%);
+  border:1px solid #ff6878;box-shadow:inset 0 2px 2px rgba(255,255,255,.55),inset 0 -3px 6px rgba(50,0,8,.6),0 3px 11px rgba(220,9,34,.4);
+}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-campaign-subnav a[aria-current="page"] svg{color:#fff}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-campaign-subnav a:hover:not([aria-current="page"]){color:#fff;background:rgba(155,22,37,.3)}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-campaign-toggle,
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-sidebar-collapse{
+  color:#fff;background:linear-gradient(165deg,#707078,#232329 50%,#09090c);
+  border:1px solid #66636a;border-radius:50%;box-shadow:inset 0 2px 2px #ffffff70,0 3px 8px #0009;
+}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-help-card{
+  color:#fff;background:linear-gradient(165deg,#49464b,#121115 48%,#050506);
+  border:1px solid #a23a46;border-radius:22px;
+  box-shadow:inset 0 2px 2px #ffffff60,inset 0 -3px 4px #000a,0 3px 14px #c5002033;
+}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-help-card:hover{border-color:#ff6170;box-shadow:inset 0 2px 2px #ffffff70,0 3px 18px #d3003055}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-help-card .nav-icon{color:#fff}
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-nav-link:focus-visible,
+:root[data-theme="dark"] .frontier-reference-sidebar .frontier-campaign-subnav a:focus-visible{outline:2px solid #ff8893;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){:root[data-theme="dark"] .frontier-reference-sidebar .frontier-nav-link .nav-icon{transition:none}}
