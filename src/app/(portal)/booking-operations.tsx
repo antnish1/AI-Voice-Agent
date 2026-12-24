@@ -135,14 +135,14 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,deal
  </section>
   {show&&<div className="bo-drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}>
    <aside className="bo-assignment-drawer" role="dialog" aria-modal="true" aria-label="Assign driver">
-    <div className="bo-drawer-heading"><div><span className="bo-eyebrow">Pickup coordination</span><h2>Assign a driver</h2><p>Confirm an available driver and departure time.</p></div><button type="button" className="bo-drawer-close" onClick={close} disabled={busy} aria-label="Close assignment form">×</button></div>
-    {recentDrivers.length>0&&<div className="bo-driver-suggest"><strong>Previously used drivers</strong><span>Not verified as available. Choose only after confirmation.</span><div>{recentDrivers.map(d=><button type="button" className="bo-button" key={d.mobile} onClick={()=>{setDriverName(d.name);setDriverMobile(d.mobile);}}>{d.name}</button>)}</div></div>}
+    <div className="bo-drawer-heading"><div><span className="bo-eyebrow">Pickup coordination</span><h2>Assign a driver</h2></div><button type="button" className="bo-drawer-close" onClick={close} disabled={busy} aria-label="Close assignment form">×</button></div>
+    {recentDrivers.length>0&&<div className="bo-driver-suggest"><strong>Previously used drivers</strong><div>{recentDrivers.map(d=><button type="button" className="bo-button" key={d.mobile} onClick={()=>{setDriverName(d.name);setDriverMobile(d.mobile);}}>{d.name}</button>)}</div></div>}
     <form className="bo-drawer-form" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);f.set("dealership_id",dealer);start(async()=>{const result=await assignDriver(f);setMessage(result.message);if(result.ok){setShow(false);setSelectedBooking("");router.refresh();}});}}>
      <label>Pickup booking<select name="appointment_id" required value={selectedBooking} onChange={e=>setSelectedBooking(e.target.value)}><option value="" disabled>Select a confirmed pickup</option>{selectableBookings.map(b=><option key={b.id} value={b.id}>{b.customer_name} · {b.booking_reference??"No ref"} · {fmt(b.appointment_at)}</option>)}</select></label>
      <div className="bo-drawer-grid"><label>Driver name<input name="driver_name" required minLength={2} maxLength={150} value={driverName} onChange={e=>setDriverName(e.target.value)}/></label><label>Driver mobile<input name="driver_mobile" type="tel" pattern="[+]?[0-9]{10,15}" required value={driverMobile} onChange={e=>setDriverMobile(e.target.value)}/></label></div>
      <div className="bo-drawer-grid"><label>Departure date (IST)<input name="date" type="date" required/></label><label>Departure time (IST)<input name="time" type="time" required/></label></div>
      <label>Instructions (optional)<input name="notes" maxLength={900} placeholder="Pickup instructions"/></label>
-     <p className="bo-drawer-help">Departure must allow the existing one-hour customer notice plus five-minute buffer.</p>
+     
      {message&&<p role="status" className="bo-form-message">{message}</p>}
      <div className="bo-drawer-footer"><button type="button" className="bo-button" disabled={busy} onClick={close}>Cancel</button><button type="submit" className="bo-button bo-primary" disabled={busy}>{busy?"Saving...":"Save assignment"}</button></div>
     </form>
