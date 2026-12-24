@@ -2489,3 +2489,27 @@
  background:linear-gradient(180deg,#fff4f6 0%,#ffcbd4 55%,#f6a1b1 100%)!important;
  border-color:#f0a5b4!important;color:#99253c!important;
 }
+
+/* Appointments booking table: water-glass, raised 3D status pills. */
+:root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-status-column .ab-status{
+ min-height:26px!important;padding:5px 12px!important;line-height:1.2!important;
+ border-radius:999px!important;font-weight:750!important;letter-spacing:.005em!important;
+ box-shadow:inset 0 2px 1px rgba(255,255,255,.96),inset 0 -2px 3px rgba(36,78,95,.15),0 3px 4px rgba(28,57,77,.18),0 6px 10px rgba(28,57,77,.12)!important;
+ text-shadow:0 1px 0 rgba(255,255,255,.65)!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-status-column .ab-status::after{
+ inset:2px 5px auto!important;height:45%!important;border-radius:999px!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.12))!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-status-column .ab-status.ab-confirmed{
+ color:#075a39!important;border-color:#87d8b4!important;
+ background:linear-gradient(180deg,#f7fffb 0%,#d3f8e6 35%,#9de5c6 70%,#74cfa8 100%)!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-status-column .ab-status.ab-requested{
+ color:#805000!important;border-color:#e6c17b!important;
+ background:linear-gradient(180deg,#fffdf4 0%,#fff0c6 35%,#ffda8e 70%,#edb75c 100%)!important;
+}
+:root:root .crm-app.crm-app .crm-main.ref-main .ab .ab-status-column .ab-status.ab-cancelled{
+ color:#92233d!important;border-color:#efa8b8!important;
+ background:linear-gradient(180deg,#fff9fa 0%,#ffe1e7 35%,#ffc1d0 70%,#ef95ac 100%)!important;
+}
