@@ -307,3 +307,11 @@
 :root .crm-app .settings-ref .settings-ref-avatar-wrap>button.settings-ref-avatar-edit>svg{
  width:15px!important;height:15px!important;stroke:currentColor!important;
 }
+
+/* Workspace settings: keep security and billing together in the right column. */
+.crm-app .settings-workspace-unified .settings-workspace-security-stack{display:flex;flex-direction:column;gap:8px;min-width:0;align-self:start}
+.crm-app .settings-workspace-unified .settings-workspace-security-stack>.settings-ref-card{min-height:0!important;height:auto!important}
+.crm-app .settings-workspace-unified .settings-workspace-api>.settings-api-connection-inner{border:0!important;box-shadow:none!important;padding:0!important;background:transparent!important}
+.crm-app .settings-workspace-unified .settings-api-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.crm-app .settings-workspace-unified .settings-api-heading h3{margin:0}
+.crm-app .settings-workspace-unified .settings-api-heading button{margin-left:auto;flex:0 0 auto}
