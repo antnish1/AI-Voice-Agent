@@ -14,7 +14,9 @@ test("calendar picker offers arrow-free scrollable month/year choices, today and
  assert.match(ui,/document.addEventListener\("pointerdown",closeOutside\)/);
  assert.match(ui,/event.key==="Escape"/);
  assert.match(ui,/calendarPickerRef.current\?\.contains\(event.target\)/);
- assert.match(ui,/setDay\(targetMonth\+"-"\+pad\(Math.min\(Number\(day.slice\(-2\)\),maxDay\)\)\)/);
+ assert.match(ui,/if\(d.startsWith\(targetMonth\)\)counts.set\(d,/);
+ assert.match(ui,/setDay\(\[\.\.\.counts\]\.sort\(/);
+ assert.match(ui,/targetMonth\+"-01"/);
  assert.match(scoped,/max-height:215px;overflow-y:auto/);
 });
 test("calendar fills portal workspace with responsive compact two-panel layout",()=>{
