@@ -17,7 +17,7 @@ type Section="voice"|"profile"|"organization"|"notifications"|"api"|"security"|"
 type Props={userId:string;email:string;role:string;dealership:string;displayName:string;phone:string;avatarPath:string;voiceDefaults?:VoiceDefaultsSummaryProps};
 const sections:{id:Section;label:string;icon:string}[]=[
  {id:"profile",label:"Profile",icon:"user"},{id:"voice",label:"Voice",icon:"voice"},
- {id:"workspace",label:"Workspace Settings",icon:"sliders"},{id:"advanced",label:"Advanced Settings",icon:"sliders"}];
+ {id:"workspace",label:"Workspace Settings",icon:"sliders"}];
 function Icon({name,size=18}:{name:string;size?:number}){
  const shapes:Record<string,React.ReactNode>={
  voice:<path d="M2 12h2m3-5v10m3-13v16m4-18v20m3-15v10m3-7v4m2-2h1"/>,
@@ -45,7 +45,7 @@ function Icon({name,size=18}:{name:string;size?:number}){
  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[name]??shapes.info}</svg>;
 }
 const settingsPanels:Record<Section,string>={
- voice:"Voice",profile:"Profile Settings",organization:"Organization",notifications:"Notification Preferences",api:"API Integration",security:"Security Settings",workspace:"Workspace Preferences",billing:"Billing & Plan",advanced:"Advanced Settings"
+ voice:"Voice",profile:"Profile Settings",organization:"Organization",notifications:"Notification Preferences",api:"API Integration",security:"Security Settings",workspace:"Workspace Settings",billing:"Billing & Plan",advanced:"Advanced Settings"
 };
 export function SettingsDirectory({userId,email,role,dealership,displayName,phone,avatarPath,voiceDefaults}:Props){
  const supabase=useMemo(()=>createBrowserSupabase(),[]),router=useRouter();
@@ -56,7 +56,7 @@ export function SettingsDirectory({userId,email,role,dealership,displayName,phon
  const [navigationLayout,setNavigationLayout]=useNavigationLayout(userId);
  const [section,setSection]=useState<Section>(canManageVoice&&search.get("tab")==="voice"?"voice":"profile"),[name,setName]=useState(displayName||email.split("@")[0]),[mobile,setMobile]=useState(phone||""),[path,setPath]=useState(avatarPath),[avatarUrl,setAvatarUrl]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  useEffect(()=>{if(canManageVoice&&search.get("tab")==="voice")setSection("voice");else setSection(current=>current==="voice"?"profile":current);},[search,canManageVoice]);
- const chooseSection=(id:Section)=>{setSection(id);setError("");setNotice("");const params=new URLSearchParams(search.toString());if(id==="voice")params.set("tab","voice");else params.delete("tab");router.replace("/settings"+(params.size?"?"+params.toString():""),{scroll:false});};
+ const chooseSection=(id:Section)=>{setSection(id==="advanced"?"workspace":id);setError("");setNotice("");const params=new URLSearchParams(search.toString());if(id==="voice")params.set("tab","voice");else params.delete("tab");router.replace("/settings"+(params.size?"?"+params.toString():""),{scroll:false});};
  const [passwordOpen,setPasswordOpen]=useState(false),[newPassword,setNewPassword]=useState(""),[confirmPassword,setConfirmPassword]=useState("");
  const [editOpen,setEditOpen]=useState(false),[draftName,setDraftName]=useState(""),[draftMobile,setDraftMobile]=useState("");
  const editDialog=useRef<HTMLDialogElement>(null);
@@ -101,7 +101,7 @@ export function SettingsDirectory({userId,email,role,dealership,displayName,phon
 
   <div className="settings-ref-layout">
    {canManageAccount&&<nav className="settings-ref-sidebar" aria-label="Settings sections">{visibleSections.map(item=><button key={item.id} type="button" className={section===item.id?"active":""} aria-current={section===item.id?"page":undefined} onClick={()=>chooseSection(item.id)}><Icon name={item.icon} size={17}/>{item.label}</button>)}</nav>}
-   {!canManageAccount&&<nav className="settings-ref-sidebar settings-ref-workspace-local-nav" aria-label="Personal settings sections">{visibleSections.filter(item=>item.id==="profile"||item.id==="workspace"||item.id==="advanced"||item.id==="voice").map(item=><button key={item.id} type="button" className={section===item.id?"active":""} aria-current={section===item.id?"page":undefined} onClick={()=>chooseSection(item.id)}><Icon name={item.icon} size={17}/>{item.label}</button>)}</nav>}
+   {!canManageAccount&&<nav className="settings-ref-sidebar settings-ref-workspace-local-nav" aria-label="Personal settings sections">{visibleSections.filter(item=>item.id==="profile"||item.id==="workspace"||item.id==="voice").map(item=><button key={item.id} type="button" className={section===item.id?"active":""} aria-current={section===item.id?"page":undefined} onClick={()=>chooseSection(item.id)}><Icon name={item.icon} size={17}/>{item.label}</button>)}</nav>}
    <div className="settings-ref-main">
     {section==="profile"?<>
      <section className="settings-ref-profile-card"><div className="settings-ref-card-heading settings-profile-heading"><div><h2>Profile Settings</h2></div>{canManageAccount&&<button type="button" className="settings-profile-edit" title="Edit profile details" aria-label="Edit profile details" disabled={busy} onClick={()=>{setDraftName(name);setDraftMobile(mobile);setError("");setEditOpen(true);}}><Icon name="edit" size={17}/></button>}</div><div className="settings-ref-profile-content">
@@ -132,12 +132,13 @@ export function SettingsDirectory({userId,email,role,dealership,displayName,phon
      </div>
     </>:section==="voice"&&voiceDefaults?<div className="settings-voice-tab"><VoiceAgentsPanel/></div>:<section className={"settings-ref-other-panel"+(section==="advanced"?" settings-ref-advanced-panel":"")}><div className="settings-ref-other-heading"><span><Icon name={sections.find(s=>s.id===section)?.icon??"gear"} size={24}/></span><div><h2>{settingsPanels[section]}</h2></div></div>
      {section==="workspace"?<div className="settings-workspace-unified">
-      <div className="settings-workspace-left"><section className="settings-ref-card"><h3><Icon name="building" size={18}/> Organization</h3><dl className="settings-ref-details"><div><dt>Dealership</dt><dd>{dealership}</dd></div><div><dt>Your Role</dt><dd>{role.replaceAll("_"," ")}</dd></div><div><dt>Membership</dt><dd>Authenticated</dd></div></dl></section>
+      <div className="settings-workspace-left"><section className="settings-ref-card"><h3><Icon name="building" size={18}/> Organization</h3><dl className="settings-ref-details settings-workspace-org-inline"><div><dt>Dealership</dt><dd>{dealership}</dd></div><div><dt>Your Role</dt><dd>{role.replaceAll("_"," ")}</dd></div><div><dt>Membership</dt><dd>Authenticated</dd></div></dl></section>
       </div><div className="settings-workspace-right"><section className="settings-ref-card settings-workspace-notifications"><h3><Icon name="bell" size={18}/> Notifications</h3>{["Campaign Status Updates","Call Summary Reports","Approval Requests","System Updates"].map(label=><div className="settings-ref-preference" key={label}><strong>{label}</strong><span className="settings-ref-switch-disabled" title="Notification delivery is not configured" aria-label={label+" not configured"}><span/></span></div>)}</section>
       </div><div className="settings-workspace-left"><section className="settings-ref-card settings-workspace-api">{canManageAccount?<SarvamConnectionCard workspace/>:<><h3><Icon name="code" size={18}/> API Integration</h3><p>API configuration is restricted to administrators.</p></>}</section>
       <section className="settings-ref-card"><h3><Icon name="sliders" size={18}/> Workspace Preferences</h3><div id="workspace-preferences-settings"/></section></div><div className="settings-workspace-right"><section className="settings-ref-card"><h3><Icon name="credit" size={18}/> Billing &amp; Plan</h3><p>A billing provider and confirmed plan information are not integrated.</p></section>
       <div className="settings-workspace-security-stack"><section className="settings-ref-card"><h3><Icon name="shield" size={18}/> Security</h3>{canManageAccount?<button type="button" className="settings-ref-password-button" onClick={()=>setPasswordOpen(true)}><Icon name="lock" size={16}/> Change Password</button>:<p>Security settings are managed by your administrator.</p>}</section>
       </div></div>
+      <div id="workspace-advanced-settings" className="settings-workspace-advanced-merged"/>
      </div>:section==="advanced"?<div id="workspace-advanced-settings"/>:null}
     </section>}
     {notice&&<div role="status" aria-live="polite" className="settings-ref-toast" key={notice}><Icon name="check" size={19}/><span>{notice}</span><button type="button" onClick={()=>setNotice("")} aria-label="Dismiss notification">×</button></div>}
