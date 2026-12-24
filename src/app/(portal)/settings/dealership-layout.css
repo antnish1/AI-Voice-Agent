@@ -315,3 +315,97 @@
 .crm-app .settings-workspace-unified .settings-api-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .crm-app .settings-workspace-unified .settings-api-heading h3{margin:0}
 .crm-app .settings-workspace-unified .settings-api-heading button{margin-left:auto;flex:0 0 auto}
+
+
+/* Compact white water-gloss test button in API Integration header. */
+.settings-api-heading .settings-api-test-connection{
+ appearance:none;display:inline-flex;align-items:center;justify-content:center;
+ width:auto;min-width:0;min-height:30px;padding:5px 13px;
+ border:1px solid #c8d9e6;border-radius:999px;
+ background:linear-gradient(180deg,#fff 0%,#f9fdff 28%,#e6f3fb 70%,#d6eaf8 100%);
+ color:#173c58;font-size:12px;font-weight:700;line-height:1.2;
+ box-shadow:inset 0 2px 2px #fff,inset 0 -2px 3px #b5d2e58c,0 3px 7px #294b6226;
+ text-shadow:0 1px 0 #fff;cursor:pointer;white-space:nowrap;
+ transition:transform .16s ease,box-shadow .16s ease;
+}
+.settings-api-heading .settings-api-test-connection:hover:not(:disabled){
+ transform:translateY(-1px);
+ box-shadow:inset 0 2px 3px #fff,inset 0 -2px 4px #b5d2e5a8,0 5px 10px #294b6233;
+}
+.settings-api-heading .settings-api-test-connection:active:not(:disabled){transform:translateY(1px)}
+.settings-api-heading .settings-api-test-connection:focus-visible{outline:2px solid #2d8bc2;outline-offset:2px}
+.settings-api-heading .settings-api-test-connection:disabled{opacity:.6;cursor:wait}
+
+
+/* Security Settings: flat, borderless actions for Change Password and 2FA. */
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action,
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action:is(:hover,:active,:focus-visible){
+ background:transparent!important;background-image:none!important;
+ border:0!important;border-radius:0!important;
+ box-shadow:none!important;text-shadow:none!important;
+ filter:none!important;transform:none!important;
+ outline-offset:2px;
+}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action::before,
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action::after{
+ content:none!important;display:none!important;
+}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"]:hover{
+ background:#f6f8fa!important;
+}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"]:focus-visible{
+ outline:2px solid #3584b8!important;
+}
+
+
+/* Reference-matched API test: small white pearlescent raised pill. */
+.crm-app .settings-ref-card-grid .settings-api-heading .settings-api-test-connection{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;min-width:0!important;min-height:31px!important;
+ padding:5px 14px!important;border:1px solid #d9d9d9!important;
+ border-radius:999px!important;
+ background:linear-gradient(180deg,#fff 0%,#fff 38%,#f8f8f8 58%,#e9e9e9 90%,#fff 100%)!important;
+ color:#252b31!important;font-size:12px!important;font-weight:500!important;
+ box-shadow:inset 0 2px 2px #fff,inset 0 -2px 2px #b8b8b888,0 3px 7px #00000030!important;
+ text-shadow:0 1px #fff!important;filter:none!important;
+}
+.crm-app .settings-ref-card-grid .settings-api-heading .settings-api-test-connection:hover:not(:disabled){
+ background:linear-gradient(180deg,#fff,#f2f2f2 65%,#e5e5e5)!important;
+ box-shadow:inset 0 2px 2px #fff,0 5px 9px #00000030!important;
+}
+/* Reference-matched Change Password: compact red glossy pill with lock. */
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"]{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ align-self:flex-start!important;width:auto!important;min-width:0!important;min-height:35px!important;
+ gap:7px!important;padding:7px 15px!important;
+ border:1px solid #c92e38!important;border-radius:999px!important;
+ background:linear-gradient(180deg,#ff858a 0%,#f0444b 29%,#e01928 67%,#bc0c1b 100%)!important;
+ color:#fff!important;
+ box-shadow:inset 0 2px 2px #ffffff9c,inset 0 -2px 2px #7c00004d,0 3px 7px #9d17284d!important;
+ text-shadow:0 1px 1px #73000080!important;
+ transform:none!important;filter:none!important;
+}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"] svg,
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"] strong{color:#fff!important}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"] strong{font-size:12px!important;font-weight:600!important}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"] small,
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"]>svg:last-child{display:none!important}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"]:hover{
+ background:linear-gradient(180deg,#ff989a,#ef3741 40%,#c91020)!important;
+ box-shadow:inset 0 2px 2px #ffffff9c,0 5px 9px #9d17285c!important;
+}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"]:active{
+ background:linear-gradient(180deg,#c91423,#ee3b45)!important;
+ box-shadow:inset 0 2px 4px #76000055!important;
+}
+
+
+/* Keep verified Sarvam connection message inline beside API Integration. */
+.crm-app .settings-ref-card-grid .settings-api-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.crm-app .settings-ref-card-grid .settings-api-heading .settings-api-inline-connected{
+ color:#147f63;font-size:11px;font-weight:500;line-height:1.35;
+ min-width:0;flex:1 1 220px;
+}
+.crm-app .settings-ref-card-grid .settings-api-heading .settings-api-test-connection{
+ margin-left:auto;flex:0 0 auto;
+}

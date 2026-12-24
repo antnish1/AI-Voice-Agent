@@ -17,7 +17,7 @@ export type CampaignCallRecord={
  duration:number|null;summary:string;nextAction:string;transcript:unknown;appointment:boolean;
 };
 type Props={campaign:{id:string;name:string};batch:{eligible_records:number}|null;
- columns:string[];rows:string[][];recordError:string;calls:CampaignCallRecord[];filter:string};
+ columns:string[];rows:string[][];recordError:string;calls:CampaignCallRecord[];filter:string;kpiContent?:ReactNode};
 const label=(call:CampaignCallRecord)=>{
  if(call.humanStatus==="voicemail")return "Voicemail";
  if(call.status==="answered"&&call.humanStatus==="unknown")return "Connected — No Conversation";
@@ -44,7 +44,7 @@ const stamp=(value:string|null,source:CampaignCallRecord["reportingSource"])=>{
   time:source==="started"||source==="attempted"?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):source==="synced"?"Sync date; start unknown":"End date; start unknown",
  };
 };
-export function CampaignCallRecords({campaign,batch,columns,rows,recordError,calls,filter}:Props){
+export function CampaignCallRecords({campaign,batch,columns,rows,recordError,calls,filter,kpiContent}:Props){
  const [statusFilter,setStatusFilter]=useState("All Statuses");
  const [query,setQuery]=useState(""),[page,setPage]=useState(1),[selected,setSelected]=useState<CampaignCallRecord|null>(null),[exportError,setExportError]=useState("");
  const canDownload=!!batch&&!recordError&&columns.length>0&&rows.length>0&&rows.length===batch.eligible_records;
@@ -72,6 +72,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
     <button type="button" className="review-download-records" disabled={!canDownload} onClick={downloadRecords} title="Download uploaded customer Excel" aria-label="Download uploaded customer Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
    </div>
   </div>
+  {kpiContent}
   {exportError&&<p role="alert" className="review-note">{exportError}</p>}
   <div className="tablewrap review-table" tabIndex={0} role="region" aria-label="Campaign call records, scroll horizontally to see all columns">
    <table className="crm-table"><thead><tr><th>Sr. No.</th><th>Call Date &amp; Time</th><th>Customer Details</th><th>Reg. No.</th><th>Model</th><th>Service Type</th><th>Attempt</th><th>Call Status</th><th>Duration</th><th>Call Summary</th><th>Actions</th></tr></thead>
@@ -80,7 +81,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
      <td><div className="cp-call-record-customer"><strong>{call.name||"—"}</strong><small>{call.phone||"—"}</small></div></td>
      <td>{call.registration||"—"}</td><td>{call.model||"—"}</td><td>{call.service||"—"}</td>
      <td><strong>{call.attemptNumber??1}</strong></td>
-     <td><span className="cp-call-record-badge" style={{background:groupedCallStatusColor(groupCallStatus(call.status,call.category,call.humanStatus))}} title={label(call)}>{groupCallStatus(call.status,call.category,call.humanStatus)}</span></td>
+     <td><span className="cp-call-record-badge" style={{background:groupCallStatus(call.status,call.category,call.humanStatus)==="Incomplete"?"linear-gradient(180deg,#ffd977 0%,#efa718 48%,#b96a00 100%)":groupedCallStatusColor(groupCallStatus(call.status,call.category,call.humanStatus))}} title={label(call)}>{groupCallStatus(call.status,call.category,call.humanStatus)}</span></td>
      <td>{call.duration===null?"—":call.duration+"s"}</td>
      <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td>
      <td><button type="button" className="cp-call-record-detail" onClick={()=>setSelected(call)} aria-label={"View call details for "+(call.name||call.phone||"customer")} title="View call details"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></td>

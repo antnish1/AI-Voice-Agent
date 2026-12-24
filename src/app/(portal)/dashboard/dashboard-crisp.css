@@ -1098,3 +1098,8 @@
   border-radius:999px!important;
   box-shadow:0 3px 8px #17364a23!important;
 }
+
+
+/* Keep the selected date and first appointment close together. */
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-day-heading.dashboard-calendar-detail-header{margin-bottom:0!important;padding:10px 14px 8px!important}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-time-groups{padding-top:0!important;row-gap:12px!important}

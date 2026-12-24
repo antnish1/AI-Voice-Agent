@@ -50,8 +50,8 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
  const router=useRouter();
  const searchParams=useSearchParams();
  const today=todayIST();
- const [day,setDay]=useState("2026-12-10");
- const [month,setMonth]=useState("2026-12");
+ const [day,setDay]=useState(()=>{const counts=new Map<string,number>();for(const r of records){if(!r.appointment_at)continue;const d=at(r.appointment_at).date;counts.set(d,(counts.get(d)??0)+1);}return [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]?.[0]??today;});
+ const [month,setMonth]=useState(()=>day.slice(0,7));
  const [calendarPicker,setCalendarPicker]=useState<"month"|"year"|null>(null);
  const calendarPickerRef=useRef<HTMLDivElement>(null);
  const calendarMenuRef=useRef<HTMLDivElement>(null);
@@ -62,7 +62,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
   const targetMonth=year+"-"+pad(monthNumber);
   const maxDay=new Date(year,monthNumber,0,12).getDate();
   setMonth(targetMonth);
-  setDay(targetMonth+"-"+pad(Math.min(Number(day.slice(-2)),maxDay)));
+  const counts=new Map<string,number>();for(const r of records){if(!r.appointment_at)continue;const d=at(r.appointment_at).date;if(d.startsWith(targetMonth))counts.set(d,(counts.get(d)??0)+1);}setDay([...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]?.[0]??(targetMonth===today.slice(0,7)?today:targetMonth+"-01"));
   setCalendarPicker(null);
  };
  useEffect(()=>{
