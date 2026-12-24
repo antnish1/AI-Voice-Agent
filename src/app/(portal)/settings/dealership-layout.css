@@ -252,3 +252,18 @@
 .crm-app .settings-ref-card-grid .settings-api-heading h3{margin:0;min-width:0}
 .crm-app .settings-ref-card-grid .settings-api-heading button{margin-left:auto;flex:0 0 auto}
 @media(max-width:600px){.crm-app .settings-ref-card-grid .settings-notifications-grid{grid-template-columns:1fr}}
+
+
+/* Profile Settings: a single border around each read-only field, not the input inside it. */
+.crm-app .settings-ref-profile-form label>span>input,
+.crm-app .settings-ref-profile-form label>span>input:focus,
+.crm-app .settings-ref-profile-form label>span>input:focus-visible{
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+ background:transparent!important;
+ background-image:none!important;
+ border-radius:0!important;
+ padding:0!important;
+ min-width:0;
+}
