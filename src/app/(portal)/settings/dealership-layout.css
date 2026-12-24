@@ -446,3 +446,13 @@
 .crm-app .settings-workspace-unified .settings-workspace-notifications>.settings-ref-preference:nth-of-type(3){grid-column:1;grid-row:3}
 .crm-app .settings-workspace-unified .settings-workspace-notifications>.settings-ref-preference:nth-of-type(4){grid-column:2;grid-row:3}
 @media(max-width:900px){.crm-app .settings-workspace-unified{grid-template-columns:1fr}.crm-app .settings-workspace-unified .settings-workspace-notifications{grid-template-columns:1fr}.crm-app .settings-workspace-unified .settings-workspace-notifications>.settings-ref-preference{grid-column:auto!important;grid-row:auto!important}}
+
+/* Combined workspace + advanced settings, with two equally sized tool cards. */
+.crm-app .settings-workspace-unified>.settings-workspace-advanced-merged{grid-column:1/-1;min-width:0;--adv-ink:#172332;--adv-muted:#647181;--adv-border:#e4e7eb;--adv-surface:#fff;--adv-header:#f8f9fa;--adv-accent:#b8112e;--adv-soft:#fff1f3}
+.crm-app .settings-workspace-advanced-merged .frontier-advanced-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.crm-app .settings-workspace-advanced-merged .frontier-advanced-panel>.frontier-advanced-card{min-width:0}
+.crm-app .settings-workspace-advanced-merged .frontier-advanced-health-connection-row{grid-column:1/-1}
+.crm-app .settings-workspace-unified .settings-workspace-org-inline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:10px}
+.crm-app .settings-workspace-unified .settings-workspace-org-inline>div{min-width:0;padding:0 12px;border-left:1px solid #e4e7eb}
+.crm-app .settings-workspace-unified .settings-workspace-org-inline>div:first-child{padding-left:0;border-left:0}
+@media(max-width:760px){.crm-app .settings-workspace-advanced-merged .frontier-advanced-panel{grid-template-columns:1fr}.crm-app .settings-workspace-unified .settings-workspace-org-inline{grid-template-columns:1fr}.crm-app .settings-workspace-unified .settings-workspace-org-inline>div{border-left:0;padding:6px 0}}
