@@ -239,3 +239,16 @@
 :root .crm-app .settings-ref-advanced-panel,
 :root .crm-app .settings-ref-advanced-panel #workspace-advanced-settings {background:#fff!important;}
 :root .crm-app .settings-ref-workspace-local-nav button {box-shadow:none!important;text-shadow:none!important;filter:none!important;background-image:none!important;}
+
+
+/* Settings overview: compact notification pairs and stacked security/privacy. */
+.crm-app .settings-ref-card-grid .settings-notifications-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.crm-app .settings-ref-card-grid .settings-notifications-grid .settings-ref-preference{min-width:0;gap:6px}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack{display:flex;flex-direction:column;gap:8px;min-width:0;align-self:start}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack>.settings-ref-card{flex:0 0 auto;min-height:0!important;height:auto!important}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"]{background:#fff!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;transform:none!important}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"]:is(:hover,:active,:focus-visible){background:#f4f7fb!important;background-image:none!important;box-shadow:none!important}
+.crm-app .settings-ref-card-grid .settings-api-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.crm-app .settings-ref-card-grid .settings-api-heading h3{margin:0;min-width:0}
+.crm-app .settings-ref-card-grid .settings-api-heading button{margin-left:auto;flex:0 0 auto}
+@media(max-width:600px){.crm-app .settings-ref-card-grid .settings-notifications-grid{grid-template-columns:1fr}}
