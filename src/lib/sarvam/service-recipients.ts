@@ -47,6 +47,19 @@ export function enrichServiceRecipients(rows:string[][],dealerName:string,blocke
    const follow=row[input.indexOf("customer_followup_target_date")]?.trim()??"";
    if(follow)fields.customer_followup_target_date=follow;
   }
+  // The 10-column legacy upload cannot certify dealership contact details or
+  // an OEM service schedule. Do not silently stage a cohort that must fail at
+  // launch, and never fabricate a verified schedule or official phone number.
+  if(!full&&allowed&&manufacturer.toUpperCase()==="KIA")
+   throw Error("Kajal v109 requires the full service-recipient template with dealership_official_phone and dealership-verified service_schedule_verified=TRUE. The legacy 10-column upload cannot certify these fields. Obtain the verified details from Frontier Kia before uploading.");
+  if(full&&allowed&&manufacturer.toUpperCase()==="KIA"){
+   if(fields.service_schedule_verified!=="TRUE")
+    throw Error("Kajal v109 requires service_schedule_verified=TRUE only after Frontier Kia verifies the service schedule. Correct the full template before uploading.");
+   const official=normalizePhone(fields.dealership_official_phone??"");
+   if(!official||official===number)
+    throw Error("Kajal v109 requires Frontier Kia's verified dealership_official_phone (different from the customer phone) in the full template.");
+   fields.dealership_official_phone=official;
+  }
   // Never trust a separate CSV field to change the phone used by the live booking API.
   fields.customer_phone=number??"";
   return headers.map(h=>fields[h]??"");
