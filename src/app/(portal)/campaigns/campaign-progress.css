@@ -967,3 +967,11 @@
 :root[data-theme="dark"] .crm-app .cp-page table tbody tr:nth-child(even){background:#171717!important}
 :root[data-theme="dark"] .crm-app .cp-page table tbody td{background:transparent!important;color:#ededed!important;border-color:#333!important}
 :root[data-theme="dark"] .crm-app .cp-page table tbody tr:hover{background:#282828!important}
+
+/* Campaign Progress: compact the five metadata values without changing headings or layout. */
+.crm-app .cp-page .cp-meta > div > strong,
+.crm-app .cp-page .cp-end-date-line > strong {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 500;
+}
