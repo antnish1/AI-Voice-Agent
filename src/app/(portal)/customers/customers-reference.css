@@ -865,3 +865,20 @@
   box-shadow: inset 0 1px 1px rgba(255,255,255,.62), inset 0 -2px 3px rgba(0,0,0,.12), 0 3px 7px rgba(20,40,60,.16);
   text-shadow: 0 1px 1px rgba(0,0,0,.22);
 }
+
+/* Customer toolbar: water-glass raised controls, scoped to the screenshot toolbar. */
+.crm-app .customers-reference .customers-table-header .customers-table-actions :is(.customers-export,select,.customers-view-group button){
+ appearance:none;-webkit-appearance:none;position:relative;isolation:isolate;
+ border:1px solid #d6e0ea!important;border-radius:999px!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.92) 34%,rgba(221,232,243,.83) 66%,rgba(249,252,255,.98) 100%)!important;
+ box-shadow:inset 0 2px 1px rgba(255,255,255,.95),inset 0 -2px 3px rgba(112,139,166,.18),0 4px 8px rgba(35,59,84,.18),0 1px 2px rgba(35,59,84,.12)!important;
+ color:#233448!important;text-shadow:0 1px 0 rgba(255,255,255,.8);
+ transition:transform .16s ease,box-shadow .16s ease,filter .16s ease!important;
+}
+.crm-app .customers-reference .customers-table-header .customers-table-actions select{appearance:auto;-webkit-appearance:auto;padding-inline:12px!important}
+.crm-app .customers-reference .customers-table-header .customers-table-actions :is(.customers-export,select,.customers-view-group button):hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.035);box-shadow:inset 0 2px 1px #fff,inset 0 -2px 3px rgba(112,139,166,.18),0 7px 13px rgba(35,59,84,.23)!important}
+.crm-app .customers-reference .customers-table-header .customers-table-actions :is(.customers-export,select,.customers-view-group button):active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(33,58,86,.25),0 1px 2px rgba(35,59,84,.12)!important}
+.crm-app .customers-reference .customers-table-header .customers-table-actions :is(.customers-export,select,.customers-view-group button):focus-visible{outline:2px solid #2878b8;outline-offset:3px}
+.crm-app .customers-reference .customers-table-header .customers-table-actions .customers-view-group button.active{background:linear-gradient(180deg,#60778f 0%,#273e58 47%,#11243e 100%)!important;border-color:#1e344e!important;color:#fff!important;text-shadow:0 1px 2px #08192c!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.25),0 5px 10px rgba(24,45,71,.3)!important}
+.crm-app .customers-reference .customers-table-header .customers-table-actions :is(.customers-export,select,.customers-view-group button):disabled{opacity:.55;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.crm-app .customers-reference .customers-table-header .customers-table-actions :is(.customers-export,select,.customers-view-group button){transition:none!important;transform:none!important}}
