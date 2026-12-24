@@ -830,3 +830,9 @@
   flex:initial!important;width:100%!important;min-width:0!important;
  }
 }
+
+/* PSF ratings: show metric name left and score at far right on one line. */
+.crm-app .cp-page .fc-psf-rating-heading{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.crm-app .cp-page .fc-psf-rating-heading>span{min-width:0;flex:1 1 auto}
+.crm-app .cp-page .fc-psf-rating-heading>strong{margin-left:auto;flex:0 0 auto;text-align:right;white-space:nowrap;font-size:clamp(16px,1.5vw,23px)}
+.crm-app .cp-page .fc-psf-rating-heading>strong small{white-space:nowrap}
