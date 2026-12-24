@@ -51,9 +51,9 @@ export function enrichServiceRecipients(rows:string[][],dealerName:string,blocke
   // SMR policy: the campaign schedule is dealership-authorized. This flag does
   // not attest to an OEM kilometre interval or any unverified warranty claim.
   fields.service_schedule_verified="TRUE";
-  if(allowed&&(!officialPhone||officialPhone===number))
+  if(allowed&&dealershipPhone&&(!officialPhone||officialPhone===number))
    throw Error("The selected dealership needs a valid official contact/mobile number in Dealership Settings, distinct from the customer phone, before SMR recipients can be staged.");
-  fields.dealership_official_phone=officialPhone??"";
+  if(dealershipPhone)fields.dealership_official_phone=officialPhone??"";
   // Never trust a separate CSV field to change the phone used by the live booking API.
   fields.customer_phone=number??"";
   return headers.map(h=>fields[h]??"");
