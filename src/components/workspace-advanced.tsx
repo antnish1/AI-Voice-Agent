@@ -37,7 +37,6 @@ export function WorkspaceAdvanced({userId}:{userId:string}){
   <div className="frontier-advanced-shortcuts">{shortcuts.map(([k,label])=><div className="frontier-advanced-shortcut" key={k}><span>{label}</span><span className="frontier-advanced-keys"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>{k}</kbd></span></div>)}</div>
  </AdvancedSection>
  <div className="frontier-advanced-health-connection-row">
- <div className="frontier-advanced-health-connection-row">
   <AdvancedSection title="System Health" icon="shield">
    <div className="frontier-advanced-browser frontier-advanced-status-inline"><strong>Browser status</strong><span role="status" className={"frontier-advanced-status "+(online?"is-online":"is-offline")}><i aria-hidden="true"/>Browser {online?"Online":"Offline"}</span></div>
   </AdvancedSection>
@@ -51,5 +50,6 @@ export function WorkspaceAdvanced({userId}:{userId:string}){
     {health&&<div className="frontier-advanced-connection-details"><small>Database: {health.database??"Unknown"}{typeof health.durationMs==="number"?" ("+health.durationMs+" ms)":""} · Last recorded call sync: {date(health.lastCallSync)}</small><small>Last checked: {date(health.checkedAt)} IST</small><small>Sarvam, telephony and webhook live health are not tested by this check.</small></div>}
    </div>
   </AdvancedSection>
+ </div>
  </div>,settingsHost):null}</>;
 }
