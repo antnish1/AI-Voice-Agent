@@ -139,7 +139,7 @@ export function SettingsDirectory({userId,email,role,dealership,displayName,phon
       <div className="settings-workspace-security-stack"><section className="settings-ref-card"><h3><Icon name="shield" size={18}/> Security</h3>{canManageAccount?<button type="button" className="settings-ref-password-button" onClick={()=>setPasswordOpen(true)}><Icon name="lock" size={16}/> Change Password</button>:<p>Security settings are managed by your administrator.</p>}</section>
       </div></div>
       <div id="workspace-advanced-settings" className="settings-workspace-advanced-merged"/>
-     </div>:section==="advanced"?<div id="workspace-advanced-settings"/>:null}
+     </div>:null}
     </section>}
     {notice&&<div role="status" aria-live="polite" className="settings-ref-toast" key={notice}><Icon name="check" size={19}/><span>{notice}</span><button type="button" onClick={()=>setNotice("")} aria-label="Dismiss notification">×</button></div>}
     {error&&!passwordOpen&&!editOpen&&<p role="alert" className="settings-ref-error">{error}</p>}
