@@ -927,3 +927,21 @@
  text-shadow:none!important;
  opacity:1!important;
 }
+
+/* Compact PSF layout: title, three summary cards and agent pill in one row. */
+@media(min-width:1100px){
+ .crm-app .cp-page .fc-psf-insights{gap:12px;padding:14px 16px!important}
+ .crm-app .cp-page .fc-psf-insights-head{display:flex;align-items:center;gap:14px;width:100%;min-width:0}
+ .crm-app .cp-page .fc-psf-insights-head>h2{flex:0 0 auto;margin:0;font-size:20px;white-space:nowrap}
+ .crm-app .cp-page .fc-psf-insights-head>.fc-psf-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1 1 auto;max-width:1000px;min-width:0}
+ .crm-app .cp-page .fc-psf-insights-head>.fc-psf-totals>div{min-height:68px;padding:10px 14px;gap:9px}
+ .crm-app .cp-page .fc-psf-insights-head>.fc-psf-totals strong{font-size:30px}
+ .crm-app .cp-page .fc-psf-insights-head>.fc-psf-agent-pill{margin-left:auto;flex:0 0 auto;padding:7px 10px}
+ .crm-app .cp-page .fc-psf-ratings{grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+ .crm-app .cp-page .fc-psf-ratings>.fc-psf-rating-card{min-height:112px;padding:12px;gap:10px}
+}
+@media(max-width:1099px){
+ .crm-app .cp-page .fc-psf-insights-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+ .crm-app .cp-page .fc-psf-insights-head>.fc-psf-totals{order:3;flex:1 1 100%;width:100%}
+ .crm-app .cp-page .fc-psf-insights-head>.fc-psf-agent-pill{margin-left:auto}
+}

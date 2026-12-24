@@ -67,8 +67,7 @@ export function CampaignProgress(p:Props){
  </section>
 
  {p.campaignType==="PSF"&&p.psfReport&&<section className="crm-panel cp-panel fc-psf-insights" aria-label="PSF feedback results">
-   <div className="fc-psf-insights-head"><div><h2>Post-Service Feedback</h2></div><span className="fc-psf-agent-pill">● Anjali · Confirmed ratings only</span></div>
-   <div className="fc-psf-totals"><div><strong>{p.psfReport.responses}</strong><span>Feedback responses</span></div><div><strong>{p.psfReport.lowScoringCalls}</strong><span>Calls with low ratings</span></div><div><strong>{p.psfReport.followupRequests}</strong><span>Follow-up required/requested</span></div></div>
+   <div className="fc-psf-insights-head"><h2>Post-Service Feedback</h2><div className="fc-psf-totals"><div><strong>{p.psfReport.responses}</strong><span>Feedback responses</span></div><div><strong>{p.psfReport.lowScoringCalls}</strong><span>Calls with low ratings</span></div><div><strong>{p.psfReport.followupRequests}</strong><span>Follow-up required/requested</span></div></div><span className="fc-psf-agent-pill">● Anjali · Confirmed ratings only</span></div>
    <div className="fc-psf-ratings">{p.psfReport.ratings.map(r=><div key={r.key} className="fc-psf-rating-card"><div className="fc-psf-rating-heading"><span>{r.label}</span><strong>{r.average===null?"—":r.average.toFixed(1)}<small>{r.average===null?"":"/10"}</small></strong></div><div className="fc-psf-rating-track" role="meter" aria-label={r.label+" average rating"} aria-valuemin={0} aria-valuemax={10} aria-valuenow={r.average??0}><div style={{width:(r.average===null?0:r.average*10)+"%",background:r.average===null?"#94a3b8":r.average>=9?"#16a085":r.average>=7?"#e4a32b":"#d95b54"}}/></div><small>{r.count} confirmed {r.count===1?"response":"responses"}</small></div>)}</div>
    
   </section>}
