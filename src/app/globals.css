@@ -2023,3 +2023,35 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
 .crm-app .docs-view-buttons button{border-radius:10px!important}
 .crm-app :is(.frontier-layout-option,.settings-ref-card-action,.fc-campaign-stats>*,.docs-view-buttons button):focus-visible{outline:2px solid #3986cd!important;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.crm-app :is(.frontier-layout-option,.settings-ref-switch-disabled,.settings-ref-card-action,.fc-campaign-stats>*,.docs-view-buttons button){transition:none!important}}
+
+/* Appointments / pickup & drop: compact glossy 3D status pills.
+   Preserve semantic status colors and all existing table dimensions. */
+.crm-app :is(.ab-status,.ab-detail-status,[class*="pickup-status"],[class*="driver-status"]){
+ position:relative!important;isolation:isolate;
+ border-radius:999px!important;
+ border:1px solid #ffffffa8!important;
+ box-shadow:inset 0 2px 2px #ffffffd9,inset 0 -2px 3px #173d5b20,0 3px 6px #19344d28!important;
+ text-shadow:0 1px 0 #ffffff80;
+ overflow:hidden;
+}
+.crm-app :is(.ab-status,.ab-detail-status,[class*="pickup-status"],[class*="driver-status"])::before{
+ content:"";position:absolute;inset:1px 4px auto;height:42%;
+ border-radius:999px;background:linear-gradient(180deg,#ffffffb5,#ffffff08);
+ pointer-events:none;
+}
+.crm-app :is(.ab-status,.ab-detail-status,[class*="pickup-status"],[class*="driver-status"]):is(.ab-confirmed,.ab-requested,[class*="confirmed"],[class*="requested"]){
+ background-image:linear-gradient(180deg,#f7fff9,#b7f0d1 80%,#e6fff0)!important;
+ color:#07613b!important;
+}
+.crm-app :is(.ab-status,.ab-detail-status,[class*="pickup-status"],[class*="driver-status"]):is(.ab-due,[class*="due"]){
+ background-image:linear-gradient(180deg,#fffaf1,#ffdbad 80%,#fff1dc)!important;
+ color:#98500d!important;
+}
+.crm-app :is(.ab-status,.ab-detail-status,[class*="pickup-status"],[class*="driver-status"]):is(.ab-cancelled,.ab-canceled,[class*="cancelled"],[class*="canceled"]){
+ background-image:linear-gradient(180deg,#fff6f9,#f7c4d6 80%,#ffecf3)!important;
+ color:#96314e!important;
+}
+.crm-app :is(.ab-status,.ab-detail-status,[class*="pickup-status"],[class*="driver-status"]):is(.ab-scheduled,[class*="scheduled"]){
+ background-image:linear-gradient(180deg,#f4fbff,#b7e4ff 80%,#eaf7ff)!important;
+ color:#125c99!important;
+}
