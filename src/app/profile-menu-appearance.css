@@ -80,3 +80,57 @@
 :root:root .crm-app.crm-app .portal-profile-panel .portal-profile-actions :is(button,a):not(.portal-logout):focus-visible{
  outline:2px solid #3986cd!important;outline-offset:2px!important;
 }
+
+
+/* Keep the upload camera anchored to the avatar's lower-right edge. */
+.portal-profile-panel .portal-profile-picture{
+ position:relative!important;
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:53px!important;
+ height:53px!important;
+ flex:0 0 53px!important;
+ overflow:visible!important;
+ isolation:isolate;
+}
+.portal-profile-panel .portal-profile-picture>.portal-profile-avatar.large{
+ display:grid!important;
+ width:53px!important;
+ height:53px!important;
+ flex:0 0 53px!important;
+ margin:0!important;
+ border-radius:50%!important;
+ overflow:hidden!important;
+}
+.portal-profile-panel .portal-profile-picture>.portal-profile-camera{
+ position:absolute!important;
+ inset:auto -3px -3px auto!important;
+ z-index:2!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:23px!important;
+ height:23px!important;
+ min-width:23px!important;
+ min-height:23px!important;
+ margin:0!important;
+ padding:0!important;
+ border:2px solid #fff!important;
+ border-radius:50%!important;
+ background:#183e5e!important;
+ color:#fff!important;
+ line-height:1!important;
+ box-sizing:border-box!important;
+ transform:none!important;
+}
+.ref-topbar .portal-profile-panel .portal-profile-picture{
+ width:42px!important;height:42px!important;flex-basis:42px!important;
+}
+.ref-topbar .portal-profile-panel .portal-profile-picture>.portal-profile-avatar.large{
+ width:42px!important;height:42px!important;flex-basis:42px!important;
+}
+.ref-topbar .portal-profile-panel .portal-profile-picture>.portal-profile-camera{
+ width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;
+ inset:auto -3px -3px auto!important;
+}
