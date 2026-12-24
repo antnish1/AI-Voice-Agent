@@ -769,3 +769,24 @@
  background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;color:#102b4e!important;
 }
 @media(prefers-reduced-motion:reduce){.crm-app .fc-campaign-page .fc-filter-right label.fc-status,.crm-app .fc-campaign-page .fc-filter-right details.fc-date-details>summary{transition:none!important}}
+
+
+/* Campaign directory KPI cards: glossy raised glass finish, preserving seven cards and selection. */
+:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-campaign-stats>.fc-count-card{
+ position:relative!important;isolation:isolate;
+ background:linear-gradient(180deg,#ffffff 0%,#f9fcff 27%,#e5f0fb 68%,#d2e4f4 88%,#f9fcff 100%)!important;
+ border:1px solid #c5d7e7!important;border-radius:13px!important;
+ box-shadow:inset 0 2px 2px #fff,inset 0 -3px 4px #8caec655,0 4px 9px #193c5b30,0 1px 0 #ffffff!important;
+ transition:box-shadow .18s ease,transform .18s ease,filter .18s ease!important;
+}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-campaign-stats>.fc-count-card:hover{
+ transform:translateY(-1px);
+ box-shadow:inset 0 2px 2px #fff,inset 0 -3px 4px #8caec666,0 6px 12px #193c5b40!important;
+}
+:root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-campaign-stats>.fc-count-card:is(.unified-summary-selected,[aria-pressed="true"]){
+ border-color:#d93c58!important;
+ box-shadow:inset 0 2px 2px #fff,inset 0 -3px 4px #8caec655,0 4px 9px #193c5b30,0 0 0 1px #d93c5855!important;
+}
+@media(prefers-reduced-motion:reduce){
+ :root:root .crm-app.crm-app .fc-unified-campaign-panel .fc-campaign-stats>.fc-count-card{transition:none!important}
+}
