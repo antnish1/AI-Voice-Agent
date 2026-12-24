@@ -254,3 +254,29 @@
  outline:2px solid #3986cd!important;
  outline-offset:2px!important;
 }
+
+
+/* Align Booking Type / Status dropdown chevrons at the vertical center. */
+.crm-app .crm-main.ref-main .ab .ab-glossy-filter-trigger{
+ position:relative!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ padding-right:34px!important;
+}
+.crm-app .crm-main.ref-main .ab .ab-glossy-filter-trigger>span[aria-hidden="true"]{
+ position:absolute!important;
+ right:13px!important;
+ top:50%!important;
+ transform:translateY(-50%)!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:12px!important;
+ height:16px!important;
+ line-height:1!important;
+ font-size:17px!important;
+ margin:0!important;
+ color:#10395d!important;
+ pointer-events:none!important;
+}
