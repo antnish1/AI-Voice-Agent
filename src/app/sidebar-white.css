@@ -233,3 +233,52 @@
 :root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-nav-link:focus-visible,
 :root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-campaign-subnav a:focus-visible{outline:2px solid #e7243c;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){:root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-nav-link .nav-icon{transition:none}}
+
+
+/* High-depth, curved glass highlights: no images, only CSS layers. */
+:root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-nav-link .nav-icon{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:
+    radial-gradient(ellipse 75% 38% at 42% 9%,#ffffffc9 0%,#ffffff3b 45%,transparent 78%),
+    linear-gradient(180deg,#ff9fa9 0%,#fa1834 27%,#d50020 53%,#a40018 74%,#63000b 100%)!important;
+  border:1px solid #e52b43!important;border-top-color:#ffd1d7!important;
+  box-shadow:inset 0 2px 1px #fff9,inset 0 -4px 4px #4c000cb8,inset 2px 0 3px #ff8b9b88,
+    0 1px 0 #fff,0 3px 0 #8c0015,0 5px 9px #9b001d66!important;
+}
+:root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-nav-link .nav-icon::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  top:8%;left:10%;width:80%;height:35%;border-radius:70% 70% 42% 42%;
+  background:linear-gradient(180deg,#ffffffd4 0%,#ffffff64 36%,#ffffff08 100%);
+  transform:rotate(-8deg);
+}
+:root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-nav-link .nav-icon::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  left:12%;right:12%;bottom:7%;height:17%;border-radius:50%;
+  background:radial-gradient(ellipse,#ffb7bf85,transparent 78%);
+}
+:root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-nav-link .nav-icon svg{
+  position:relative;z-index:1;filter:drop-shadow(0 1px 1px #5d0011a8);
+}
+:root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-campaign-subnav a[aria-current="page"]{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:
+    radial-gradient(ellipse 80% 44% at 50% 0%,#ffd3d8b8,transparent 95%),
+    linear-gradient(180deg,#ff8f9a 0%,#ff233c 29%,#e00024 53%,#9e0017 85%,#70000d 100%)!important;
+  box-shadow:inset 0 2px 2px #fff9,inset 0 -4px 5px #54000ba8,
+    0 2px 0 #8d0015,0 5px 12px #9e002957!important;
+  text-shadow:0 1px 2px #57000a!important;
+}
+:root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-campaign-subnav a[aria-current="page"]::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  top:5%;left:3%;right:3%;height:37%;border-radius:999px;
+  background:linear-gradient(180deg,#ffffffb8,#ffffff12);
+}
+:root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-campaign-subnav a:not([aria-current="page"]){
+  background:linear-gradient(180deg,#fff,#f3f3f5 47%,#dedee3 100%);
+  border:1px solid #d1d1d8;box-shadow:inset 0 2px 2px #fff,0 2px 4px #1920372b;
+}
+:root:not([data-theme="dark"]) .frontier-reference-sidebar .frontier-help-icon{
+  position:relative;overflow:hidden;
+  background:radial-gradient(ellipse 80% 35% at 45% 9%,#fff9,transparent 90%),linear-gradient(180deg,#ff9aa7,#ed0b2b 40%,#9c0018 85%);
+  box-shadow:inset 0 2px 2px #fff9,inset 0 -4px 5px #57000b9c,0 3px 8px #9c002c75!important;
+}
