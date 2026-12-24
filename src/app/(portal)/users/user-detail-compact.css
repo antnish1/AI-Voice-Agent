@@ -310,3 +310,22 @@
  box-shadow:inset 0 2px 2px #fff,0 3px 6px #243b5326!important;
  text-shadow:none!important;
 }
+
+
+/* Black-theme user edit dialog: remove blue panels and unreadable labels. */
+:root[data-theme="dark"] .crm-app dialog.it-reset-dialog,
+:root[data-theme="dark"] .crm-app dialog.it-reset-dialog :is(.it-user-card,.it-compact-user-head,.it-compact-modal-body,.it-compact-modal-footer,.it-reset-details,.it-compact-info-grid,.it-edit-form,.it-reset-fields,.it-compact-technical,.it-compact-account-management){
+ background:#101010!important;background-image:none!important;color:#ededed!important;border-color:#383838!important;
+}
+:root[data-theme="dark"] .crm-app dialog.it-reset-dialog :is(.it-compact-user-identity h2,.it-compact-section-heading,.it-edit-form label,.it-reset-details strong,.it-reset-fields label,.it-compact-info-grid strong){
+ color:#f3f3f3!important;-webkit-text-fill-color:#f3f3f3!important;
+}
+:root[data-theme="dark"] .crm-app dialog.it-reset-dialog :is(.it-reset-subtitle,.it-reset-details small,.it-compact-info-grid small,.it-edit-form .it-field-caption){
+ color:#bdbdbd!important;-webkit-text-fill-color:#bdbdbd!important;
+}
+:root[data-theme="dark"] .crm-app dialog.it-reset-dialog :is(input:not([type="checkbox"]),textarea,select){
+ background:#1b1b1b!important;color:#f1f1f1!important;-webkit-text-fill-color:#f1f1f1!important;border-color:#484848!important;
+}
+:root[data-theme="dark"] .crm-app dialog.it-reset-dialog :is(.it-compact-modal-body,.it-reset-details,.it-compact-info-grid){
+ box-shadow:none!important;
+}
