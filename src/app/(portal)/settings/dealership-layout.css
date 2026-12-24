@@ -463,3 +463,13 @@
  .crm-app .settings-ref .frontier-appearance-layout-half{flex:0 1 auto;width:auto;min-width:0;padding-right:0;gap:12px}
  .crm-app .settings-ref .frontier-appearance-theme-half{flex:0 0 auto;width:auto;min-width:0;padding-left:18px;gap:16px;justify-content:flex-start}
 }
+
+
+/* True-black Settings panels in dark mode; leave interactive accent controls intact. */
+:root[data-theme="dark"] .crm-app :is(.settings-ref-layout,.settings-ref-main,.settings-ref-sidebar,.settings-ref-profile-card,.settings-ref-card,.settings-ref-card-grid,.settings-workspace-unified,.settings-workspace-left,.settings-workspace-right,.settings-security-privacy-stack,.settings-ref-details){
+ background:#0e0e0e!important;background-image:none!important;border-color:#343434!important;color:#f1f1f1!important;
+}
+:root[data-theme="dark"] .crm-app :is(.settings-ref-layout,.settings-ref-main,.settings-ref-sidebar){background:#080808!important}
+:root[data-theme="dark"] .crm-app :is(.settings-ref-profile-card,.settings-ref-card,.settings-ref-details) :is(h1,h2,h3,strong,label){color:#f2f2f2!important}
+:root[data-theme="dark"] .crm-app :is(.settings-ref-profile-card,.settings-ref-card,.settings-ref-details) :is(p,small){color:#bdbdbd!important}
+:root[data-theme="dark"] .crm-app .settings-ref-layout :is(input:not([type="checkbox"]),textarea,select){background:#1b1b1b!important;color:#f1f1f1!important;border-color:#454545!important}
