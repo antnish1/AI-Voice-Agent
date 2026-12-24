@@ -1,9 +1,9 @@
 
 /* Shared dark-only palette. No light-mode rules or layout changes. */
 :root[data-theme="dark"]{
- --dark-canvas:#0b1220;--dark-sidebar:#0f172a;--dark-surface:#162234;--dark-raised:#1e3045;
- --dark-line:#293b50;--dark-ink:#f1f5f9;--dark-text:#dce6f2;--dark-muted:#a8b8cc;
- --dark-accent:#5ee4e4;--dark-selected:#153d45;--dark-hover:#22364a;
+ --dark-canvas:#080808;--dark-sidebar:#0d0d0d;--dark-surface:#101010;--dark-raised:#1b1b1b;
+ --dark-line:#343434;--dark-ink:#f5f5f5;--dark-text:#ededed;--dark-muted:#b7b7b7;
+ --dark-accent:#5ee4e4;--dark-selected:#243535;--dark-hover:#292929;
 }
 :root[data-theme="dark"] .crm-app{
  --crisp-ink:var(--dark-ink);--crisp-text:var(--dark-text);--crisp-muted:var(--dark-muted);
@@ -92,3 +92,44 @@
 :root[data-theme="dark"] .crm-app .frontier-top-mega-panel :is(.frontier-mega-explore,.frontier-mega-link):is(:hover,:focus-visible){background:#293d57!important;color:#f0f6ff!important}
 :root[data-theme="dark"] .crm-app .frontier-top-mega-panel .frontier-mega-link-icon{background:#293a56!important;color:#c4b2fa!important}
 :root[data-theme="dark"] .crm-app .frontier-mega-navigation :is(.frontier-top-nav-link,.frontier-top-mega-toggle,.frontier-mega-explore,.frontier-mega-link):focus-visible{outline:2px solid #a9c8f4!important;outline-offset:2px}
+
+/* Site-wide black surfaces, limited to the authenticated CRM dark theme.
+   Preserve semantic badges, glossy action buttons, and light-mode rules. */
+:root[data-theme="dark"]{color-scheme:dark;background:#080808}
+:root[data-theme="dark"] body{background:#080808;color:#ededed}
+:root[data-theme="dark"] .crm-app{
+ background:#080808;color:#ededed;
+ --dark-input:#1c1c1c;--dark-table-head:#1b1b1b;--dark-table-row:#101010;
+}
+:root[data-theme="dark"] .crm-app :is(main,.crm-main,.ref-main,.workspace,.crm-workspace,.crm-content,.portal-content,.ref-workspace){
+ background-color:#080808;color:#ededed;
+}
+:root[data-theme="dark"] .crm-app :is(.crm-topbar,.ref-topbar,.frontier-top-navigation,.frontier-reference-sidebar.ref-sidebar){
+ background-color:#0d0d0d;border-color:#343434;
+}
+:root[data-theme="dark"] .crm-app :is(.crm-main,.ref-main,.crm-content) :is(.crm-panel,.ref-panel,.panel,.table-panel,.table-container,.table-wrapper,.card,.section-card){
+ background-color:#101010;border-color:#343434;color:#ededed;
+}
+:root[data-theme="dark"] .crm-app :is(.crm-main,.ref-main,.crm-content) :is(table,.data-table){
+ background-color:#101010;color:#ededed;
+}
+:root[data-theme="dark"] .crm-app :is(.crm-main,.ref-main,.crm-content) table thead :is(tr,th){
+ background-color:#1b1b1b;color:#f3f3f3;border-color:#393939;
+}
+:root[data-theme="dark"] .crm-app :is(.crm-main,.ref-main,.crm-content) table tbody tr{
+ background-color:#101010;color:#ededed;
+}
+:root[data-theme="dark"] .crm-app :is(.crm-main,.ref-main,.crm-content) table tbody tr:nth-child(even){
+ background-color:#171717;
+}
+:root[data-theme="dark"] .crm-app :is(.crm-main,.ref-main,.crm-content) table tbody td{
+ border-color:#343434;
+}
+:root[data-theme="dark"] .crm-app :is(.crm-main,.ref-main,.crm-content) table tbody tr:hover{
+ background-color:#292929;
+}
+:root[data-theme="dark"] .crm-app :is(.crm-main,.ref-main,.crm-content) :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select){
+ background-color:#1c1c1c;color:#f0f0f0;border-color:#484848;
+}
+:root[data-theme="dark"] .crm-app :is(.crm-main,.ref-main,.crm-content) :is(input,textarea)::placeholder{color:#a5a5a5}
+:root[data-theme="dark"] .crm-app :is(.crm-main,.ref-main,.crm-content) :is(h1,h2,h3){color:#f4f4f4}
