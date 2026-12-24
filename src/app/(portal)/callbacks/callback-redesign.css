@@ -516,3 +516,18 @@
  background:#f8fbff!important;
  box-shadow:0 3px 7px #173d5b24!important;
 }
+
+
+/* True-black Callbacks, including service follow-ups and the records table. */
+:root[data-theme="dark"] .crm-app .cb-reference{background:#080808!important;color:#f0f0f0!important}
+:root[data-theme="dark"] .crm-app .cb-reference :is(.cb-followups,.cb-followups-body,.cb-followups-hero,.cb-reference-panel,.crm-callback-redesign,.crm-ops-table-wrap,.crm-ops-table,.crm-ops-heading){background:#101010!important;background-image:none!important;border-color:#333!important;color:#f0f0f0!important}
+:root[data-theme="dark"] .crm-app .cb-reference .cb-followups :is(table,thead,tbody){background:#101010!important}
+:root[data-theme="dark"] .crm-app .cb-reference .cb-followups thead :is(tr,th){background:#1b1b1b!important;color:#f0f0f0!important}
+:root[data-theme="dark"] .crm-app .cb-reference .cb-followups tbody tr{background:#101010!important}
+:root[data-theme="dark"] .crm-app .cb-reference .cb-followups tbody tr:nth-child(even){background:#171717!important}
+:root[data-theme="dark"] .crm-app .cb-reference .cb-followups tbody td{background:transparent!important;color:#eaeaea!important;border-color:#333!important}
+:root[data-theme="dark"] .crm-app .cb-reference .crm-ops-table thead :is(tr,th){background:#1b1b1b!important;color:#f2f2f2!important}
+:root[data-theme="dark"] .crm-app .cb-reference .crm-ops-table tbody tr{background:#101010!important}
+:root[data-theme="dark"] .crm-app .cb-reference .crm-ops-table tbody tr:nth-child(even){background:#171717!important}
+:root[data-theme="dark"] .crm-app .cb-reference .crm-ops-table tbody td{background:transparent!important;color:#eaeaea!important;border-color:#333!important}
+:root[data-theme="dark"] .crm-app .cb-reference :is(.cb-followups h2,.cb-followups td strong,.crm-ops-heading h2){color:#f3f3f3!important}

@@ -1163,3 +1163,16 @@
 .crm-app .bo-assignment-drawer .bo-driver-suggest{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .crm-app .bo-assignment-drawer .bo-driver-suggest>strong{flex:0 0 auto}
 .crm-app .bo-assignment-drawer .bo-driver-suggest>div{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:1 1 auto;margin-top:0}
+
+
+/* True-black Driver Assignments page only; does not restyle Booking Reminders. */
+:root[data-theme="dark"] .crm-app .bo-wrap.bo-redesign{--bo-ink:#f2f2f2;--bo-muted:#bcbcbc;--bo-line:#333;background:#080808!important;color:#f0f0f0!important}
+:root[data-theme="dark"] .crm-app .bo-wrap.bo-redesign :is(.bo-redesign-panel,.bo-redesign-toolbar,.bo-redesign-table-scroll,.bo-driver-pagination){background:#0e0e0e!important;background-image:none!important;border-color:#333!important;color:#f0f0f0!important}
+:root[data-theme="dark"] .crm-app .bo-wrap.bo-redesign .bo-redesign-table{background:#101010!important;color:#eee!important}
+:root[data-theme="dark"] .crm-app .bo-wrap.bo-redesign .bo-redesign-table thead :is(tr,th){background:#1b1b1b!important;color:#f3f3f3!important;border-color:#393939!important}
+:root[data-theme="dark"] .crm-app .bo-wrap.bo-redesign .bo-redesign-table tbody tr{background:#101010!important}
+:root[data-theme="dark"] .crm-app .bo-wrap.bo-redesign .bo-redesign-table tbody tr:nth-child(even){background:#171717!important}
+:root[data-theme="dark"] .crm-app .bo-wrap.bo-redesign .bo-redesign-table tbody td{background:transparent!important;color:#eaeaea!important;border-color:#333!important}
+:root[data-theme="dark"] .crm-app .bo-wrap.bo-redesign .bo-redesign-table tbody tr:hover{background:#282828!important}
+:root[data-theme="dark"] .crm-app .bo-wrap.bo-redesign :is(.bo-redesign-title,.bo-redesign-person strong,.bo-driver-detail strong){color:#f2f2f2!important}
+:root[data-theme="dark"] .crm-app .bo-wrap.bo-redesign .bo-redesign-search{background:#1b1b1b!important;color:#f2f2f2!important;border-color:#444!important}
