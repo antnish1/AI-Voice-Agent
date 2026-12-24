@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 type Status={configured:boolean;connected:boolean;message:string;httpStatus?:number};
-export function SarvamConnectionCard({compact=false}:{compact?:boolean}){
+export function SarvamConnectionCard({compact=false,workspace=false}:{compact?:boolean;workspace?:boolean}){
  const [state,setState]=useState<Status|null>(null),[loading,setLoading]=useState(false);
  const check=useCallback(async()=>{
   setLoading(true);
@@ -18,6 +18,6 @@ export function SarvamConnectionCard({compact=false}:{compact?:boolean}){
  const liveCalling=<div className="settings-ref-api-status"><strong>Live Calling</strong><span>Disabled</span></div>;
  const details=state&&!state.connected?<p role="alert" className="settings-ref-footnote" style={{color:"#ad5d22"}}>{state.message}{state.httpStatus?" (HTTP "+state.httpStatus+")":""}</p>:state?.connected?<p role="status" className="settings-ref-footnote" style={{color:"#147f63"}}>{state.message}</p>:null;
  const status=<div className="settings-ref-api-status"><strong>Integration Status</strong><span style={state?.connected?{color:"#147f63",background:"#e3f8f0"}:undefined}>{statusLabel}</span></div>;
- if(compact)return <section className="settings-ref-card"><h3>API Integration</h3><p>Manage Sarvam API integration settings</p><div className="settings-ref-api-notice"><div><strong>API keys are managed securely on the server</strong><small>Credentials are never exposed in frontend code.</small></div></div>{status}{liveCalling}<div className="settings-ref-api-actions">{testButton}</div>{details}</section>;
- return <section className="settings-ref-card"><h3>Sarvam Voice Agents — Connection Test</h3><p>Only the IT Super User can test the live Sarvam workspace. The test never initiates calls.</p>{status}{liveCalling}<div className="settings-ref-api-actions">{testButton}</div>{details}<p className="settings-ref-footnote">Only API authentication is checked; agent creation and calling remain disabled until those integrations are implemented and tested.</p></section>;
+ if(compact)return <section className="settings-ref-card settings-api-integration-card"><div className="settings-api-heading"><h3>API Integration</h3>{testButton}</div><p>Manage Sarvam API integration settings</p><div className="settings-ref-api-notice"><div><strong>API keys are managed securely on the server</strong><small>Credentials are never exposed in frontend code.</small></div></div>{status}{liveCalling}{details}</section>;
+ return <section className="settings-ref-card settings-api-connection-inner"><div className="settings-api-heading"><h3>{workspace?"API Integration":"Sarvam Voice Agents — Connection Test"}</h3>{testButton}</div>{status}{liveCalling}{details}</section>;
 }

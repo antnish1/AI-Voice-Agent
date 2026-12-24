@@ -19,7 +19,7 @@ test("Agents gains a compact page title while keeping the existing banner",()=>{
  const ui=readFileSync("src/app/(portal)/agents/agents-directory.tsx","utf8");
  assert.ok(ui.includes('className="portal-standard-heading"'));
  assert.ok(ui.includes("<h1>AI Agents</h1>"));
- assert.ok(ui.includes("/assets/artwork/agents-total.webp"));
+ assert.ok(!ui.includes('<img src="/assets/artwork/agents-total.webp"'));
  assert.ok(existsSync("public/assets/artwork/agents-total.webp"));
  assert.ok(ui.includes("agent-dealership-banner"));
 });

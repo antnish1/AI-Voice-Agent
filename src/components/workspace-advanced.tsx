@@ -36,13 +36,20 @@ export function WorkspaceAdvanced({userId}:{userId:string}){
  <AdvancedSection title="Keyboard Shortcuts" icon="code" defaultOpen={false}>
   <div className="frontier-advanced-shortcuts">{shortcuts.map(([k,label])=><div className="frontier-advanced-shortcut" key={k}><span>{label}</span><span className="frontier-advanced-keys"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>{k}</kbd></span></div>)}</div>
  </AdvancedSection>
- <AdvancedSection title="System Health" icon="shield">
-  <div className="frontier-advanced-health"><div className="frontier-advanced-browser"><strong>Browser status</strong><span role="status" className={"frontier-advanced-status "+(online?"is-online":"is-offline")}><i aria-hidden="true"/>Browser {online?"Online":"Offline"}</span></div></div>
- </AdvancedSection>
- <AdvancedSection title="Connection Check" icon="wifi" action={<button type="button" className="frontier-advanced-action" disabled={busy||!online} onClick={()=>void check()}><span className={busy?"frontier-advanced-spin":""}><AdvancedIcon name="refresh"/></span>{busy?"Checking…":"Check Connection"}</button>}>
-  <div className="frontier-advanced-connection" aria-busy={busy}>
-   {busy?<div className="frontier-advanced-result" role="status"><AdvancedIcon name="refresh"/><div><strong>Checking connection…</strong><small>Contacting the application database.</small></div></div>:error?<div className="frontier-advanced-result is-error" role="alert"><AdvancedIcon name="alert"/><div><strong>Connection check unavailable</strong><small>{error}</small></div></div>:health?<div className={"frontier-advanced-result "+(health.database==="Reachable"?"is-success":"is-error")} role="status"><AdvancedIcon name={health.database==="Reachable"?"check":"alert"}/><div><strong>{health.database==="Reachable"?"Connection successful":"Database status unavailable"}</strong><small>Database: {health.database??"Unknown"}{typeof health.durationMs==="number"?" ("+health.durationMs+" ms)":""} · Last recorded call sync: {date(health.lastCallSync)}</small><small>Sarvam, telephony and webhook live health are not tested by this check.</small></div><small className="frontier-advanced-checked">Last checked: {date(health.checkedAt)} IST</small></div>:<div className="frontier-advanced-result" role="status"><AdvancedIcon name="info"/><div><strong>{online?"Ready to check connection":"Browser offline"}</strong></div></div>}
-  </div>
- </AdvancedSection>
+ <div className="frontier-advanced-health-connection-row">
+  <AdvancedSection title="System Health" icon="shield">
+   <div className="frontier-advanced-browser frontier-advanced-status-inline"><strong>Browser status</strong><span role="status" className={"frontier-advanced-status "+(online?"is-online":"is-offline")}><i aria-hidden="true"/>Browser {online?"Online":"Offline"}</span></div>
+  </AdvancedSection>
+  <AdvancedSection title="Connection Check" icon="wifi">
+   <div className="frontier-advanced-connection frontier-advanced-connection-inline" aria-busy={busy}>
+    <div className="frontier-advanced-connection-main">
+     <span role={error?"alert":"status"} className={"frontier-advanced-status "+(error||health?.database&&health.database!=="Reachable"?"is-offline":"is-online")}>{busy?"Checking…":error?"Connection unavailable":health?.database==="Reachable"?"Connection successful":health?"Database unavailable":online?"Ready to check":"Browser offline"}</span>
+     <button type="button" className="frontier-advanced-action" disabled={busy||!online} onClick={()=>void check()}><span className={busy?"frontier-advanced-spin":""}><AdvancedIcon name="refresh"/></span>{busy?"Checking…":"Check Connection"}</button>
+    </div>
+    {error&&<small role="alert">{error}</small>}
+    {health&&<div className="frontier-advanced-connection-details"><small>Database: {health.database??"Unknown"}{typeof health.durationMs==="number"?" ("+health.durationMs+" ms)":""} · Last recorded call sync: {date(health.lastCallSync)}</small><small>Last checked: {date(health.checkedAt)} IST</small><small>Sarvam, telephony and webhook live health are not tested by this check.</small></div>}
+   </div>
+  </AdvancedSection>
+ </div>
  </div>,settingsHost):null}</>;
 }

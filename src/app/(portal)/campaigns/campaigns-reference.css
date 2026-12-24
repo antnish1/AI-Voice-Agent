@@ -742,3 +742,30 @@
  outline:0!important;
  box-shadow:0 0 0 1px #3986cd33!important;
 }
+
+
+/* Campaign filters: raised aqua glass, with only one visible outline per control. */
+:root:root .crm-app.crm-app .fc-campaign-page .fc-filter-right label.fc-status,
+:root:root .crm-app.crm-app .fc-campaign-page .fc-filter-right details.fc-date-details>summary{
+ position:relative!important;
+ isolation:isolate;
+ border:1px solid #9bc7e8!important;
+ border-radius:999px!important;
+ background:linear-gradient(180deg,#fff 0%,#f6fbff 26%,#dceeff 67%,#c5e2fa 88%,#f5fbff 100%)!important;
+ box-shadow:inset 0 2px 1px #ffffff,inset 0 -3px 3px #85bde544,0 3px 5px #153d5b29,0 1px 0 #ffffff!important;
+ color:#102b4e!important;
+ transition:box-shadow .18s ease,transform .18s ease,filter .18s ease!important;
+}
+:root:root .crm-app.crm-app .fc-campaign-page .fc-filter-right label.fc-status:hover,
+:root:root .crm-app.crm-app .fc-campaign-page .fc-filter-right details.fc-date-details>summary:hover{
+ filter:brightness(1.025);
+ box-shadow:inset 0 2px 2px #fff, inset 0 -3px 4px #7db8e055,0 5px 9px #153d5b33!important;
+}
+:root:root .crm-app.crm-app .fc-campaign-page .fc-filter-right label.fc-status:focus-within,
+:root:root .crm-app.crm-app .fc-campaign-page .fc-filter-right details.fc-date-details>summary:focus-visible{
+ outline:2px solid #3986cd!important;outline-offset:2px!important;
+}
+:root:root .crm-app.crm-app .fc-campaign-page .fc-filter-right label.fc-status select{
+ background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;color:#102b4e!important;
+}
+@media(prefers-reduced-motion:reduce){.crm-app .fc-campaign-page .fc-filter-right label.fc-status,.crm-app .fc-campaign-page .fc-filter-right details.fc-date-details>summary{transition:none!important}}

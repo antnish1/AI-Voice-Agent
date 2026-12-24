@@ -17,7 +17,7 @@ test("Existing accent autosave and fullscreen, shortcuts and on-demand health ch
  assert.ok(ui.includes('window.addEventListener("keydown",handle)'));
  assert.ok(ui.includes('fetch("/api/workspace-health"'));
  assert.ok(ui.includes('disabled={busy||!online}'));
- assert.ok(ui.includes('health.database==="Reachable"'));
+ assert.ok(ui.includes('health?.database==="Reachable"'));
  assert.ok(ui.includes("Sarvam, telephony and webhook live health are not tested by this check."));
 });
 
