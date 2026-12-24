@@ -508,3 +508,39 @@ html body .crm-app button.settings-ref-card-action.settings-change-password-glos
 html body .crm-app button.settings-ref-card-action.settings-change-password-glossy:focus-visible{
   outline:2px solid #ef1b3d!important;outline-offset:3px!important;
 }
+
+
+/* Workspace Settings: reference-matched desktop two-column composition.
+   The original cards and portal hosts stay mounted so existing actions work. */
+@media (min-width: 901px) {
+ .crm-app .settings-ref .settings-workspace-unified {
+   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+   grid-template-rows:auto auto auto auto auto!important;
+   gap:12px!important;align-items:start!important;
+ }
+ .crm-app .settings-ref .settings-workspace-unified>.settings-workspace-left,
+ .crm-app .settings-ref .settings-workspace-unified>.settings-workspace-right {display:contents!important}
+ .crm-app .settings-workspace-unified>.settings-workspace-left>.settings-ref-card:first-child {grid-column:1;grid-row:1}
+ .crm-app .settings-workspace-unified>.settings-workspace-left>.settings-workspace-api {grid-column:1;grid-row:2}
+ .crm-app .settings-workspace-unified>.settings-workspace-left>.settings-ref-card:last-child {grid-column:1;grid-row:3 / span 3;align-self:stretch}
+ .crm-app .settings-workspace-unified>.settings-workspace-right>.settings-workspace-notifications {grid-column:2;grid-row:1}
+ .crm-app .settings-workspace-unified>.settings-workspace-right>.settings-ref-card:not(.settings-workspace-notifications) {grid-column:2;grid-row:2}
+ .crm-app .settings-workspace-unified>.settings-workspace-right>.settings-workspace-security-stack {grid-column:2;grid-row:3}
+ .crm-app .settings-workspace-unified>.settings-workspace-advanced-merged {grid-column:2!important;grid-row:4 / span 2!important}
+ .crm-app .settings-workspace-advanced-merged .frontier-advanced-panel {display:flex!important;flex-direction:column;gap:12px!important}
+ .crm-app .settings-workspace-advanced-merged .frontier-advanced-health-connection-row {display:flex!important;flex-direction:column;gap:0!important}
+ .crm-app .settings-workspace-advanced-merged .frontier-advanced-health-connection-row>.frontier-advanced-card:first-child {border-radius:12px 12px 0 0!important;border-bottom:0!important}
+ .crm-app .settings-workspace-advanced-merged .frontier-advanced-health-connection-row>.frontier-advanced-card:last-child {border-radius:0 0 12px 12px!important}
+}
+.crm-app .settings-workspace-unified .settings-ref-card,
+.crm-app .settings-workspace-advanced-merged .frontier-advanced-card {border-radius:12px!important}
+.crm-app .settings-workspace-unified .settings-workspace-org-inline>div {border-left:0!important;padding-left:0!important}
+.crm-app .settings-workspace-unified .settings-ref-password-button {
+ border-radius:999px!important;color:#fff!important;
+ background:linear-gradient(180deg,#ff9aa4 0%,#ef2740 35%,#ba0022 100%)!important;
+ border:1px solid #c9253c!important;
+ box-shadow:inset 0 2px 2px #ffffffb3,inset 0 -2px 3px #67001299,0 3px 7px #ad173f55!important
+}
+.crm-app .settings-workspace-unified .settings-ref-password-button:hover {
+ background:linear-gradient(180deg,#ffb3bc,#f83950 38%,#c60026)!important
+}
