@@ -1,81 +1,115 @@
 "use client";
-import {recordedCampaignProgress,CAMPAIGN_PROGRESS_REFRESH_MS} from "@/lib/campaign-progress";
-import {flushSync} from "react-dom";
-import {useState,useEffect,useRef,useCallback,useTransition} from "react";
-import {RobotSummaryIcon} from "@/components/robot-summary-icon";
-import Image from "next/image";
-import {usePortalRouter as useRouter} from "@/components/portal-data";
-import {CampaignLifecycleRefresh} from "@/components/campaign-lifecycle-refresh";
+import {useState,useEffect,useRef} from "react";
+import type {ReactNode} from "react";
+import "./campaign-call-details.css";
+import {EmptyState} from "@/components/empty-state";
+import {Pagination} from "@/components/pagination";
+import {CallRecordingPlayer} from "@/components/call-recording-player";
+import {TranscriptViewer} from "@/components/transcript-viewer";
+import {groupCallStatus,groupedCallStatusColor,CALL_STATUS_GROUPS} from "@/lib/grouped-call-status";
+import {makeServiceReport} from "@/lib/campaign-excel";
+import {ReviewArtwork} from "./review-artwork";
+import "./campaign-review.css";
 
-
-import {CampaignCallRecords,type CampaignCallRecord} from "./campaign-call-records";
-import type {PsfReport} from "@/lib/psf-report";
-import "./campaign-progress.css";
-export type CallOutcomeCounts=Record<"answered"|"voicemail"|"failed"|"busy"|"no_answer"|"other"|"cancelled",number>;
-export type ProgressCustomer={callCategory?:string;rawStatus?:string;phone:string;name:string;vehicle:string;registration:string;attempts:number;connected:boolean;ended:boolean;busyCall:boolean;noAnswerCall:boolean;last:string|null;duration:number|null;outcome:string;followup:string;summary:string;transcript:unknown};
-export type PerformanceDay={day:string;calls:number;connected:number;appointments:number};
-type Props={campaignType?:"SMR"|"PSF";psfReport?:PsfReport;calls:CampaignCallRecord[];columns:string[];rows:string[][];phoneColumn:string;recordError:string;daily:PerformanceDay[];id:string;name:string;dealership:string;agent:string;version:string;caller:string;schedule:{start_mode?:string;start?:string;end?:string;from?:string;to?:string;days?:string[];max_retries?:number;retry_interval_minutes?:number}|null;status:string;outcomeCounts:CallOutcomeCounts;customers:ProgressCustomer[];total:number|null;cohortVerified:boolean;transitionTimes:number[];readOnly?:boolean;canPause:boolean;canCancel:boolean;canResume:boolean};
-const time=(v:string|null)=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}):"—";
-function CampaignPerformance({daily,totalCalls}:{daily:PerformanceDay[];totalCalls:number}){
- const step=Math.max(1,Math.ceil(Math.max(0,...daily.map(d=>d.calls))/5)),max=step*5;
- const dated=daily.reduce((sum,d)=>sum+d.calls,0);
- return <section className="crm-panel cp-panel cp-performance"><div className="cp-performance-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 20V9h4v11M10 20V4h4v16M16 20v-8h4v8"/></svg>Campaign Performance</h2><div className="cp-performance-legend"><span><i className="calls"/>Calls</span><span><i className="connected"/>Connected</span><span><i className="conversion"/>Appointment request %</span></div></div>
- {daily.length?<div className="cp-performance-plot"><div className="cp-performance-axis" aria-label="Call count axis">{Array.from({length:6},(_,i)=><span key={i}>{max-i*step}</span>)}</div><div className="cp-performance-body"><div className="cp-performance-grid" aria-hidden="true">{Array.from({length:6},(_,i)=><span key={i}/>)}</div><div className="cp-performance-scroll">{daily.map(d=>{const rate=100*d.appointments/d.calls;return <div className="cp-performance-day" key={d.day}><div className="cp-performance-bars" role="img" aria-label={d.day+": "+d.calls+" calls, "+d.connected+" connected, "+Math.round(rate)+"% appointment requests"}>{[{key:"calls",label:String(d.calls),height:100*d.calls/max},{key:"connected",label:String(d.connected),height:100*d.connected/max},{key:"conversion",label:Math.round(rate)+"%",height:rate}].map(bar=><div key={bar.key} className={"cp-performance-bar "+bar.key} style={{height:bar.height+"%"}}><span>{bar.label}</span></div>)}</div><small>{new Date(d.day+"T12:00:00+05:30").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})}</small></div>})}</div></div><div className="cp-performance-axis cp-performance-rate" aria-label="Appointment request percentage axis">{Array.from({length:6},(_,i)=><span key={i}>{100-i*20}%</span>)}</div></div>:<p className="cp-performance-empty cp-muted">No dated call records available</p>}
- <div className="cp-performance-foot cp-muted"><span>Reporting date (IST; sync fallback)</span><span>{totalCalls} recorded calls{dated!==totalCalls?" · "+(totalCalls-dated)+" undated":""}</span></div></section>;
+export type CampaignCallRecord={
+ id:string;phone:string;name:string;registration:string;model:string;service:string;attemptNumber?:number;attemptTotal?:number;
+ status:string;humanStatus?:"human"|"voicemail"|"unknown";category:string;reportingDate:string|null;reportingSource:"started"|"attempted"|"ended"|"synced"|null;
+ duration:number|null;summary:string;nextAction:string;transcript:unknown;appointment:boolean;
+};
+type Props={campaign:{id:string;name:string};batch:{eligible_records:number}|null;
+ columns:string[];rows:string[][];recordError:string;calls:CampaignCallRecord[];filter:string;kpiContent?:ReactNode};
+const label=(call:CampaignCallRecord)=>{
+ if(call.humanStatus==="voicemail")return "Voicemail";
+ if(call.status==="answered"&&call.humanStatus==="unknown")return "Connected — No Conversation";
+ if(call.status==="answered")return call.category||"Answered";
+ return ({no_answer:"No Answer",not_answered:"No Answer",cancelled:"Cancelled",canceled:"Cancelled",busy:"Busy",failed:"Failed"} as Record<string,string>)[call.status]??call.status.replace(/_/g," ").replace(/\b\w/g,v=>v.toUpperCase());
+};
+const matchesFilter=(call:CampaignCallRecord,filter:string)=>{
+ switch(filter){
+ case "Attempted":return true;
+ case "Connected":return call.status==="answered"&&call.humanStatus==="human";
+ case "Voicemail":return call.humanStatus==="voicemail";
+ case "No Answer":return ["no_answer","not_answered"].includes(call.status);
+ case "Busy":return call.status==="busy";
+ case "Appointments":return call.appointment;
+ case "Pending":return !["answered","failed","busy","no_answer","not_answered","cancelled","canceled"].includes(call.status);
+ default:return true;
+ }
+};
+const stamp=(value:string|null,source:CampaignCallRecord["reportingSource"])=>{
+ if(!value||!Number.isFinite(Date.parse(value)))return {date:"—",time:""};
+ const d=new Date(value);
+ return {
+  date:d.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"}),
+  time:source==="started"||source==="attempted"?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):source==="synced"?"Sync date; start unknown":"End date; start unknown",
+ };
+};
+export function CampaignCallRecords({campaign,batch,columns,rows,recordError,calls,filter,kpiContent}:Props){
+ const [statusFilter,setStatusFilter]=useState("All Statuses");
+ const [query,setQuery]=useState(""),[page,setPage]=useState(1),[selected,setSelected]=useState<CampaignCallRecord|null>(null),[exportError,setExportError]=useState("");
+ const canDownload=!!batch&&!recordError&&columns.length>0&&rows.length>0&&rows.length===batch.eligible_records;
+ function downloadRecords(){
+  if(!canDownload)return;
+  setExportError("");
+  try{
+   // Verified uploaded cohort, not call records. This recreates an XLSX from stored CSV data.
+   const file=makeServiceReport(rows,columns);
+   const url=URL.createObjectURL(file),a=document.createElement("a");
+   a.href=url;
+   a.download=(campaign.name.trim().replace(/[^a-zA-Z0-9_-]+/g,"_").slice(0,120)||campaign.id)+"_Uploaded_Excel.xlsx";
+   try{document.body.appendChild(a);a.click();}finally{a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  }catch{setExportError("Unable to download the uploaded customer data. Please try again.");}
+ }
+ const q=query.trim().toLowerCase();
+ const filtered=calls.filter(c=>matchesFilter(c,filter)&&(statusFilter==="All Statuses"||groupCallStatus(c.status,c.category,c.humanStatus)===statusFilter)&&(!q||[c.name,c.phone,c.registration,c.model,c.service,c.status,c.category,c.summary].some(v=>v.toLowerCase().includes(q))));
+ const pages=Math.max(1,Math.ceil(filtered.length/15)),current=Math.min(page,pages),offset=(current-1)*15;
+ return <section className="crm-panel review-panel">
+  <div className="panel-title review-record-head">
+   <h2><ReviewArtwork kind="excel"/>Call Records</h2>
+   <div className="review-search"><input type="search" placeholder="Search customer records…" aria-label="Search customer call records" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></div>
+   <select aria-label="Filter call records by status" value={statusFilter} onChange={e=>{setStatusFilter(e.target.value);setPage(1);}}><option>All Statuses</option>{CALL_STATUS_GROUPS.map(status=><option key={status}>{status}</option>)}</select>
+   <div className="cp-excel-download-group"><span>Your Uploaded Excel</span>
+    <button type="button" className="review-download-records" disabled={!canDownload} onClick={downloadRecords} title="Download uploaded customer Excel" aria-label="Download uploaded customer Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+   </div>
+  </div>
+  {kpiContent}
+  {exportError&&<p role="alert" className="review-note">{exportError}</p>}
+  <div className="tablewrap review-table" tabIndex={0} role="region" aria-label="Campaign call records, scroll horizontally to see all columns">
+   <table className="crm-table"><thead><tr><th>Sr. No.</th><th>Call Date &amp; Time</th><th>Customer Details</th><th>Reg. No.</th><th>Model</th><th>Service Type</th><th>Attempt</th><th>Call Status</th><th>Duration</th><th>Call Summary</th><th>Actions</th></tr></thead>
+    <tbody>{filtered.slice(offset,offset+15).map((call,i)=><tr key={call.id} className="cp-clickable-call-row" role="button" tabIndex={0} aria-label={"View call details for "+(call.name||call.phone||"customer")} onClick={e=>{if(e.target instanceof Element&&e.target.closest("button,a,input,select,textarea,[role='button']"))return;setSelected(call);}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelected(call);}}}>
+     <td>{offset+i+1}</td><td><span className="cp-call-record-date">{(()=>{const {date,time}=stamp(call.reportingDate,call.reportingSource);return <><strong>{date}</strong>{time&&<small>{time}</small>}</>;})()}</span></td>
+     <td><div className="cp-call-record-customer"><strong>{call.name||"—"}</strong><small>{call.phone||"—"}</small></div></td>
+     <td>{call.registration||"—"}</td><td>{call.model||"—"}</td><td>{call.service||"—"}</td>
+     <td><strong>{call.attemptNumber??1}</strong></td>
+     <td><span className="cp-call-record-badge" style={{background:groupedCallStatusColor(groupCallStatus(call.status,call.category,call.humanStatus))}} title={label(call)}>{groupCallStatus(call.status,call.category,call.humanStatus)}</span></td>
+     <td>{call.duration===null?"—":call.duration+"s"}</td>
+     <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td>
+     <td><button type="button" className="cp-call-record-detail" onClick={()=>setSelected(call)} aria-label={"View call details for "+(call.name||call.phone||"customer")} title="View call details"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></td>
+    </tr>)}{!filtered.length&&<tr><td colSpan={11}><EmptyState kind="calls" title="No call records available" description="No stored calls match this campaign and the current selection." action={query?<button type="button" onClick={()=>{setQuery("");setPage(1);}}>Clear search</button>:undefined}/></td></tr>}</tbody>
+   </table>
+  </div>
+  <div className="review-pagination"><span>{filtered.length} matching call records</span><Pagination label="Campaign call record pages" page={current} pages={pages} onChange={setPage}/></div>
+  {selected&&<CampaignCallDetails key={selected.id} call={selected} onClose={()=>setSelected(null)}/>}
+ </section>;
 }
-export function CampaignProgress(p:Props){
- const router=useRouter(),[refreshPending,startRefresh]=useTransition(),[manualRefreshing,setManualRefreshing]=useState(false),[filter,setFilter]=useState("All"),[action,setAction]=useState<"pause"|"resume"|"cancel"|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[backPending,setBackPending]=useState(false);
- const [analyticsExpanded,setAnalyticsExpanded]=useState(false);
- const running=useRef(false),lastProvider=useRef(0),leaving=useRef(false),actionLock=useRef(false);
- const refreshing=manualRefreshing||refreshPending;
- useEffect(()=>{const reset=()=>{leaving.current=false;setBackPending(false);};window.addEventListener("pageshow",reset);return()=>window.removeEventListener("pageshow",reset);},[]);
- function goBack(e:React.MouseEvent<HTMLAnchorElement>){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();if(leaving.current)return;leaving.current=true;flushSync(()=>setBackPending(true));window.location.assign("/campaigns");}
- const actionLabel=action==="pause"?"Pausing…":action==="resume"?"Resuming…":"Cancelling…";
- const refresh=useCallback(async(manual=false)=>{if(leaving.current)return;if(running.current){if(manual)setNotice("A status check is already running.");return;}running.current=true;if(manual)setManualRefreshing(true);try{if(!p.readOnly&&(manual||Date.now()-lastProvider.current>=60000)){lastProvider.current=Date.now();const result=await fetch("/api/sarvam/campaign-status?campaignId="+encodeURIComponent(p.id),{cache:"no-store"});if(!result.ok)setNotice("Provider status unavailable; showing recorded CRM data.");else if(manual)setNotice("");}if(!leaving.current)startRefresh(()=>router.refresh());}catch{setNotice("Refresh unavailable. Try again.");}finally{running.current=false;if(manual)setManualRefreshing(false);}},[p.id,p.readOnly,router]);
- useEffect(()=>{if(!["Active","Hold","Pending"].includes(p.status))return;const check=()=>{if(document.visibilityState==="visible"&&!busy&&!action)void refresh();};check();const timer=window.setInterval(check,CAMPAIGN_PROGRESS_REFRESH_MS);window.addEventListener("focus",check);return()=>{window.clearInterval(timer);window.removeEventListener("focus",check);};},[p.status,refresh,busy,action]);
- const attempted=p.customers.filter(c=>c.attempts>0).length,connected=p.customers.filter(c=>c.connected).length,remaining=p.cohortVerified?p.customers.filter(c=>!c.attempts).length:null;
- const appointments=p.customers.filter(c=>/appointment.*(request|book|confirm)|(^|_)appointment($|_)/i.test(c.outcome)).length;
- const allowedRetries=p.schedule?.max_retries??0;
- const providerTerminal=["Ended","Cancelled"].includes(p.status);
- // A first attempt with a possible native retry is not complete.
- const completed=p.customers.filter(c=>c.ended&&!(allowedRetries>0&&!providerTerminal&&c.attempts>0&&!c.connected&&
-   ["busy","no_answer","failed"].includes(c.rawStatus??"")&&c.attempts<allowedRetries+1)).length;
- const progress=recordedCampaignProgress(p.total,completed);
- const kpis=[
-  {label:"Total Customers",value:p.total,filter:"All",art:"contacts"},
-  {label:"Calls Attempted",value:attempted,filter:"Attempted",art:"outgoing-call"},
-  {label:"Connected",value:connected,filter:"Connected",art:"incoming-call"},
-  {label:"Voicemail",value:p.outcomeCounts.voicemail,filter:"Voicemail",art:"missed-call"},
-  {label:"No Answer",value:p.outcomeCounts.no_answer,filter:"No Answer",art:"missed-call"},
-  {label:"Busy",value:p.outcomeCounts.busy,filter:"Busy",art:"call-pending"},
-  {label:"Appointments",value:p.campaignType==="PSF"?null:appointments,filter:"Appointments",art:"calendar"},
-  {label:"Remaining",value:remaining,filter:"Pending",art:"scheduled-task"},
- ] as const;
- const visibleKpis=kpis.filter(k=>typeof k.value==="number"&&k.value>0);
- const showKpis=visibleKpis.length>5;
- const activeFilter=showKpis&&(filter==="All"||visibleKpis.some(k=>k.filter===filter))?filter:"All";
- useEffect(()=>{if(filter!==activeFilter)setFilter(activeFilter);},[filter,activeFilter]);
- const outcomes=([{key:"answered",label:"Human Answered",color:"#00a77b"},{key:"voicemail",label:"Voicemail",color:"#8b83a6"},{key:"failed",label:"Failed",color:"#df3049"},{key:"busy",label:"Busy",color:"#2584ef"},{key:"no_answer",label:"No Answer",color:"#9254dc"},{key:"other",label:"Other",color:"#7d90ad"},{key:"cancelled",label:"Cancelled",color:"#ef9027"}] as const).map(item=>({...item,count:p.outcomeCounts[item.key]}));
- const totalCalls=outcomes.reduce((sum,item)=>sum+item.count,0);
- let cumulative=0;
- const donutStops=outcomes.filter(item=>item.count>0).map(item=>{const start=cumulative;cumulative+=100*item.count/Math.max(1,totalCalls);return item.color+" "+start+"% "+cumulative+"%";}).join(",");
- async function execute(){if(p.readOnly||!action||busy||actionLock.current)return;actionLock.current=true;flushSync(()=>setBusy(true));setNotice("");try{const res=await fetch("/api/sarvam/campaign-status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({campaignId:p.id,action,confirm:action.toUpperCase()+" CAMPAIGN"})});const result=await res.json();if(!res.ok||!result.ok)throw Error(result.error??"Action failed.");setAction(null);setNotice("Sarvam confirmed the action.");startRefresh(()=>router.refresh());}catch(e){setNotice(e instanceof Error?e.message:"Action failed.");}finally{actionLock.current=false;setBusy(false);}}
- return <main className="cp-page"><CampaignLifecycleRefresh times={p.transitionTimes}/>
- <section className="crm-panel cp-panel"><div className="cp-heading"><div className="cp-heading-identity"><h1><span className="cp-heading-robot"><RobotSummaryIcon kind="campaigns"/></span> Campaign Progress</h1><div className="cp-compact-progress" title={"Recorded ended-call progress, not provider completion: "+(progress===null?"unavailable":progress+"%")}><div className="cp-compact-ring" role="progressbar" aria-label="Recorded ended-call progress, not provider completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress??undefined} style={{background:"conic-gradient(#19966e "+(progress??0)+"%, var(--cp-ring-track,#e4ebf3) 0)"}}><strong>{progress===null?"—":progress+"%"}</strong></div></div></div><div className="cp-header-progress"><button type="button" className="cp-analytics-toggle" aria-expanded={analyticsExpanded} aria-controls="cp-analytics-charts" onClick={()=>setAnalyticsExpanded(v=>!v)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20v-6m5 6V9m5 11v-9m5 9V5M3 10l6-5 5 2 6-5"/></svg>{analyticsExpanded?"Hide Analytics":"Show Analytics"}<svg className="cp-analytics-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><span className={"status-pill campaign-status-badge campaign-status-"+p.status.toLowerCase()}>{p.status}</span></div></div>
- <div className="cp-meta"><div><small>Dealership Name</small><strong>{p.dealership}</strong></div><div><small>AI Voice Agent</small><strong>{p.agent}{p.version?" · Version "+p.version:""}</strong></div><div><small>Campaign ID</small><strong>{p.name}</strong></div><div><small>Connected Caller Number</small><strong>{p.caller||"Not configured"}</strong></div><div className="cp-end-date"><small>End Date &amp; Time (IST)</small><div className="cp-end-date-line"><strong>{p.schedule?.end&&p.schedule.to?time(p.schedule.end+"T"+p.schedule.to+":00+05:30"):"—"}</strong><details className="cp-config cp-schedule-inline"><summary aria-label="Show campaign schedule" title="Campaign schedule"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m7 10 5 5 5-5"/></svg></summary><div className="cp-schedule-content"><b>Campaign schedule</b><p>Start: {p.schedule?.start_mode==="now"?"On confirmed launch":p.schedule?.start??"—"}</p><p>Calling hours (IST): {p.schedule?.from??"—"} – {p.schedule?.to??"—"}</p><p>Allowed days: {p.schedule?.days?.join(", ")||"—"}</p><p>Automatic retries: {p.schedule?.max_retries??0} · Busy, No Answer, definitive Failed · Delay: {p.schedule?.retry_interval_minutes??60} minutes</p></div></details></div></div></div>
 
- </section>
- {showKpis&&<div className="cp-kpis cp-kpis-dynamic cp-kpis-scroll">{visibleKpis.map(k=><button type="button" key={k.label} className={"crm-panel cp-kpi"+(activeFilter===k.filter?" cp-selected":"")} aria-pressed={activeFilter===k.filter} onClick={()=>{setFilter(k.filter);}}><span>{k.label}</span><div><span className="cp-kpi-robot"><Image src={"/assets/robot-icons/"+k.art+".png"} alt="" width={450} height={420} unoptimized className="cp-kpi-individual-robot"/></span><strong>{k.value}</strong></div></button>)}</div>}
- {p.campaignType==="PSF"&&p.psfReport&&<section className="crm-panel cp-panel fc-psf-insights" aria-label="PSF feedback results">
-   <div className="fc-psf-insights-head"><div><h2>Post-Service Feedback</h2></div><span className="fc-psf-agent-pill">● Anjali · Confirmed ratings only</span></div>
-   <div className="fc-psf-totals"><div><strong>{p.psfReport.responses}</strong><span>Feedback responses</span></div><div><strong>{p.psfReport.lowScoringCalls}</strong><span>Calls with low ratings</span></div><div><strong>{p.psfReport.followupRequests}</strong><span>Follow-up required/requested</span></div></div>
-   <div className="fc-psf-ratings">{p.psfReport.ratings.map(r=><div key={r.key} className="fc-psf-rating-card"><div className="fc-psf-rating-heading"><span>{r.label}</span><strong>{r.average===null?"—":r.average.toFixed(1)}<small>{r.average===null?"":"/10"}</small></strong></div><div className="fc-psf-rating-track" role="meter" aria-label={r.label+" average rating"} aria-valuemin={0} aria-valuemax={10} aria-valuenow={r.average??0}><div style={{width:(r.average===null?0:r.average*10)+"%",background:r.average===null?"#94a3b8":r.average>=9?"#16a085":r.average>=7?"#e4a32b":"#d95b54"}}/></div><small>{r.count} confirmed {r.count===1?"response":"responses"}</small></div>)}</div>
-   
-  </section>}
- <section className={"cp-analytics"+(analyticsExpanded?" is-expanded":"")} aria-label="Campaign analytics" aria-hidden={!analyticsExpanded}>
- <div id="cp-analytics-charts" className={"cp-analytics-disclosure"+(analyticsExpanded?" is-expanded":"")} aria-hidden={!analyticsExpanded} inert={!analyticsExpanded}><div className="cp-analytics-inner"><div className="cp-charts">{p.campaignType==="PSF"?<section className="crm-panel cp-panel"><h2>PSF call overview</h2><p className="cp-muted">Call counts and outcomes are shown here. Appointment conversion does not apply to post-service feedback.</p></section>:<CampaignPerformance daily={p.daily} totalCalls={totalCalls}/>}<section className="crm-panel cp-panel cp-outcomes-panel"><h2><svg className="cp-outcomes-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Call Outcomes</h2><div className="cp-outcomes-content"><div className="cp-outcomes-donut" role="img" aria-label={totalCalls+" recorded calls: "+outcomes.map(item=>item.label+" "+item.count).join(", ")} style={{background:donutStops?"conic-gradient("+donutStops+")":undefined}}><div className="cp-outcomes-center"><strong>{totalCalls}</strong><span>Total Calls</span></div></div><div className="cp-outcomes-legend">{outcomes.map(item=><div className="cp-outcomes-legend-row" key={item.key}><span><i aria-hidden="true" style={{background:item.color}}/>{item.label}</span><strong>{item.count}</strong></div>)}</div></div><p className="cp-muted cp-outcomes-foot">{totalCalls?"Based on stored call outcomes":"No call records available"}</p></section></div></div></div></section>
- <div className="campaign-review cp-uploaded-records"><CampaignCallRecords key={activeFilter} campaign={{id:p.id,name:p.name}} batch={p.total===null?null:{eligible_records:p.total}} columns={p.columns} rows={p.rows} calls={p.calls} filter={activeFilter} recordError={p.recordError}/></div>
- <footer className="crm-panel cp-panel cp-footer"><div><button type="button" className="cp-action cp-refresh" disabled={busy||refreshing||backPending} aria-busy={refreshing} onClick={()=>void refresh(true)}><span aria-hidden="true" className={refreshing?"cp-spin":""}>↻</span>{refreshing?"Refreshing…":"Refresh Status"}</button><a className="cp-action cp-back" href="/campaigns" aria-busy={backPending} onClick={goBack}>{backPending?"Returning…":"Back"}</a>{!p.readOnly&&p.canPause&&<button type="button" className="cp-action cp-pause" disabled={busy||backPending||!!action} aria-busy={busy&&action==="pause"} onClick={()=>setAction("pause")}><span aria-hidden="true">Ⅱ</span> {action==="pause"?(busy?"Pausing…":"Confirming…"):"Pause Campaign"}</button>}{!p.readOnly&&p.canResume&&<button type="button" className="cp-action cp-resume" disabled={busy||backPending||!!action} aria-busy={busy&&action==="resume"} onClick={()=>setAction("resume")}><span aria-hidden="true">▶</span> {action==="resume"?(busy?"Resuming…":"Confirming…"):"Resume Campaign"}</button>}{!p.readOnly&&p.canCancel&&<button type="button" className="cp-action cp-danger" disabled={busy||backPending||!!action} aria-busy={busy&&action==="cancel"} onClick={()=>setAction("cancel")}><span aria-hidden="true">⊗</span> {action==="cancel"?(busy?"Cancelling…":"Confirming…"):"Cancel Campaign"}</button>}</div></footer>{notice&&<p role="status" className="crm-panel cp-panel">{notice}</p>}
- {!p.readOnly&&action&&<div className="cp-overlay"><section role="dialog" aria-modal="true" aria-label="Confirm campaign action" className="crm-panel cp-modal"><h2>Confirm {action} campaign</h2><p>{action==="cancel"?"Cancellation is irreversible. Recorded history is retained; calls already underway may finish.":"This changes the live campaign in Sarvam. Continue?"}</p>{notice&&<p role="alert">{notice}</p>}<div className="cp-footer"><button className="btn-outline" disabled={busy} onClick={()=>setAction(null)}>Back</button><button className={action==="cancel"?"cp-danger":"btn-primary"} disabled={busy} aria-busy={busy} onClick={()=>void execute()}>{busy?actionLabel:"Confirm "+action}</button></div></section></div>}
- </main>;
+function DetailIcon({kind}:{kind:string}){
+ const shapes:Record<string,ReactNode>={phone:<path d="M5 3h4l2 5-3 2c2 3 4 6 6 6l2-3 5 2v4c0 2-2 4-4 4C9 21 3 15 3 7c0-2 0-4 2-4z"/>,user:<><circle cx="12" cy="8" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></>,car:<><path d="m5 10 2-6h10l2 6M3 10h18v8H3zM5 18v3m14-3v3M6 14h2m8 0h2"/></>,calendar:<><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></>,service:<><circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M19 5l-3 3m-8 8-3 3"/></>,clock:<><circle cx="12" cy="13" r="8"/><path d="M12 9v5l3 2M9 2h6"/></>,status:<path d="M5 20v-6m7 6V9m7 11V4"/>,summary:<><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8m-8 4h8m-8 4h5"/></>,action:<><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 6-7"/></>,play:<><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></>};
+ return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[kind]}</svg>;
+}
+function CampaignCallDetails({call,onClose}:{call:CampaignCallRecord;onClose:()=>void}){
+ const dialog=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{const node=dialog.current;node?.showModal();return()=>{if(node?.open)node.close();};},[]);
+ const statusColor=groupedCallStatusColor(groupCallStatus(call.status,call.category,call.humanStatus));
+ return <dialog ref={dialog} className="campaign-call-modal" aria-labelledby="cp-call-detail-title" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose();}}}>
+ <div className="ccm-content">
+  <header className="ccm-header"><span className="ccm-icon rose"><DetailIcon kind="phone"/></span><h2 id="cp-call-detail-title">Call Details</h2><button type="button" className="ccm-close" aria-label="Close call details" onClick={onClose}>×</button></header>
+  <div className="ccm-identity"><div className="ccm-person"><span className="ccm-avatar"><DetailIcon kind="user"/></span><div><strong>{call.name||"—"}</strong><small>Customer</small></div></div><div className="ccm-phone"><DetailIcon kind="phone"/><strong>{call.phone||"—"}</strong></div><div className="ccm-vehicle"><DetailIcon kind="car"/><div><strong>{call.registration||"—"}</strong><small>{call.model||"—"}</small></div></div></div>
+  <dl className="ccm-metrics">{[{name:"Date & Time (IST)",value:(()=>{const {date,time}=stamp(call.reportingDate,call.reportingSource);return time?date+" · "+time:date;})(),icon:"calendar",tone:"blue"},{name:"Service Type",value:call.service||"—",icon:"service",tone:"violet"},{name:"Duration",value:call.duration===null?"—":call.duration+"s",icon:"clock",tone:"green"},{name:"Status",value:label(call),icon:"status",tone:"amber"}].map(f=><div key={f.name}><span className={"ccm-icon "+f.tone}><DetailIcon kind={f.icon}/></span><div><dt>{f.name}</dt><dd>{f.icon==="status"?<span className="ccm-status" style={{background:statusColor}}>{f.value}</span>:f.value}</dd></div></div>)}</dl>
+  <section className="ccm-summary"><h3>Detailed Call Outcome</h3><p>{label(call)}</p></section>
+  <section className="ccm-summary"><h3><span className="ccm-icon violet"><DetailIcon kind="summary"/></span>Call Summary</h3><p>{call.summary||"Not available"}</p></section>
+  <section className="ccm-action"><h3><span className="ccm-icon blue"><DetailIcon kind="action"/></span>Next Action</h3><p>{call.nextAction||"Not available"}</p></section>
+  <section className="ccm-recording"><h3><span className="ccm-icon green"><DetailIcon kind="play"/></span>Call Recording</h3><div className="ccm-recording-body"><CallRecordingPlayer key={call.id} callId={call.id} duration={call.duration}/></div></section>
+  <section className="ccm-transcript"><TranscriptViewer key={call.id} callId={call.id} turns={call.transcript} recipient={call.name||"Customer"} chatStyle/></section>
+ </div><footer className="ccm-footer"><button type="button" className="btn-outline" onClick={onClose}>× &nbsp; Close</button></footer></dialog>;
 }
