@@ -195,3 +195,24 @@
 .aw .aw-day-picks label:focus-within{outline:2px solid #8abdc2;outline-offset:2px}
 @media(max-width:920px){.aw-schedule-strip{grid-template-columns:1fr}}
 @media(max-width:640px){.aw-schedule-strip{padding:12px}.aw-schedule-card{padding:11px}.aw-schedule-info p{font-size:10px}.aw-day-actions{justify-content:flex-start}.aw-day-header{align-items:flex-start;flex-direction:column}}
+
+
+/* Requests toolbar: electric cyan 3D liquid-glass Add Appointment button. */
+html body .crm-app .ab-request-toolbar-slot button.crm-appointment-add-inline,
+html body .crm-app .crm-operations button.crm-appointment-add-inline{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  background-color:#00c7ed!important;
+  background-image:radial-gradient(ellipse 85% 42% at 50% 0%,#ffffffd9,transparent 95%),linear-gradient(180deg,#c8ffff 0%,#39f2ff 27%,#00c9ee 57%,#0087b6 100%)!important;
+  border:1px solid #00a4d4!important;border-top-color:#caffff!important;
+  border-radius:999px!important;color:#00364b!important;-webkit-text-fill-color:#00364b!important;
+  box-shadow:inset 0 2px 2px #ffffffd9,inset 0 -3px 4px #006f9b88,0 2px 0 #0079a3,0 4px 10px #0096c566!important;
+  text-shadow:0 1px 0 #ffffffa8!important;opacity:1!important;filter:none!important;
+  min-height:32px!important;padding:6px 15px!important;font-weight:700!important;
+}
+html body .crm-app button.crm-appointment-add-inline:hover{
+  background-image:linear-gradient(180deg,#e4ffff,#60f6ff 28%,#00d5f3 65%,#0097c3)!important;
+  box-shadow:inset 0 2px 2px #fff,inset 0 -3px 4px #006f9b88,0 3px 0 #0079a3,0 6px 13px #0096c588!important;
+}
+html body .crm-app button.crm-appointment-add-inline:active{
+  transform:translateY(2px)!important;box-shadow:inset 0 3px 5px #006f9b88,0 1px 3px #0096c566!important;
+}
