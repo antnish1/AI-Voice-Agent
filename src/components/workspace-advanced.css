@@ -100,3 +100,14 @@
 .crm-app .settings-ref .frontier-advanced-health-connection-row .frontier-advanced-result{min-width:0;overflow-wrap:anywhere}
 .crm-app .settings-ref .frontier-advanced-health-connection-row .frontier-advanced-checked{max-width:130px}
 @media(max-width:850px){.crm-app .settings-ref .frontier-advanced-health-connection-row{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Compact health / connection summary, aligned in a single row. */
+.frontier-advanced-health-connection-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.frontier-advanced-health-connection-row>.frontier-advanced-card{min-width:0;margin:0}
+.frontier-advanced-health-connection-row .frontier-advanced-status-inline,
+.frontier-advanced-health-connection-row .frontier-advanced-connection-main{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;flex-wrap:wrap}
+.frontier-advanced-health-connection-row .frontier-advanced-status{white-space:nowrap}
+.frontier-advanced-health-connection-row .frontier-advanced-connection-main .frontier-advanced-action{margin-left:auto;flex-shrink:0}
+.frontier-advanced-health-connection-row .frontier-advanced-connection-details{display:flex;flex-direction:column;gap:4px;padding-top:8px;overflow-wrap:anywhere}
+@media(max-width:850px){.frontier-advanced-health-connection-row{grid-template-columns:minmax(0,1fr)}}
