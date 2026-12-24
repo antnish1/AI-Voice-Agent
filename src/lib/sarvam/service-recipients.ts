@@ -54,6 +54,7 @@ export function enrichServiceRecipients(rows:string[][],dealerName:string,blocke
   if(allowed&&dealershipPhone&&(!officialPhone||officialPhone===number))
    throw Error("The selected dealership needs a valid official contact/mobile number in Dealership Settings, distinct from the customer phone, before SMR recipients can be staged.");
   if(dealershipPhone)fields.dealership_official_phone=officialPhone??"";
+  else if(full)fields.dealership_official_phone=normalizePhone(v.dealership_official_phone??"")??"";
   // Never trust a separate CSV field to change the phone used by the live booking API.
   fields.customer_phone=number??"";
   return headers.map(h=>fields[h]??"");
