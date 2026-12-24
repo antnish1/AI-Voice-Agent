@@ -335,3 +335,24 @@
 .settings-api-heading .settings-api-test-connection:active:not(:disabled){transform:translateY(1px)}
 .settings-api-heading .settings-api-test-connection:focus-visible{outline:2px solid #2d8bc2;outline-offset:2px}
 .settings-api-heading .settings-api-test-connection:disabled{opacity:.6;cursor:wait}
+
+
+/* Security Settings: flat, borderless actions for Change Password and 2FA. */
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action,
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action:is(:hover,:active,:focus-visible){
+ background:transparent!important;background-image:none!important;
+ border:0!important;border-radius:0!important;
+ box-shadow:none!important;text-shadow:none!important;
+ filter:none!important;transform:none!important;
+ outline-offset:2px;
+}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action::before,
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action::after{
+ content:none!important;display:none!important;
+}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"]:hover{
+ background:#f6f8fa!important;
+}
+.crm-app .settings-ref-card-grid .settings-security-privacy-stack .settings-ref-card-action[type="button"]:focus-visible{
+ outline:2px solid #3584b8!important;
+}
