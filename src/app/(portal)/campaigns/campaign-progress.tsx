@@ -81,7 +81,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
      <td><div className="cp-call-record-customer"><strong>{call.name||"—"}</strong><small>{call.phone||"—"}</small></div></td>
      <td>{call.registration||"—"}</td><td>{call.model||"—"}</td><td>{call.service||"—"}</td>
      <td><strong>{call.attemptNumber??1}</strong></td>
-     <td><span className="cp-call-record-badge" style={{background:groupedCallStatusColor(groupCallStatus(call.status,call.category,call.humanStatus))}} title={label(call)}>{groupCallStatus(call.status,call.category,call.humanStatus)}</span></td>
+     <td><span className="cp-call-record-badge" style={{background:groupCallStatus(call.status,call.category,call.humanStatus)==="Incomplete"?"linear-gradient(180deg,#ffd977 0%,#efa718 48%,#b96a00 100%)":groupedCallStatusColor(groupCallStatus(call.status,call.category,call.humanStatus))}} title={label(call)}>{groupCallStatus(call.status,call.category,call.humanStatus)}</span></td>
      <td>{call.duration===null?"—":call.duration+"s"}</td>
      <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td>
      <td><button type="button" className="cp-call-record-detail" onClick={()=>setSelected(call)} aria-label={"View call details for "+(call.name||call.phone||"customer")} title="View call details"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></td>
