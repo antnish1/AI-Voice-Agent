@@ -92,6 +92,6 @@ test("SMR uses configured dealership phone and campaign schedule authorization",
  assert.match(code,/const officialPhone=normalizePhone\(dealershipPhone\)/);
  assert.match(code,/fields\.service_schedule_verified="TRUE"/);
  assert.match(code,/fields\.dealership_official_phone=officialPhone\?\?""/);
- assert.match(code,/if\(allowed&&\(!officialPhone\|\|officialPhone===number\)\)/);
+ assert.match(code,/if\(allowed&&dealershipPhone&&\(!officialPhone\|\|officialPhone===number\)\)/);
  assert.match(code,/fields\.dealership_official_phone=officialPhone\?\?""/);
 });
