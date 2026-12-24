@@ -1133,3 +1133,33 @@
  border-color:#94d6bc!important;color:#126248!important;
  background:linear-gradient(180deg,#f6fffa 0%,#cff2e2 42%,#91d8b8 100%)!important;
 }
+
+/* Appointments > Booking Reminders: match the All types blue water-glass control. */
+:root:root .crm-app.crm-app .ab-reminders .bo-reminder-driver-link,
+:root:root .crm-app.crm-app .ab-reminder-toolbar-slot .bo-reminder-driver-link{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-height:36px;padding:7px 14px!important;white-space:nowrap;
+ border:1px solid #a7cee6!important;border-radius:999px!important;
+ color:#193b5d!important;font-weight:750!important;
+ background:linear-gradient(180deg,#fff 0%,#f4fcff 24%,#d7f0ff 54%,#acd9f3 82%,#d5efff 100%)!important;
+ text-shadow:0 1px 0 rgba(255,255,255,.9)!important;
+ box-shadow:inset 0 2px 1px rgba(255,255,255,.98),inset 0 -2px 3px rgba(45,116,162,.2),0 3px 6px rgba(35,85,128,.2),0 6px 12px rgba(35,85,128,.1)!important;
+ transition:transform .16s ease,box-shadow .16s ease,filter .16s ease!important;
+}
+:root:root .crm-app.crm-app .ab-reminder-toolbar-slot .bo-reminder-driver-link:hover,
+:root:root .crm-app.crm-app .ab-reminders .bo-reminder-driver-link:hover{
+ transform:translateY(-2px);filter:brightness(1.035);
+ box-shadow:inset 0 2px 1px #fff,inset 0 -2px 3px rgba(45,116,162,.2),0 6px 12px rgba(35,85,128,.24)!important;
+}
+:root:root .crm-app.crm-app .ab-reminder-toolbar-slot .bo-reminder-driver-link:active,
+:root:root .crm-app.crm-app .ab-reminders .bo-reminder-driver-link:active{
+ transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(35,85,128,.23),0 1px 2px rgba(35,85,128,.12)!important;
+}
+:root:root .crm-app.crm-app .ab-reminder-toolbar-slot .bo-reminder-driver-link:focus-visible,
+:root:root .crm-app.crm-app .ab-reminders .bo-reminder-driver-link:focus-visible{outline:2px solid #237cb4;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){:root:root .crm-app.crm-app .ab-reminder-toolbar-slot .bo-reminder-driver-link,:root:root .crm-app.crm-app .ab-reminders .bo-reminder-driver-link{transition:none!important}}
+
+/* Assign driver drawer: title and previous driver shortcuts share compact rows. */
+.crm-app .bo-assignment-drawer .bo-driver-suggest{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.crm-app .bo-assignment-drawer .bo-driver-suggest>strong{flex:0 0 auto}
+.crm-app .bo-assignment-drawer .bo-driver-suggest>div{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:1 1 auto;margin-top:0}
