@@ -1192,3 +1192,38 @@
 :root[data-theme="dark"] .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .dashboard-calendar-empty{
  background:var(--dash-dark-panel)!important;color:var(--dash-dark-text)!important;
 }
+
+
+/* Dashboard-only compact Ruby Red water-glass Create Campaign CTA. */
+.crm-app .ref-dashboard.dashboard-reference .dashboard-hero .dashboard-reference-toolbar .ref-dashboard-heading-actions a.ref-create-button.dashboard-compact-create,
+.crm-app .ref-dashboard.dashboard-reference .dashboard-hero a.dashboard-compact-create{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  width:auto!important;min-width:0!important;max-width:none!important;
+  height:30px!important;min-height:30px!important;padding:0 12px!important;
+  border-radius:999px!important;border:1px solid #f64a5e!important;
+  border-top-color:#ffd5da!important;color:#fff!important;
+  background:radial-gradient(ellipse 82% 58% at 45% 0%,#ffcad0ad,transparent 88%),linear-gradient(180deg,#ff7685 0%,#f31837 30%,#c90024 58%,#830014 100%)!important;
+  box-shadow:inset 0 2px 2px #ffffffad,inset 0 -3px 4px #4e000cb8,0 2px 0 #840015,0 4px 8px #a0002d55!important;
+  font-size:11px!important;font-weight:700!important;line-height:1!important;
+  text-shadow:0 1px 2px #65000d!important;white-space:nowrap!important;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-hero a.dashboard-compact-create::before{
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  left:7%;right:7%;top:8%;height:36%;border-radius:999px;
+  background:linear-gradient(180deg,#ffffffb3,#ffffff08);
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-hero a.dashboard-compact-create:hover{
+  transform:translateY(-1px)!important;filter:brightness(1.08)!important;
+  box-shadow:inset 0 2px 2px #ffffffd1,inset 0 -3px 4px #4e000cb8,0 3px 0 #840015,0 6px 12px #a0002d75!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-hero a.dashboard-compact-create:active{
+  transform:translateY(2px)!important;filter:brightness(.95)!important;
+  box-shadow:inset 0 3px 5px #58000e88,0 1px 2px #a0002d44!important;
+}
+.crm-app .ref-dashboard.dashboard-reference .dashboard-hero a.dashboard-compact-create:focus-visible{
+  outline:2px solid #e6002d!important;outline-offset:3px!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .crm-app .ref-dashboard.dashboard-reference .dashboard-hero a.dashboard-compact-create{transition:none!important}
+}
