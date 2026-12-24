@@ -290,3 +290,64 @@
 .crm-app .crm-main.ref-main .ab .ab-glossy-filter-trigger>span[aria-hidden="true"]{
  top:calc(50% - 3px)!important;
 }
+
+
+/* Appointments: true black dark theme for Calendar, All Appointments,
+   Requests and Booking Reminders. Scope to this page, not dashboard. */
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab{
+ --ab-text:#f0f2f5;--ab-line:#343434;
+ background:#080808!important;color:#f0f2f5!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-illustrated-heading,.ab-heading,.ab-panel,.ab-illustrated-panel,.ab-calendar-layout,.ab-month,.ab-day-panel,.ab-month-top,.ab-day-heading,.ab-time-groups,.ab-customer-list,.ab-reminders,.ab-requests,.ab-table-wrap,.ab-pagination-footer,.ab-calendar-legend){
+ background:#0d0d0d!important;background-image:none!important;color:#f0f2f5!important;border-color:#333!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-illustrated-heading h1,.ab-heading h1,.ab-calendar-title,.ab-month-top strong,.ab-day-heading h2,.ab-customer-info strong,.ab-table-customer strong){
+ color:#f5f5f5!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-day-heading p,.ab-customer-info small,.ab-slot-count,.ab-legend-note,.ab-calendar-legend,.ab-slot-meta){
+ color:#b7b7b7!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-month-grid,.ab-calendar-nav,.ab-month-grid .ab-date-empty){
+ background:#101010!important;border-color:#333!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-month-grid button{
+ background:#1b1b1b!important;background-image:none!important;border:1px solid #393939!important;color:#f0f0f0!important;
+ box-shadow:inset 0 1px 0 #ffffff14,0 2px 5px #0008!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-month-grid button:hover{background:#303030!important;border-color:#777!important}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-month-grid button:is([aria-pressed="true"],.selected){background:#214774!important;border-color:#82a8d6!important;color:#fff!important}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-time-slot-card,.ab-time-group,.ab-slot-heading){
+ background:#181818!important;border-color:#353535!important;color:#f0f0f0!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-customer-row,
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-slot-customer{
+ background:#151515!important;background-image:none!important;color:#ededed!important;border-color:#353535!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-customer-row,.ab-slot-customer):hover{background:#282828!important}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-table,.ab-paginated-table,.ab-table thead,.ab-table tbody){
+ background:#101010!important;color:#ededed!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-table,.ab-paginated-table) thead :is(tr,th){
+ background:#1b1b1b!important;background-image:none!important;color:#f3f3f3!important;border-color:#393939!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-table,.ab-paginated-table) tbody tr,
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-table,.ab-paginated-table) tbody td{
+ background:#101010!important;color:#e9e9e9!important;border-color:#303030!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-table,.ab-paginated-table) tbody tr:nth-child(even) td{background:#171717!important}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-table,.ab-paginated-table) tbody tr:hover td{background:#292929!important}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-table,.ab-paginated-table) tbody :is(strong,small,a){color:#ededed!important}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-reminder-toolbar-slot,.ab-request-toolbar-slot,.ab-requests .crm-appointment-requests,.ab-requests .crm-ops-table){
+ background:#101010!important;color:#ededed!important;border-color:#333!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-reminders :is(table,thead,tbody,tr,td),
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-requests .crm-ops-table tbody td{
+ background:#111!important;color:#ededed!important;border-color:#333!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-reminders tbody tr:nth-child(even) td{background:#191919!important}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-reminders tbody tr:hover td{background:#292929!important}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab .ab-reminders :is(strong,small,span){color:inherit}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab :is(.ab-search,input[type="search"]){
+ background:#1b1b1b!important;color:#f4f4f4!important;border-color:#444!important;
+}
+:root[data-theme="dark"] .crm-app .crm-main.ref-main .ab input[type="search"]::placeholder{color:#aaa!important}
