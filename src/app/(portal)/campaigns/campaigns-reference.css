@@ -829,3 +829,14 @@
 @media(prefers-reduced-motion:reduce){
  :root:root .crm-app.crm-app .fc-campaign-page .fc-campaign-stats > .fc-count-card{transition:none!important}
 }
+
+
+/* Campaign list: true black dark theme without changing status or KPI accents. */
+:root[data-theme="dark"] .crm-app .fc-campaign-page{--fc-ink:#f1f1f1;--fc-border:#363636;background:#080808!important;color:#f1f1f1!important}
+:root[data-theme="dark"] .crm-app .fc-campaign-page :is(.fc-campaign-hero,.fc-campaign-stats,.fc-campaign-list,.fc-unified-campaign-panel,.fc-full-campaign-table,.fc-dealer-campaign-table,.fc-campaign-empty,.fc-campaign-details-dialog){background:#101010!important;background-image:none!important;border-color:#353535!important;color:#ededed!important}
+:root[data-theme="dark"] .crm-app .fc-campaign-page :is(.fc-full-campaign-table,.fc-dealer-campaign-table) thead :is(tr,th){background:#1b1b1b!important;color:#f2f2f2!important;border-color:#393939!important}
+:root[data-theme="dark"] .crm-app .fc-campaign-page :is(.fc-full-campaign-table,.fc-dealer-campaign-table) tbody tr{background:#101010!important}
+:root[data-theme="dark"] .crm-app .fc-campaign-page :is(.fc-full-campaign-table,.fc-dealer-campaign-table) tbody tr:nth-child(even){background:#171717!important}
+:root[data-theme="dark"] .crm-app .fc-campaign-page :is(.fc-full-campaign-table,.fc-dealer-campaign-table) tbody td{background:transparent!important;color:#ededed!important;border-color:#333!important}
+:root[data-theme="dark"] .crm-app .fc-campaign-page :is(.fc-full-campaign-table,.fc-dealer-campaign-table) tbody tr:hover{background:#282828!important}
+:root[data-theme="dark"] .crm-app .fc-campaign-page :is(h1,h2,h3,.fc-created-datetime){color:#f1f1f1!important}

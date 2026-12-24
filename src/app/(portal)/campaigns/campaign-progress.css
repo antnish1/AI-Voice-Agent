@@ -955,3 +955,15 @@
   flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;
  }
 }
+
+
+/* Campaign progress: black panels, PSF scorecards and call records in dark mode. */
+:root[data-theme="dark"] .crm-app .cp-page{background:#080808!important;color:#f1f1f1!important}
+:root[data-theme="dark"] .crm-app .cp-page :is(.cp-panel,.cp-heading,.cp-meta,.cp-charts,.cp-uploaded-records,.fc-psf-insights,.fc-psf-totals,.fc-psf-ratings,.fc-psf-rating-card,.cp-modal){background:#101010!important;background-image:none!important;border-color:#343434!important;color:#ededed!important}
+:root[data-theme="dark"] .crm-app .cp-page :is(h1,h2,h3,.fc-psf-rating-heading){color:#f3f3f3!important}
+:root[data-theme="dark"] .crm-app .cp-page :is(.cp-uploaded-records,table){background:#101010!important;color:#eee!important}
+:root[data-theme="dark"] .crm-app .cp-page table thead :is(tr,th){background:#1b1b1b!important;color:#f2f2f2!important;border-color:#373737!important}
+:root[data-theme="dark"] .crm-app .cp-page table tbody tr{background:#101010!important}
+:root[data-theme="dark"] .crm-app .cp-page table tbody tr:nth-child(even){background:#171717!important}
+:root[data-theme="dark"] .crm-app .cp-page table tbody td{background:transparent!important;color:#ededed!important;border-color:#333!important}
+:root[data-theme="dark"] .crm-app .cp-page table tbody tr:hover{background:#282828!important}
