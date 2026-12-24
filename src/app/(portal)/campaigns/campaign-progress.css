@@ -917,3 +917,13 @@
  background-image:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.04) 43%,rgba(71,0,20,.3))!important;
  text-shadow:0 1px 1px rgba(50,0,10,.45)!important;
 }
+
+/* Incomplete needs its own amber treatment; white-on-white is unreadable. */
+:root:root .crm-app .cp-page .review-table .cp-call-record-badge.cp-call-status-incomplete{
+ color:#382400!important;
+ background:#f3b739!important;
+ background-image:linear-gradient(180deg,#ffe8a0 0%,#f3b739 52%,#ce870d 100%)!important;
+ border:1px solid #d69b29!important;
+ text-shadow:none!important;
+ opacity:1!important;
+}
