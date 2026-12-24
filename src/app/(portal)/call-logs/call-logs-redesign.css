@@ -1047,3 +1047,15 @@
  outline:2px solid #3986cd;
  outline-offset:2px;
 }
+
+/* Call Logs: remove redundant rectangular wrapper around glossy filter selects. */
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-header-actions label.calllogs-dropdown{
+ border:0!important;background:transparent!important;background-image:none!important;
+ box-shadow:none!important;padding:0!important;border-radius:0!important;
+}
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-header-actions label.calllogs-dropdown:focus-within{
+ border:0!important;box-shadow:none!important;outline:0!important;
+}
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-header-actions label.calllogs-dropdown select:focus-visible{
+ outline:2px solid #438cc2!important;outline-offset:2px!important;
+}
