@@ -55,6 +55,7 @@ export async function POST(request:Request){
   if(form.get("serviceTemplate")==="yes"||workflow==="PSF"){
    const {data:dealer,error:dealerError}=await supabase.from("dealerships").select("name,contact,mobile").eq("id",campaign.dealership_id).single();
    if(dealerError||!dealer)throw Error("Recipient dealership configuration unavailable.");
+   if(workflow==="SMR"&&!normalizePhone(dealer.contact||dealer.mobile||""))throw Error("Set a valid official contact or mobile number in the selected dealership settings before importing SMR recipients.");
    // The authorized uploader has certified consent for this batch above. Missing or unverified master consent is not an additional veto; explicit negative consent and DNC are.
    const blocked=new Set<string>(),unverified=new Set<string>(),dnc=new Set<string>();
    for(let offset=0;;offset+=500){
