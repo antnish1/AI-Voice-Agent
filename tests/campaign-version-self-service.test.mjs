@@ -29,7 +29,7 @@ test("established Kajal v109 can be saved for new SMR campaigns without a campai
  assert.match(actions,/agentId==="Conversatio-95f7d6e8-61a2"/);
  assert.match(actions,/version===109/);
  assert.match(actions,/connectionId==="da3c70ca-71-54c815c4-8db7"/);
- assert.match(actions,/callerNumber==="\\+918064272200"/);
+ assert.ok(actions.includes('callerNumber==="+918064272200"'));
  assert.match(actions,/!establishedKajalV109/);
  assert.doesNotMatch(actions,/id==="0f4a050b-32a9-4cff-9f70-1821a05e6596"/);
  assert.match(actions,/frontvox_save_campaign_voice/);
