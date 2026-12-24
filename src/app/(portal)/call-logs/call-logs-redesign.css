@@ -1059,3 +1059,28 @@
 :root:root .crm-app.crm-app .calllogs-reference .calllogs-header-actions label.calllogs-dropdown select:focus-visible{
  outline:2px solid #438cc2!important;outline-offset:2px!important;
 }
+
+
+/* Keep Call Logs filter liquid-glass fill on hover, focus and open state.
+   Earlier nested-select reset forced transparent backgrounds on hover. */
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-header-actions label.calllogs-dropdown select,
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-header-actions label.calllogs-dropdown select:is(:hover,:focus,:focus-visible,:active){
+ appearance:auto!important;
+ background-color:#d8efff!important;
+ background-image:linear-gradient(180deg,#ffffff 0%,#f2fbff 31%,#d8efff 70%,#b6def8 100%)!important;
+ border:1px solid #b7d9ee!important;
+ border-radius:999px!important;
+ box-shadow:inset 0 2px 2px #ffffff, inset 0 -2px 3px #a9d1e9,0 3px 7px #37668d30!important;
+ color:#173852!important;
+ -webkit-text-fill-color:#173852!important;
+}
+:root:root .crm-app.crm-app .calllogs-reference .calllogs-header-actions label.calllogs-dropdown select:is(:hover,:focus,:focus-visible,:active){
+ background-image:linear-gradient(180deg,#ffffff 0%,#f2fbff 31%,#d8efff 70%,#b6def8 100%)!important;
+}
+:root[data-theme="dark"] .crm-app.crm-app .calllogs-reference .calllogs-header-actions label.calllogs-dropdown select,
+:root[data-theme="dark"] .crm-app.crm-app .calllogs-reference .calllogs-header-actions label.calllogs-dropdown select:is(:hover,:focus,:focus-visible,:active){
+ background-color:#243b52!important;
+ background-image:linear-gradient(180deg,#3c5b73 0%,#2a455e 44%,#1a3047 100%)!important;
+ border-color:#55768f!important;color:#f4faff!important;-webkit-text-fill-color:#f4faff!important;
+ box-shadow:inset 0 1px 2px #ffffff38,inset 0 -2px 3px #0a192c,0 3px 8px #0005!important;
+}
