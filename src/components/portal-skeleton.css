@@ -149,3 +149,40 @@
 .ps-root .ps-page-heading{min-height:42px}
 .ps-root .ps-content{gap:9px}
 @media(max-width:700px){.ps-directory-top{flex-wrap:wrap}.ps-directory-top>.ps-bar:nth-child(2){max-width:48%}.ps-directory-end{margin-left:auto}}
+
+
+/* Site-wide dark skeleton palette: eliminate white holes and blue panels while
+   retaining the same skeleton geometry, shimmer, and light theme. */
+:root[data-theme="dark"] .ps-root,
+[data-theme="dark"] .ps-root{
+ --ps-base:#282828;--ps-shine:#404040;--ps-panel:#101010;--ps-surface:#181818;--ps-border:#343434;
+ --surface:#101010;--text:#e8e8e8;color:#e8e8e8;
+}
+:root[data-theme="dark"] .ps-root .ps-card,
+[data-theme="dark"] .ps-root .ps-card{
+ background:#101010!important;background-image:none!important;border-color:#343434!important;color:#e8e8e8!important;
+}
+:root[data-theme="dark"] .ps-root :is(.ps-new-dashboard-booking,.ps-new-dashboard-table-row,.ps-new-dashboard-month,.ps-chart-bars,.ps-row,.ps-activity>div),
+[data-theme="dark"] .ps-root :is(.ps-new-dashboard-booking,.ps-new-dashboard-table-row,.ps-new-dashboard-month,.ps-chart-bars,.ps-row,.ps-activity>div){
+ border-color:#343434!important;
+}
+:root[data-theme="dark"] .ps-root :is(.ps-new-dashboard-booking>div,.ps-new-dashboard-donut::after),
+[data-theme="dark"] .ps-root :is(.ps-new-dashboard-booking>div,.ps-new-dashboard-donut::after){
+ background:#181818!important;
+}
+:root[data-theme="dark"] .ps-root :is(.ps-new-dashboard-table-head,.ps-table-head),
+[data-theme="dark"] .ps-root :is(.ps-new-dashboard-table-head,.ps-table-head){
+ background:#222!important;border-color:#383838!important;
+}
+:root[data-theme="dark"] .ps-root :is(.ps-bar,.ps-block),
+[data-theme="dark"] .ps-root :is(.ps-bar,.ps-block){
+ background:linear-gradient(100deg,#282828 25%,#404040 48%,#282828 72%)!important;
+ background-size:220% 100%!important;
+}
+:root[data-theme="dark"] .ps-root .ps-campaign-unavailable,
+[data-theme="dark"] .ps-root .ps-campaign-unavailable{
+ background:#101010!important;color:#e8e8e8!important;border-color:#343434!important;
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-theme="dark"] .ps-root :is(.ps-bar,.ps-block){animation:none!important}
+}
