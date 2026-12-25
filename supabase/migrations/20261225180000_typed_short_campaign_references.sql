@@ -2,6 +2,10 @@ begin;
 alter table public.campaigns add column if not exists campaign_type text;
 alter table public.campaigns add constraint campaigns_campaign_type_valid check (campaign_type in ('SMR','PSF'));
 
+-- Temporarily suspend immutable reference and approval guards within this atomic backfill transaction.
+alter table public.campaigns disable trigger campaign_reference_assign;
+alter table public.campaigns disable trigger enforce_campaign_approval_transition;
+
 -- Determine existing campaign types from their submitted Sarvam cohort.
 update public.campaigns c set campaign_type=case when l.sarvam_cohort_id ilike 'Post-Servic%' then 'PSF' when l.sarvam_cohort_id ilike 'Service-Rem%' then 'SMR' else null end
 from public.voice_campaign_launches l where l.campaign_id=c.id and c.campaign_type is null and (l.sarvam_cohort_id ilike 'Post-Servic%' or l.sarvam_cohort_id ilike 'Service-Rem%');
@@ -55,12 +59,10 @@ begin
   if v_serial is null then continue; end if;
   v_new:=v_type||'-'||v_brand||'-'||upper(to_char(rec.campaign_period,'MONYY'))||'-'||lpad(v_serial,greatest(3,length(v_serial)),'0');
   if rec.name<>v_new then
-   alter table public.campaigns disable trigger campaign_reference_assign;
-   alter table public.campaigns disable trigger enforce_campaign_approval_transition;
    update public.campaigns set name=v_new,campaign_reference=v_new where id=rec.id;
-   alter table public.campaigns enable trigger enforce_campaign_approval_transition;
-   alter table public.campaigns enable trigger campaign_reference_assign;
   end if;
  end loop;
-end $$;
+end $;
+alter table public.campaigns enable trigger enforce_campaign_approval_transition;
+alter table public.campaigns enable trigger campaign_reference_assign;
 commit;
