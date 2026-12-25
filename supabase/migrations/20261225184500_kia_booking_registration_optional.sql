@@ -37,10 +37,9 @@ begin
     or p_request_key is null or length(p_request_key) not between 12 and 128
     or length(coalesce(p_notes,''))>1800
  then raise exception 'INVALID_KIA_BOOKING_INPUT'; end if;
- if p_kind='pickup' and
-    (length(trim(coalesce(p_pickup_address,''))) not between 5 and 500
-    or length(trim(coalesce(p_drop_address,''))) not between 5 and 500)
- then raise exception 'PICKUP_ADDRESS_REQUIRED'; end if;
+ -- Pickup address may be partial or omitted; human service staff verifies details.
+ if length(coalesce(p_pickup_address,''))>500 or length(coalesce(p_drop_address,''))>500
+ then raise exception 'INVALID_KIA_BOOKING_INPUT'; end if;
  if v_reg !~ '^[A-Z0-9]{5,20}
  v_mobile_digits:=substring(p_mobile from 2);
  -- No new-customer prerequisite. Still honor all explicit DNC/opt-out flags.
@@ -119,7 +118,8 @@ begin
    requested_at,status,workshop_confirmed,notes,created_by
   ) values(
    p_dealership_id,v_customer_id,trim(p_customer_name),p_mobile,
-   trim(p_pickup_address),trim(p_drop_address),p_slot_at,
+   coalesce(nullif(trim(coalesce(p_pickup_address,'')),''),'Address to be confirmed by service team'),
+   coalesce(nullif(trim(coalesce(p_drop_address,'')),''),'Address to be confirmed by service team'),p_slot_at,
    'requested',false,'Service booking '||v_ref||' — driver allocation pending. Service team must instruct assigned driver to call customer 1 hour before leaving for pickup; this call is not automatically dispatched.',p_created_by
   );
  end if;
