@@ -16,3 +16,11 @@ test("KIA database accepts missing registration and retains consent and idempote
  assert.match(migration,/CUSTOMER_DO_NOT_CALL/);
  assert.match(migration,/p_mobile/);
 });
+
+test("KIA accepts partial pickup address and delegates verification to staff",()=>{
+ assert.doesNotMatch(route,/assemblePickupAddress|PICKUP_ADDRESS_REQUIRED/);
+ assert.match(route,/pickup=address\(/);
+ assert.match(route,/human service team|staff verifies pickup details/);
+ assert.doesNotMatch(migration,/then raise exception 'PICKUP_ADDRESS_REQUIRED'/);
+ assert.match(migration,/Address to be confirmed by service team/);
+});
