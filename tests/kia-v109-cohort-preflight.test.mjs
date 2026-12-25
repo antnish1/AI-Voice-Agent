@@ -26,6 +26,12 @@ test("Kajal v65 and committed v109 have pinned provider field schemas",()=>{
  for(const field of ["customer_name","vehicle_model","last_service_date","next_service_due_date","warranty_terms_verified"])assert.equal(v65.has(field)&&v109.has(field),true);
 });
 
+test("committed Kajal v112 has the same 56 verified recipient variables as v109",()=>{
+ const schemas=loadSchemas();
+ assert.deepEqual([...schemas[112]].sort(),[...schemas[109]].sort());
+ assert.equal(new Set(schemas[112]).size,56);
+});
+
 test("Frontier KIA old and unknown Kajal versions are rejected before provider side effects",()=>{
  const start=launch.indexOf("const isKiaKajalRecipientBatch=");
  const old=launch.indexOf("if(isKiaKajalRecipientBatch&&version<109)");
