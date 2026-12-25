@@ -1,7 +1,7 @@
 import {createClient} from "@supabase/supabase-js";
 import {createHash,timingSafeEqual} from "node:crypto";
 import {normalizePhone} from "@/lib/sarvam/recipient-validation";
-import {assemblePickupAddress} from "@/lib/voice-pickup-address";
+
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -71,9 +71,10 @@ export async function POST(request:Request){
   return reject("EXPLICIT_CUSTOMER_CONSENT_REQUIRED","Ask for the customer’s explicit agreement to book the stated date and time.");
  let pickup:string|null=null,drop:string|null=null;
  if(kind==="pickup"){
-  pickup=assemblePickupAddress(trim(b.pickup_premise),trim(b.pickup_locality),trim(b.pickup_city));
-  drop=truthy(b.drop_same_as_pickup_confirmed)?pickup:assemblePickupAddress(trim(b.drop_premise),trim(b.drop_locality),trim(b.drop_city));
-  if(!pickup||!drop)return reject("PICKUP_ADDRESS_REQUIRED","Collect the full pickup address and confirm whether drop-off is at the same address.");
+  const address=(parts:string[])=>[...new Set(parts.map(x=>x.trim()).filter(Boolean))].join(", ").slice(0,500)||null;
+  pickup=address([trim(b.pickup_premise),trim(b.pickup_locality),trim(b.pickup_city)]);
+  drop=truthy(b.drop_same_as_pickup_confirmed)?pickup:address([trim(b.drop_premise),trim(b.drop_locality),trim(b.drop_city)]);
+  // A partial or missing address does not prevent service booking; staff verifies pickup details.
  }
  const dealer=process.env.VOICE_KIA_FOLLOWUP_DEALERSHIP_ID,actor=process.env.VOICE_KIA_FOLLOWUP_ACTOR_ID;
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
