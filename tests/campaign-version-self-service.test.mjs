@@ -23,14 +23,14 @@ test("Version change is verified with provider and cannot change agent workflow"
  assert.doesNotMatch(launch,/intro_personalization_verified/);
 });
 
-test("established Kajal v109 can be saved for new SMR campaigns without a campaign-specific UUID",()=>{
+test("established Kajal v109 and v112 can be saved for SMR campaigns without a campaign-specific UUID",()=>{
  const actions=read("src/app/(portal)/campaigns/actions.ts");
- assert.match(actions,/const establishedKajalV109=workflow==="SMR"/);
+ assert.match(actions,/const establishedKajalVersion=workflow==="SMR"/);
  assert.match(actions,/agentId==="Conversatio-95f7d6e8-61a2"/);
- assert.match(actions,/version===109/);
+ assert.match(actions,/\[109,112\]\.includes\(version\)/);
  assert.match(actions,/connectionId==="da3c70ca-71-54c815c4-8db7"/);
  assert.ok(actions.includes('callerNumber==="+918064272200"'));
- assert.match(actions,/!establishedKajalV109/);
+ assert.match(actions,/!establishedKajalVersion/);
  assert.doesNotMatch(actions,/id==="0f4a050b-32a9-4cff-9f70-1821a05e6596"/);
  assert.match(actions,/frontvox_save_campaign_voice/);
 });
