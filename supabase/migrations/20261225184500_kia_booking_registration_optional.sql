@@ -40,7 +40,8 @@ begin
  -- Pickup address may be partial or omitted; human service staff verifies details.
  if length(coalesce(p_pickup_address,''))>500 or length(coalesce(p_drop_address,''))>500
  then raise exception 'INVALID_KIA_BOOKING_INPUT'; end if;
- if v_reg !~ '^[A-Z0-9]{5,20}
+ if v_reg !~ '^[A-Z0-9]{5,20}$' then v_reg:=null; end if;
+ v_mobile_local:=right(p_mobile,10);
  v_mobile_digits:=substring(p_mobile from 2);
  -- No new-customer prerequisite. Still honor all explicit DNC/opt-out flags.
  if exists(select 1 from public.crm_contact_suppressions s
