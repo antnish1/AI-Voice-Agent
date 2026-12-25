@@ -27,7 +27,8 @@ test("Compact spacing and identity separators are isolated to Call Logs",()=>{
  assert.doesNotMatch(compact,/\.campaign-call-modal:not\(/);
 });
 
-test("Call details keep identity, metrics, summary, transcript, recording, and technical details",()=>{
- for(const section of ['className="ccm-identity"','className="ccm-metrics"','className="ccm-summary"','className="ccm-action"','className="ccm-transcript"','className="ccm-report-fields"','className="ccm-recording"'])assert.ok(dialog.includes(section),section);
+test("Call details keep identity, metrics, summary, transcript, and technical details",()=>{
+ for(const section of ['className="ccm-identity"','className="ccm-metrics"','className="ccm-summary"','className="ccm-action"','className="ccm-transcript"','className="ccm-report-fields"'])assert.ok(dialog.includes(section),section);
+ assert.doesNotMatch(dialog,/ccm-recording|CallRecordingPlayer/);
  for(const field of ["transcriptOpen.customer_name","transcriptOpen.dialed_number","transcriptOpen.registration_number","transcriptOpen.started_at","transcriptOpen.service_type","transcriptOpen.duration_seconds","transcriptOpen.call_summary","transcriptOpen.next_action","transcriptOpen.sarvam_attempt_id"])assert.ok(dialog.includes(field),field);
 });

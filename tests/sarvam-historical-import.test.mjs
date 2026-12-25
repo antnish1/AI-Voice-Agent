@@ -23,8 +23,8 @@ test("duplicate interaction and debug calls rejected",()=>{
 test("authorization and read-only synchronization remain explicit",()=>{
  const importer=read("src/app/api/reports/import-sarvam/route.ts"),recording=read("src/app/api/reports/recording/route.ts"),cron=read("src/app/api/cron/sarvam-sync/route.ts");
  assert.match(importer,/requireItSuperUser/);assert.match(importer,/ctx.membership.dealership_id/);
- assert.match(importer,/ignoreDuplicates:true/);assert.match(recording,/membership.dealership_id/);
- assert.match(recording,/redirect:"error"/);assert.match(cron,/CRON_SECRET/);assert.match(cron,/timingSafeEqual/);
+ assert.match(importer,/ignoreDuplicates:true/);assert.match(recording,/Call recording playback is disabled/);
+ assert.match(recording,/status:403/);assert.match(cron,/CRON_SECRET/);assert.match(cron,/timingSafeEqual/);
  assert.doesNotMatch(cron,/sarvamPost|sarvamPut|callingEnabled/);
  assert.equal(JSON.parse(read("vercel.json")).crons[0].path,"/api/cron/sarvam-sync");
 });
