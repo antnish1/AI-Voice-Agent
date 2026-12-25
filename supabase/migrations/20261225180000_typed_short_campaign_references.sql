@@ -62,7 +62,7 @@ begin
    update public.campaigns set name=v_new,campaign_reference=v_new where id=rec.id;
   end if;
  end loop;
-end $;
+end $$;
 alter table public.campaigns enable trigger enforce_campaign_approval_transition;
 alter table public.campaigns enable trigger campaign_reference_assign;
 commit;
