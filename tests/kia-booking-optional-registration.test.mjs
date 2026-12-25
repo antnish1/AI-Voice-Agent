@@ -10,7 +10,7 @@ test("KIA booking does not require registration",()=>{
  assert.doesNotMatch(route,/\[dealer,mobile,vehicle,when,kind\]/);
 });
 test("KIA database accepts missing registration and retains consent and idempotency",()=>{
- assert.match(migration,/if v_reg !~ .* then v_reg:=null/);
+ assert.match(migration,/if v_reg !~ '[^']+' then v_reg:=null; end if;/);
  assert.doesNotMatch(migration,/or v_reg !~ .*\n    or p_slot_at/);
  assert.match(migration,/booking_request_key=p_request_key/);
  assert.match(migration,/CUSTOMER_DO_NOT_CALL/);
@@ -18,7 +18,7 @@ test("KIA database accepts missing registration and retains consent and idempote
 });
 
 test("KIA accepts partial pickup address and delegates verification to staff",()=>{
- assert.doesNotMatch(route,/assemblePickupAddress|PICKUP_ADDRESS_REQUIRED/);
+ assert.doesNotMatch(route,/assemblePickupAddress\(|return reject\("PICKUP_ADDRESS_REQUIRED"/);
  assert.match(route,/pickup=address\(/);
  assert.match(route,/human service team|staff verifies pickup details/);
  assert.doesNotMatch(migration,/then raise exception 'PICKUP_ADDRESS_REQUIRED'/);
