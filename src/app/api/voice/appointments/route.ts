@@ -58,6 +58,23 @@ export async function getAvailabilityForTenant(request:Request,tenant:"mg"|"kia"
   configured(tenant); // Keep dealership binding validation; no finite slot inventory is assumed.
   const url=new URL(request.url),kind=text(url.searchParams.get("kind"))||"service";
   if(!["service","pickup"].includes(kind))return reply({ok:false,error:"Invalid booking type"},400);
+  // Trusted India-local weekday resolution for voice agents: no LLM calendar guessing.
+  const requestedWeekday=text(url.searchParams.get("weekday"));
+  if(requestedWeekday){
+   const names=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+   const index=names.findIndex(n=>n.toLowerCase()===requestedWeekday.toLowerCase());
+   if(index<0)return reply({ok:false,error:"INVALID_WEEKDAY"},400);
+   const now=new Date();
+   const local=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
+   const today=new Date(local+"T00:00:00+05:30");
+   const current=names.findIndex(n=>n===new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Kolkata",weekday:"long"}).format(now));
+   let delta=(index-current+7)%7;
+   // A weekday mentioned without "today" is the upcoming occurrence.
+   if(delta===0)delta=7;
+   const next=new Date(today.getTime()+delta*86400000);
+   const resolved=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(next);
+   return reply({ok:true,timezone:"Asia/Kolkata",requested_weekday:names[index],resolved_date:resolved,verified_weekday:weekdayIST(resolved),resolution_source:"server_india_calendar",message:"The next occurrence of the requested weekday was calculated by the server's Asia/Kolkata clock. Read back the resolved date and time once and obtain explicit booking consent."});
+  }
   const target=text(url.searchParams.get("date"));
   if(target){
    if(!datePattern.test(target))return reply({ok:false,error:"INVALID_DATE"},400);
