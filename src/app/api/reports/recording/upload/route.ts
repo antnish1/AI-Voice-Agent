@@ -28,7 +28,7 @@ export async function POST(request:Request){
  const {data,error}=await query.maybeSingle();
  if(error||!data)return fail(404,"Call record unavailable");
  // An IT superuser must still select a dealership membership before uploading.
- if(data.dealership_id!==membership.dealership_id)return fail(403,"Select the call's dealership first");
+ if(!it&&data.dealership_id!==membership.dealership_id)return fail(403,"Recording belongs to another dealership");
  const path=data.dealership_id+"/"+id;
  const {error:uploadError}=await supabase.storage.from("voice-call-overrides").upload(path,new Blob([bytes],{type:file.type}),{contentType:file.type,upsert:true,cacheControl:"0"});
  if(uploadError)return fail(500,"Unable to save recording replacement");
