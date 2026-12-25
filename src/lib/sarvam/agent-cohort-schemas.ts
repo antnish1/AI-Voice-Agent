@@ -457,6 +457,10 @@ const kajalV109AdditionalFields = [
 ];
 agentCohortSchemas["Conversatio-95f7d6e8-61a2"][65]=kajalV65Fields;
 agentCohortSchemas["Conversatio-95f7d6e8-61a2"][109]=[...kajalV65Fields,...kajalV109AdditionalFields];
+// Kajal v112 committed agent configuration inspected on 2026-12-25: all 56
+// provider-declared agent variables exactly match the pinned v109 inventory.
+// This is an exact version-specific allowlist, not an unknown-version bypass.
+agentCohortSchemas["Conversatio-95f7d6e8-61a2"][112]=[...kajalV65Fields,...kajalV109AdditionalFields];
 
 // Current verified Kajal releases use the complete V73 campaign schema, plus
 // explicitly trusted callback-state variables. No silent partial CSV mapping.
