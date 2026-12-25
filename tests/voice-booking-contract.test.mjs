@@ -37,7 +37,7 @@ test("flexible availability and booking preserve exact Indian dates and times wi
 test("weekday lookup uses the trusted India-local clock and keeps booking approval separate",()=>{
  const route=readFileSync("src/app/api/voice/appointments/route.ts","utf8");
  assert.match(route,/url\.searchParams\.get\("weekday"\)/);
- assert.match(route,/timeZone:"Asia\\/Kolkata",weekday:"long"/);
+ assert.ok(route.includes('timeZone:"Asia/Kolkata",weekday:"long"'));
  assert.match(route,/resolution_source:"server_india_calendar"/);
  assert.match(route,/obtain explicit booking consent/);
  assert.match(route,/if\(!bool\(input\.customer_approved\)\)/);
