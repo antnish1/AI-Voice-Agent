@@ -51,17 +51,17 @@ export async function saveCampaignVoice(id:string,dealershipId:string,voice:Camp
   }
   // Manual PSF selection is explicit and opt-in. Do not claim a typed version was verified.
   // The provider still receives the exact selected app_version at launch and can reject it.
-  // Kajal v109 is an established committed version for the configured Kajal
+  // Kajal v109 and v112 are established committed versions for the configured Kajal
   // agent. Sarvam's authoring version lookup is unavailable for this account;
   // do not bind the exception to one campaign UUID. This only permits saving
   // the selected configuration; launch still enforces recipient, consent,
   // DNC, schedule and provider checks.
-  const establishedKajalV109=workflow==="SMR"
+  const establishedKajalVersion=workflow==="SMR"
    &&agentId==="Conversatio-95f7d6e8-61a2"
-   &&version===109
+   &&[109,112].includes(version)
    &&connectionId==="da3c70ca-71-54c815c4-8db7"
    &&callerNumber==="+918064272200";
-  if(!(workflow==="PSF"&&manualVersionAcknowledged)&&!establishedKajalV109){
+  if(!(workflow==="PSF"&&manualVersionAcknowledged)&&!establishedKajalVersion){
   try{
    const {requireProviderConfig}=await import("@/lib/sarvam/outbound-provider");
    const {key,base,org,workspace}=requireProviderConfig();
