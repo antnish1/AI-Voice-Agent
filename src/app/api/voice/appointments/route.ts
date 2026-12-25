@@ -67,7 +67,7 @@ export async function getAvailabilityForTenant(request:Request,tenant:"mg"|"kia"
    const now=new Date();
    const local=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
    const today=new Date(local+"T00:00:00+05:30");
-   const current=today.getUTCDay();
+   const current=names.findIndex(n=>n===new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Kolkata",weekday:"long"}).format(now));
    let delta=(index-current+7)%7;
    // A weekday mentioned without "today" is the upcoming occurrence.
    if(delta===0)delta=7;
