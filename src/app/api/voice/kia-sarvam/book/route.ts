@@ -58,12 +58,11 @@ export async function POST(request:Request){
  try{b=await request.json() as Record<string,unknown>;}catch{return reject("INVALID_JSON","Request details are invalid.");}
  const name=trim(b.customer_name),mobile=normalizePhone(trim(b.mobile));
  const kind=trim(b.kind)||"service",date=trim(b.appointment_date),time=trim(b.appointment_time);
- const vehicle=normalRegistration(trim(b.vehicle_registration_number));
+ const rawVehicle=normalRegistration(trim(b.vehicle_registration_number));
+ const vehicle=/^[A-Z0-9]{5,20}$/.test(rawVehicle)?rawVehicle:null;
  const statement=trim(b.customer_approval_statement);
  if(name.length<2||name.length>150||!mobile||!(/^\+91[6-9]\d{9}$/).test(mobile))
   return reject("VERIFIED_CUSTOMER_REQUIRED","Ask for the customer's valid KIA CRM name and mobile. Do not invent either.");
- if(!/^[A-Z0-9]{5,20}$/.test(vehicle))
-  return reject("VEHICLE_REGISTRATION_REQUIRED","Ask for the actual vehicle registration before recording this request.");
  if(!["pickup","service"].includes(kind))return reject("INVALID_SERVICE_TYPE","Clarify pickup or workshop visit.");
  const when=requestedAt(date,time);
  if(!when)return reject("INVALID_REQUEST_DATE_TIME","Ask for a real future date and time before booking.");
@@ -94,10 +93,10 @@ export async function POST(request:Request){
    return reject("CUSTOMER_DO_NOT_CALL","Customer has declined CRM contact; no booking was made.");
   // A new KIA customer may book without existing CRM master data. The booking
   // stores their supplied name and mobile; do not fabricate a master record.
-  const keyHash=createHash("sha256").update([dealer,mobile,vehicle,when,kind].join("|")).digest("hex");
+  const keyHash=createHash("sha256").update([dealer,mobile,when,kind,pickup||"",drop||""].join("|")).digest("hex");
   const note=["KIA SERVICE BOOKING ACCEPTED — no capacity slot required",
    "Customer chosen "+date+" "+time+" IST; "+(kind==="pickup"?"pickup and drop":"service visit"),
-   "Vehicle "+vehicle,"Consent: "+statement.slice(0,150),
+   vehicle?"Vehicle "+vehicle:"Vehicle registration not provided","Consent: "+statement.slice(0,150),
    "Driver assignment pending",trim(b.notes).slice(0,600)].filter(Boolean).join(" | ").slice(0,1800);
   const {data,error}=await db.rpc("frontvox_confirm_kia_service_booking",{
    p_dealership_id:dealer,p_created_by:actor,p_customer_name:name,p_mobile:mobile,
