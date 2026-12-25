@@ -56,7 +56,7 @@ const cards=[
  {key:"no_answer",label:"No Answer",tone:"purple",image:"/assets/artwork/no-answer-phone.webp",icon:"missed"},
  {key:"other",label:"Other",tone:"slate",image:"/assets/artwork/other-calls-phone.webp",icon:"other"}
 ] as const;
-export function CallLogsDirectory({calls,initialSearch=""}:{calls:CallRecord[];initialSearch?:string}){
+export function CallLogsDirectory({calls,initialSearch="",campaignNames={}}:{calls:CallRecord[];initialSearch?:string;campaignNames?:Record<string,string>}){
  const [period,setPeriod]=useState("all"),[campaign,setCampaign]=useState("all"),[tab,setTab]=useState<(typeof cards)[number]["key"]>("all"),[search,setSearch]=useState(initialSearch);
  const [statusFilter,setStatusFilter]=useState("All Statuses");
  const [page,setPage]=useState(1);
@@ -81,7 +81,7 @@ export function CallLogsDirectory({calls,initialSearch=""}:{calls:CallRecord[];i
  const grouped=new Map<string,{total:number;answered:number;failed:number}>();
  for(const c of scoped){if(!c.reporting_date||!Number.isFinite(Date.parse(c.reporting_date)))continue;const day=new Date(c.reporting_date).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});const g=grouped.get(day)??{total:0,answered:0,failed:0};g.total++;if(c.status==="answered")g.answered++;if(c.status==="failed")g.failed++;grouped.set(day,g);}
  const daily=Array.from(grouped).sort(([a],[b])=>a.localeCompare(b));const chartStep=Math.max(1,Math.ceil(Math.max(1,...daily.map(([,v])=>v.total))/5)),peak=chartStep*5;
- const campaignName=(id:string|null)=>id==="MG-Remainin-348e8be3-4718"?"MG Remaining november":id??"Inbound / unlinked";
+ const campaignName=(id:string|null)=>id?(campaignNames[id]??id):"Inbound / unlinked";
  const [transcriptOpen,setTranscriptOpen]=useState<CallRecord|null>(null);
  const detailsDialog=useRef<HTMLDialogElement>(null);
  useEffect(()=>{const dialog=detailsDialog.current;if(transcriptOpen&&dialog&&!dialog.open)dialog.showModal();},[transcriptOpen]);
