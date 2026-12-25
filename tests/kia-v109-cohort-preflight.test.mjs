@@ -32,6 +32,12 @@ test("committed Kajal v112 has the same 56 verified recipient variables as v109"
  assert.equal(new Set(schemas[112]).size,56);
 });
 
+test("committed Kajal v114 has the same 56 verified recipient variables as v112",()=>{
+ const schemas=loadSchemas();
+ assert.deepEqual([...schemas[114]].sort(),[...schemas[112]].sort());
+ assert.equal(new Set(schemas[114]).size,56);
+});
+
 test("Frontier KIA old and unknown Kajal versions are rejected before provider side effects",()=>{
  const start=launch.indexOf("const isKiaKajalRecipientBatch=");
  const old=launch.indexOf("if(isKiaKajalRecipientBatch&&version<109)");
