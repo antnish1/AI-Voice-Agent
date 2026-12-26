@@ -975,3 +975,13 @@
   line-height: 1.35;
   font-weight: 500;
 }
+
+/* Outcome colors must override the legacy glossy badge rules above. */
+.crm-app .cp-page .review-table .cp-call-record-badge[title="Booked"]{background:#075e3c!important;background-image:none!important;border-color:#075e3c!important;color:#fff!important;box-shadow:none!important}
+.crm-app .cp-page .review-table .cp-call-record-badge[title="Connected"]{background:#087b68!important;background-image:none!important;border-color:#087b68!important;color:#fff!important;box-shadow:none!important}
+.crm-app .cp-page .review-table .cp-call-record-badge[title="Callback"]{background:#2155a5!important;background-image:none!important;border-color:#2155a5!important;color:#fff!important;box-shadow:none!important}
+.crm-app .cp-page .review-table .cp-call-record-badge[title="Busy"]{background:#b86b12!important;background-image:none!important;border-color:#b86b12!important;color:#fff!important;box-shadow:none!important}
+.crm-app .cp-page .review-table .cp-call-record-badge[title="No Answer"]{background:#64748b!important;background-image:none!important;border-color:#64748b!important;color:#fff!important;box-shadow:none!important}
+.crm-app .cp-page .review-table .cp-call-record-badge[title="Voicemail"]{background:#6944a8!important;background-image:none!important;border-color:#6944a8!important;color:#fff!important;box-shadow:none!important}
+.crm-app .cp-page .review-table .cp-call-record-badge[title="Failed"]{background:#b72c3d!important;background-image:none!important;border-color:#b72c3d!important;color:#fff!important;box-shadow:none!important}
+.crm-app .cp-page .review-table .cp-call-record-badge[title="Pending"]{background:#64748b!important;background-image:none!important;border-color:#64748b!important;color:#fff!important;box-shadow:none!important}
