@@ -158,6 +158,17 @@ export async function POST(req:NextRequest){
  const transcript=preferTranscript(existing.data?.transcript??prior.data?.transcript,safeTranscript(payload.interaction_transcript));const savedRecord={...record,...(transcript.length?{transcript}:{})};
  const {error:saveError}=existing.data?await admin.from("voice_call_records").update(savedRecord).eq("id",existing.data.id).eq("dealership_id",link.dealership_id):await admin.from("voice_call_records").upsert(savedRecord,{onConflict:"dealership_id,sarvam_attempt_id"});
  if(saveError)return fail(503,"Unable to persist verified call result");
+ // Link every signed provider attempt to the originating manual retry audit.
+ const {data:retryLink,error:retryLookupError}=await admin.from("voice_campaign_manual_retry_requests")
+  .select("id").eq("provider_campaign_id",campaign).maybeSingle();
+ if(retryLookupError)return fail(503,"Manual retry lookup unavailable");
+ if(retryLink){
+  const {error:auditError}=await admin.from("voice_campaign_manual_retry_events").insert({
+   retry_request_id:retryLink.id,event_type:"signed_call_outcome",
+   detail:{provider_attempt_id:attempt,status,human_status:record.human_status,provider_campaign_id:campaign}
+  });
+  if(auditError)return fail(503,"Manual retry outcome audit unavailable");
+ }
  // Convert verified post-call outcomes into private staff tasks only after the
  // signed provider record is safely persisted. Duplicate webhook deliveries are
  // idempotent via source_call_record_id/unique CRM action constraints.
