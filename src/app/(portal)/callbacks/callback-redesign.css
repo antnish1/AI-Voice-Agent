@@ -531,3 +531,39 @@
 :root[data-theme="dark"] .crm-app .cb-reference .crm-ops-table tbody tr:nth-child(even){background:#171717!important}
 :root[data-theme="dark"] .crm-app .cb-reference .crm-ops-table tbody td{background:transparent!important;color:#eaeaea!important;border-color:#333!important}
 :root[data-theme="dark"] .crm-app .cb-reference :is(.cb-followups h2,.cb-followups td strong,.crm-ops-heading h2){color:#f3f3f3!important}
+
+
+/* Callbacks register: fill the available viewport height even with zero/one row.
+   Keep the table header and any records at the top; pin pagination to the bottom. */
+.crm-app .crm-main.ref-main .cb-reference{
+  min-height:calc(100dvh - 110px)!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+.crm-app .crm-main.ref-main .cb-reference>.crm-panel{
+  display:flex!important;
+  flex-direction:column!important;
+  flex:1 1 auto!important;
+  min-height:calc(100dvh - 110px)!important;
+}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign{
+  display:flex!important;
+  flex-direction:column!important;
+  flex:1 1 auto!important;
+  min-height:calc(100dvh - 110px)!important;
+}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign .tablewrap{
+  flex:1 1 auto!important;
+  min-height:0!important;
+}
+.crm-app .crm-main.ref-main .cb-reference .crm-callback-pagination{
+  margin-top:auto!important;
+  flex-shrink:0!important;
+}
+@media(max-width:760px){
+  .crm-app .crm-main.ref-main .cb-reference,
+  .crm-app .crm-main.ref-main .cb-reference>.crm-panel,
+  .crm-app .crm-main.ref-main .cb-reference .crm-callback-redesign{
+    min-height:calc(100dvh - 100px)!important;
+  }
+}
