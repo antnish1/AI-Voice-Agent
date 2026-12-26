@@ -74,8 +74,9 @@ async function dispatch(db:DB,row:RetryRow){
  await update(db,row,{provider_campaign_id:providerId});
  await event(db,row,"provider_created",{provider_campaign_id:providerId});
  // Webhook mapping must exist BEFORE cohort submission; original launch mapping remains unchanged.
- const {error:linkError}=await db.from("voice_campaign_links").insert({campaign_id:row.campaign_id,dealership_id:row.dealership_id,sarvam_campaign_id:providerId,agent_id:agent});
- if(linkError){await update(db,row,{state:"needs_reconciliation"});await event(db,row,"webhook_mapping_failed");return;}
+ // Retry provider mapping lives on the retry reservation. The original CRM
+ // campaign has a UNIQUE mapping and must never be overwritten.
+ await event(db,row,"provider_linked",{provider_campaign_id:providerId});
  try{
   await event(db,row,"cohort_upload_started");
   const result=await sarvamPost(sarvamPath("campaigns","/"+encodeURIComponent(providerId)+"/cohorts/stream"),{name,users:matches});
@@ -96,7 +97,7 @@ async function reconcile(db:DB,row:RetryRow){
   await event(db,row,"provider_status_checked",{provider_status:status,state:next});
  }catch(e){await event(db,row,"reconciliation_check_failed",{reason:friendlySarvamFailure(e)});}
 }
-export async function POST(request:Request){
+export async function GET(request:Request){return run(request);}\nexport async function POST(request:Request){return run(request);}\nasync function run(request:Request){
  const token=request.headers.get("authorization");
  if(!process.env.CRON_SECRET||token!=="Bearer "+process.env.CRON_SECRET)return NextResponse.json({error:"Unauthorized"},{status:401});
  if(process.env.ENABLE_MANUAL_RETRY_DISPATCH!=="true"||!callingEnabled("campaign"))
