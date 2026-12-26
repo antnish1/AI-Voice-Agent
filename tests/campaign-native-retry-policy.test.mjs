@@ -67,7 +67,7 @@ test("review preserves retry settings and campaign progress retains every attemp
  assert.match(review,/\[0,1,2,3\]\.includes\(draft.max_retries\)/);
  assert.match(page,/\.in\("sarvam_campaign_id",providerCampaignIds\)/);
  assert.match(page,/group\[i\]\.attemptNumber=i\+1/);
- assert.match(records,/Attempt<\/th>/);
+ assert.match(records,/Attempts<\/th>/);
  assert.doesNotMatch(progress,/>Retry policy:/);
  assert.match(progress,/Automatic retries:/);
  assert.match(progress,/c.attempts<allowedRetries\+1/);
