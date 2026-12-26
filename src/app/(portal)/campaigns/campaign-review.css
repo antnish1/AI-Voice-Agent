@@ -201,3 +201,26 @@ html[data-theme=dark] .crm-app .campaign-review .review-issue-refresh:hover{back
 :root .crm-app .campaign-review .review-active-actions button.review-reject{background:#fff0ed!important;color:#ad2525!important;border-color:#f5d6d1!important}
 :root[data-theme="dark"] .crm-app .campaign-review .review-active-actions button.review-hold{background:#193653!important;color:#93c5fd!important;border-color:#315d9c!important}
 :root[data-theme="dark"] .crm-app .campaign-review .review-active-actions button.review-reject{background:#42232c!important;color:#fda4af!important;border-color:#814354!important}
+
+/* Manual retry actions are not Excel icon buttons: keep full text visible. */
+.crm-app .review-panel button.cp-manual-retry-btn,
+.crm-app .review-panel button.cp-manual-bulk-retry{
+ box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;min-width:76px!important;max-width:none!important;
+ height:34px!important;min-height:34px!important;max-height:none!important;
+ padding:0 14px!important;margin:0!important;flex:0 0 auto!important;
+ border:1px solid #087c9b!important;border-radius:999px!important;
+ background:linear-gradient(180deg,#54c3db 0%,#087c9b 100%)!important;
+ background-image:linear-gradient(180deg,#54c3db 0%,#087c9b 100%)!important;
+ color:#fff!important;font-size:12px!important;font-weight:700!important;
+ line-height:1!important;white-space:nowrap!important;box-shadow:0 2px 5px #087c9b26!important;
+}
+.crm-app .review-panel button.cp-manual-bulk-retry{min-width:112px!important}
+.crm-app .review-panel button.cp-manual-retry-btn:not(:disabled):hover,
+.crm-app .review-panel button.cp-manual-bulk-retry:not(:disabled):hover{
+ background:linear-gradient(180deg,#2cb1d0,#056780)!important;cursor:pointer;
+}
+.crm-app .review-panel button.cp-manual-retry-btn:disabled,
+.crm-app .review-panel button.cp-manual-bulk-retry:disabled{
+ opacity:.48!important;cursor:not-allowed!important;box-shadow:none!important;
+}
