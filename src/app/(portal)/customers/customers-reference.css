@@ -1086,3 +1086,51 @@
 :root .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions .customers-view-group button:focus-visible {
   outline:2px solid #3185d5!important;outline-offset:3px!important;
 }
+
+
+/* Pure-white Customers card treatment (light theme only).
+   Preserve the dark theme and reserve the navy glossy finish for the eye action. */
+:root:not([data-theme="dark"]) .crm-app .customers-reference,
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customers-list-panel,
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customers-card-grid,
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customers-table-header,
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customers-card-grid>.customer-rich-card,
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customer-rich-card .customer-card-vehicle,
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customer-rich-card>.customer-card-followup:last-child {
+  background:#fff!important;
+  background-image:none!important;
+}
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customers-card-grid>.customer-rich-card {
+  border:1px solid #d9dfe6!important;
+  box-shadow:0 2px 6px rgba(15,35,60,.045)!important;
+  color:#14263f;
+}
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customers-card-grid>.customer-rich-card:is(:hover,:focus-within) {
+  background:#fff!important;
+  border-color:#aab8c8!important;
+  box-shadow:0 5px 14px rgba(15,35,60,.09)!important;
+}
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customer-rich-card .customer-card-vehicle {
+  border:1px solid #dce1e7!important;
+}
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customer-rich-card>.customer-card-followup:last-child {
+  border:0!important;
+  border-top:1px solid #dce1e7!important;
+  border-radius:0!important;
+  padding:9px 2px 2px!important;
+}
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customer-rich-card .customer-card-label,
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customer-rich-card .customer-card-label svg,
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customer-rich-card .customer-card-attempts :is(svg,strong),
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customer-rich-card .customer-card-followup small {
+  color:#536174!important;
+}
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customer-rich-card .customer-card-metrics strong {
+  color:#14263f;
+}
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customer-rich-card .customer-card-due strong {
+  color:#166534!important;
+}
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customer-rich-card .customer-card-outcome strong {
+  color:var(--customer-value,#14263f)!important;
+}
