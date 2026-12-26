@@ -27,6 +27,12 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
  const lifecycle={schedule:config?.schedule,launchState:launch?.state,launched:!!launch?.sarvam_campaign_id&&["cohort_submitted","cohort_completed"].includes(launch.state)};
  const status=campaignDisplayStatus(campaign.status,launch?.provider_status,lifecycle);
  if(!launch?.sarvam_campaign_id||!["Active","Hold","Ended","Cancelled","Pending"].includes(status))redirect("/campaigns/"+id+"/outbound");
+ // Retry campaigns have their own provider IDs. Restrict them to retry requests
+ // belonging to this exact campaign and dealership, never all dealership calls.
+ const {data:retryRequests,error:retryError}=await supabase.from("voice_campaign_manual_retry_requests")
+  .select("provider_campaign_id").eq("campaign_id",id).eq("dealership_id",dealer).not("provider_campaign_id","is",null);
+ if(retryError)throw Error("Unable to load linked retry campaigns.");
+ const providerCampaignIds=[...new Set([launch.sarvam_campaign_id,...(retryRequests??[]).map(r=>r.provider_campaign_id).filter((v):v is string=>typeof v==="string"&&v.length>0)])];
  const customers=new Map<string,ProgressCustomer>();
  const campaignCalls:CampaignCallRecord[]=[];
  const uploadedByPhone=new Map<string,string[]>();
@@ -52,7 +58,7 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
   }catch{columns=[];rows=[];recordError="Unable to verify the locked recipient file.";}
  }
  for(let offset=0;;offset+=250){
-  const {data,error}=await supabase.from("voice_call_records").select("id,dialed_number,status,started_at,attempted_at,ended_at,last_synced_at,duration_seconds,output_variables,transcript,human_status").eq("dealership_id",dealer).eq("sarvam_campaign_id",launch.sarvam_campaign_id).order("started_at",{ascending:false,nullsFirst:false}).order("id").range(offset,offset+249);
+  const {data,error}=await supabase.from("voice_call_records").select("id,dialed_number,status,started_at,attempted_at,ended_at,last_synced_at,duration_seconds,output_variables,transcript,human_status").eq("dealership_id",dealer).in("sarvam_campaign_id",providerCampaignIds).order("started_at",{ascending:false,nullsFirst:false}).order("id").range(offset,offset+249);
   if(error)throw Error("Unable to load verified campaign calls.");
   for(const call of data??[]){
    // Count every stored provider call, not just each customer’s latest disposition.
@@ -66,7 +72,7 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
     const day=new Date(timestamp).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
     const entry=daily.get(day)??{day,calls:0,connected:0,appointments:0};
     entry.calls++;if(bucket==="answered")entry.connected++;
-    if(textValue(output.appointment_requested).toLowerCase()==="true")entry.appointments++;
+    if(textValue(output.appointment_requested).toLowerCase()==="true"||Boolean(textValue(output.booking_reference)))entry.appointments++;
     daily.set(day,entry);
    }
    // Preserve every call attempt separately for the Call Logs-style records table.
@@ -92,7 +98,7 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
     summary:textValue(output.call_summary),
     nextAction:textValue(output.next_sales_followup_action),
     transcript:call.transcript??null,
-    appointment:textValue(output.appointment_requested).toLowerCase()==="true"
+    appointment:textValue(output.appointment_requested).toLowerCase()==="true"||Boolean(textValue(output.booking_reference))
    });
    if(!phone)continue;
    const row:ProgressCustomer=customers.get(phone)??{phone,name:textValue(output.customer_name),vehicle:textValue(output.vehicle_model),registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number),attempts:0,connected:false,ended:false,busyCall:false,noAnswerCall:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null};
@@ -101,7 +107,7 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
   }
   if((data??[]).length<250)break;
  }
- // All Sarvam retry attempts keep the ORIGINAL campaign ID. Assign a stable
+ // Include linked manual retry campaigns alongside native attempts. Assign a stable
  // per-recipient ordinal to every stored provider attempt, never replacing
  // the first attempt with a retry or counting extra recipients.
  const grouped=new Map<string,CampaignCallRecord[]>();
