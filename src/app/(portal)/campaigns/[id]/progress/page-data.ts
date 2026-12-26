@@ -36,9 +36,10 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
  if(!retryUrl||!retryKey)throw Error("Secure retry reporting is unavailable.");
  const retryReader=createClient(retryUrl,retryKey,{auth:{persistSession:false,autoRefreshToken:false}});
  const {data:retryRequests,error:retryError}=await retryReader.from("voice_campaign_manual_retry_requests")
-  .select("provider_campaign_id").eq("campaign_id",id).eq("dealership_id",dealer).not("provider_campaign_id","is",null);
+  .select("provider_campaign_id,recipient_phone,retry_agent_version").eq("campaign_id",id).eq("dealership_id",dealer).not("provider_campaign_id","is",null);
  if(retryError)throw Error("Unable to load linked retry campaigns.");
  const providerCampaignIds=[...new Set([launch.sarvam_campaign_id,...(retryRequests??[]).map(r=>r.provider_campaign_id).filter((v):v is string=>typeof v==="string"&&v.length>0)])];
+ const retryVersions=new Map((retryRequests??[]).map(r=>[JSON.stringify([r.provider_campaign_id,r.recipient_phone]),r.retry_agent_version]));
  const customers=new Map<string,ProgressCustomer>();
  const campaignCalls:CampaignCallRecord[]=[];
  const uploadedByPhone=new Map<string,string[]>();
@@ -64,7 +65,7 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
   }catch{columns=[];rows=[];recordError="Unable to verify the locked recipient file.";}
  }
  for(let offset=0;;offset+=250){
-  const {data,error}=await supabase.from("voice_call_records").select("id,dialed_number,status,started_at,attempted_at,ended_at,last_synced_at,duration_seconds,output_variables,transcript,human_status").eq("dealership_id",dealer).in("sarvam_campaign_id",providerCampaignIds).order("started_at",{ascending:false,nullsFirst:false}).order("id").range(offset,offset+249);
+  const {data,error}=await supabase.from("voice_call_records").select("id,sarvam_campaign_id,dialed_number,status,started_at,attempted_at,ended_at,last_synced_at,duration_seconds,output_variables,transcript,human_status").eq("dealership_id",dealer).in("sarvam_campaign_id",providerCampaignIds).order("started_at",{ascending:false,nullsFirst:false}).order("id").range(offset,offset+249);
   if(error)throw Error("Unable to load verified campaign calls.");
   for(const call of data??[]){
    // Count every stored provider call, not just each customer’s latest disposition.
@@ -90,6 +91,7 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
    const reported=callReportingDate(call);
    campaignCalls.push({
     id:call.id,
+    agentVersion:call.sarvam_campaign_id===launch.sarvam_campaign_id?config?.agent_version_label??"":String(retryVersions.get(JSON.stringify([call.sarvam_campaign_id,phone]))??""),
     phone:call.dialed_number??phone??"",
     name:textValue(output.customer_name)||customer?.name||uploaded("customer_name","name"),
     registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number)||customer?.registration||uploaded("vehicle_registration_number","registration_number","vehicle_registration_last4"),

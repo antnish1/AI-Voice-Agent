@@ -159,8 +159,19 @@ export async function processVerifiedCallActions(db:SupabaseClient,call:RecordRo
  const outcome:Outcome={processed:false,human_status:human,outcome:"",callback_created:false,actions:[]};
  if(!call.sarvam_campaign_id||!call.dialed_number||call.status!=="answered")return outcome;
  const phone=normalizePhone(call.dialed_number);if(!phone)return outcome;
- const {data:link,error:le}=await db.from("voice_campaign_links").select("campaign_id,dealership_id,agent_id").eq("sarvam_campaign_id",call.sarvam_campaign_id).eq("dealership_id",call.dealership_id).maybeSingle();
- if(le||!link)throw Error("Verified campaign linkage missing");
+ const {data:originalLink,error:le}=await db.from("voice_campaign_links").select("campaign_id,dealership_id,agent_id").eq("sarvam_campaign_id",call.sarvam_campaign_id).eq("dealership_id",call.dealership_id).maybeSingle();
+ if(le)throw Error("Verified campaign linkage unavailable");
+ let link=originalLink;
+ if(!link){
+  const {data:retry,error:re}=await db.from("voice_campaign_manual_retry_requests")
+   .select("campaign_id,dealership_id,retry_agent_id,state").eq("provider_campaign_id",call.sarvam_campaign_id)
+   .eq("dealership_id",call.dealership_id).eq("recipient_phone",phone).maybeSingle();
+  if(re||!retry||!["submitting","submitted","completed","needs_reconciliation"].includes(retry.state))throw Error("Verified retry linkage missing");
+  const {data:snapshot,error:se}=await db.from("voice_campaign_input_snapshots").select("agent_id").eq("campaign_id",retry.campaign_id).eq("dealership_id",call.dealership_id).maybeSingle();
+  if(se||!snapshot?.agent_id||retry.retry_agent_id&&retry.retry_agent_id!==snapshot.agent_id)throw Error("Verified retry agent missing");
+  link={campaign_id:retry.campaign_id,dealership_id:retry.dealership_id,agent_id:snapshot.agent_id};
+ }
+ if(!link)throw Error("Verified campaign linkage missing");
  const {data:campaign,error:ce}=await db.from("campaigns").select("id,created_by").eq("id",link.campaign_id).eq("dealership_id",call.dealership_id).maybeSingle();
  if(ce||!campaign?.created_by)throw Error("Campaign owner unavailable");
  const {data:snap,error:se}=await db.from("voice_campaign_input_snapshots").select("payload").eq("campaign_id",campaign.id).eq("dealership_id",call.dealership_id).maybeSingle();

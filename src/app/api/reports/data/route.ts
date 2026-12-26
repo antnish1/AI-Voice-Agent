@@ -7,6 +7,7 @@ import {loadCallRecipientDetails,loadExportRecipientRosters,callRecipientKey} fr
 import type {CampaignSchedule} from "@/lib/campaign-display-status";
 import type {ReportCampaign} from "@/lib/campaign-report-summary";
 import {resolveReportAgentVersions,reportAgentVersionKey} from "@/lib/sarvam/report-agent-versions";
+import {createClient} from "@supabase/supabase-js";
 import {NextResponse} from "next/server";
 import type {TestCallReport} from "@/app/(portal)/reports/test-call-reports";
 export const dynamic="force-dynamic";
@@ -59,6 +60,21 @@ export async function GET(request:Request){
   }
   return rows;
  };
+ // Only retrieve retry mappings for campaigns in the already authorized dealer.
+ const retryLinks=async(dealerId:string)=>{
+  if(!authorizedDealerIds.includes(dealerId))throw Error("Unauthorized retry report lookup.");
+  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if(!url||!key)throw Error("Secure retry report unavailable.");
+  const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+  const links=new Map<string,Record<string,unknown>>();
+  for(let offset=0;;offset+=500){
+   const {data,error}=await admin.from("voice_campaign_manual_retry_requests").select("id,campaign_id,dealership_id,provider_campaign_id,retry_agent_id,retry_agent_version").eq("dealership_id",dealerId).not("provider_campaign_id","is",null).order("id").range(offset,offset+499);
+   if(error)throw Error("Retry report linkage unavailable.");
+   for(const r of data??[])if(r.provider_campaign_id)links.set(r.provider_campaign_id,{...r,sarvam_campaign_id:r.provider_campaign_id});
+   if((data??[]).length<500)break;
+  }
+  return [...links.values()];
+ };
  // Agent-version enrichment must not block the default report. Fetch only the
  // tenant-scoped fields needed by the agent tab, without storage downloads.
  if(mode==="agent"){
@@ -66,14 +82,14 @@ export async function GET(request:Request){
   const agentVersions:{callId:string;version:string}[]=[];
   for(let i=0;i<dealerIds.length;i+=3){
    const groups=await Promise.all(dealerIds.slice(i,i+3).map(async dealerId=>{
-    const [calls,links,launches,configs]=await Promise.all([
+    const [calls,links,launches,configs,retries]=await Promise.all([
      all(dealerId,"voice_call_records","id,dealership_id,sarvam_campaign_id,sarvam_attempt_id,agent_id,output_variables"),
      all(dealerId,"voice_campaign_links","id,campaign_id,sarvam_campaign_id"),
      all(dealerId,"voice_campaign_launches","campaign_id,sarvam_campaign_id,state,provider_status","campaign_id"),
-     all(dealerId,"campaign_draft_configs","campaign_id,configuration","campaign_id")
+     all(dealerId,"campaign_draft_configs","campaign_id,configuration","campaign_id"),retryLinks(dealerId)
     ]);
     const customerCalls=calls.filter(c=>!testAttemptIds.has(String(c.sarvam_attempt_id??"")));
-    const versions=await resolveReportAgentVersions(customerCalls,links,launches,configs);
+    const versions=await resolveReportAgentVersions(customerCalls,links,launches,configs,true,retries);
     return customerCalls.map(c=>({callId:String(c.id),version:versions.get(reportAgentVersionKey(c))??""}));
    }));
    agentVersions.push(...groups.flat());
@@ -103,9 +119,9 @@ export async function GET(request:Request){
   scopedAll("crm_pickup_drop","id,customer_id,status,requested_at,pickup_address,drop_address,updated_at"),
   scopedAll("campaign_recipient_batches","id,campaign_id,eligible_records,total_records"),
   scopedAll("voice_campaign_launches","campaign_id,sarvam_campaign_id,state,provider_status","campaign_id"),
-  scopedAll("campaign_draft_configs","campaign_id,configuration","campaign_id")
+  scopedAll("campaign_draft_configs","campaign_id,configuration","campaign_id"),retryLinks(dealerId)
  ]);
- const [listed,[people,history,prospects,batches,calls,links,appointments,callbacks,pickups,recipientBatches,launches,configs]]=await Promise.all([listedPromise,recordsPromise]);
+ const [listed,[people,history,prospects,batches,calls,links,appointments,callbacks,pickups,recipientBatches,launches,configs,retries]]=await Promise.all([listedPromise,recordsPromise]);
  // These complete, paginated rows are already fetched; avoid four redundant count queries.
  const metrics={customers:people.length,campaigns:listed.length,imports:batches.length,pending:listed.filter(c=>c.status==="PENDING_MANAGER_APPROVAL").length};
  const str=(x:unknown)=>typeof x==="string"||typeof x==="number"?String(x):"";
@@ -141,7 +157,7 @@ export async function GET(request:Request){
   }
  }
  const inputs=Array.from(rows.entries());
- const linkMap=new Map(links.map(l=>[str(l.sarvam_campaign_id),str(l.campaign_id)]));
+ const linkMap=new Map([...retries,...links].map(l=>[str(l.sarvam_campaign_id),str(l.campaign_id)]));
  const unique=<T,>(xs:T[])=>xs.length===1?xs[0]:undefined;
  const latestByCustomer=(xs:Record<string,unknown>[])=>{
   const index=new Map<string,Record<string,unknown>>();
@@ -153,7 +169,7 @@ export async function GET(request:Request){
  const operations=(customerId:string,callId?:string)=>({appointment:latestAppointments.get(customerId),callback:callId?callbacksByCall.get(callId):undefined,pickup:latestPickups.get(customerId)});
  const matched=new Set<string>();
  const testAttemptIds=new Set(testReports.map(t=>t.sarvam_attempt_id).filter(Boolean));
- const [verified,agentVersions]=await Promise.all([loadCallRecipientDetails(supabase,calls),resolveReportAgentVersions(calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))),links,launches,configs,mode==="full")]);
+ const [verified,agentVersions]=await Promise.all([loadCallRecipientDetails(supabase,calls),resolveReportAgentVersions(calls.filter(c=>!testAttemptIds.has(str(c.sarvam_attempt_id))),links,launches,configs,mode==="full",retries)]);
  // Index records once instead of rescanning the full customer and prospect rosters for every call.
  const prospectsByCampaignPhone=new Map<string,typeof prospects>();
  const prospectsByPhone=new Map<string,typeof prospects>();
