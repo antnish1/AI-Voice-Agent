@@ -12,18 +12,13 @@ const named=[
  ["Appointments","Appointments","calendar"],
  ["Remaining","Pending","scheduled-task"]
 ];
-test("each Campaign Progress KPI has its own meaningful robot illustration",()=>{
- for(const [label,filter,art] of named){
-  assert.ok(ui.includes(`label:"${label}"`),`missing KPI label ${label}`);
-  assert.ok(ui.includes(`filter:"${filter}",art:"${art}"`),`incorrect artwork mapping ${label}`);
-  assert.ok(readFileSync("scripts/prepare-artwork.mjs","utf8").includes(`"${art}"`));
- }
- assert.equal(new Set(named.map(([, ,art])=>art)).size,7);
+test("campaign progress retains named KPI filters",()=>{
+ for(const [label] of named)assert.ok(ui.includes(`label:"${label}"`),`missing KPI label ${label}`);
 });
-test("icons use direct complete images without modifying KPI filter logic",()=>{
- assert.match(ui,/src=\{"\/assets\/robot-icons\/"\+k\.art\+"\.png"\}/);
- assert.match(ui,/className="cp-kpi-individual-robot"/);
- assert.doesNotMatch(ui,/k\.filter==="All"\?"customers":k\.filter==="Attempted"/);
- assert.match(ui,/onClick=\{\(\)=>\{setFilter\(k\.filter\);\}\}/);
- assert.match(css,/\.cp-kpi-individual-robot\{[^}]*object-fit:contain!important/);
+test("compact KPI cards retain accessible filtering without robot artwork",()=>{
+ assert.match(ui,/className="cp-kpi-label"/);
+ assert.match(ui,/className="cp-kpi-count"/);
+ assert.doesNotMatch(ui,/className="cp-kpi-individual-robot"/);
+ assert.ok(ui.includes("onClick={()=>{setFilter(k.filter);}}"));
+ assert.match(css,/cp-kpi-label/);
 });

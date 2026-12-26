@@ -1013,3 +1013,64 @@
     overscroll-behavior-x:auto!important;
   }
 }
+
+/* Compact campaign metadata: six fields in a single row on wide screens. */
+.crm-app .cp-page .cp-meta{
+  gap:8px!important;
+  padding-block:7px!important;
+}
+.crm-app .cp-page .cp-meta>div{
+  min-width:0!important;
+}
+.crm-app .cp-page .cp-meta>div>small{
+  font-size:10px!important;
+  line-height:1.2!important;
+}
+.crm-app .cp-page .cp-meta>div>strong,
+.crm-app .cp-page .cp-end-date-line>strong{
+  font-size:11px!important;
+  line-height:1.25!important;
+  overflow-wrap:anywhere;
+}
+.crm-app .cp-page .cp-schedule-inline>summary{
+  border:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  background-image:none!important;
+  padding:2px!important;
+}
+@media(min-width:1200px){
+  .crm-app .cp-page .cp-meta{
+    display:grid!important;
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    align-items:center!important;
+  }
+}
+/* Half-height KPIs with labels left and counts flush right; no robot artwork. */
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .cp-kpis>.cp-kpi{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  min-height:38px!important;
+  height:38px!important;
+  padding:6px 10px!important;
+  text-align:left!important;
+}
+.crm-app .cp-page .cp-kpis>.cp-kpi .cp-kpi-label{
+  font-size:12px!important;
+  line-height:1.2!important;
+  font-weight:600!important;
+  white-space:nowrap;
+}
+.crm-app .cp-page .cp-kpis>.cp-kpi .cp-kpi-count{
+  margin-left:auto!important;
+  font-size:17px!important;
+  line-height:1!important;
+  font-weight:700!important;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:700px){
+  .crm-app .cp-page .cp-kpis>.cp-kpi .cp-kpi-label{white-space:normal}
+}
