@@ -1227,3 +1227,23 @@
 @media(prefers-reduced-motion:reduce){
   .crm-app .ref-dashboard.dashboard-reference .dashboard-hero a.dashboard-compact-create{transition:none!important}
 }
+
+
+/* Fill the dashboard's available viewport height without stretching its compact top panels. */
+@media (min-width: 901px) {
+  .crm-app .ref-dashboard.dashboard-reference {
+    min-height:calc(100dvh - 155px)!important;
+    height:auto!important;
+  }
+  .crm-app .ref-dashboard.dashboard-reference>.dashboard-calendar-panel {
+    flex:1 1 auto!important;
+    display:flex!important;
+    flex-direction:column!important;
+    min-height:450px!important;
+  }
+  .crm-app .ref-dashboard.dashboard-reference>.dashboard-calendar-panel>.dashboard-calendar-layout {
+    flex:1 1 auto!important;
+    min-height:450px!important;
+    height:100%!important;
+  }
+}
