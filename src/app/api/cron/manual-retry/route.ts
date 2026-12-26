@@ -92,7 +92,12 @@ async function reconcile(db:DB,row:RetryRow){
   const remote=await sarvamGet(sarvamPath("campaigns","/"+encodeURIComponent(row.provider_campaign_id)));
   const status=String(remote.status??"").toLowerCase();
   if(!["scheduled","active","in_progress","paused","completed","ended","cancelled","canceled","failed"].includes(status))throw Error("Unrecognized provider status");
-  const next=finished.has(status)?status==="failed"?"failed":"completed":"submitted";
+  let next=finished.has(status)?status==="failed"?"failed":"completed":"submitted";
+  if(finished.has(status)){
+   const {data:calls,error:callError}=await db.from("voice_call_records").select("id")
+    .eq("dealership_id",row.dealership_id).eq("sarvam_campaign_id",row.provider_campaign_id).limit(1);
+   if(callError||!calls?.length)next="needs_reconciliation";
+  }
   await update(db,row,{provider_status:status,state:next,last_checked_at:new Date().toISOString()});
   await event(db,row,"provider_status_checked",{provider_status:status,state:next});
  }catch(e){await event(db,row,"reconciliation_check_failed",{reason:friendlySarvamFailure(e)});}
