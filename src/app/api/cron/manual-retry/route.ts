@@ -97,7 +97,9 @@ async function reconcile(db:DB,row:RetryRow){
   await event(db,row,"provider_status_checked",{provider_status:status,state:next});
  }catch(e){await event(db,row,"reconciliation_check_failed",{reason:friendlySarvamFailure(e)});}
 }
-export async function GET(request:Request){return run(request);}\nexport async function POST(request:Request){return run(request);}\nasync function run(request:Request){
+export async function GET(request:Request){return run(request);}
+export async function POST(request:Request){return run(request);}
+async function run(request:Request){
  const token=request.headers.get("authorization");
  if(!process.env.CRON_SECRET||token!=="Bearer "+process.env.CRON_SECRET)return NextResponse.json({error:"Unauthorized"},{status:401});
  if(process.env.ENABLE_MANUAL_RETRY_DISPATCH!=="true"||!callingEnabled("campaign"))
