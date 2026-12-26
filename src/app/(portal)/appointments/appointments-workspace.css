@@ -227,3 +227,7 @@ html body .crm-app button.crm-appointment-add-inline:active{
 .crm-app .ab-reminders .bo-reminder-table tbody tr:has(.ab-glossy-empty-state),
 .crm-app .ab-requests tbody tr:has(.ab-glossy-empty-state){background:transparent!important}
 @media(max-width:600px){.crm-app .ab-glossy-empty-state{min-height:310px;padding:16px!important}.crm-app .ab-glossy-empty-state img{width:145px;height:145px}}
+
+/* Match the Call Logs illustration scale across appointment record tabs. */
+.crm-app .ab-glossy-empty-state img{width:140px!important;height:110px!important}
+@media(max-width:600px){.crm-app .ab-glossy-empty-state img{width:120px!important;height:100px!important}}
