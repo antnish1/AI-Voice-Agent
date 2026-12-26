@@ -681,3 +681,7 @@ dialog.it-dealer-action-dialog.it-dealer-delete-dialog .it-dealer-disable-action
 :root[data-theme="dark"] .crm-app .it-user-page table tbody tr:hover{background:#292929!important}
 :root[data-theme="dark"] .crm-app .it-user-page :is(h1,h2,h3,td strong,td small){color:#f1f1f1!important}
 :root[data-theme="dark"] .crm-app .it-user-page :is(input[type="search"],.it-user-search){background:#1b1b1b!important;color:#eee!important;border-color:#484848!important}
+
+/* Precisely center the Create Dealership User modal close glyph. */
+dialog.it-create-user-dialog .it-user-table-head.it-create-user-modal-heading > button[aria-label="Close create user form"]{display:grid!important;place-items:center!important;align-self:flex-start;flex:0 0 36px;box-sizing:border-box;padding:0!important;line-height:1!important}
+dialog.it-create-user-dialog .it-create-user-modal-heading > button[aria-label="Close create user form"] svg{display:block;width:18px;height:18px;margin:0!important}
