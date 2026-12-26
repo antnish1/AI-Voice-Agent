@@ -37,14 +37,14 @@ export async function POST(request:Request){
   for(const phone of phones){
    if(!members.has(phone)){rejected.push({phone,reason:"Not in verified original cohort."});continue;}
    const [{data:records,error:callError},{data:suppressions,error:suppressError},{data:customer,error:customerError}]=await Promise.all([
-    db.from("voice_call_records").select("id,status,human_status,output_variables,started_at,attempted_at").eq("dealership_id",campaign.dealership_id).eq("sarvam_campaign_id",launch.sarvam_campaign_id).eq("dialed_number",phone).order("attempted_at",{ascending:false}).limit(1),
+    db.from("voice_call_records").select("id,status,human_status,output_variables,transcript,duration_seconds,started_at,attempted_at").eq("dealership_id",campaign.dealership_id).eq("sarvam_campaign_id",launch.sarvam_campaign_id).eq("dialed_number",phone).order("attempted_at",{ascending:false}).limit(1),
     db.from("crm_contact_suppressions").select("id").eq("dealership_id",campaign.dealership_id).eq("mobile",phone).limit(1),
     db.from("customers").select("do_not_call,consent_status").eq("dealership_id",campaign.dealership_id).eq("mobile",phone).limit(1)
    ]);
    if(callError||suppressError||customerError){rejected.push({phone,reason:"Could not verify current safety checks."});continue;}
    const call=records?.[0],c=customer?.[0],out=(call?.output_variables??{}) as Record<string,unknown>;
    const optedOut=!!suppressions?.length||!!c?.do_not_call||["declined","denied","revoked","withdrawn","opted_out"].includes(String(c?.consent_status??"").toLowerCase());
-   const eligible=manualRetryEligibility({phone,status:String(call?.status??""),humanStatus:call?.human_status as "human"|"voicemail"|"unknown",optedOut,appointment:Boolean(out.booking_reference||out.appointment_id||out.booking_confirmed),completedFeedback:Boolean(out.feedback_completed),callbackPending:Boolean(out.callback_requested)});
+   const eligible=manualRetryEligibility({phone,status:String(call?.status??""),humanStatus:call?.human_status as "human"|"voicemail"|"unknown",optedOut,appointment:Boolean(out.booking_reference||out.appointment_id||out.booking_confirmed),completedFeedback:Boolean(out.feedback_completed),callbackPending:Boolean(out.callback_requested),noConversationEvidence:!call?.transcript&&!out.call_summary&&(!call?.duration_seconds||call.duration_seconds<=0)});
    if(!call||!eligible.eligible){rejected.push({phone,reason:eligible.reason||"No verified final call."});continue;}
    const {data:reservation,error:reserveError}=await db.from("voice_campaign_manual_retry_requests").insert({campaign_id:campaignId,dealership_id:campaign.dealership_id,recipient_phone:phone,source_call_id:call.id,requested_by:user.id,attempts:policy.attempts,interval_minutes:policy.intervalMinutes,scheduled_start:start.toISOString()}).select("id").single();
    if(reserveError||!reservation){rejected.push({phone,reason:"An open retry already exists or reservation failed."});continue;}
