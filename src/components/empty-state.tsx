@@ -1,3 +1,5 @@
+"use client";
+import {usePathname} from "next/navigation";
 import type {ReactNode} from "react";
 import "./empty-state.css";
 type Kind="customers"|"campaigns"|"calls"|"reports"|"agents"|"users"|"documents"|"activity"|"appointments"|"approvals"|"pickup";
@@ -15,6 +17,8 @@ const glyphs:Record<Kind,ReactNode>={
  pickup:<><path d="M88 57h32v23H88zM120 65h12l10 9v6h-22"/><circle cx="99" cy="83" r="6"/><circle cx="132" cy="83" r="6"/></>
 };
 export function EmptyState({kind,title,description,action,compact=false}:{kind:Kind;title:string;description?:string;action?:ReactNode;compact?:boolean}){
+ const pathname=usePathname();
+ const excluded=pathname==="/dashboard" || pathname==="/appointments" && kind==="appointments";
  return <div className={"crm-empty-state"+(compact?" crm-empty-compact":"")}>
- <img className="crm-empty-art" src="/assets/artwork/Glossy%20Clipboard%20with%20Megaphone%20and%20Checkmark.png" alt="" aria-hidden="true" decoding="async" /><h3>{title}</h3>{description&&<p>{description}</p>}{action&&<div className="crm-empty-action">{action}</div>}</div>;
+ {!excluded && <img className="crm-empty-art" src="/assets/artwork/Glossy%20Clipboard%20with%20Megaphone%20and%20Checkmark.png" alt="" aria-hidden="true" decoding="async" />}<h3>{title}</h3>{description&&<p>{description}</p>}{action&&<div className="crm-empty-action">{action}</div>}</div>;
 }
