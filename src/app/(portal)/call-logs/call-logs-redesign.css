@@ -1084,3 +1084,19 @@
  border-color:#55768f!important;color:#f4faff!important;-webkit-text-fill-color:#f4faff!important;
  box-shadow:inset 0 1px 2px #ffffff38,inset 0 -2px 3px #0a192c,0 3px 8px #0005!important;
 }
+
+/* Empty Call Records: paint the entire available table area on hover,
+   not only the fixed-height empty-state row. */
+@media (hover:hover) and (pointer:fine){
+ :root .crm-app .calllogs-reference .calllogs-table-card:has(.calllogs-empty-row):hover,
+ :root .crm-app .calllogs-reference .calllogs-table-card:has(.calllogs-empty-row):hover .tablewrap,
+ :root .crm-app .calllogs-reference .calllogs-table-card:has(.calllogs-empty-row):hover table,
+ :root .crm-app .calllogs-reference .calllogs-table-card:has(.calllogs-empty-row):hover tbody,
+ :root .crm-app .calllogs-reference .calllogs-table-card:has(.calllogs-empty-row):hover .calllogs-empty-row{
+  background:#f1f6fd!important;
+ }
+ :root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-table-card:has(.calllogs-empty-row):hover,
+ :root[data-theme="dark"] .crm-app .calllogs-reference .calllogs-table-card:has(.calllogs-empty-row):hover :is(.tablewrap,table,tbody,.calllogs-empty-row){
+  background:#203348!important;
+ }
+}
