@@ -559,3 +559,23 @@ html body .crm-app .settings-workspace-unified button.settings-ref-password-butt
   opacity:1!important;filter:none!important;
 }
 html body .crm-app .settings-workspace-unified .settings-ref-password-button :is(svg,span){color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+/* Appearance and Theme: two equal columns, every control inline on desktop. */
+@media (min-width: 761px){
+ .crm-app .settings-ref .frontier-layout-settings.frontier-layout-compact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:0;container-type:normal}
+ .crm-app .settings-ref .frontier-appearance-layout-half,.crm-app .settings-ref .frontier-appearance-theme-half{display:flex;align-items:center;flex-wrap:nowrap;justify-content:flex-start;flex:initial;width:100%;min-width:0;gap:clamp(6px,0.8vw,12px)}
+ .crm-app .settings-ref .frontier-appearance-layout-half{padding-right:12px}
+ .crm-app .settings-ref .frontier-appearance-theme-half{padding-left:12px;border-left:1px solid #dbe5f1}
+ .crm-app .settings-ref .frontier-appearance-layout-half .frontier-layout-title,.crm-app .settings-ref .frontier-appearance-theme-half .frontier-theme-title{flex:0 0 auto;white-space:nowrap;margin:0}
+ .crm-app .settings-ref .frontier-appearance-layout-half .frontier-layout-options{display:flex;flex-wrap:nowrap;min-width:0;gap:5px}
+ .crm-app .settings-ref .frontier-appearance-layout-half .frontier-layout-option{white-space:nowrap;padding:6px 7px}
+ .crm-app .settings-ref .frontier-appearance-layout-half .frontier-layout-option svg{width:17px;height:17px;flex-shrink:0}
+ .crm-app .settings-ref .frontier-appearance-theme-half .frontvox-theme-fieldset{flex:0 1 auto;min-width:0;margin:0}
+ .crm-app .settings-ref .frontier-appearance-theme-half .frontvox-theme-switch{flex-wrap:nowrap}
+}
+@media (min-width:761px) and (max-width:1150px){
+ .crm-app .settings-ref .frontier-appearance-layout-half .frontier-layout-title h3,.crm-app .settings-ref .frontier-appearance-theme-half .frontier-theme-title h3{font-size:12px}
+ .crm-app .settings-ref .frontier-appearance-layout-half .frontier-layout-option{padding:5px 4px;font-size:11px}
+ .crm-app .settings-ref .frontier-appearance-theme-half .frontvox-theme-switch label{min-width:0;padding:0 5px}
+}
+:root[data-theme="dark"] .crm-app .settings-ref .frontier-appearance-theme-half{border-left-color:#40566f}
