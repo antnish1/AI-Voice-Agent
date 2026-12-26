@@ -1028,3 +1028,27 @@
 /* Match the Call Logs empty-state illustration size without changing the table height. */
 :root .crm-app .crm-main.ref-main .customers-reference .customers-ref-empty .customers-illustrated-empty img.customers-empty-glossy-art{display:block!important;width:140px!important;height:110px!important;max-width:140px!important;max-height:110px!important;min-width:0!important;min-height:0!important;flex:0 0 auto!important;object-fit:contain!important;margin:0 auto 8px!important}
 @media(max-width:600px){:root .crm-app .crm-main.ref-main .customers-reference .customers-ref-empty .customers-illustrated-empty img.customers-empty-glossy-art{width:120px!important;height:100px!important;max-width:120px!important;max-height:100px!important}}
+
+/* Light theme: a single uninterrupted white background across the empty Customers table. */
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customers-list-panel>.tablewrap:has(.customers-ref-empty),
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customers-list-panel .customers-records-table:has(.customers-ref-empty),
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customers-list-panel .customers-records-table:has(.customers-ref-empty)>tbody,
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customers-list-panel .customers-records-table:has(.customers-ref-empty)>tbody>tr,
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customers-list-panel .customers-records-table td.customers-ref-empty,
+:root:not([data-theme="dark"]) .crm-app .customers-reference .customers-ref-empty>.customers-illustrated-empty{
+ background:#fff!important;background-image:none!important;
+}
+/* Keep the Clear filters button navy in its default, hover, focus and active states. */
+:root .crm-app .customers-reference .customers-ref-empty .customers-illustrated-empty button,
+:root .crm-app .customers-reference .customers-card-grid .customers-illustrated-empty button{
+ background:linear-gradient(180deg,#345b82 0%,#183b63 55%,#102b4d 100%)!important;
+ border:1px solid #173b61!important;color:#fff!important;
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 3px 8px rgba(12,38,69,.22)!important;
+ text-shadow:none!important;
+}
+:root .crm-app .customers-reference .customers-ref-empty .customers-illustrated-empty button:is(:hover,:focus-visible),
+:root .crm-app .customers-reference .customers-card-grid .customers-illustrated-empty button:is(:hover,:focus-visible){
+ background:linear-gradient(180deg,#416c98 0%,#224b77 55%,#14365d 100%)!important;color:#fff!important;
+}
+:root .crm-app .customers-reference .customers-ref-empty .customers-illustrated-empty button:active,
+:root .crm-app .customers-reference .customers-card-grid .customers-illustrated-empty button:active{background:#102b4d!important;color:#fff!important}
