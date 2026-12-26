@@ -170,3 +170,19 @@
 :root[data-theme="dark"] .cp-retry-fields input{background:#25364a!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#4c6075!important}
 :root[data-theme="dark"] button.cp-retry-cancel{background:#2b3b4f!important;color:#e9f3fb!important;-webkit-text-fill-color:#e9f3fb!important;border-color:#4b5d72!important}
 @media(max-width:440px){.cp-retry-overlay{padding:12px!important}.cp-retry-overlay .cp-retry-header,.cp-retry-overlay .cp-retry-body{padding:15px!important}.cp-retry-overlay .cp-retry-footer{padding:12px 15px!important}}
+
+/* Consolidated customer call history */
+.cp-customer-modal{width:min(720px,calc(100vw - 32px))!important;max-height:calc(100dvh - 36px)!important;border-radius:16px!important}
+.cp-customer-modal .ccm-content{overflow-y:auto;max-height:calc(100dvh - 135px)}
+.cp-customer-modal .ccm-attempts{margin:16px 0;padding:16px;border:1px solid #dce6ef;border-radius:12px;background:#f8fafc}
+.cp-customer-modal .ccm-attempts h3{margin:0 0 12px;font-size:14px;font-weight:750;color:#173453}
+.cp-customer-modal .ccm-attempt-list{display:grid;gap:7px}
+.cp-customer-modal .ccm-attempt-item{display:grid;grid-template-columns:110px 1fr 140px;gap:10px;align-items:center;text-align:left;width:100%;min-height:42px;padding:9px 12px;border:1px solid #dbe4ee;border-radius:9px;background:#fff;color:#25435d;box-shadow:none;cursor:pointer;font-size:12px}
+.cp-customer-modal .ccm-attempt-item:hover{border-color:#65b8d1;background:#eff9fc}
+.cp-customer-modal .ccm-attempt-item.is-active{border-color:#0085a9;background:#e8f7fb;box-shadow:inset 3px 0 #0085a9}
+.cp-customer-modal .ccm-attempt-item:focus-visible{outline:2px solid #0085a9;outline-offset:2px}
+:root[data-theme="dark"] .cp-customer-modal .ccm-attempts{background:#1c2b3b;border-color:#354b60}
+:root[data-theme="dark"] .cp-customer-modal .ccm-attempts h3{color:#f0f7ff}
+:root[data-theme="dark"] .cp-customer-modal .ccm-attempt-item{background:#223449;border-color:#3d5368;color:#e6f2fc}
+:root[data-theme="dark"] .cp-customer-modal .ccm-attempt-item.is-active{background:#164557;border-color:#49b6d0}
+@media(max-width:560px){.cp-customer-modal .ccm-attempt-item{grid-template-columns:1fr 1fr!important}.cp-customer-modal .ccm-attempt-item span:last-child{grid-column:1/-1}}

@@ -29,7 +29,7 @@ test("call record logic and mobile overflow are unchanged",()=>{
  assert.match(records,/filtered\.slice\(offset,offset\+15\)\.map/);
  assert.match(records,/<Pagination label="Campaign call record pages" page=\{current\} pages=\{pages\} onChange=\{setPage\}\/>/);
  assert.match(records,/className="cp-clickable-call-row" role="button" tabIndex=\{0\}/);
- assert.match(records,/setSelected\(call\)/);
+ assert.match(records,/setSelected\(group\)/);
  assert.doesNotMatch(records,/<th>Actions<\/th>/);
  assert.match(records,/className="review-download-records"/);
  assert.match(layout,/@media\(max-width:760px\)/);
