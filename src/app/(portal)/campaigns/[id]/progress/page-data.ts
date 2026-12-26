@@ -29,7 +29,13 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
  if(!launch?.sarvam_campaign_id||!["Active","Hold","Ended","Cancelled","Pending"].includes(status))redirect("/campaigns/"+id+"/outbound");
  // Retry campaigns have their own provider IDs. Restrict them to retry requests
  // belonging to this exact campaign and dealership, never all dealership calls.
- const {data:retryRequests,error:retryError}=await supabase.from("voice_campaign_manual_retry_requests")
+ // This audit table is service-role-only (RLS and no authenticated SELECT grant).
+ // Campaign membership was authorized above; use the server-only key for this
+ // narrowly scoped lookup rather than the user's Supabase session.
+ const retryUrl=process.env.NEXT_PUBLIC_SUPABASE_URL,retryKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!retryUrl||!retryKey)throw Error("Secure retry reporting is unavailable.");
+ const retryReader=createClient(retryUrl,retryKey,{auth:{persistSession:false,autoRefreshToken:false}});
+ const {data:retryRequests,error:retryError}=await retryReader.from("voice_campaign_manual_retry_requests")
   .select("provider_campaign_id").eq("campaign_id",id).eq("dealership_id",dealer).not("provider_campaign_id","is",null);
  if(retryError)throw Error("Unable to load linked retry campaigns.");
  const providerCampaignIds=[...new Set([launch.sarvam_campaign_id,...(retryRequests??[]).map(r=>r.provider_campaign_id).filter((v):v is string=>typeof v==="string"&&v.length>0)])];
