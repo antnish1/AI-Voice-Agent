@@ -1097,3 +1097,27 @@
 @media(max-width:900px){
  :root .crm-app .calllogs-reference .calllogs-charts{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Keep empty and short Call Logs tables one continuous surface through pagination. */
+:root .crm-app .calllogs-reference .calllogs-table-card{
+ display:flex;flex-direction:column;min-height:calc(100dvh - 360px);
+ background:var(--calllogs-table-surface,#fff);
+}
+:root .crm-app .calllogs-reference .calllogs-table-card > .tablewrap{
+ flex:1 1 auto;min-height:0;
+ background:var(--calllogs-table-surface,#fff);
+}
+:root .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table,
+:root .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody,
+:root .crm-app .calllogs-reference .calllogs-table-card .calllogs-empty-row{
+ background:var(--calllogs-table-surface,#fff)!important;
+}
+:root .crm-app .calllogs-reference .calllogs-table-card .calllogs-table-footer{
+ margin-top:auto;background:var(--calllogs-table-surface,#fff);
+}
+:root[data-theme="dark"] .crm-app .calllogs-reference{
+ --calllogs-table-surface:var(--panel,#192333);
+}
+@media(max-width:900px){
+ :root .crm-app .calllogs-reference .calllogs-table-card{min-height:400px}
+}
