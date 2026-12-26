@@ -53,3 +53,11 @@
  .crm-app .settings-ref-illustrated-empty .crm-empty-state img.crm-empty-art,
  .crm-app .crm-empty-state.crm-empty-compact img.crm-empty-art{width:120px!important;height:100px!important;max-width:120px!important;max-height:100px!important}
 }
+
+/* Shared colorful 3D empty artwork: no grayscale, masking, blending or faded opacity. */
+.crm-app .crm-empty-state img.crm-empty-art{
+ filter:none!important;-webkit-filter:none!important;
+ opacity:1!important;mix-blend-mode:normal!important;
+ mask-image:none!important;-webkit-mask-image:none!important;
+ image-rendering:auto!important;
+}
