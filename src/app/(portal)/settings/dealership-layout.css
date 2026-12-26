@@ -579,3 +579,16 @@ html body .crm-app .settings-workspace-unified .settings-ref-password-button :is
  .crm-app .settings-ref .frontier-appearance-theme-half .frontvox-theme-switch label{min-width:0;padding:0 5px}
 }
 :root[data-theme="dark"] .crm-app .settings-ref .frontier-appearance-theme-half{border-left-color:#40566f}
+
+/* Workspace: equal-height API/Notifications row and tighter card spacing. */
+@media (min-width:901px){
+ .crm-app .settings-ref .settings-workspace-unified{column-gap:10px!important;row-gap:8px!important;align-items:stretch!important}
+ .crm-app .settings-ref .settings-workspace-unified>.settings-workspace-left>.settings-workspace-api,
+ .crm-app .settings-ref .settings-workspace-unified>.settings-workspace-right>.settings-workspace-notifications{height:100%!important;min-height:0!important;box-sizing:border-box;align-self:stretch!important}
+ .crm-app .settings-ref .settings-workspace-unified>.settings-workspace-right>.settings-workspace-notifications{display:flex;flex-direction:column;justify-content:flex-start}
+ .crm-app .settings-ref .settings-workspace-unified>.settings-workspace-left>.settings-workspace-api{display:flex;flex-direction:column}
+ .crm-app .settings-ref .settings-workspace-unified>.settings-workspace-left>.settings-ref-card:last-child{align-self:stretch}
+}
+.crm-app .settings-ref .settings-workspace-unified{gap:8px!important}
+.crm-app .settings-ref .settings-workspace-left,.crm-app .settings-ref .settings-workspace-right{gap:8px}
+.crm-app .settings-ref .settings-workspace-advanced-merged .frontier-advanced-panel{gap:8px!important}
