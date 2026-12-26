@@ -202,25 +202,44 @@ html[data-theme=dark] .crm-app .campaign-review .review-issue-refresh:hover{back
 :root[data-theme="dark"] .crm-app .campaign-review .review-active-actions button.review-hold{background:#193653!important;color:#93c5fd!important;border-color:#315d9c!important}
 :root[data-theme="dark"] .crm-app .campaign-review .review-active-actions button.review-reject{background:#42232c!important;color:#fda4af!important;border-color:#814354!important}
 
-/* Manual retry actions are not Excel icon buttons: keep full text visible. */
-.crm-app .review-panel button.cp-manual-retry-btn,
-.crm-app .review-panel button.cp-manual-bulk-retry{
- box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
- width:auto!important;min-width:76px!important;max-width:none!important;
- height:34px!important;min-height:34px!important;max-height:none!important;
- padding:0 14px!important;margin:0!important;flex:0 0 auto!important;
- border:1px solid #087c9b!important;border-radius:999px!important;
- background:linear-gradient(180deg,#54c3db 0%,#087c9b 100%)!important;
- background-image:linear-gradient(180deg,#54c3db 0%,#087c9b 100%)!important;
- color:#fff!important;font-size:12px!important;font-weight:700!important;
- line-height:1!important;white-space:nowrap!important;box-shadow:0 2px 5px #087c9b26!important;
+/* Campaign Progress retry controls. Explicit enabled/disabled colors, no inherited glass transparency. */
+:root .crm-app button.cp-manual-retry-btn,
+:root .crm-app button.cp-manual-bulk-retry {
+ appearance:none!important;-webkit-appearance:none!important;
+ box-sizing:border-box!important;display:inline-flex!important;
+ align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;width:auto!important;min-width:82px!important;max-width:none!important;
+ height:36px!important;min-height:36px!important;max-height:36px!important;
+ padding:0 16px!important;margin:0!important;
+ border:1px solid #086c87!important;border-radius:999px!important;
+ background:#087d9d!important;background-image:none!important;
+ color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+ font-size:12px!important;font-weight:750!important;line-height:1!important;
+ letter-spacing:0!important;text-shadow:none!important;white-space:nowrap!important;
+ opacity:1!important;filter:none!important;backdrop-filter:none!important;
+ box-shadow:0 2px 5px #075b762b!important;transform:none!important;
+ transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease!important;
 }
-.crm-app .review-panel button.cp-manual-bulk-retry{min-width:112px!important}
-.crm-app .review-panel button.cp-manual-retry-btn:not(:disabled):hover,
-.crm-app .review-panel button.cp-manual-bulk-retry:not(:disabled):hover{
- background:linear-gradient(180deg,#2cb1d0,#056780)!important;cursor:pointer;
+:root .crm-app button.cp-manual-bulk-retry {min-width:125px!important}
+:root .crm-app button.cp-manual-retry-btn:not(:disabled):is(:hover,:active),
+:root .crm-app button.cp-manual-bulk-retry:not(:disabled):is(:hover,:active){
+ background:#065b76!important;background-image:none!important;border-color:#04465d!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ box-shadow:0 3px 9px #075b7640!important;cursor:pointer!important;
 }
-.crm-app .review-panel button.cp-manual-retry-btn:disabled,
-.crm-app .review-panel button.cp-manual-bulk-retry:disabled{
- opacity:.48!important;cursor:not-allowed!important;box-shadow:none!important;
+:root .crm-app button.cp-manual-retry-btn:focus-visible,
+:root .crm-app button.cp-manual-bulk-retry:focus-visible{
+ outline:3px solid #57bfe0!important;outline-offset:2px!important;
+}
+:root .crm-app button.cp-manual-retry-btn:disabled,
+:root .crm-app button.cp-manual-bulk-retry:disabled{
+ background:#e5eaf0!important;background-image:none!important;
+ border:1px solid #c6d0dc!important;color:#566476!important;
+ -webkit-text-fill-color:#566476!important;opacity:1!important;filter:none!important;
+ text-shadow:none!important;box-shadow:none!important;cursor:not-allowed!important;
+}
+:root[data-theme="dark"] .crm-app button.cp-manual-retry-btn:disabled,
+:root[data-theme="dark"] .crm-app button.cp-manual-bulk-retry:disabled{
+ background:#293647!important;border-color:#46556a!important;
+ color:#c1cad8!important;-webkit-text-fill-color:#c1cad8!important;
 }
