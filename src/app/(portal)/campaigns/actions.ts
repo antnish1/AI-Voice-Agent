@@ -38,30 +38,31 @@ export async function saveCampaignVoice(id:string,dealershipId:string,voice:Camp
   if(!/^[A-Za-z0-9_.-]{3,200}$/.test(agentId)||!Number.isSafeInteger(version)||version<1||version>2147483647||!/^[A-Za-z0-9_.-]{3,200}$/.test(connectionId)||!/^\+[1-9]\d{7,14}$/.test(callerNumber))return {error:"Enter a real Sarvam agent ID, committed version, telephony connection ID and valid caller number."};
   if(agentId==="Conversatio-95f7d6e8-61a2"&&version===77)
    return {error:"Kajal V77 is callback-only. Choose committed Kajal V76 for a normal service reminder campaign."};
-  // Never trust a typed version: check that Sarvam can return this exact immutable version.
-  // Do not let a PSF version switch bypass per-recipient introduction verification.
+  // Use the actual saved campaign configuration, not client-supplied expected fields,
+  // to scope self-service Kajal version-only edits. Other credential edits retain verification.
   const {data:campaignConfig,error:configError}=await supabase.from("campaign_draft_configs").select("configuration").eq("campaign_id",id).eq("dealership_id",dealershipId).maybeSingle();
   if(configError||!campaignConfig)return {error:"Campaign configuration unavailable."};
-  const workflow=(campaignConfig.configuration as {campaign_type?:string})?.campaign_type??"SMR";
+  const configured=campaignConfig.configuration as {campaign_type?:string;agent_label?:string;telephony_label?:string;outgoing_number_label?:string};
+  const workflow=configured.campaign_type??"SMR";
+  if(workflow!=="SMR"&&workflow!=="PSF")return {error:"Unknown campaign workflow."};
   if(workflow==="PSF"&&agentId!=="PSF-KIA-7061c807-0b27")return {error:"PSF campaigns must use the configured Anjali agent."};
   if(workflow==="SMR"&&agentId!=="Conversatio-95f7d6e8-61a2")return {error:"SMR campaigns must use the configured Kajal agent."};
   if(workflow==="PSF"){
    const {data:profile,error:profileError}=await supabase.from("campaign_voice_type_profiles").select("agent_id,connection_id,caller_number,active").eq("dealership_id",dealershipId).eq("campaign_type","PSF").maybeSingle();
    if(profileError||!profile?.active||profile.agent_id!==agentId||profile.connection_id!==connectionId||profile.caller_number!==callerNumber)return {error:"The selected agent and telephony connection do not match the dealership's approved PSF profile."};
   }
-  // Manual PSF selection is explicit and opt-in. Do not claim a typed version was verified.
-  // The provider still receives the exact selected app_version at launch and can reject it.
-  // Kajal v109, v112, v114, v115 and v116 are established committed versions for the configured Kajal
-  // agent. Sarvam's authoring version lookup is unavailable for this account;
-  // do not bind the exception to one campaign UUID. This only permits saving
-  // the selected configuration; launch still enforces recipient, consent,
-  // DNC, schedule and provider checks.
-  const establishedKajalVersion=workflow==="SMR"
-   &&agentId==="Conversatio-95f7d6e8-61a2"
-   &&[109,112,114,115,116].includes(version)
-   &&connectionId==="da3c70ca-71-54c815c4-8db7"
-   &&callerNumber==="+918064272200";
-  if(!(workflow==="PSF"&&manualVersionAcknowledged)&&!establishedKajalVersion){
+  // IT has explicitly selected a committed release. Saving an unlaunched
+  // campaign version is a local configuration edit, not a provider approval.
+  // A version-only change for the established Kajal workflow must not depend
+  // on authoring API permissions or require a new hard-coded release number.
+  // The exact version is pinned by the RPC and sent at launch; live-call,
+  // cohort, DNC, schedule and authorization guards remain independent.
+  const selfServiceKajalVersion=workflow==="SMR"
+   &&agentId==="Conversatio-95f7d6e8-61a2"&&version>=109
+   &&configured.agent_label===agentId
+   &&configured.telephony_label===connectionId
+   &&configured.outgoing_number_label===callerNumber;
+  if(!(workflow==="PSF"&&manualVersionAcknowledged)&&!selfServiceKajalVersion){
   try{
    const {requireProviderConfig}=await import("@/lib/sarvam/outbound-provider");
    const {key,base,org,workspace}=requireProviderConfig();
@@ -128,7 +129,7 @@ export async function saveCampaignVoice(id:string,dealershipId:string,voice:Camp
       reason:error instanceof Error?error.name:"unknown"
      });
     }
-    return {error:"Sarvam could not confirm this exact committed agent version. Ask IT to check Sarvam version access; no settings changed."};
+    return {error:"Sarvam could not confirm this exact committed agent version for the changed agent or telephony settings. Keep the configured agent and connection to edit only the Kajal version; no settings changed."};
    }
   }catch{return {error:"Sarvam version verification is unavailable. No settings changed."};}
   }

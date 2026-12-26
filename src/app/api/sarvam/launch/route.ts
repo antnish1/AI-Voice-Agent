@@ -2,7 +2,8 @@ import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {requireItSuperUser} from "@/lib/it-access";
 import {callingEnabled,sha256,sarvamPost,sarvamPath,friendlySarvamFailure,SarvamRequestError} from "@/lib/sarvam/outbound-provider";
-import {agentCohortSchemas} from "@/lib/sarvam/agent-cohort-schemas";
+import {agentCohortSchemas,modernKajalCrmContract} from "@/lib/sarvam/agent-cohort-schemas";
+import {checkKajalContract} from "@/lib/sarvam/kajal-version-contract";
 import {followUpDate} from "@/lib/sarvam/service-recipients";
 import {earliestCampaignStart,resolveCampaignStart,hasCallingWindow} from "@/lib/sarvam/campaign-start";
 import {normalizePhone,prepareRecipients} from "@/lib/sarvam/recipient-validation";
@@ -97,15 +98,27 @@ export async function POST(request:Request){
   );
   if(isKiaKajalRecipientBatch&&version<109)
    return NextResponse.json({error:"Frontier KIA service campaigns require committed Kajal v109 or later. This draft selected an older global agent version. Save an explicit campaign-specific Kajal version override on a new unlaunched draft before approval. No Sarvam campaign was created."},{status:409});
+  let schema:readonly string[]|undefined=agentCohortSchemas[agent]?.[version];
+  if(!schema){
+   const contract=modernKajalCrmContract(agent,version,workflow);
+   if(contract){
+    // The saved campaign override (or matching active IT defaults) is the
+    // user's committed-version selection. Use the stable CRM mapping when
+    // authoring access is unavailable, without claiming provider verification.
+    // If exact live metadata is accessible, reject a changed variable contract.
+    const check=await checkKajalContract(agent,version,contract);
+    if(check==="changed")return NextResponse.json({error:"The selected Kajal version changed the CRM recipient-variable contract. Review the agent variables before scheduling. No Sarvam campaign was created."},{status:409});
+    schema=contract;
+   }
+  }
+  if(workflow==="PSF"&&!schema)return NextResponse.json({error:"The selected Anjali version has no verified PSF variable schema. No calls started."},{status:409});
+  if(isKiaKajalRecipientBatch&&!schema)
+   return NextResponse.json({error:"The selected Kajal release is outside the supported CRM recipient contract. No Sarvam campaign was created."},{status:409});
   // Recompute after storage and validation, before the payload and its reservation hash are built.
   const submitNow=Date.now();
   start=new Date(resolveCampaignStart(approvedStart.getTime(),submitNow,schedule.start_mode));
   if(start.getTime()<earliestCampaignStart(submitNow)||start>=end||!hasCallingWindow(start,end,schedule.days,schedule.from!,schedule.to!))return NextResponse.json({error:"No valid calling window remains with the required five-minute scheduling buffer. Extend or edit the schedule before starting. No remote campaign was created."},{status:400});
-  const schema=agentCohortSchemas[agent]?.[version];
-  if(workflow==="PSF"&&!schema)return NextResponse.json({error:"The selected Anjali version has no verified PSF variable schema. No calls started."},{status:409});
-  // Unknown Kajal versions must be checked before Sarvam creates a scheduled KIA campaign.
-  if(isKiaKajalRecipientBatch&&!schema)
-   return NextResponse.json({error:"No verified cohort schema exists for this Kajal version. Have IT verify its committed agent variables before using it for Frontier KIA. No Sarvam campaign was created."},{status:409});
+
   // PSF sends only its dedicated post-service variables. Kajal SMR is unchanged.
   if(workflow==="PSF"&&batch.phone_column!=="phone_number")return NextResponse.json({error:"PSF requires the approved typed recipient cohort."},{status:409});
   // Other manual versions retain their existing behavior; known schemas get compatibility filtering.

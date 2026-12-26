@@ -38,7 +38,7 @@ test("committed Kajal v114 has the same 56 verified recipient variables as v112"
  assert.equal(new Set(schemas[114]).size,56);
 });
 
-test("Frontier KIA old and unknown Kajal versions are rejected before provider side effects",()=>{
+test("Frontier KIA older or unsupported Kajal contract is rejected before provider side effects",()=>{
  const start=launch.indexOf("const isKiaKajalRecipientBatch=");
  const old=launch.indexOf("if(isKiaKajalRecipientBatch&&version<109)");
  const unknown=launch.indexOf("if(isKiaKajalRecipientBatch&&!schema)");
@@ -58,11 +58,42 @@ test("the CRM review screen explains the older global version and disables launc
  assert.match(review,/campaign-specific override before approval/);
 });
 
-test("campaign voice changes verify committed versions without accepting drafts",()=>{
+test("campaign voice changes preserve exact verification for non-version-only settings",()=>{
  const actions=readFileSync("src/app/(portal)/campaigns/actions.ts","utf8");
  assert.match(actions,/\/versions"/);
  assert.match(actions,/\["committed","published","deployed"\]/);
  assert.match(actions,/v===version&&isCommitted/);
+ assert.match(actions,/selfServiceKajalVersion/);
  assert.match(actions,/if\(!matches\(exact\)&&!matches\(versions,agentId\)\)/);
  assert.match(actions,/frontvox_save_campaign_voice/);
+});
+
+test("v118 matches the verified v109 56-field contract",()=>{
+ const s=loadSchemas();assert.deepEqual([...s[118]].sort(),[...s[109]].sort());assert.equal(s[118].length,56);
+});
+test("future Kajal SMR releases use the modern stable CRM contract before launch",()=>{
+ const js=ts.transpileModule(schemaSource,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ const mod={exports:{}};Function("module","exports",js)(mod,mod.exports);
+ const resolve=mod.exports.modernKajalCrmContract,agent="Conversatio-95f7d6e8-61a2";
+ for(const v of [117,118,119,250])assert.deepEqual([...resolve(agent,v,"SMR")].sort(),[...loadSchemas()[109]].sort());
+ for(const v of [77,108,118.5,0])assert.equal(resolve(agent,v,"SMR"),undefined);
+ assert.equal(resolve(agent,118,"PSF"),undefined);
+ assert.equal(resolve("unrelated-agent",118,"SMR"),undefined);
+ assert.ok(launch.indexOf("await checkKajalContract")<launch.indexOf("frontvox_reserve_direct_launch"));
+ assert.match(launch,/if\(check==="changed"\)/);assert.match(launch,/schema=contract/);
+ assert.match(launch,/app_version:version/);
+});
+test("read-only contract comparison detects missing fields and never mistakes another version for exact metadata",()=>{
+ const source=readFileSync("src/lib/sarvam/kajal-version-contract.ts","utf8");
+ const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ const mod={exports:{}};Function("require","module","exports",js)(name=>{assert.ok(["server-only","./outbound-provider"].includes(name));return {}},mod,mod.exports);
+ const compare=mod.exports.compareKajalContract,id="Conversatio-95f7d6e8-61a2",contract=loadSchemas()[109];
+ const variables=Object.fromEntries(contract.map(name=>[name,{}]));
+ const config={app_id:id,app_version:119,status:"draft",llm_config:{agent_config:{agent_variables:variables}}};
+ assert.equal(compare({config},id,119,contract),"compatible");
+ assert.equal(compare({config},id,120,contract),"unavailable");
+ assert.equal(compare({config:{...config,app_id:"other"}},id,119,contract),"unavailable");
+ const removed={...variables};delete removed.customer_phone;
+ assert.equal(compare({config:{...config,llm_config:{agent_config:{agent_variables:removed}}}},id,119,contract),"changed");
+ assert.equal(compare({},id,119,contract),"unavailable");
 });
