@@ -10,8 +10,56 @@ const trim=(v:unknown)=>typeof v==="string"?v.trim():"";
 const truthy=(v:unknown)=>v===true||(typeof v==="string"&&v.toLowerCase().trim()==="true");
 const normalRegistration=(v:string)=>v.toUpperCase().replace(/[^A-Z0-9]/g,"");
 const denied=new Set(["declined","denied","revoked","withdrawn","opted_out","no","false","rejected"]);
-const consentWords=/(?:\b(?:yes|confirm|book it|go ahead|please book|please confirm|haan|hanji)\b|हाँ|हां|जी हाँ|जी हां|कन्फर्म|बुक कर|कर दीजिए|कर दो|डाल दो|फाइनल कर दो)/i;
-const audioCheck=/(?:आवाज|आवाज़|सुनाई|सुन पा|लाइन पर|hear(?:ing)?|audible|listening|line par|awaaz|awaz|aawaz)/i;
+// Whole-utterance consent, not keyword matching: a positive word inside a
+// refusal, question, connectivity check or changed request is NOT authorization.
+// The authenticated agent must supply the customer's actual reply to the final
+// readback (exact date, time and service mode), never an earlier acknowledgement.
+const consentReplies=new Set([
+ "yes","yeah","yea","yep","yup","okay","ok","okey","alright","all right","sure","certainly","absolutely",
+ "of course","fine","no problem","no worries","sounds good","that works","works for me","that is fine","thats fine","that is okay","thats okay",
+ "that is correct","thats correct","correct","agreed","i agree","i confirm","confirmed","go ahead","please do","do it",
+ "book","book it","book that","book the appointment","book my appointment","confirm","confirm it","confirm the booking",
+ "confirm my booking","confirm the appointment","schedule it","make the booking","make the appointment",
+ "हाँ","हां","हा","जी","जी हाँ","जी हां","बिल्कुल","बेशक","ठीक","ठीक है","कोई दिक्कत नहीं","कोई परेशानी नहीं","कोई समस्या नहीं","अच्छा ठीक है","सही","सही है","चलो ठीक है",
+ "चलेगा","चल जाएगा","मंजूर है","मंज़ूर है","सहमत हूँ","सहमत हूं","पक्का","पक्का है","कर दीजिए","कर दीजिये","कर दीजिएगा",
+ "कर दो","कर दें","कर देना","करिए","करिये","कीजिए","कीजिये","कर लो","कर लीजिए","कर लीजिये","कर सकते हैं","कर सकते हो",
+ "बुक कर","बुक कर दो","बुक कर दें","बुक कर दीजिए","बुक कर दीजिये","बुक कर लेना",
+ "कन्फर्म कर","कन्फर्म कर दो","कन्फर्म कर दें","कन्फर्म कर दीजिए","कन्फर्म कर दीजिये","कंफर्म कर दो","कंफर्म कर दीजिए",
+ "कन्फर्म","कंफर्म","कन्फर्म है","फिक्स कर दो","फाइनल कर दो","पक्का कर दो","पक्का कर दीजिए","डाल दो","डाल दीजिए",
+ "लगा दो","लगा दीजिए","अपॉइंटमेंट कर दो","अपॉइंटमेंट बुक कर दो","बुकिंग कर दो","बुकिंग कर दीजिए","बुकिंग कर दीजिये",
+ "ओके","ओके जी","ओके कर दो","यस","येस","श्योर","ऑल राइट","गो अहेड",
+ "haan","han","ha","haa","hanji","haanji","ji","jee","bilkul","bilkul sahi","thik","theek","thik hai","theek hai","tik hai",
+ "sahi hai","chalega","koi dikkat nahi","koi problem nahi","koi pareshani nahi","pakka","pakka hai","kar do","kar dena","kar dijiye","kar dijiyega","kar dijiye ga","kar deejiye",
+ "kar de","kar dein","kar lo","kar lijiye","book karo","book kar do","book kar dijiye","confirm kar do",
+ "confirm kar dijiye","confirm kar dein","fix kar do","final kar do","booking kar do","appointment book kar do",
+ "dal do","daal do","laga do","manzoor hai","manjur hai","thik h","theek h"
+]);
+const consentFiller=/^(?:h+m+|m+h+m+|um+|uh+|ह+म्+|हम्म+|हूँ|हूं|उम्+|अच्छा|ji|jee|जी|हाँ|हां|haan|han|yes|yeah|okay|ok|ओके|ठीक है|theek hai|thik hai|sure|please|कृपया|आप|aap|sir|madam|सर|मैम)\s+/u;
+const consentTail=/\s+(?:ji|jee|जी|sir|madam|सर|मैम|please|कृपया|धन्यवाद|thanks|thank you|हाँ|हां|haan|han|yes|okay|ok|ओके|ठीक है|theek hai|thik hai)$/u;
+function classifyBookingConsent(statement:string):"approved"|"clarify"|"declined"{
+ const normalized=statement.normalize("NFKC").toLowerCase().replace(/[\u200b-\u200d\uFEFF]/g,"").trim();
+ if(!normalized||normalized.length>300)return "clarify";
+ // Explicit negation takes precedence even when affirmative words follow.
+ const words=normalized.replace(/['’]/g,"").replace(/[\p{P}\p{S}]/gu," ").replace(/\s+/gu," ").trim();
+ // Exact conventional no-objection responses are affirmative in a final yes/no readback.
+ if(!/[?？]/u.test(normalized)&&consentReplies.has(words))return "approved";
+ if(/(?:\s)(?:ना|na)$/u.test(words)&&/^(?:कर दो|कर दीजिए|बुक कर दो|कन्फर्म कर दो|kar do|kar dijiye|book kar do|confirm kar do)\s+(?:ना|na)$/u.test(words)&&!/[?？]/u.test(normalized))return "approved";
+ if(/(?:^|\s)(?:no|nope|not|never|dont|cannot|cant|cancel|stop|refuse|decline|नहीं|नही|मत|ना|न|रद्द|रुको|nahi|nahin|nai|mat|mana|na)(?:\s|$)/u.test(words))return "declined";
+ if(/[?？]/u.test(normalized)||/(?:आवाज|आवाज़|आवाज़|सुनाई|सुन पा|लाइन पर|hear(?:ing)?|audible|listening|line par|awaaz|awaz|aawaz)/iu.test(normalized))return "clarify";
+ // Strip only leading/trailing conversational fillers; never discard words
+ // from the middle of a reply or infer approval from an unknown statement.
+ let candidate=words;
+ for(let i=0;i<8;i++){
+  if(consentReplies.has(candidate))return "approved";
+  const withoutPrefix=candidate.replace(consentFiller,"").trim();
+  const withoutTail=candidate.replace(consentTail,"").trim();
+  if(consentReplies.has(withoutPrefix)||consentReplies.has(withoutTail))return "approved";
+  const next=withoutPrefix.replace(consentTail,"").trim();
+  if(next===candidate)break;
+  candidate=next;
+ }
+ return "clarify";
+}
 const noCache={"Cache-Control":"private, no-store"};
 function reply(body:Record<string,unknown>,status=200){return Response.json(body,{status,headers:noCache});}
 function reject(error_code:string,message_to_agent:string,status=200){
@@ -67,8 +115,11 @@ export async function POST(request:Request){
  const when=requestedAt(date,time);
  if(!when)return reject("INVALID_REQUEST_DATE_TIME","Ask for a real future date and time before booking.");
  // The time is a preferred time: no capacity/day/slot constraint is applied.
- if(!truthy(b.customer_approved)||!statement||!consentWords.test(statement)||audioCheck.test(statement))
-  return reject("EXPLICIT_CUSTOMER_CONSENT_REQUIRED","Ask for the customer’s explicit agreement to book the stated date and time.");
+ const consent=classifyBookingConsent(statement);
+ if(consent==="declined")
+  return reject("CUSTOMER_BOOKING_DECLINED","The customer's latest reply contains a refusal or negation. Do not book or pressure them. Respect their latest intent; if it is a correction rather than refusal, clarify the changed details before obtaining fresh agreement.");
+ if(!truthy(b.customer_approved)||consent!=="approved")
+  return reject("EXPLICIT_CUSTOMER_CONSENT_REQUIRED","Consent needs clarification; this is NOT a technical booking failure. Keep the selected date, time and service mode. Ask one short confirmation question in the customer's language, then immediately retry frontier_book_appointment with the customer's actual new affirmative reply and customer_approved=true. Do not say the system failed, offer a callback or end the booking flow just because this response was ambiguous. Never book without clear agreement.");
  let pickup:string|null=null,drop:string|null=null;
  if(kind==="pickup"){
   const address=(parts:string[])=>[...new Set(parts.map(x=>x.trim()).filter(Boolean))].join(", ").slice(0,500)||null;
