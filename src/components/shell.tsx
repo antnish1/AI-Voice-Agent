@@ -40,7 +40,7 @@ export function Shell({children,membership,userEmail,userId,displayName,avatarPa
  const reducedMotion=!premiumMotion;
  const [narrowScreen,setNarrowScreen]=useState(false);
  useEffect(()=>{const query=window.matchMedia("(max-width:760px)");const update=()=>setNarrowScreen(query.matches);update();query.addEventListener("change",update);return ()=>query.removeEventListener("change",update);},[]);
- const [collapsed,setCollapsed]=useState(false),[mobile,setMobile]=useState(false),[campaignsExpanded,setCampaignsExpanded]=useState(false),[helpOpen,setHelpOpen]=useState(false);
+ const [collapsed,setCollapsed]=useState(false),[mobile,setMobile]=useState(false),[helpOpen,setHelpOpen]=useState(false);
  const [tooltip,setTooltip]=useState<{name:string;left:number;top:number}|null>(null);
  const [hasMounted,setHasMounted]=useState(false);
  useEffect(()=>{setHasMounted(true);},[]);
@@ -53,7 +53,7 @@ export function Shell({children,membership,userEmail,userId,displayName,avatarPa
  useEffect(()=>{hideTooltip();},[collapsed,narrowScreen,path]);
  const campaignActive=path==="/campaigns"||path.startsWith("/campaigns/")||(isItAdmin&&path==="/approvals");
  const closeMobile=()=>setMobile(false);
- useEffect(()=>{setCampaignsExpanded(campaignActive);setMobile(false);},[path,navigationLayout,campaignActive]);
+ useEffect(()=>{setMobile(false);},[path,navigationLayout,campaignActive]);
  return <div data-motion-preference={preference} className={`app crm-app reference-app ${collapsed?"nav-collapsed":""} ${mobile?"nav-open":""} ${isTopMenu?"frontier-top-layout":""}`}>
   {!isTopMenu&&<motion.aside className="sidebar crm-sidebar ref-sidebar frontier-reference-sidebar" animate={{width:narrowScreen?224:collapsed?68:224}} transition={reducedMotion?{duration:0}:motionTokens.spring}>
    <div className="brand crm-brand ref-brand frontier-sidebar-brand" title="Frontier Voice CRM">
@@ -65,7 +65,7 @@ export function Shell({children,membership,userEmail,userId,displayName,avatarPa
    </div>
    <nav className="frontier-sidebar-nav" aria-label="Main navigation">
     {[...navigation.filter(item=>isItAdmin||(!dealershipHiddenRoutes.has(item.url)&&!["/approvals","/agents"].includes(item.url))),...(isItAdmin?[{name:"User Management",url:"/users",icon:"users" as SidebarIconName}]:[])].map(item=>{
-     const active=item.url==="/campaigns"?campaignActive&&(collapsed||!campaignsExpanded):path===item.url;
+     const active=item.url==="/campaigns"?campaignActive:path===item.url;
      return <div className="frontier-nav-entry" key={item.url}>
        <div className={`frontier-nav-row ${active?"selected":""} ${item.url==="/campaigns"?"frontier-campaign-row":""}`}>{active&&<motion.span layoutId="frontier-active-nav" className="frontier-motion-active-nav" transition={reducedMotion?{duration:0}:motionTokens.spring} aria-hidden="true"/>}
         <Link href={item.url} intentPrefetch={["/dashboard","/campaigns","/customers","/call-logs","/appointments","/callbacks","/driver-assignments","/reports","/pickup-drop"].includes(item.url)} onClick={()=>{hideTooltip();closeMobile();}} title={!collapsed||narrowScreen?item.name:undefined} aria-label={item.name}
@@ -73,14 +73,14 @@ export function Shell({children,membership,userEmail,userId,displayName,avatarPa
          onMouseLeave={hideTooltip}
          onFocus={(e:FocusEvent<HTMLAnchorElement>)=>showTooltip(item.name,e.currentTarget)}
          onBlur={hideTooltip}
-         aria-current={active&&(item.url!=="/campaigns"||collapsed||!campaignsExpanded)?"page":undefined} className={`frontier-nav-link ${active?"active":""} ${["/appointments","/driver-assignments","/callbacks"].includes(item.url)?"frontier-operations-link":""}`}>
+         aria-current={active?"page":undefined} className={`frontier-nav-link ${active?"active":""} ${["/appointments","/driver-assignments","/callbacks"].includes(item.url)?"frontier-operations-link":""}`}>
          <span className="nav-icon"><SidebarIcon name={item.icon} size={21}/></span>
          <span className="nav-label">{item.name}</span>
          {item.url==="/approvals"&&pendingApprovals>0&&<span className="frontier-approval-badge" title={`${pendingApprovals} campaigns awaiting approval`}>{pendingApprovals>99?"99+":pendingApprovals}</span>}
         </Link>
-        {item.url==="/campaigns"&&<button type="button" className="frontier-campaign-toggle" aria-label={campaignsExpanded?"Collapse Campaigns submenu":"Expand Campaigns submenu"} aria-expanded={campaignsExpanded} onClick={()=>{if(collapsed){setCollapsed(false);setCampaignsExpanded(true);}else setCampaignsExpanded(s=>!s);}}><SidebarIcon name="chevron-down" size={16}/></button>}
+        
        </div>
-       {item.url==="/campaigns"&&campaignsExpanded&&!collapsed&&<div className="frontier-campaign-subnav"><Link href="/campaigns" aria-current={path==="/campaigns"?"page":undefined} onClick={closeMobile}><SidebarIcon name="documents" size={15}/><span>All Campaigns</span></Link><Link href="/campaigns/new" aria-current={path==="/campaigns/new"||path.startsWith("/campaigns/new/")?"page":undefined} onClick={closeMobile}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/></svg><span>Create Campaign</span></Link></div>}
+       
       </div>;
     })}
    </nav>
