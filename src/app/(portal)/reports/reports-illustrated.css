@@ -494,3 +494,9 @@
  text-shadow:0 1px 1px #00000033!important;
  padding:5px 11px!important;white-space:nowrap!important;
 }
+
+/* Keep empty report tables consistent with Call Logs, including illustration scale. */
+.crm-app .reports-ref .reports-ref-empty-row:has(.crm-empty-state){height:clamp(340px,calc(100dvh - 390px),720px)!important;vertical-align:middle!important;text-align:center!important;padding:0!important}
+.crm-app .reports-ref .reports-ref-empty-row .crm-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:100%;box-sizing:border-box;padding:20px}
+.crm-app .reports-ref .reports-ref-empty-row .crm-empty-art{width:140px!important;height:110px!important;object-fit:contain}
+@media(max-width:600px){.crm-app .reports-ref .reports-ref-empty-row .crm-empty-art{width:120px!important;height:100px!important}}

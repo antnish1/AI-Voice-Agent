@@ -1200,3 +1200,7 @@
 .crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-content strong{font-size:17px;font-weight:750}
 .crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-content span{font-size:12px;color:var(--bo-muted,#6b7c92)}
 @media(max-width:600px){.crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-cell{height:320px!important}.crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-content img{width:145px;height:140px}}
+
+/* Match the Call Logs illustration scale in Driver Assignments. */
+.crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-content img{width:140px!important;height:110px!important}
+@media(max-width:600px){.crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-content img{width:120px!important;height:100px!important}}

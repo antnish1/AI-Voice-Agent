@@ -37,3 +37,19 @@
 .crm-app .crm-empty-compact img.crm-empty-art{width:110px;height:95px}
 .crm-app .customers-illustrated-empty img.customers-empty-glossy-art{display:block;width:190px;height:160px;max-width:100%;object-fit:contain;margin-inline:auto}
 @media(max-width:600px){.crm-app .crm-empty-state img.crm-empty-art,.crm-app .customers-illustrated-empty img.customers-empty-glossy-art{width:150px;height:130px}}
+
+/* Call Logs-sized shared illustration across empty record tables. */
+.crm-app .crm-empty-state img.crm-empty-art,.crm-app .customers-illustrated-empty img.customers-empty-glossy-art{width:140px!important;height:110px!important;max-width:100%!important;object-fit:contain!important}
+@media(max-width:600px){.crm-app .crm-empty-state img.crm-empty-art,.crm-app .customers-illustrated-empty img.customers-empty-glossy-art{width:120px!important;height:100px!important}}
+
+/* Website-wide record empty states: one artwork size, including compact and nested views. */
+.crm-app .crm-empty-state img.crm-empty-art,
+.crm-app .settings-ref-illustrated-empty .crm-empty-state img.crm-empty-art,
+.crm-app .crm-empty-state.crm-empty-compact img.crm-empty-art{
+ display:block!important;width:140px!important;height:110px!important;max-width:140px!important;max-height:110px!important;min-width:0!important;min-height:0!important;flex:none!important;object-fit:contain!important;margin-inline:auto!important;
+}
+@media(max-width:600px){
+ .crm-app .crm-empty-state img.crm-empty-art,
+ .crm-app .settings-ref-illustrated-empty .crm-empty-state img.crm-empty-art,
+ .crm-app .crm-empty-state.crm-empty-compact img.crm-empty-art{width:120px!important;height:100px!important;max-width:120px!important;max-height:100px!important}
+}
