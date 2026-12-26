@@ -1177,3 +1177,23 @@
   outline:2px solid #2878b8!important;
   outline-offset:3px!important;
 }
+
+
+/* Customer cards: status badge replaces the eye and overflow actions in the header. */
+.crm-app .customers-reference .customer-rich-card .customer-card-head>.customers-consent-tag {
+  flex:0 1 auto;
+  max-width:48%;
+  margin-left:auto;
+  align-self:center;
+  font-size:10px;
+  line-height:1.25;
+  padding:5px 9px;
+  border-radius:999px;
+  overflow-wrap:anywhere;
+}
+.crm-app .customers-reference .customer-rich-card .customer-card-identity {
+  min-width:0;
+}
+.crm-app .customers-reference .customer-rich-card .customer-card-vehicle-heading {
+  justify-content:flex-start;
+}
