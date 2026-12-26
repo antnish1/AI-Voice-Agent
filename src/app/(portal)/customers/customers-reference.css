@@ -44,7 +44,7 @@
 .crm-app .customers-reference .customers-card-grid:has(>.customers-illustrated-empty){display:block;padding:0}
 .crm-app .customers-reference .customers-illustrated-empty{position:relative;isolation:isolate;overflow:hidden;min-height:260px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;padding:15px 12px 25px;text-align:center;white-space:normal;background:#fff}
 .crm-app .customers-reference .customers-illustrated-empty:after{content:none;display:none}
-.crm-app .customers-reference .customers-illustrated-empty svg.customer-art{width:110px;height:128px;animation:customer-float 4s ease-in-out infinite;filter:drop-shadow(0 4px 4px #233e6d14)}
+.crm-app .customers-reference .customers-illustrated-empty svg.customer-art{width:170px;height:128px;animation:customer-float 4s ease-in-out infinite;filter:drop-shadow(0 4px 4px #233e6d14)}
 .crm-app .customers-reference .customers-illustrated-empty h3{font-size:19px;font-weight:800;letter-spacing:-.35px;color:var(--customer-ink);margin:0}
 .crm-app .customers-reference .customers-illustrated-empty p{color:var(--customer-muted);font-size:12px;margin:0 0 5px}
 .crm-app .customers-reference .customers-illustrated-empty button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:150px;min-height:39px;border-radius:11px;font-size:12px;font-weight:650;transition:transform .2s,background .2s}
@@ -65,7 +65,7 @@
 .crm-app .customers-reference .customers-stats .customers-stat .customers-stat-icon{background:transparent!important;color:inherit!important;box-shadow:none!important}
 .crm-app .customers-reference .customers-stat-icon .original-artwork,.crm-app .customers-reference .customers-hero-art .original-artwork{width:100%;height:100%;object-fit:contain;display:block}
 .crm-app .customers-reference .customers-hero-art{top:8px;bottom:8px}
-.crm-app .customers-reference .customers-illustrated-empty .original-artwork{width:110px;height:128px;object-fit:contain}
+.crm-app .customers-reference .customers-illustrated-empty .original-artwork{width:170px;height:128px;object-fit:contain}
 .crm-app .customers-reference .customers-tone-blue>.customers-stat-wave{color:#6ab6f5!important}
 .crm-app .customers-reference .customers-tone-green>.customers-stat-wave{color:#57d9a1!important}
 .crm-app .customers-reference .customers-tone-purple>.customers-stat-wave{color:#bd95f2!important}
@@ -142,10 +142,10 @@
   padding:0;
 }
 .crm-app .customers-reference .customers-table-header .customers-search{
-  flex:0 0 140px;
-  width:140px;
-  min-width:110px;
-  max-width:140px;
+  flex:0 0 190px;
+  width:190px;
+  min-width:170px;
+  max-width:190px;
   min-height:36px;
   height:36px;
   padding:5px 10px;
@@ -200,7 +200,7 @@
   outline-offset:1px;
   box-shadow:0 0 0 3px #4b77b514!important;
 }
-@container(max-width:1140px){
+@container(max-width:1190px){
   .crm-app .customers-reference .customers-table-header{
     align-items:flex-start;
     gap:8px;
@@ -282,7 +282,7 @@
 .crm-app .customers-reference .customers-table-header .customers-table-actions{display:flex;align-items:center;flex:0 0 auto;flex-wrap:nowrap!important;margin-left:auto;gap:8px;white-space:nowrap}
 .crm-app .customers-reference .customers-table-header .customers-table-actions select{flex:0 0 155px;width:155px;min-width:155px;max-width:155px}
 .crm-app .customers-reference .customers-table-header .customers-export{flex:none}
-@media(max-width:1200px){.crm-app .customers-reference .customers-table-header .customers-search{flex-basis:230px;width:230px;min-width:230px;max-width:230px}.crm-app .customers-reference .customers-table-header .customers-table-actions select{flex-basis:100px;width:100px;min-width:100px;max-width:100px}}
+@media(max-width:1200px){.crm-app .customers-reference .customers-table-header .customers-search{flex-basis:230px;width:230px;min-width:230px;max-width:230px}.crm-app .customers-reference .customers-table-header .customers-table-actions select{flex-basis:135px;width:135px;min-width:135px;max-width:135px}}
 
 /* Center each customer list cell and its complete content under its own heading. */
 :root .crm-app .customers-reference .customers-data-table tr > :is(th,td){text-align:center!important;vertical-align:middle!important}
@@ -447,7 +447,7 @@
   font-size:10px;color:#718096;font-weight:500;margin-left:auto;
 }
 .crm-app .customers-reference .customer-profile-history .tablewrap{
-  max-height:140px;overflow:auto;border:1px solid #e7ebf1;border-radius:8px;
+  max-height:190px;overflow:auto;border:1px solid #e7ebf1;border-radius:8px;
 }
 .crm-app .customers-reference .customer-profile-history .customers-data-table{
   width:100%;margin:0;
@@ -706,9 +706,9 @@
  min-width:1250px;
 }
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table tr > :is(th,td):first-child{
- width:110px!important;
- min-width:110px!important;
- max-width:110px!important;
+ width:170px!important;
+ min-width:170px!important;
+ max-width:170px!important;
  box-sizing:border-box;
 }
 :root .crm-app .customers-reference .customers-list-panel .customers-records-table tr > :is(th,td):nth-child(2){
@@ -1025,8 +1025,6 @@
  background:linear-gradient(180deg,#6389ad 0%,#2c5988 42%,#12385f 100%)!important;
 }
 
-/* Keep the shared glossy customer empty-state artwork compact, never full-viewport. */
-:root .crm-app .crm-main.ref-main .customers-reference .customers-ref-empty .customers-illustrated-empty img.customers-empty-glossy-art{
- display:block!important;width:140px!important;height:110px!important;max-width:min(140px,100%)!important;max-height:110px!important;min-width:0!important;min-height:0!important;flex:0 0 auto!important;object-fit:contain!important;margin:0 auto 8px!important;
-}
+/* Match the Call Logs empty-state illustration size without changing the table height. */
+:root .crm-app .crm-main.ref-main .customers-reference .customers-ref-empty .customers-illustrated-empty img.customers-empty-glossy-art{display:block!important;width:140px!important;height:110px!important;max-width:140px!important;max-height:110px!important;min-width:0!important;min-height:0!important;flex:0 0 auto!important;object-fit:contain!important;margin:0 auto 8px!important}
 @media(max-width:600px){:root .crm-app .crm-main.ref-main .customers-reference .customers-ref-empty .customers-illustrated-empty img.customers-empty-glossy-art{width:120px!important;height:100px!important;max-width:120px!important;max-height:100px!important}}
