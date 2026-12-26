@@ -230,3 +230,26 @@
 .crm-app .frontier-mega-navigation .frontier-top-mega-toggle::after {
   content:none!important;
 }
+
+
+/* Remove residual raised styling on the arrow AND its surrounding nav entry. */
+.crm-app .frontier-mega-navigation .frontier-top-nav-entry .frontier-top-mega-toggle,
+.crm-app .frontier-mega-navigation .frontier-top-nav-entry .frontier-top-mega-toggle:hover,
+.crm-app .frontier-mega-navigation .frontier-top-nav-entry .frontier-top-mega-toggle[aria-expanded="true"] {
+  appearance:none!important;
+  background:transparent!important;
+  background-image:none!important;
+  border:none!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  text-shadow:none!important;
+  padding:0 3px!important;
+  min-width:18px!important;
+  min-height:24px!important;
+}
+.crm-app .frontier-mega-navigation .frontier-top-nav-entry .frontier-top-mega-toggle svg{
+  filter:none!important;
+  box-shadow:none!important;
+  background:none!important;
+}
