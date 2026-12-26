@@ -1052,3 +1052,37 @@
  background:linear-gradient(180deg,#4775a2 0%,#23517e 55%,#12345a 100%)!important;
  color:#fff!important;
 }
+
+
+/* List/Grid view: both states remain legible, matching the approved glossy mockup. */
+:root .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions .customers-view-group button:not(.active),
+:root[data-theme="dark"] .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions .customers-view-group button:not(.active) {
+  color:#102e58!important;
+  background:#fff!important;
+  background-image:linear-gradient(180deg,#fff 0%,#fff 55%,#e7f0fb 100%)!important;
+  border:2px solid #193a66!important;
+  box-shadow:inset 0 2px 2px #fff,inset 0 -3px 5px rgba(23,55,98,.14),0 4px 8px rgba(10,32,65,.18)!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+:root .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions .customers-view-group button:not(.active):hover,
+:root[data-theme="dark"] .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions .customers-view-group button:not(.active):hover {
+  color:#092e61!important;
+  background:#e9f5ff!important;
+  background-image:linear-gradient(180deg,#fff 0%,#e9f5ff 55%,#c5e2ff 100%)!important;
+  border-color:#0f4c88!important;
+}
+:root .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions .customers-view-group button.active,
+:root[data-theme="dark"] .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions .customers-view-group button.active {
+  color:#fff!important;
+  background:#0d3976!important;
+  background-image:linear-gradient(165deg,#9bb8dd 0%,#41689f 21%,#123b76 48%,#061d43 80%,#244e85 100%)!important;
+  border:2px solid #102e58!important;
+  opacity:1!important;
+}
+:root .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions .customers-view-group button svg {
+  color:inherit!important;stroke:currentColor!important;opacity:1!important;filter:none!important;
+}
+:root .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions .customers-view-group button:focus-visible {
+  outline:2px solid #3185d5!important;outline-offset:3px!important;
+}
