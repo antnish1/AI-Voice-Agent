@@ -71,7 +71,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
  useEffect(()=>{if(readOnly)return;let active=true;fetch("/api/sarvam/manual-retry?campaignId="+encodeURIComponent(campaign.id),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(active&&Array.isArray(data?.requests))setRetryHistory(data.requests);}).catch(()=>{});return()=>{active=false;};},[campaign.id,readOnly]);
  const activeRetryPhones=new Set(retryHistory.filter(r=>["queued","submitting","submitted","needs_reconciliation"].includes(r.state)).map(r=>r.recipient_phone));
  const [statusFilter,setStatusFilter]=useState("All Statuses");
- const [query,setQuery]=useState(""),[page,setPage]=useState(1),[selected,setSelected]=useState<CampaignCallRecord|null>(null),[exportError,setExportError]=useState("");
+ const [query,setQuery]=useState(""),[page,setPage]=useState(1),[selected,setSelected]=useState<CustomerCallGroup|null>(null),[exportError,setExportError]=useState("");
  const canDownload=!!batch&&!recordError&&columns.length>0&&rows.length>0&&rows.length===batch.eligible_records;
  function downloadRecords(){
   if(!canDownload)return;
