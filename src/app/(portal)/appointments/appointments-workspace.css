@@ -216,3 +216,14 @@ html body .crm-app button.crm-appointment-add-inline:hover{
 html body .crm-app button.crm-appointment-add-inline:active{
   transform:translateY(2px)!important;box-shadow:inset 0 3px 5px #006f9b88,0 1px 3px #0096c566!important;
 }
+
+/* Center glossy empty artwork in record tables (not the Calendar tab). */
+.crm-app .ab-glossy-empty-state{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:clamp(320px,calc(100dvh - 350px),680px);padding:24px!important;text-align:center!important;background:transparent!important}
+.crm-app .ab-glossy-empty-state img{display:block;width:190px;height:185px;max-width:100%;object-fit:contain}
+.crm-app .ab-glossy-empty-state strong{display:block;font-size:16px;font-weight:750;color:#17304d}
+.crm-app .ab-glossy-empty-state span{display:block;font-size:12px;color:#6b7c92}
+.crm-app .ab-reminders .bo-reminder-table td.bo-empty:has(.ab-glossy-empty-state),
+.crm-app .ab-requests td.crm-ops-empty:has(.ab-glossy-empty-state){padding:0!important;vertical-align:middle!important;text-align:center!important;border-bottom:0!important}
+.crm-app .ab-reminders .bo-reminder-table tbody tr:has(.ab-glossy-empty-state),
+.crm-app .ab-requests tbody tr:has(.ab-glossy-empty-state){background:transparent!important}
+@media(max-width:600px){.crm-app .ab-glossy-empty-state{min-height:310px;padding:16px!important}.crm-app .ab-glossy-empty-state img{width:145px;height:145px}}
