@@ -19,6 +19,6 @@ test("compact KPI cards retain accessible filtering without robot artwork",()=>{
  assert.match(ui,/className="cp-kpi-label"/);
  assert.match(ui,/className="cp-kpi-count"/);
  assert.doesNotMatch(ui,/className="cp-kpi-individual-robot"/);
- assert.match(ui,/onClick=\\{\\(\\)=>\\{setFilter\\(k\\.filter\\);\\}\\}/);
+ assert.ok(ui.includes("onClick={()=>{setFilter(k.filter);}}"));
  assert.match(css,/cp-kpi-label/);
 });
