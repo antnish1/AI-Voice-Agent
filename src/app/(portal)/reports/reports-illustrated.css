@@ -514,3 +514,16 @@
 :root:not([data-theme="dark"]) .crm-app .reports-ref .reports-ref-table-card:has(.reports-ref-empty-row) .reports-ref-table-footer{
  background:#fff!important;background-image:none!important;
 }
+
+/* Test Call Reports and every Reports empty table stay pure white, including hover. */
+:root:not([data-theme="dark"]) .crm-app .reports-ref .reports-ref-table tbody tr:has(.reports-ref-empty-row),
+:root:not([data-theme="dark"]) .crm-app .reports-ref .reports-ref-table tbody tr:has(.reports-ref-empty-row):hover,
+:root:not([data-theme="dark"]) .crm-app .reports-ref .reports-ref-table tbody tr:has(.reports-ref-empty-row) > td,
+:root:not([data-theme="dark"]) .crm-app .reports-ref .reports-ref-table tbody tr:has(.reports-ref-empty-row):hover > td,
+:root:not([data-theme="dark"]) .crm-app .reports-ref .reports-ref-table tbody tr:has(.reports-ref-empty-row):focus-within > td,
+:root:not([data-theme="dark"]) .crm-app .reports-ref .reports-ref-table tbody tr:has(.reports-ref-empty-row) .crm-empty-state,
+:root:not([data-theme="dark"]) .crm-app .reports-ref .tablewrap:has(.reports-ref-empty-row),
+:root:not([data-theme="dark"]) .crm-app .reports-ref .tablewrap:has(.reports-ref-empty-row) table,
+:root:not([data-theme="dark"]) .crm-app .reports-ref .tablewrap:has(.reports-ref-empty-row) tbody{
+ background:#fff!important;background-color:#fff!important;
+}
