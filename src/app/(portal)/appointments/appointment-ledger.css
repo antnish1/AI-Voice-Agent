@@ -2513,3 +2513,34 @@
  color:#92233d!important;border-color:#efa8b8!important;
  background:linear-gradient(180deg,#fff9fa 0%,#ffe1e7 35%,#ffc1d0 70%,#ef95ac 100%)!important;
 }
+
+
+/* Appointments: Requests and Booking Reminders occupy the available page height
+   for dealership accounts even when there are no records. */
+@media(min-width:761px){
+ :root:root .crm-app.crm-app .crm-main.ref-main .ab:is([data-appointment-view="requests"],[data-appointment-view="reminders"]){
+  display:flex!important;flex-direction:column!important;
+  min-height:calc(100dvh - 115px)!important;
+ }
+ :root:root .crm-app.crm-app .crm-main.ref-main .ab:is([data-appointment-view="requests"],[data-appointment-view="reminders"])>.ab-panel.ab-illustrated-panel{
+  display:flex!important;flex-direction:column!important;
+  flex:1 1 auto!important;
+  min-height:calc(100dvh - 190px)!important;
+  max-height:none!important;
+ }
+ :root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="requests"] .ab-requests,
+ :root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="reminders"] .ab-reminders{
+  display:flex!important;flex-direction:column!important;
+  flex:1 1 auto!important;min-height:0!important;
+ }
+ :root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="requests"] .crm-appointment-requests,
+ :root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="reminders"] .bo-wrap,
+ :root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="reminders"] .bo-panel{
+  display:flex!important;flex-direction:column!important;
+  flex:1 1 auto!important;min-height:0!important;
+ }
+ :root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="requests"] .crm-appointment-requests>.tablewrap,
+ :root:root .crm-app.crm-app .crm-main.ref-main .ab[data-appointment-view="reminders"] .bo-scroll{
+  flex:1 1 auto!important;min-height:0!important;
+ }
+}
