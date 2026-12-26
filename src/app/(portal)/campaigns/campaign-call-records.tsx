@@ -106,7 +106,26 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
    </table>
   </div>
   <div className="review-pagination"><span>{filtered.length} matching call records · {retryHistory.filter(r=>r.state==="queued").length} retries queued · {retryHistory.filter(r=>r.state==="submitted").length} submitted · {retryHistory.filter(r=>r.state==="needs_reconciliation").length} need review</span><Pagination label="Campaign call record pages" page={current} pages={pages} onChange={setPage}/></div>
-  {retryDialog&&<div className="campaign-call-modal" role="dialog" aria-modal="true" aria-label="Manual retry configuration"><div className="ccm-content" style={{maxWidth:460,margin:"10vh auto",padding:20}}><h2>Manual Retry</h2><p>{retrySelected.length} selected customers</p><label>Additional attempts <input type="number" min={1} max={5} value={retryAttempts} onChange={e=>setRetryAttempts(Number(e.target.value))}/></label><label>Interval (minutes) <input type="number" min={5} max={1440} value={retryInterval} onChange={e=>setRetryInterval(Number(e.target.value))}/></label><p>Earliest permitted calling window. Customers with successful outcomes, conversations or pending callbacks must be excluded by the server.</p><p role="status">{retryMessage||"This will queue the selected customers for the earliest permitted calling window. No immediate call is placed."}</p><button type="button" disabled={retrySubmitting||!retrySelected.length||retryAttempts<1||retryAttempts>5||retryInterval<5||retryInterval>1440} onClick={async()=>{setRetrySubmitting(true);setRetryMessage("");try{const response=await fetch("/api/sarvam/manual-retry",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({campaignId:campaign.id,phones:retrySelected,attempts:retryAttempts,intervalMinutes:retryInterval})});const result=await response.json();if(!response.ok)throw Error(result.error||"Could not queue retry.");setRetryMessage(result.queued+" queued; "+(result.rejected?.length||0)+" rejected. "+(result.message||""));if(result.queued){setRetrySelected([]);const refreshed=await fetch("/api/sarvam/manual-retry?campaignId="+encodeURIComponent(campaign.id),{cache:"no-store"});if(refreshed.ok){const data=await refreshed.json();if(Array.isArray(data.requests))setRetryHistory(data.requests);}}}catch(e){setRetryMessage(e instanceof Error?e.message:"Retry request failed.");}finally{setRetrySubmitting(false);}}}>{retrySubmitting?"Queuing...":"Queue Retry"}</button><button type="button" onClick={()=>setRetryDialog(false)}>Close</button></div></div>}
+  {retryDialog&&<div className="campaign-call-modal cp-retry-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!retrySubmitting)setRetryDialog(false);}}>
+   <div className="cp-retry-dialog" role="dialog" aria-modal="true" aria-labelledby="cp-retry-heading">
+    <div className="cp-retry-header">
+     <div className="cp-retry-heading"><span className="cp-retry-icon" aria-hidden="true">↻</span><div><h2 id="cp-retry-heading">{retrySelected.length===1?"Retry Call":"Bulk Retry"}</h2><span>{retrySelected.length} {retrySelected.length===1?"customer":"customers"} selected</span></div></div>
+     <button type="button" className="cp-retry-close" aria-label="Close retry dialog" disabled={retrySubmitting} onClick={()=>setRetryDialog(false)}>×</button>
+    </div>
+    <div className="cp-retry-body">
+     <div className="cp-retry-fields">
+      <label htmlFor="cp-retry-attempts">Additional attempts<input id="cp-retry-attempts" type="number" min={1} max={5} value={retryAttempts} onChange={e=>setRetryAttempts(Number(e.target.value))}/></label>
+      <label htmlFor="cp-retry-interval">Interval (min)<input id="cp-retry-interval" type="number" min={5} max={1440} value={retryInterval} onChange={e=>setRetryInterval(Number(e.target.value))}/></label>
+     </div>
+     <div className="cp-retry-schedule"><span aria-hidden="true">◷</span> Next permitted calling window</div>
+     {retryMessage&&<p className="cp-retry-feedback" role="status">{retryMessage}</p>}
+    </div>
+    <div className="cp-retry-footer">
+     <button type="button" className="cp-retry-cancel" disabled={retrySubmitting} onClick={()=>setRetryDialog(false)}>Cancel</button>
+     <button type="button" className="cp-retry-confirm" disabled={retrySubmitting||!retrySelected.length||retryAttempts<1||retryAttempts>5||retryInterval<5||retryInterval>1440} onClick={async()=>{setRetrySubmitting(true);setRetryMessage("");try{const response=await fetch("/api/sarvam/manual-retry",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({campaignId:campaign.id,phones:retrySelected,attempts:retryAttempts,intervalMinutes:retryInterval})});const result=await response.json();if(!response.ok)throw Error(result.error||"Could not queue retry.");setRetryMessage(result.queued+" queued; "+(result.rejected?.length||0)+" rejected. "+(result.message||""));if(result.queued){setRetrySelected([]);const refreshed=await fetch("/api/sarvam/manual-retry?campaignId="+encodeURIComponent(campaign.id),{cache:"no-store"});if(refreshed.ok){const data=await refreshed.json();if(Array.isArray(data.requests))setRetryHistory(data.requests);}}}catch(e){setRetryMessage(e instanceof Error?e.message:"Retry request failed.");}finally{setRetrySubmitting(false);}}>{retrySubmitting?"Queuing…":"Queue Retry"}</button>
+    </div>
+   </div>
+  </div>}
   {selected&&<CampaignCallDetails key={selected.id} call={selected} onClose={()=>setSelected(null)}/>}
  </section>;
 }
