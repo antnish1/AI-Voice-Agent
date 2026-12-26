@@ -544,3 +544,18 @@ html body .crm-app button.settings-ref-card-action.settings-change-password-glos
 .crm-app .settings-workspace-unified .settings-ref-password-button:hover {
  background:linear-gradient(180deg,#ffb3bc,#f83950 38%,#c60026)!important
 }
+
+
+/* Workspace Security: ruby red in the resting state as well as hover.
+   Target the actual unified-workspace password button, not the legacy profile action. */
+html body .crm-app .settings-ref .settings-workspace-unified .settings-workspace-security-stack .settings-ref-password-button:is(:not(:hover),:hover,:focus-visible):not(:disabled),
+html body .crm-app .settings-workspace-unified button.settings-ref-password-button:is(:not(:hover),:hover,:focus-visible):not(:disabled){
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  background-color:#d60027!important;
+  background-image:radial-gradient(ellipse 80% 42% at 48% 0%,#ffffff9c,transparent 95%),linear-gradient(180deg,#ffa4ae 0%,#fa3853 25%,#df002b 59%,#980019 100%)!important;
+  border:1px solid #b90027!important;border-top-color:#ffb7c0!important;
+  box-shadow:inset 0 2px 2px #ffffffb3,inset 0 -3px 4px #60000d99,0 3px 8px #a6002e66!important;
+  text-shadow:0 1px 2px #660012!important;
+  opacity:1!important;filter:none!important;
+}
+html body .crm-app .settings-workspace-unified .settings-ref-password-button :is(svg,span){color:#fff!important;-webkit-text-fill-color:#fff!important}
