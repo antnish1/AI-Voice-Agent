@@ -130,8 +130,21 @@ export async function POST(req:NextRequest){
  }
  // Never take a tenant ID from a webhook payload or metadata. The verified Sarvam
  // campaign ID must already be explicitly linked to an internal CRM campaign.
- const {data:link,error:lookupError}=await admin.from("voice_campaign_links").select("dealership_id,agent_id,campaign_id").eq("sarvam_campaign_id",campaign).maybeSingle();
+ const {data:originalLink,error:lookupError}=await admin.from("voice_campaign_links").select("dealership_id,agent_id,campaign_id").eq("sarvam_campaign_id",campaign).maybeSingle();
  if(lookupError)return fail(503,"Campaign lookup unavailable");
+ let link=originalLink;
+ if(!link){
+  const {data:retry,error:retryError}=await admin.from("voice_campaign_manual_retry_requests")
+   .select("campaign_id,dealership_id,recipient_phone,state").eq("provider_campaign_id",campaign).maybeSingle();
+  if(retryError)return fail(503,"Retry campaign lookup unavailable");
+  if(retry&&["submitting","submitted","completed","needs_reconciliation"].includes(retry.state)){
+   const {data:snapshot,error:snapshotError}=await admin.from("voice_campaign_input_snapshots")
+    .select("agent_id").eq("campaign_id",retry.campaign_id).eq("dealership_id",retry.dealership_id).maybeSingle();
+   if(snapshotError||!snapshot)return fail(503,"Retry agent verification unavailable");
+   if(normalizePhone(phone??"")!==normalizePhone(retry.recipient_phone))return fail(422,"Retry recipient mismatch");
+   link={campaign_id:retry.campaign_id,dealership_id:retry.dealership_id,agent_id:snapshot.agent_id};
+  }
+ }
  if(!link)return fail(422,"Unlinked Sarvam campaign");
  if(link.agent_id!==agent)return fail(422,"Agent/campaign mismatch");
  const record={
@@ -145,6 +158,17 @@ export async function POST(req:NextRequest){
  const transcript=preferTranscript(existing.data?.transcript??prior.data?.transcript,safeTranscript(payload.interaction_transcript));const savedRecord={...record,...(transcript.length?{transcript}:{})};
  const {error:saveError}=existing.data?await admin.from("voice_call_records").update(savedRecord).eq("id",existing.data.id).eq("dealership_id",link.dealership_id):await admin.from("voice_call_records").upsert(savedRecord,{onConflict:"dealership_id,sarvam_attempt_id"});
  if(saveError)return fail(503,"Unable to persist verified call result");
+ // Link every signed provider attempt to the originating manual retry audit.
+ if(!originalLink){
+  const {data:retryLink,error:retryLookupError}=await admin.from("voice_campaign_manual_retry_requests")
+   .select("id").eq("provider_campaign_id",campaign).maybeSingle();
+  if(retryLookupError||!retryLink)return fail(503,"Manual retry lookup unavailable");
+  const {error:auditError}=await admin.from("voice_campaign_manual_retry_events").insert({
+   retry_request_id:retryLink.id,event_type:"signed_call_outcome",
+   detail:{provider_attempt_id:attempt,status,provider_campaign_id:campaign}
+  });
+  if(auditError)return fail(503,"Manual retry outcome audit unavailable");
+ }
  // Convert verified post-call outcomes into private staff tasks only after the
  // signed provider record is safely persisted. Duplicate webhook deliveries are
  // idempotent via source_call_record_id/unique CRM action constraints.
