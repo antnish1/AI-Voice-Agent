@@ -1009,3 +1009,18 @@
   box-shadow:inset 0 2px 2px rgba(255,255,255,.78),inset 0 -3px 4px rgba(0,55,33,.5),0 4px 9px rgba(4,100,63,.28)!important;
   text-shadow:0 1px 2px rgba(0,59,37,.8)!important;
 }
+
+/* Customers empty state: Clear filters is navy by default, not only on hover. */
+:root .crm-app .customers-reference .customers-illustrated-empty button,
+:root .crm-app .customers-reference .customers-ref-empty .customers-illustrated-empty button{
+ color:#fff!important;
+ background:linear-gradient(180deg,#557b9f 0%,#244b76 42%,#102f54 100%)!important;
+ border:1px solid #173d66!important;
+ box-shadow:inset 0 1px 1px #ffffffb3,inset 0 -2px 3px #09233e88,0 3px 7px #102f5433!important;
+ text-shadow:0 1px 1px #09233e!important;
+}
+:root .crm-app .customers-reference .customers-illustrated-empty button:is(:hover,:focus-visible),
+:root .crm-app .customers-reference .customers-ref-empty .customers-illustrated-empty button:is(:hover,:focus-visible){
+ color:#fff!important;
+ background:linear-gradient(180deg,#6389ad 0%,#2c5988 42%,#12385f 100%)!important;
+}
