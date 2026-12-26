@@ -1217,3 +1217,54 @@
   font-weight:700!important;
   overflow-wrap:anywhere;
 }
+
+
+/* Empty customer table: center the message in the available table body, not at the top. */
+:root .crm-app .crm-main.ref-main .customers-reference .customers-list-panel .tablewrap:has(.customers-ref-empty) {
+  display:flex!important;
+  flex:1 1 auto!important;
+  min-height:300px!important;
+}
+:root .crm-app .crm-main.ref-main .customers-reference .customers-list-panel .customers-records-table:has(.customers-ref-empty) {
+  width:100%!important;
+  height:100%!important;
+  min-height:300px!important;
+}
+:root .crm-app .crm-main.ref-main .customers-reference .customers-records-table:has(.customers-ref-empty)>tbody {
+  height:100%!important;
+}
+:root .crm-app .crm-main.ref-main .customers-reference .customers-records-table:has(.customers-ref-empty)>tbody>tr {
+  height:100%!important;
+}
+:root .crm-app .crm-main.ref-main .customers-reference td.customers-ref-empty {
+  height:100%!important;
+  vertical-align:middle!important;
+  text-align:center!important;
+}
+:root .crm-app .crm-main.ref-main .customers-reference td.customers-ref-empty>.customers-illustrated-empty {
+  margin:auto!important;
+  width:100%!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+/* Solid navy Clear filters button, legible in normal, hover and focus states. */
+:root .crm-app .crm-main.ref-main .customers-reference .customers-illustrated-empty>button,
+:root .crm-app .crm-main.ref-main .customers-reference td.customers-ref-empty .customers-illustrated-empty>button {
+  background:#12365f!important;
+  background-image:none!important;
+  color:#fff!important;
+  border:1px solid #12365f!important;
+  text-shadow:none!important;
+  box-shadow:none!important;
+  opacity:1!important;
+}
+:root .crm-app .crm-main.ref-main .customers-reference .customers-illustrated-empty>button:is(:hover,:focus-visible),
+:root .crm-app .crm-main.ref-main .customers-reference td.customers-ref-empty .customers-illustrated-empty>button:is(:hover,:focus-visible) {
+  background:#1c4979!important;
+  background-image:none!important;
+  color:#fff!important;
+  border-color:#1c4979!important;
+  text-shadow:none!important;
+}
