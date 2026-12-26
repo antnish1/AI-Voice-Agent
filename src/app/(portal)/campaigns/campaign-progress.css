@@ -985,3 +985,31 @@
 .crm-app .cp-page .review-table .cp-call-record-badge[title="Voicemail"]{background:#6944a8!important;background-image:none!important;border-color:#6944a8!important;color:#fff!important;box-shadow:none!important}
 .crm-app .cp-page .review-table .cp-call-record-badge[title="Failed"]{background:#b72c3d!important;background-image:none!important;border-color:#b72c3d!important;color:#fff!important;box-shadow:none!important}
 .crm-app .cp-page .review-table .cp-call-record-badge[title="Pending"]{background:#64748b!important;background-image:none!important;border-color:#64748b!important;color:#fff!important;box-shadow:none!important}
+
+
+/* Let vertical wheel gestures over Call Records scroll the page, not get trapped
+   in the table's nested scrolling region. Keep horizontal table scrolling. */
+@media (min-width:761px){
+  .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded)){
+    height:auto!important;
+    min-height:calc(100dvh - 115px)!important;
+    overflow:visible!important;
+  }
+  .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded))>.cp-uploaded-records,
+  .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded))>.cp-uploaded-records>.review-panel{
+    height:auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+    flex:0 0 auto!important;
+  }
+  .crm-app .crm-main.ref-main .cp-page:not(:has(> .cp-analytics.is-expanded))>.cp-uploaded-records>.review-panel>.review-table{
+    height:auto!important;
+    max-height:none!important;
+    min-height:0!important;
+    flex:0 0 auto!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    overscroll-behavior-y:auto!important;
+    overscroll-behavior-x:auto!important;
+  }
+}
