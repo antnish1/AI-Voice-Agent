@@ -2055,3 +2055,32 @@ h1,h2,h3,h4,h5,h6,strong,b,th{font-weight:600}
  background-image:linear-gradient(180deg,#f4fbff,#b7e4ff 80%,#eaf7ff)!important;
  color:#125c99!important;
 }
+
+
+/* Site-wide table wheel-scroll chaining.
+   Nested data tables must not trap vertical wheel gestures at their boundaries.
+   Preserve intentional modal/sidebar scrolling and horizontal overflow. */
+@supports (overscroll-behavior-y: auto) {
+  .crm-app :is(
+    .review-table,
+    .cp-table,
+    .table-scroll,
+    .table-scroll-container,
+    .data-table-wrapper,
+    .table-responsive,
+    .overflow-x-auto
+  ) {
+    overscroll-behavior-y:auto!important;
+  }
+  .crm-app :is(
+    .review-table,
+    .cp-table,
+    .table-scroll,
+    .table-scroll-container,
+    .data-table-wrapper,
+    .table-responsive,
+    .overflow-x-auto
+  ):not(.scroll-y-enabled) {
+    touch-action:pan-x pan-y!important;
+  }
+}
