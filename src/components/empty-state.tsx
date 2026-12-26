@@ -1,3 +1,5 @@
+"use client";
+import {usePathname} from "next/navigation";
 import type {ReactNode} from "react";
 import "./empty-state.css";
 type Kind="customers"|"campaigns"|"calls"|"reports"|"agents"|"users"|"documents"|"activity"|"appointments"|"approvals"|"pickup";
@@ -15,13 +17,8 @@ const glyphs:Record<Kind,ReactNode>={
  pickup:<><path d="M88 57h32v23H88zM120 65h12l10 9v6h-22"/><circle cx="99" cy="83" r="6"/><circle cx="132" cy="83" r="6"/></>
 };
 export function EmptyState({kind,title,description,action,compact=false}:{kind:Kind;title:string;description?:string;action?:ReactNode;compact?:boolean}){
+ const pathname=usePathname();
+ const excluded=pathname==="/dashboard";
  return <div className={"crm-empty-state"+(compact?" crm-empty-compact":"")}>
- <svg viewBox="0 0 250 175" aria-hidden="true" className="crm-empty-art" fill="none">
- <ellipse cx="122" cy="158" rx="87" ry="9" fill="var(--empty-cloud)"/><circle cx="51" cy="99" r="25" fill="var(--empty-cloud)"/><circle cx="193" cy="91" r="31" fill="var(--empty-cloud)"/>
- <rect x="66" y="18" width="98" height="132" rx="13" fill="var(--empty-paper)" stroke="var(--empty-edge)" strokeWidth="2"/><rect x="91" y="12" width="49" height="13" rx="6.5" fill="#4c91dc"/><path d="M104 18h23" stroke="#bce9ff" strokeWidth="4" strokeLinecap="round"/>
- <g stroke="var(--empty-symbol)" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round">{glyphs[kind]}</g>
- <path d="M90 109h49m-49 13h40m-40 12h28" stroke="var(--empty-edge)" strokeWidth="5" strokeLinecap="round"/>
- <circle cx="180" cy="109" r="22" fill="var(--empty-paper)" stroke="#438de4" strokeWidth="5"/><path d="m196 126 20 20" stroke="#3479ca" strokeWidth="6" strokeLinecap="round"/>
- <path d="M38 41v14m-7-7h14m140-21v14m-7-7h14M45 133l4 7 7 4-7 4-4 7-4-7-7-4 7-4z" stroke="#83b9f5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="m38 96 7 7 12-14" stroke="#10aaa5" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
- </svg><h3>{title}</h3>{description&&<p>{description}</p>}{action&&<div className="crm-empty-action">{action}</div>}</div>;
+ {!excluded && <img className="crm-empty-art" src="/assets/artwork/Glossy%20Clipboard%20with%20Megaphone%20and%20Checkmark.png" alt="" aria-hidden="true" decoding="async" />}<h3>{title}</h3>{description&&<p>{description}</p>}{action&&<div className="crm-empty-action">{action}</div>}</div>;
 }
