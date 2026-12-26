@@ -61,7 +61,9 @@ test("driver queue pages filtered records while retaining empty state and operat
  assert.match(driver,/filteredRows\.slice\(pageStart,pageStart\+DRIVER_PAGE_SIZE\)/);
  assert.match(driver,/useEffect\(\(\)=>\{setPage\(1\);\},\[search,filterStatus\]\)/);
  assert.match(queue,/\{pageRows\.map\(r=>/);
- assert.match(queue,/!filteredRows\.length&&<tr>/);
+ assert.match(queue,/!filteredRows\.length&&<tr className="bo-glossy-empty-row">/);
+ assert.match(queue,/bo-glossy-empty-content/);
+ assert.match(queue,/Glossy%20Clipboard%20with%20Megaphone%20and%20Checkmark\.png/);
  assert.match(queue,/<Pagination label="Driver assignment pages" page=\{currentPage\} pages=\{pages\} onChange=\{setPage\}\/>/);
  assert.match(queue,/className="bo-driver-pagination"/);
  assert.match(queue,/open\(r\.booking\)/);
