@@ -83,3 +83,42 @@
 :root:is([data-motion-preference="minimal"],[data-motion-preference="off"]) .customer-profile-portal-root *{animation:none!important;transition-duration:0ms!important}
 
 .frontier-notification-wrap{position:relative;flex:none}.frontier-notification-button{position:relative;display:grid;place-items:center;cursor:pointer;color:inherit}.frontier-notification-count{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 3px;border-radius:10px;background:#b42335;color:white;font-size:10px;line-height:17px;text-align:center}.frontier-notification-panel{position:absolute;z-index:100;right:0;top:calc(100% + 10px);width:min(290px,calc(100vw - 32px));padding:16px;border:1px solid #94a3b84d;border-radius:12px;background:var(--premium-notification-bg,#fff);color:var(--premium-notification-fg,#182b45);box-shadow:0 10px 30px #15365b25;display:grid;gap:10px}.frontier-notification-panel h3,.frontier-notification-panel p{margin:0}.frontier-notification-panel small{opacity:.75;font-size:11px}.frontier-notification-panel a{color:inherit;text-decoration:underline}.dark .frontier-notification-panel,[data-theme="dark"] .frontier-notification-panel{--premium-notification-bg:#182334;--premium-notification-fg:#e8eef7}
+
+
+/* Settings: compact Animation Preferences without changing other glossy controls. */
+.crm-app .settings-ref .frontier-motion-settings fieldset {
+  display:flex!important;
+  flex-wrap:wrap!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  gap:8px!important;
+}
+.crm-app .settings-ref .frontier-motion-settings .frontier-motion-option {
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:105px!important;
+  min-height:30px!important;
+  height:30px!important;
+  box-sizing:border-box!important;
+  padding:4px 12px!important;
+  gap:7px!important;
+  border-radius:999px!important;
+  font-size:12px!important;
+  line-height:1!important;
+  justify-content:center!important;
+}
+.crm-app .settings-ref .frontier-motion-settings .frontier-motion-option input {
+  width:13px!important;
+  height:13px!important;
+  margin:0!important;
+}
+.crm-app .settings-ref .frontier-motion-settings .frontier-motion-option strong {
+  font-size:12px!important;
+  line-height:1.2!important;
+}
+@media(max-width:420px) {
+  .crm-app .settings-ref .frontier-motion-settings .frontier-motion-option {
+    min-width:0!important;
+    padding-inline:9px!important;
+  }
+}
