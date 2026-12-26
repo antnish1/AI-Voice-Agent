@@ -106,7 +106,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
    </table>
   </div>
   <div className="review-pagination"><span>{filtered.length} matching call records · {retryHistory.filter(r=>r.state==="queued").length} retries queued · {retryHistory.filter(r=>r.state==="submitted").length} submitted · {retryHistory.filter(r=>r.state==="needs_reconciliation").length} need review</span><Pagination label="Campaign call record pages" page={current} pages={pages} onChange={setPage}/></div>
-  {retryDialog&&<div className="campaign-call-modal cp-retry-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!retrySubmitting)setRetryDialog(false);}}>
+  {retryDialog&&<div className="cp-retry-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!retrySubmitting)setRetryDialog(false);}}>
    <div className="cp-retry-dialog" role="dialog" aria-modal="true" aria-labelledby="cp-retry-heading">
     <div className="cp-retry-header">
      <div className="cp-retry-heading"><span className="cp-retry-icon" aria-hidden="true">↻</span><div><h2 id="cp-retry-heading">{retrySelected.length===1?"Retry Call":"Bulk Retry"}</h2><span>{retrySelected.length} {retrySelected.length===1?"customer":"customers"} selected</span></div></div>
