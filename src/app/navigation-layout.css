@@ -213,3 +213,20 @@
 
 /* The shared overlay follows the hovered entry; horizontal bounds are computed from its measured width. */
 .frontier-mega-navigation .frontier-top-mega-panel{right:auto;max-width:calc(100% - 14px);box-sizing:border-box;transform-origin:top left}
+
+
+/* Top menu chevrons: flat, unobtrusive controls (no 3D/glossy finish). */
+.crm-app .frontier-mega-navigation .frontier-top-mega-toggle,
+.crm-app .frontier-mega-navigation .frontier-top-mega-toggle:is(:hover,:focus-visible,[aria-expanded="true"]) {
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  border:0!important;
+  filter:none!important;
+  transform:none!important;
+}
+.crm-app .frontier-mega-navigation .frontier-top-mega-toggle::before,
+.crm-app .frontier-mega-navigation .frontier-top-mega-toggle::after {
+  content:none!important;
+}
