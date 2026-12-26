@@ -165,7 +165,7 @@ export async function POST(req:NextRequest){
   if(retryLookupError||!retryLink)return fail(503,"Manual retry lookup unavailable");
   const {error:auditError}=await admin.from("voice_campaign_manual_retry_events").insert({
    retry_request_id:retryLink.id,event_type:"signed_call_outcome",
-   detail:{provider_attempt_id:attempt,status,human_status:record.human_status,provider_campaign_id:campaign}
+   detail:{provider_attempt_id:attempt,status,provider_campaign_id:campaign}
   });
   if(auditError)return fail(503,"Manual retry outcome audit unavailable");
  }
