@@ -86,46 +86,87 @@
 @media(max-width:680px){.campaign-call-modal .ccm-report-fields dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.campaign-call-modal .ccm-report-fields dl{grid-template-columns:1fr}}
 
-/* Compact manual retry dialog; separate from full call-details modal. */
-.crm-app .campaign-call-modal.cp-retry-overlay{
- position:fixed!important;inset:0!important;z-index:1000!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;
- margin:0!important;padding:16px!important;box-sizing:border-box!important;
- border:0!important;border-radius:0!important;background:rgba(10,25,43,.52)!important;
- backdrop-filter:blur(3px);overflow-y:auto!important;box-shadow:none!important;
+/* Independent compact retry dialog. Never inherit the full call-details modal. */
+.cp-retry-overlay{
+ position:fixed!important;inset:0!important;z-index:9999!important;
+ display:grid!important;place-items:center!important;
+ width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:20px!important;box-sizing:border-box!important;
+ border:0!important;border-radius:0!important;
+ background:rgba(9,22,40,.58)!important;backdrop-filter:blur(4px);
+ overflow:auto!important;box-shadow:none!important;
 }
-.crm-app .cp-retry-dialog{
- width:min(420px,100%)!important;max-height:calc(100dvh - 32px);
- border:1px solid #dce5ef;border-radius:16px;background:#fff;color:#172b46;
- box-shadow:0 20px 55px #071b3640;overflow:auto;
+.cp-retry-overlay .cp-retry-dialog{
+ box-sizing:border-box!important;width:min(410px,100%)!important;
+ height:auto!important;max-height:calc(100dvh - 40px)!important;
+ margin:auto!important;padding:0!important;
+ border:1px solid #dce5ed!important;border-radius:16px!important;
+ background:#fff!important;color:#182c46!important;
+ box-shadow:0 22px 70px rgba(8,25,47,.28)!important;
+ overflow:hidden!important;
 }
-.crm-app .cp-retry-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 14px;border-bottom:1px solid #e6ebf2}
-.crm-app .cp-retry-heading{display:flex;align-items:center;gap:11px}
-.crm-app .cp-retry-icon{display:grid;place-items:center;width:37px;height:37px;flex:none;border-radius:11px;background:#e5f4f9;color:#087d9d;font-size:26px;font-weight:700}
-.crm-app .cp-retry-heading h2{font-size:17px;font-weight:750;line-height:1.25;margin:0;color:inherit}
-.crm-app .cp-retry-heading span:not(.cp-retry-icon){display:block;margin-top:3px;font-size:12px;color:#66758a}
-.crm-app .cp-retry-close{width:28px;height:28px;min-width:28px;padding:0;border:0;border-radius:7px;background:transparent;color:#68788c;font-size:23px;line-height:1;cursor:pointer}
-.crm-app .cp-retry-close:hover{background:#eef3f7;color:#193651}
-.crm-app .cp-retry-body{padding:18px 20px 16px}
-.crm-app .cp-retry-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.crm-app .cp-retry-fields label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:650;color:#45556b}
-.crm-app .cp-retry-fields input{box-sizing:border-box;width:100%;height:38px;padding:0 11px;border:1px solid #cdd9e5;border-radius:9px;background:#fff;color:#172b46;font:600 14px inherit;outline:0;box-shadow:none}
-.crm-app .cp-retry-fields input:focus{border-color:#087d9d;box-shadow:0 0 0 2px #087d9d22}
-.crm-app .cp-retry-schedule{display:flex;align-items:center;gap:7px;margin-top:14px;color:#68788c;font-size:12px}
-.crm-app .cp-retry-schedule span{font-size:16px;color:#087d9d}
-.crm-app .cp-retry-feedback{margin:12px 0 0;padding:9px 10px;border-radius:8px;background:#e9f5fa;color:#145a73;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
-.crm-app .cp-retry-footer{display:flex;justify-content:flex-end;gap:9px;padding:13px 20px 17px;border-top:1px solid #e6ebf2}
-.crm-app .cp-retry-footer button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:100px;padding:0 15px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;opacity:1}
-.crm-app .cp-retry-cancel{border:1px solid #d3dce7;background:#fff;color:#465a72;box-shadow:none}
-.crm-app .cp-retry-cancel:hover{background:#f2f6fa;color:#1e354e}
-.crm-app .cp-retry-confirm{border:1px solid #087d9d;background:#087d9d;color:#fff;box-shadow:none}
-.crm-app .cp-retry-confirm:not(:disabled):hover{background:#075d7b;border-color:#075d7b;color:#fff}
-.crm-app .cp-retry-footer button:disabled{opacity:.55;cursor:not-allowed}
-:root[data-theme="dark"] .crm-app .cp-retry-dialog{background:#172333;color:#eef5fc;border-color:#35485c}
-:root[data-theme="dark"] .crm-app .cp-retry-header,:root[data-theme="dark"] .crm-app .cp-retry-footer{border-color:#35485c}
-:root[data-theme="dark"] .crm-app .cp-retry-fields label{color:#c3d0df}
-:root[data-theme="dark"] .crm-app .cp-retry-fields input{background:#202f42;color:#fff;border-color:#475b72}
-:root[data-theme="dark"] .crm-app .cp-retry-cancel{background:#26384b;color:#eef5fc;border-color:#475b72}
-:root[data-theme="dark"] .crm-app .cp-retry-heading span:not(.cp-retry-icon),:root[data-theme="dark"] .crm-app .cp-retry-schedule{color:#b7c6d7}
-@media(max-width:440px){.crm-app .cp-retry-header{padding:15px}.crm-app .cp-retry-body{padding:15px}.crm-app .cp-retry-footer{padding:12px 15px}}
+.cp-retry-overlay .cp-retry-header{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;padding:17px 20px!important;
+ background:#f7fafc!important;border-bottom:1px solid #e5ecf2!important;
+}
+.cp-retry-overlay .cp-retry-heading{display:flex!important;align-items:center!important;gap:11px!important;min-width:0}
+.cp-retry-overlay .cp-retry-icon{
+ display:grid!important;place-items:center!important;flex:none!important;
+ width:36px!important;height:36px!important;border-radius:10px!important;
+ background:#e2f3f7!important;color:#087d9d!important;font-size:24px!important;font-weight:700!important;
+}
+.cp-retry-overlay .cp-retry-heading h2{margin:0!important;font-size:16px!important;font-weight:750!important;line-height:1.25!important;color:#172b46!important}
+.cp-retry-overlay .cp-retry-heading span:not(.cp-retry-icon){display:block!important;margin-top:3px!important;font-size:11px!important;color:#64748b!important}
+.cp-retry-overlay button.cp-retry-close{
+ display:grid!important;place-items:center!important;flex:none!important;
+ width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;
+ padding:0!important;border:0!important;border-radius:8px!important;
+ background:transparent!important;color:#64748b!important;font-size:23px!important;
+ line-height:1!important;box-shadow:none!important;cursor:pointer!important;
+}
+.cp-retry-overlay button.cp-retry-close:hover{background:#e8eef4!important;color:#182c46!important}
+.cp-retry-overlay .cp-retry-body{padding:18px 20px 17px!important}
+.cp-retry-overlay .cp-retry-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.cp-retry-overlay .cp-retry-fields label{
+ display:flex!important;flex-direction:column!important;gap:7px!important;
+ min-width:0!important;font-size:12px!important;font-weight:650!important;color:#465a71!important;
+}
+.cp-retry-overlay .cp-retry-fields input{
+ box-sizing:border-box!important;display:block!important;width:100%!important;height:39px!important;
+ min-height:39px!important;padding:0 12px!important;
+ border:1px solid #ccd9e5!important;border-radius:9px!important;
+ background:#fff!important;background-image:none!important;
+ color:#172b46!important;-webkit-text-fill-color:#172b46!important;
+ font-size:14px!important;font-weight:650!important;line-height:normal!important;
+ box-shadow:none!important;outline:none!important;
+}
+.cp-retry-overlay .cp-retry-fields input:focus{border-color:#087d9d!important;box-shadow:0 0 0 3px #087d9d20!important}
+.cp-retry-overlay .cp-retry-schedule{display:flex!important;align-items:center!important;gap:7px!important;margin-top:14px!important;color:#697a8e!important;font-size:11px!important}
+.cp-retry-overlay .cp-retry-schedule span{color:#087d9d!important;font-size:15px!important}
+.cp-retry-overlay .cp-retry-feedback{margin:11px 0 0!important;padding:9px 10px!important;border-radius:8px!important;background:#e8f5fa!important;color:#135b73!important;font-size:12px!important;line-height:1.4!important}
+.cp-retry-overlay .cp-retry-footer{
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:9px!important;
+ padding:13px 20px 16px!important;border-top:1px solid #e5ecf2!important;background:#fff!important;
+}
+.cp-retry-overlay .cp-retry-footer button{
+ box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;min-width:100px!important;height:37px!important;min-height:37px!important;
+ padding:0 16px!important;margin:0!important;border-radius:9px!important;
+ font-size:12px!important;font-weight:700!important;line-height:1!important;
+ text-shadow:none!important;box-shadow:none!important;opacity:1!important;filter:none!important;
+ cursor:pointer!important;
+}
+.cp-retry-overlay button.cp-retry-cancel{background:#fff!important;background-image:none!important;border:1px solid #ced9e5!important;color:#42566d!important;-webkit-text-fill-color:#42566d!important}
+.cp-retry-overlay button.cp-retry-cancel:hover{background:#f0f4f8!important;background-image:none!important;color:#243d57!important}
+.cp-retry-overlay button.cp-retry-confirm{background:#087d9d!important;background-image:none!important;border:1px solid #087d9d!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.cp-retry-overlay button.cp-retry-confirm:not(:disabled):hover{background:#075c78!important;background-image:none!important;border-color:#075c78!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.cp-retry-overlay .cp-retry-footer button:disabled{opacity:.5!important;cursor:not-allowed!important}
+.cp-retry-overlay button:focus-visible{outline:3px solid #65c7df!important;outline-offset:2px!important}
+:root[data-theme="dark"] .cp-retry-dialog{background:#192738!important;color:#e9f3fb!important;border-color:#36495e!important}
+:root[data-theme="dark"] .cp-retry-header,:root[data-theme="dark"] .cp-retry-footer{background:#202f41!important;border-color:#36495e!important}
+:root[data-theme="dark"] .cp-retry-heading h2{color:#f3f8fc!important}
+:root[data-theme="dark"] .cp-retry-fields label{color:#c6d4e3!important}
+:root[data-theme="dark"] .cp-retry-fields input{background:#25364a!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#4c6075!important}
+:root[data-theme="dark"] button.cp-retry-cancel{background:#2b3b4f!important;color:#e9f3fb!important;-webkit-text-fill-color:#e9f3fb!important;border-color:#4b5d72!important}
+@media(max-width:440px){.cp-retry-overlay{padding:12px!important}.cp-retry-overlay .cp-retry-header,.cp-retry-overlay .cp-retry-body{padding:15px!important}.cp-retry-overlay .cp-retry-footer{padding:12px 15px!important}}
