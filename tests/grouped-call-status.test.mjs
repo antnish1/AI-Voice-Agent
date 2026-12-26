@@ -7,9 +7,9 @@ test("seven status groups are declared in shared mapping",()=>{
  for(const label of ["Appointment Confirmed","Callback Required","Deferred","Not Interested","Unsuccessful","Incomplete","Escalation Required"]) assert.ok(helper.includes('"'+label+'"'));
 });
 test("campaign table filters grouped outcomes and preserves original detail",()=>{
- assert.match(records,/statusFilter==="All Statuses"\|\|g\.calls\.some/);
+ assert.match(records,/statusFilter==="All Statuses"\|\|customerStatus\(g\)===statusFilter/);
  assert.match(records,/Customer Call Summary/);
- assert.match(records,/groupCallStatus\(call\.status,call\.category,call\.humanStatus\)/);
+ assert.match(records,/customerStatus\(group\)/);
 });
 test("no persistence mutation of original provider disposition",()=>{
  assert.doesNotMatch(helper,/update\(|insert\(|delete\(/);
