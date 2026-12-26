@@ -230,3 +230,49 @@
 .crm-app .frontier-mega-navigation .frontier-top-mega-toggle::after {
   content:none!important;
 }
+
+
+/* Remove residual raised styling on the arrow AND its surrounding nav entry. */
+.crm-app .frontier-mega-navigation .frontier-top-nav-entry .frontier-top-mega-toggle,
+.crm-app .frontier-mega-navigation .frontier-top-nav-entry .frontier-top-mega-toggle:hover,
+.crm-app .frontier-mega-navigation .frontier-top-nav-entry .frontier-top-mega-toggle[aria-expanded="true"] {
+  appearance:none!important;
+  background:transparent!important;
+  background-image:none!important;
+  border:none!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  text-shadow:none!important;
+  padding:0 3px!important;
+  min-width:18px!important;
+  min-height:24px!important;
+}
+.crm-app .frontier-mega-navigation .frontier-top-nav-entry .frontier-top-mega-toggle svg{
+  filter:none!important;
+  box-shadow:none!important;
+  background:none!important;
+}
+
+
+/* Distribute the horizontal top navigation evenly across all available width. */
+@media (min-width:1200px){
+  .crm-app .frontier-mega-navigation,
+  .crm-app .frontier-mega-navigation .frontier-top-navigation-scroll{
+    width:100%!important;
+    max-width:none!important;
+    box-sizing:border-box!important;
+  }
+  .crm-app .frontier-mega-navigation .frontier-top-navigation-scroll{
+    display:flex!important;
+    justify-content:space-between!important;
+    gap:0!important;
+    overflow-x:auto!important;
+  }
+  .crm-app .frontier-mega-navigation .frontier-top-nav-entry{
+    flex:1 1 auto!important;
+    min-width:max-content!important;
+    justify-content:center!important;
+  }
+}
+/* Narrow screens retain horizontal scrolling rather than clipping menu items. */

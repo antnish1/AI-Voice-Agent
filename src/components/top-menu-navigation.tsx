@@ -102,7 +102,7 @@ export function TopMenuNavigation({items,pendingApprovals,isItAdmin}:{items:Item
        {isCurrent&&<motion.span className="premium-top-nav-indicator" layoutId="premium-top-nav-indicator" transition={{duration:reduce?0:.22}} aria-hidden="true"/>}<SidebarIcon name={item.icon} size={17}/><span>{item.name}</span>
        {item.url==="/approvals"&&pendingApprovals>0&&<span className="frontier-top-approval-badge">{pendingApprovals>99?"99+":pendingApprovals}</span>}
       </Link>
-      <button type="button" className="frontier-top-mega-toggle"
+      <button type="button" className="frontier-top-mega-toggle" style={{background:"transparent",backgroundImage:"none",boxShadow:"none",filter:"none",border:"none",appearance:"none"}}
         aria-label={"Show "+item.name+" menu"} aria-expanded={open===item.url}
         aria-controls="frontier-top-mega-panel"
         onClick={()=>setOpen(current=>current===item.url?null:item.url)}
