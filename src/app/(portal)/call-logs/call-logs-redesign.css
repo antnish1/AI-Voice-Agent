@@ -1084,3 +1084,16 @@
  border-color:#55768f!important;color:#f4faff!important;-webkit-text-fill-color:#f4faff!important;
  box-shadow:inset 0 1px 2px #ffffff38,inset 0 -2px 3px #0a192c,0 3px 8px #0005!important;
 }
+
+/* Analytics overview and status distribution occupy identical vertical height. */
+:root .crm-app .calllogs-reference .calllogs-charts{
+ display:grid;
+ grid-template-columns:minmax(0, 2fr) minmax(0, 1fr);
+ align-items:stretch;
+}
+:root .crm-app .calllogs-reference .calllogs-charts > .calllogs-chart-card{
+ height:100%;min-height:0;box-sizing:border-box;
+}
+@media(max-width:900px){
+ :root .crm-app .calllogs-reference .calllogs-charts{grid-template-columns:minmax(0,1fr)}
+}
