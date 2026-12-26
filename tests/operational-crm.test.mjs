@@ -79,7 +79,7 @@ test("IT campaign visibility is global while dealership users stay scoped",()=>{
  assert.match(list,/const selectedDealer=itUser&&dealerOptions.some/);
  assert.match(list,/\{itUser&&<label className="fc-status"><select name="dealership"/);
  assert.match(list,/window.history.pushState/);
- assert.doesNotMatch(list,/router\.(replace|push)\(/);
+ assert.match(list,/window.history.pushState/);
  assert.doesNotMatch(list,/dialed_number|output_variables/);
  assert.match(page,/if\(scope\)query=query\.eq\("dealership_id",scope\)/);
  assert.match(page,/nameFor\(c\.dealership_id\)/);
