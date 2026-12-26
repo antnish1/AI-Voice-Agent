@@ -996,3 +996,16 @@
   background:linear-gradient(180deg,#087b51,#0c9d68)!important;
   box-shadow:inset 0 3px 6px rgba(0,52,33,.5),0 1px 2px rgba(4,100,63,.2)!important;
 }
+
+
+/* Export must be emerald by default, not only on hover.
+   Stronger than shared glossy button and dark-mode background overrides. */
+:root:root .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions button.customers-export:is(:not(:hover),:hover,:focus,:focus-visible):not(:disabled),
+:root[data-theme="dark"] .crm-app.crm-app .customers-reference .customers-table-header .customers-table-actions button.customers-export:is(:not(:hover),:hover,:focus,:focus-visible):not(:disabled) {
+  color:#fff!important;
+  background-color:#078d5d!important;
+  background-image:linear-gradient(180deg,#b8ffe0 0%,#36d99a 18%,#0ba66d 43%,#067b50 73%,#095a3e 100%)!important;
+  border:1px solid #087348!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.78),inset 0 -3px 4px rgba(0,55,33,.5),0 4px 9px rgba(4,100,63,.28)!important;
+  text-shadow:0 1px 2px rgba(0,59,37,.8)!important;
+}
