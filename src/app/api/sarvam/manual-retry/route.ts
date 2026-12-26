@@ -33,15 +33,28 @@ export async function POST(request:Request){
   if(!schedule?.from||!schedule?.to||!schedule?.days)return NextResponse.json({error:"Approved calling hours are missing."},{status:409});
   const start=nextPermittedRetryStart(new Date(Date.now()+5*60000),{timezone:"Asia/Kolkata",from:schedule.from,to:schedule.to,days:schedule.days.map(d=>DAYS[d]??d)});
   const members=new Set(((snapshot.payload??[]) as {user_phone_number?:string}[]).map(u=>normalizePhone(u.user_phone_number??"")));
+  const {data:linkedRetries,error:linkedError}=await db.from("voice_campaign_manual_retry_requests")
+   .select("provider_campaign_id").eq("campaign_id",campaignId).eq("dealership_id",campaign.dealership_id).not("provider_campaign_id","is",null);
+  if(linkedError)return NextResponse.json({error:"Unable to verify linked retry outcomes."},{status:503});
+  const providerIds=[...new Set([launch.sarvam_campaign_id,...(linkedRetries??[]).map(r=>r.provider_campaign_id).filter((v):v is string=>typeof v==="string"&&v.length>0)])];
   const rejected:{phone:string;reason:string}[]=[],accepted:{phone:string;id:string}[]=[];
   for(const phone of phones){
    if(!members.has(phone)){rejected.push({phone,reason:"Not in verified original cohort."});continue;}
    const [{data:records,error:callError},{data:suppressions,error:suppressError},{data:customer,error:customerError}]=await Promise.all([
-    db.from("voice_call_records").select("id,status,human_status,output_variables,transcript,duration_seconds,started_at,attempted_at").eq("dealership_id",campaign.dealership_id).eq("sarvam_campaign_id",launch.sarvam_campaign_id).eq("dialed_number",phone).order("attempted_at",{ascending:false}).limit(1),
+    db.from("voice_call_records").select("id,status,human_status,output_variables,transcript,duration_seconds,started_at,attempted_at").eq("dealership_id",campaign.dealership_id).in("sarvam_campaign_id",providerIds).eq("dialed_number",phone).order("attempted_at",{ascending:false}).limit(100),
     db.from("crm_contact_suppressions").select("id").eq("dealership_id",campaign.dealership_id).eq("mobile",phone).limit(1),
     db.from("customers").select("do_not_call,consent_status").eq("dealership_id",campaign.dealership_id).eq("mobile",phone).limit(1)
    ]);
    if(callError||suppressError||customerError){rejected.push({phone,reason:"Could not verify current safety checks."});continue;}
+   const history=records??[];
+   const hasConversation=history.some(item=>{
+    const output=(item.output_variables??{}) as Record<string,unknown>;
+    return item.human_status==="human"||item.human_status==="voicemail"||
+     Boolean(item.transcript)||Boolean(output.call_summary)||Boolean(output.booking_reference)||
+     Boolean(output.appointment_id)||Boolean(output.booking_confirmed)||Boolean(output.callback_requested)||
+     Boolean(output.feedback_completed);
+   });
+   if(hasConversation){rejected.push({phone,reason:"A previous attempt has a conversation, voicemail, booking or callback."});continue;}
    const call=records?.[0],c=customer?.[0],out=(call?.output_variables??{}) as Record<string,unknown>;
    const optedOut=!!suppressions?.length||!!c?.do_not_call||["declined","denied","revoked","withdrawn","opted_out"].includes(String(c?.consent_status??"").toLowerCase());
    const eligible=manualRetryEligibility({phone,status:String(call?.status??""),humanStatus:call?.human_status as "human"|"voicemail"|"unknown",optedOut,appointment:Boolean(out.booking_reference||out.appointment_id||out.booking_confirmed),completedFeedback:Boolean(out.feedback_completed),callbackPending:Boolean(out.callback_requested),noConversationEvidence:!call?.transcript&&!out.call_summary&&(!call?.duration_seconds||call.duration_seconds<=0)});
