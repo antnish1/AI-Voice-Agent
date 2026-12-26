@@ -510,3 +510,14 @@ agentCohortSchemas["PSF-KIA-7061c807-0b27"][25]=[
 agentCohortSchemas["PSF-KIA-7061c807-0b27"][27]=[
  ...agentCohortSchemas["PSF-KIA-7061c807-0b27"][25]
 ];
+
+// Kajal's v118 committed Sarvam config has the same 56 variable names as v116.
+agentCohortSchemas["Conversatio-95f7d6e8-61a2"][118]=[...agentCohortSchemas["Conversatio-95f7d6e8-61a2"][116]];
+
+// Stable CRM-side contract for the modern Kajal SMR family. This is not proof
+// that every future version is committed or that its provider schema is unchanged.
+// Future prompt/tool-only releases may use this same mapping without a code release.
+export function modernKajalCrmContract(agent:string,version:number,workflow:string):readonly string[]|undefined{
+ if(workflow!=="SMR"||agent!=="Conversatio-95f7d6e8-61a2"||!Number.isSafeInteger(version)||version<109||version>2147483647)return undefined;
+ return agentCohortSchemas[agent][109];
+}
