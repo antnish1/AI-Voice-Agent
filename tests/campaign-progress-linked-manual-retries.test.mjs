@@ -4,6 +4,8 @@ import {readFileSync} from "node:fs";
 const source=readFileSync("src/app/(portal)/campaigns/[id]/progress/page-data.ts","utf8");
 test("progress loads retry provider IDs scoped to the original campaign and dealership",()=>{
  assert.match(source,/from\("voice_campaign_manual_retry_requests"\)/);
+ assert.match(source,/retryReader=createClient\(retryUrl,retryKey/);
+ assert.match(source,/retryReader\.from\("voice_campaign_manual_retry_requests"\)/);
  assert.match(source,/\.eq\("campaign_id",id\)\.eq\("dealership_id",dealer\)/);
  assert.match(source,/\.in\("sarvam_campaign_id",providerCampaignIds\)/);
 });
