@@ -69,7 +69,15 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
  const filtered=calls.filter(c=>matchesFilter(c,filter)&&(statusFilter==="All Statuses"||groupCallStatus(c.status,c.category,c.humanStatus)===statusFilter)&&(!q||[c.name,c.phone,c.registration,c.model,c.service,c.status,c.category,c.summary].some(v=>v.toLowerCase().includes(q))));
  const latestByPhone=new Map<string,CampaignCallRecord>();
  for(const call of calls){const prior=latestByPhone.get(call.phone);if(!prior||(call.attemptNumber??0)>(prior.attemptNumber??0))latestByPhone.set(call.phone,call);}
- const eligible=(call:CampaignCallRecord)=>!readOnly&&!activeRetryPhones.has(call.phone)&&latestByPhone.get(call.phone)?.id===call.id&&manualRetryEligibility({phone:call.phone,status:call.status,humanStatus:call.humanStatus,appointment:call.appointment}).eligible;
+ const retryReason=(call:CampaignCallRecord)=>{
+  if(readOnly)return "Retry requires an authorized account.";
+  if(activeRetryPhones.has(call.phone))return "A retry is already queued or active.";
+  if(latestByPhone.get(call.phone)?.id!==call.id)return "An earlier attempt; select the customer's latest attempt.";
+  const check=manualRetryEligibility({phone:call.phone,status:call.status,humanStatus:call.humanStatus,appointment:call.appointment,
+   noConversationEvidence:call.status==="other"&&(call.duration===null||call.duration===0)&&!call.summary&&!call.transcript});
+  return check.eligible?"":check.reason;
+ };
+ const eligible=(call:CampaignCallRecord)=>!retryReason(call);
  const eligibleFiltered=filtered.filter(eligible);
  const pages=Math.max(1,Math.ceil(filtered.length/15)),current=Math.min(page,pages),offset=(current-1)*15;
  return <section className="crm-panel review-panel">
@@ -77,7 +85,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
    <h2><ReviewArtwork kind="excel"/>Call Records</h2>
    <div className="review-search"><input type="search" placeholder="Search customer records…" aria-label="Search customer call records" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></div>
    <select aria-label="Filter call records by status" value={statusFilter} onChange={e=>{setStatusFilter(e.target.value);setPage(1);}}><option>All Statuses</option>{CALL_STATUS_GROUPS.map(status=><option key={status}>{status}</option>)}</select>
-   {!readOnly&&<button type="button" className="review-download-records" disabled={!retrySelected.length} onClick={()=>setRetryDialog(true)}>Bulk Retry ({retrySelected.length})</button>}
+   {!readOnly&&<button type="button" className="cp-manual-bulk-retry" disabled={!retrySelected.length} onClick={()=>setRetryDialog(true)}>Bulk Retry ({retrySelected.length})</button>}
    <div className="cp-excel-download-group"><span>Your Uploaded Excel</span>
     <button type="button" className="review-download-records" disabled={!canDownload} onClick={downloadRecords} title="Download uploaded customer Excel" aria-label="Download uploaded customer Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
    </div>
@@ -93,7 +101,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
      <td><strong>{call.attemptNumber??1}</strong></td>
      <td><span className={"cp-call-record-badge"+(groupCallStatus(call.status,call.category,call.humanStatus)==="Incomplete"?" cp-call-status-incomplete":"")} style={{background:groupCallStatus(call.status,call.category,call.humanStatus)==="Incomplete"?"linear-gradient(180deg,#ffd977 0%,#efa718 48%,#b96a00 100%)":groupedCallStatusColor(groupCallStatus(call.status,call.category,call.humanStatus))}} title={label(call)}>{groupCallStatus(call.status,call.category,call.humanStatus)}</span></td>
      <td>{call.duration===null?"—":call.duration+"s"}</td>
-     <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td><td><button type="button" className="review-download-records" disabled={!eligible(call)} title={activeRetryPhones.has(call.phone)?"Retry already queued or active":eligible(call)?"Configure manual retry":"This call is not eligible for manual retry"} onClick={()=>{setRetrySelected([call.phone]);setRetryDialog(true);}}>Retry</button></td>
+     <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td><td><button type="button" className="cp-manual-retry-btn" disabled={!eligible(call)} title={retryReason(call)||"Configure manual retry"} onClick={()=>{setRetrySelected([call.phone]);setRetryDialog(true);}}>Retry</button></td>
     </tr>)}{!filtered.length&&<tr><td colSpan={12}><EmptyState kind="calls" title="No call records available" description="No stored calls match this campaign and the current selection." action={query?<button type="button" onClick={()=>{setQuery("");setPage(1);}}>Clear search</button>:undefined}/></td></tr>}</tbody>
    </table>
   </div>

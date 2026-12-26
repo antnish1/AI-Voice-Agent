@@ -31,7 +31,7 @@ async function dispatch(db:DB,row:RetryRow){
   db.from("voice_campaign_input_snapshots").select("payload,agent_id,agent_version").eq("campaign_id",row.campaign_id).eq("dealership_id",row.dealership_id).maybeSingle(),
   db.from("crm_contact_suppressions").select("id").eq("dealership_id",row.dealership_id).eq("mobile",row.recipient_phone).limit(1),
   db.from("customers").select("do_not_call,consent_status").eq("dealership_id",row.dealership_id).eq("mobile",row.recipient_phone).limit(1),
-  db.from("voice_call_records").select("id,status,human_status,output_variables").eq("id",row.source_call_id).eq("dealership_id",row.dealership_id).maybeSingle()
+  db.from("voice_call_records").select("id,status,human_status,output_variables,transcript,duration_seconds").eq("id",row.source_call_id).eq("dealership_id",row.dealership_id).maybeSingle()
  ]);
  if(configError||originalError||snapshotError||suppressionError||customerError||sourceError||!config||!original||!snapshot||!source)
   throw Error("Unable to verify source campaign, recipient and safety checks");
@@ -39,7 +39,7 @@ async function dispatch(db:DB,row:RetryRow){
  if(!terminal.has(String(remote.status??"").toLowerCase()))throw Error("Original provider campaign is not terminal");
  const c=customer?.[0],out=(source.output_variables??{}) as Record<string,unknown>;
  const optedOut=!!suppression?.length||!!c?.do_not_call||["declined","denied","revoked","withdrawn","opted_out"].includes(String(c?.consent_status??"").toLowerCase());
- const eligibility=manualRetryEligibility({phone:row.recipient_phone,status:String(source.status??""),humanStatus:source.human_status as "human"|"voicemail"|"unknown",optedOut,appointment:!!(out.booking_reference||out.appointment_id||out.booking_confirmed),completedFeedback:!!out.feedback_completed,callbackPending:!!out.callback_requested});
+ const eligibility=manualRetryEligibility({phone:row.recipient_phone,status:String(source.status??""),humanStatus:source.human_status as "human"|"voicemail"|"unknown",optedOut,appointment:!!(out.booking_reference||out.appointment_id||out.booking_confirmed),completedFeedback:!!out.feedback_completed,callbackPending:!!out.callback_requested,noConversationEvidence:!source.transcript&&!out.call_summary&&(!source.duration_seconds||source.duration_seconds<=0)});
  if(!eligibility.eligible)throw Error("Recipient is no longer eligible: "+eligibility.reason);
  const setup=config.configuration as {agent_label?:string;agent_version_label?:string;telephony_label?:string;outgoing_number_label?:string;schedule?:{from?:string;to?:string;days?:string[]}};
  const agent=setup.agent_label,version=Number(setup.agent_version_label),connection=setup.telephony_label,caller=normalizePhone(setup.outgoing_number_label??"");

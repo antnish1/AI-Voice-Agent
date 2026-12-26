@@ -1,4 +1,4 @@
-export type RetryCandidate={phone:string;status:string;humanStatus?:"human"|"voicemail"|"unknown";appointment?:boolean;completedFeedback?:boolean;optedOut?:boolean;callbackPending?:boolean;activeAttempt?:boolean;pendingRetry?:boolean};
+export type RetryCandidate={phone:string;status:string;humanStatus?:"human"|"voicemail"|"unknown";appointment?:boolean;completedFeedback?:boolean;optedOut?:boolean;callbackPending?:boolean;activeAttempt?:boolean;pendingRetry?:boolean;noConversationEvidence?:boolean};
 export type ManualRetryPolicy={attempts:number;intervalMinutes:number};
 export const DEFAULT_MANUAL_RETRY_POLICY:ManualRetryPolicy={attempts:2,intervalMinutes:10};
 export function validateManualRetryPolicy(p:ManualRetryPolicy){
@@ -13,7 +13,7 @@ export function manualRetryEligibility(c:RetryCandidate):{eligible:boolean;reaso
  if(c.callbackPending)return {eligible:false,reason:"Agreed callback pending."};
  if(c.activeAttempt||c.pendingRetry)return {eligible:false,reason:"A call or retry is already pending."};
  if(c.humanStatus==="human"||c.humanStatus==="voicemail")return {eligible:false,reason:"Human conversation or voicemail must not be automatically redialed."};
- if(["busy","no_answer","not_answered","failed"].includes(c.status))return {eligible:true,reason:""};
+ if(["busy","no_answer","not_answered","failed"].includes(c.status)||(c.status==="other"&&c.noConversationEvidence))return {eligible:true,reason:""};
  return {eligible:false,reason:"Last call status is not safely retryable."};
 }
 export function nextPermittedRetryStart(from:Date,schedule:{timezone:"Asia/Kolkata";from:string;to:string;days:string[]}):Date{
