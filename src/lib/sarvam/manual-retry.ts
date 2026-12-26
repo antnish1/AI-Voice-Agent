@@ -17,7 +17,7 @@ export function manualRetryEligibility(c:RetryCandidate):{eligible:boolean;reaso
  return {eligible:false,reason:"Last call status is not safely retryable."};
 }
 export function nextPermittedRetryStart(from:Date,schedule:{timezone:"Asia/Kolkata";from:string;to:string;days:string[]}):Date{
- const start=/^([01]\\d|2[0-3]):([0-5]\\d)$/.exec(schedule.from),end=/^([01]\\d|2[0-3]):([0-5]\\d)$/.exec(schedule.to);
+ const start=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(schedule.from),end=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(schedule.to);
  if(!start||!end||schedule.from>=schedule.to||!schedule.days.length)throw Error("Invalid calling window.");
  const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],earliest=from.getTime();
  for(let offset=0;offset<15;offset++){
