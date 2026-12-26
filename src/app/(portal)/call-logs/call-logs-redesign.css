@@ -1121,3 +1121,17 @@
 @media(max-width:900px){
  :root .crm-app .calllogs-reference .calllogs-table-card{min-height:400px}
 }
+
+/* Light theme: an empty Call Logs table must remain pure white on hover.
+   Scope to the empty state so populated-row hover highlighting is preserved. */
+:root:not([data-theme="dark"]) .crm-app .calllogs-reference .calllogs-table-card:has(.calllogs-empty-row),
+:root:not([data-theme="dark"]) .crm-app .calllogs-reference .calllogs-table-card:has(.calllogs-empty-row)>.tablewrap,
+:root:not([data-theme="dark"]) .crm-app .calllogs-reference .calllogs-table-card:has(.calllogs-empty-row) table.calllogs-expanded-table,
+:root:not([data-theme="dark"]) .crm-app .calllogs-reference .calllogs-table-card:has(.calllogs-empty-row) table.calllogs-expanded-table tbody,
+:root:not([data-theme="dark"]) .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr:has(.calllogs-empty-row),
+:root:not([data-theme="dark"]) .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr:has(.calllogs-empty-row):is(:hover,:focus-within),
+:root:not([data-theme="dark"]) .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr>td.calllogs-empty-row,
+:root:not([data-theme="dark"]) .crm-app .calllogs-reference .calllogs-table-card table.calllogs-expanded-table tbody tr:is(:hover,:focus-within)>td.calllogs-empty-row,
+:root:not([data-theme="dark"]) .crm-app .calllogs-reference .calllogs-table-card:has(.calllogs-empty-row) .calllogs-table-footer{
+ background:#fff!important;background-image:none!important;
+}
