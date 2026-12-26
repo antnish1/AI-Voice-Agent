@@ -1177,3 +1177,43 @@
   outline:2px solid #2878b8!important;
   outline-offset:3px!important;
 }
+
+
+/* Customer cards are the primary detail action; status lives in the header. */
+.crm-app .customers-reference .customers-card-grid .customer-rich-card {
+  cursor:pointer;
+}
+.crm-app .customers-reference .customers-card-grid .customer-rich-card:focus-visible {
+  outline:2px solid #285d93;
+  outline-offset:3px;
+}
+.crm-app .customers-reference .customers-card-grid .customer-rich-card .customer-card-head .customers-consent-tag {
+  margin-left:auto;
+}
+
+
+/* Reference layout: single-line vehicle field, model (registration) right aligned. */
+.crm-app .customers-reference .customer-rich-card .customer-card-vehicle.customer-card-vehicle-inline {
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  min-height:48px!important;
+  padding:10px 12px!important;
+  background:#fff!important;
+  background-image:none!important;
+}
+.crm-app .customers-reference .customer-rich-card .customer-card-vehicle-inline .customer-card-label {
+  flex:none!important;
+  margin:0!important;
+}
+.crm-app .customers-reference .customer-rich-card .customer-card-vehicle-inline>strong {
+  display:block!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:right!important;
+  color:#14263f!important;
+  font-weight:700!important;
+  overflow-wrap:anywhere;
+}
