@@ -253,3 +253,26 @@
   box-shadow:none!important;
   background:none!important;
 }
+
+
+/* Distribute the horizontal top navigation evenly across all available width. */
+@media (min-width:1200px){
+  .crm-app .frontier-mega-navigation,
+  .crm-app .frontier-mega-navigation .frontier-top-navigation-scroll{
+    width:100%!important;
+    max-width:none!important;
+    box-sizing:border-box!important;
+  }
+  .crm-app .frontier-mega-navigation .frontier-top-navigation-scroll{
+    display:flex!important;
+    justify-content:space-between!important;
+    gap:0!important;
+    overflow-x:auto!important;
+  }
+  .crm-app .frontier-mega-navigation .frontier-top-nav-entry{
+    flex:1 1 auto!important;
+    min-width:max-content!important;
+    justify-content:center!important;
+  }
+}
+/* Narrow screens retain horizontal scrolling rather than clipping menu items. */
