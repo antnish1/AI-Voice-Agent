@@ -31,3 +31,7 @@
 @media(max-width:600px){
  .crm-app .fc-campaign-page .fc-unified-campaign-panel:has(> .crm-empty-state){min-height:420px}
 }
+
+/* Consistent glossy artwork across reusable no-record states. */
+.crm-app .crm-empty-state img.crm-empty-art{object-fit:contain;display:block;height:auto;max-height:165px;aspect-ratio:1/1}
+.crm-app .crm-empty-state.crm-empty-compact img.crm-empty-art{max-height:85px}
