@@ -54,3 +54,19 @@ export async function POST(request:Request){
   return NextResponse.json({ok:true,queued:accepted.length,rejected,scheduledStart:start.toISOString(),message:"Requests reserved for dispatch. No Sarvam calls have been initiated."});
  }catch{return NextResponse.json({error:"Unable to authorize or validate manual retries."},{status:403});}
 }
+
+export async function GET(request:Request){
+ try{
+  await requireItSuperUser();
+  const campaignId=new URL(request.url).searchParams.get("campaignId")??"";
+  if(!/^[0-9a-f-]{36}$/i.test(campaignId))return NextResponse.json({error:"Invalid campaign"},{status:400});
+  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if(!url||!key)return NextResponse.json({error:"Secure retry database unavailable"},{status:503});
+  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+  const {data,error}=await db.from("voice_campaign_manual_retry_requests")
+   .select("id,recipient_phone,state,provider_status,scheduled_start,attempts,interval_minutes,created_at,provider_campaign_id")
+   .eq("campaign_id",campaignId).order("created_at",{ascending:false}).limit(250);
+  if(error)return NextResponse.json({error:"Retry history unavailable"},{status:503});
+  return NextResponse.json({requests:data??[]},{headers:{"Cache-Control":"no-store"}});
+ }catch{return NextResponse.json({error:"Unauthorized"},{status:403});}
+}
