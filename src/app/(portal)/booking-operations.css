@@ -1204,3 +1204,41 @@
 /* Match the Call Logs illustration scale in Driver Assignments. */
 .crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-content img{width:140px!important;height:110px!important}
 @media(max-width:600px){.crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-content img{width:120px!important;height:100px!important}}
+
+
+/* Booking Reminders: default teal water-gloss Driver Assignments link. */
+:root:root .crm-app.crm-app .ab-reminder-toolbar-slot a.bo-reminder-driver-link,
+:root:root .crm-app.crm-app .ab-reminders a.bo-reminder-driver-link,
+:root:root .crm-app.crm-app .bo-filters a.bo-reminder-driver-link {
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background:linear-gradient(180deg,#6ce1d2 0%,#20a99c 18%,#0f766e 52%,#09544e 100%)!important;
+  background-color:#0f766e!important;
+  border:1px solid #087168!important;
+  border-radius:10px!important;
+  color:#fff!important;
+  font-weight:700!important;
+  text-shadow:0 1px 1px rgba(0,40,38,.38)!important;
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.72),inset 0 -2px 3px rgba(0,45,41,.24),0 3px 7px rgba(7,91,84,.23)!important;
+  filter:none!important;
+  opacity:1!important;
+}
+:root:root .crm-app.crm-app .ab-reminder-toolbar-slot a.bo-reminder-driver-link::before,
+:root:root .crm-app.crm-app .ab-reminders a.bo-reminder-driver-link::before,
+:root:root .crm-app.crm-app .bo-filters a.bo-reminder-driver-link::before {
+  content:""!important;
+  position:absolute!important;
+  inset:2px 4px auto!important;
+  height:43%!important;
+  border-radius:8px 8px 50% 50%!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.53),rgba(255,255,255,0))!important;
+  pointer-events:none!important;
+}
+:root:root .crm-app.crm-app .ab-reminder-toolbar-slot a.bo-reminder-driver-link:hover,
+:root:root .crm-app.crm-app .ab-reminders a.bo-reminder-driver-link:hover,
+:root:root .crm-app.crm-app .bo-filters a.bo-reminder-driver-link:hover {
+  background:linear-gradient(180deg,#83e9da 0%,#2ab9ab 20%,#11867d 55%,#0a615a 100%)!important;
+  color:#fff!important;
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.75),inset 0 -2px 3px rgba(0,45,41,.22),0 4px 9px rgba(7,91,84,.3)!important;
+}
