@@ -1134,3 +1134,46 @@
 :root:not([data-theme="dark"]) .crm-app .customers-reference .customer-rich-card .customer-card-outcome strong {
   color:var(--customer-value,#14263f)!important;
 }
+
+/* Customers grid: eye-only glossy navy action, no View text.
+   The accessible button label remains in the JSX for screen readers. */
+.crm-app .customers-reference .customer-rich-card .customer-card-head button.customer-card-view {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 34px!important;
+  width:34px!important;
+  min-width:34px!important;
+  max-width:34px!important;
+  height:34px!important;
+  min-height:34px!important;
+  padding:0!important;
+  gap:0!important;
+  overflow:hidden!important;
+  border:1px solid #15345e!important;
+  border-radius:10px!important;
+  color:#fff!important;
+  background:#0a2954!important;
+  background-image:linear-gradient(165deg,#8cadd4 0%,#3b6195 22%,#123765 49%,#071b3d 82%,#173d70 100%)!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.62),inset 0 -3px 4px rgba(0,12,35,.55),0 3px 7px rgba(6,26,62,.24)!important;
+  font-size:0!important;
+  line-height:0!important;
+  text-shadow:none!important;
+}
+.crm-app .customers-reference .customer-rich-card .customer-card-head button.customer-card-view svg {
+  display:block!important;
+  flex:none!important;
+  width:19px!important;
+  height:19px!important;
+  color:#fff!important;
+  stroke:#fff!important;
+  opacity:1!important;
+}
+.crm-app .customers-reference .customer-rich-card .customer-card-head button.customer-card-view:is(:hover,:focus-visible) {
+  background-image:linear-gradient(165deg,#a9c4e6 0%,#4b77aa 22%,#194577 49%,#092449 82%,#245084 100%)!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.7),inset 0 -3px 4px rgba(0,12,35,.55),0 5px 10px rgba(6,26,62,.3)!important;
+}
+.crm-app .customers-reference .customer-rich-card .customer-card-head button.customer-card-view:focus-visible {
+  outline:2px solid #2878b8!important;
+  outline-offset:3px!important;
+}
