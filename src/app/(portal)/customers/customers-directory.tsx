@@ -90,7 +90,7 @@ export function CustomersDirectory(initial:Props){
   const controller=new AbortController();filterRequest.current=controller;
   setError("");
   const cached=pageCache.current.get(key);
-  if(cached&&Date.now()-cached.at<15000){filterRequest.current=null;setData(cached.data);setFilterPending(false);if(replace)window.history.replaceState(null,"",href);else window.history.pushState(null,"",href);return;}
+  if(cached&&Date.now()-cached.at<15000){filterRequest.current=null;setData(cached.data);setFilterPending(false);if(replace)window.history.replaceState(window.history.state,"",href);else window.history.pushState(window.history.state,"",href);return;}
   setFilterPending(true);
   try{
    const response=await fetch("/api/customers/page-data?"+key,{cache:"no-store",signal:controller.signal});
@@ -99,7 +99,7 @@ export function CustomersDirectory(initial:Props){
    if(version!==requestVersion.current)return;
    if(pageCache.current.size>=20)pageCache.current.delete(pageCache.current.keys().next().value!);
    pageCache.current.set(key,{data:result,at:Date.now()});setData(result);
-   if(replace)window.history.replaceState(null,"",href);else window.history.pushState(null,"",href);
+   if(replace)window.history.replaceState(window.history.state,"",href);else window.history.pushState(window.history.state,"",href);
   }catch(e){if(version===requestVersion.current&&!controller.signal.aborted){setError(e instanceof Error?e.message:"Unable to load customers.");}}
   finally{if(version===requestVersion.current){filterRequest.current=null;setFilterPending(false);}}
  };
