@@ -47,9 +47,42 @@ const stamp=(value:string|null,source:CampaignCallRecord["reportingSource"])=>{
 };
 export function CampaignCallRecords({campaign,batch,columns,rows,recordError,calls,filter,kpiContent,readOnly}:Props){
  const [retryMessage,setRetryMessage]=useState(""),[retrySubmitting,setRetrySubmitting]=useState(false),[retrySelected,setRetrySelected]=useState<string[]>([]),[retryDialog,setRetryDialog]=useState(false),[retryAttempts,setRetryAttempts]=useState(DEFAULT_MANUAL_RETRY_POLICY.attempts),[retryInterval,setRetryInterval]=useState(DEFAULT_MANUAL_RETRY_POLICY.intervalMinutes);
- const [retryHistory,setRetryHistory]=useState<{recipient_phone:string;state:string;provider_status:string|null;scheduled_start:string}[]>([]);
- useEffect(()=>{if(readOnly)return;let active=true;fetch("/api/sarvam/manual-retry?campaignId="+encodeURIComponent(campaign.id),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(active&&Array.isArray(data?.requests))setRetryHistory(data.requests);}).catch(()=>{});return()=>{active=false;};},[campaign.id,readOnly]);
- const activeRetryPhones=new Set(retryHistory.filter(r=>["queued","submitting","submitted","needs_reconciliation"].includes(r.state)).map(r=>r.recipient_phone));
+ type RetryStatus={recipient_phone:string;state:string;provider_status:string|null;scheduled_start:string;attempts?:number;interval_minutes?:number};
+ const [retryHistory,setRetryHistory]=useState<RetryStatus[]>([]);
+ useEffect(()=>{
+  if(readOnly)return;
+  let active=true;
+  const refresh=async()=>{
+   try{
+    const response=await fetch("/api/sarvam/manual-retry?campaignId="+encodeURIComponent(campaign.id),{cache:"no-store"});
+    if(!response.ok)return;
+    const data=await response.json();
+    if(active&&Array.isArray(data?.requests))setRetryHistory(data.requests);
+   }catch{/* Retain last known state on transient network errors. */}
+  };
+  void refresh();
+  const interval=window.setInterval(()=>{if(!document.hidden)void refresh();},15000);
+  return()=>{active=false;window.clearInterval(interval);};
+ },[campaign.id,readOnly]);
+ const latestRetryByPhone=new Map<string,RetryStatus>();
+ for(const item of retryHistory)if(!latestRetryByPhone.has(item.recipient_phone))latestRetryByPhone.set(item.recipient_phone,item);
+ const openRetryStates=new Set(["queued","submitting","submitted","needs_reconciliation"]);
+ const activeRetryPhones=new Set(retryHistory.filter(r=>openRetryStates.has(r.state)).map(r=>r.recipient_phone));
+ const retryDisplay=(retry:RetryStatus)=>{
+  if(retry.state==="queued")return {label:"Queued",tone:"queued",detail:"Waiting for permitted dispatch"};
+  if(retry.state==="submitting")return {label:"Processing",tone:"processing",detail:"Preparing Sarvam retry"};
+  if(retry.state==="needs_reconciliation")return {label:"Review",tone:"review",detail:"Provider outcome needs verification"};
+  if(retry.state==="submitted"){
+   const provider=(retry.provider_status??"").toLowerCase();
+   if(["active","in_progress"].includes(provider))return {label:"Calling",tone:"calling",detail:"Retry campaign is running"};
+   if(provider==="paused")return {label:"Paused",tone:"queued",detail:"Provider retry is paused"};
+   return {label:"Scheduled",tone:"processing",detail:"Retry submitted to Sarvam"};
+  }
+  if(retry.state==="completed")return {label:"Completed",tone:"completed",detail:"Retry campaign finished"};
+  if(retry.state==="failed")return {label:"Failed",tone:"failed",detail:"Retry campaign failed"};
+  if(retry.state==="cancelled"||retry.state==="canceled")return {label:"Cancelled",tone:"completed",detail:"Retry was cancelled"};
+  return null;
+ };
  const [statusFilter,setStatusFilter]=useState("All Statuses");
  const [query,setQuery]=useState(""),[page,setPage]=useState(1),[selected,setSelected]=useState<CampaignCallRecord|null>(null),[exportError,setExportError]=useState("");
  const canDownload=!!batch&&!recordError&&columns.length>0&&rows.length>0&&rows.length===batch.eligible_records;
@@ -94,14 +127,18 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
   {exportError&&<p role="alert" className="review-note">{exportError}</p>}
   <div className="tablewrap review-table" tabIndex={0} role="region" aria-label="Campaign call records, scroll horizontally to see all columns">
    <table className="crm-table"><thead><tr><th><input type="checkbox" aria-label="Select all eligible filtered customers" checked={eligibleFiltered.length>0&&eligibleFiltered.every(c=>retrySelected.includes(c.phone))} disabled={!eligibleFiltered.length} onChange={e=>setRetrySelected(e.target.checked?Array.from(new Set([...retrySelected,...eligibleFiltered.map(c=>c.phone)])):retrySelected.filter(phone=>!eligibleFiltered.some(c=>c.phone===phone)))}/></th><th>Sr. No.</th><th>Call Date &amp; Time</th><th>Customer Details</th><th>Reg. No.</th><th>Model</th><th>Service Type</th><th>Attempt</th><th>Call Status</th><th>Duration</th><th>Call Summary</th><th>Retry</th></tr></thead>
-    <tbody>{filtered.slice(offset,offset+15).map((call,i)=><tr key={call.id} className="cp-clickable-call-row" role="button" tabIndex={0} aria-label={"View call details for "+(call.name||call.phone||"customer")} onClick={e=>{if(e.target instanceof Element&&e.target.closest("button,a,input,select,textarea,[role='button']"))return;setSelected(call);}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelected(call);}}}>
+    <tbody>{filtered.slice(offset,offset+15).map((call,i)=><tr key={call.id} className={"cp-clickable-call-row"+(activeRetryPhones.has(call.phone)?" cp-retry-row-active":"")} role="button" tabIndex={0} aria-label={"View call details for "+(call.name||call.phone||"customer")} onClick={e=>{if(e.target instanceof Element&&e.target.closest("button,a,input,select,textarea,[role='button']"))return;setSelected(call);}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelected(call);}}}>
      <td><input type="checkbox" aria-label={"Select "+(call.name||call.phone)+" for retry"} disabled={!eligible(call)} checked={retrySelected.includes(call.phone)} onChange={e=>setRetrySelected(old=>e.target.checked?[...old,call.phone]:old.filter(phone=>phone!==call.phone))}/></td><td>{offset+i+1}</td><td><span className="cp-call-record-date">{(()=>{const {date,time}=stamp(call.reportingDate,call.reportingSource);return <><strong>{date}</strong>{time&&<small>{time}</small>}</>;})()}</span></td>
      <td><div className="cp-call-record-customer"><strong>{call.name||"—"}</strong><small>{call.phone||"—"}</small></div></td>
      <td>{call.registration||"—"}</td><td>{call.model||"—"}</td><td>{call.service||"—"}</td>
      <td><strong>{call.attemptNumber??1}</strong></td>
      <td><span className={"cp-call-record-badge"+(groupCallStatus(call.status,call.category,call.humanStatus)==="Incomplete"?" cp-call-status-incomplete":"")} style={{background:groupCallStatus(call.status,call.category,call.humanStatus)==="Incomplete"?"linear-gradient(180deg,#ffd977 0%,#efa718 48%,#b96a00 100%)":groupedCallStatusColor(groupCallStatus(call.status,call.category,call.humanStatus))}} title={label(call)}>{groupCallStatus(call.status,call.category,call.humanStatus)}</span></td>
      <td>{call.duration===null?"—":call.duration+"s"}</td>
-     <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td><td><button type="button" className="cp-manual-retry-btn" disabled={!eligible(call)} title={retryReason(call)||"Configure manual retry"} onClick={()=>{setRetrySelected([call.phone]);setRetryDialog(true);}}>Retry</button></td>
+     <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td><td>{(()=>{const retry=latestRetryByPhone.get(call.phone);const display=retry&&retryDisplay(retry);
+  if(display&&activeRetryPhones.has(call.phone))return <span className={"cp-retry-state cp-retry-state-"+display.tone} title={display.detail} role="status"><span className="cp-retry-state-dot" aria-hidden="true"/>{display.label}</span>;
+  if(display&&["completed","failed","cancelled","canceled"].includes(retry!.state))return <span className={"cp-retry-state cp-retry-state-"+display.tone} title={display.detail}>{display.label}</span>;
+  return <button type="button" className="cp-manual-retry-btn" disabled={!eligible(call)} title={retryReason(call)||"Configure manual retry"} onClick={()=>{setRetrySelected([call.phone]);setRetryDialog(true);}}>Retry</button>;
+ })()}</td>
     </tr>)}{!filtered.length&&<tr><td colSpan={12}><EmptyState kind="calls" title="No call records available" description="No stored calls match this campaign and the current selection." action={query?<button type="button" onClick={()=>{setQuery("");setPage(1);}}>Clear search</button>:undefined}/></td></tr>}</tbody>
    </table>
   </div>

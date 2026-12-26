@@ -243,3 +243,58 @@ html[data-theme=dark] .crm-app .campaign-review .review-issue-refresh:hover{back
  background:#293647!important;border-color:#46556a!important;
  color:#c1cad8!important;-webkit-text-fill-color:#c1cad8!important;
 }
+
+/* Per-customer manual retry lifecycle in Campaign Progress. */
+.crm-app .review-table tbody tr.cp-retry-row-active>td{
+ background:#eef9fc!important;
+ border-bottom-color:#d5eaf0!important;
+}
+.crm-app .review-table tbody tr.cp-retry-row-active>td:first-child{
+ box-shadow:inset 3px 0 0 #0785a5!important;
+}
+.crm-app .review-table tbody tr.cp-retry-row-active:hover>td{
+ background:#e4f4f9!important;
+}
+.crm-app .review-table .cp-retry-state{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ min-width:92px;min-height:30px;padding:0 10px;box-sizing:border-box;
+ border-radius:999px;border:1px solid #b6dce7;
+ background:#e0f3f9;color:#075c77;font-size:11px;font-weight:750;
+ line-height:1;white-space:nowrap;
+}
+.crm-app .review-table .cp-retry-state-dot{
+ display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;
+ background:currentColor;
+}
+.crm-app .review-table .cp-retry-state-processing,
+.crm-app .review-table .cp-retry-state-calling{
+ background:#d9f3fa;border-color:#8bcfe0;color:#05627d;
+}
+.crm-app .review-table .cp-retry-state-processing .cp-retry-state-dot,
+.crm-app .review-table .cp-retry-state-calling .cp-retry-state-dot{
+ animation:cp-retry-pulse 1.7s ease-in-out infinite;
+}
+.crm-app .review-table .cp-retry-state-review{
+ background:#fff4d8;border-color:#efd28b;color:#8c5700;
+}
+.crm-app .review-table .cp-retry-state-completed{
+ background:#e6f6ed;border-color:#a8ddbd;color:#17734b;
+}
+.crm-app .review-table .cp-retry-state-failed{
+ background:#fff0f0;border-color:#efc0c0;color:#a52f39;
+}
+@keyframes cp-retry-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){
+ .crm-app .review-table .cp-retry-state-dot{animation:none!important}
+}
+:root[data-theme="dark"] .crm-app .review-table tbody tr.cp-retry-row-active>td{
+ background:#142f3b!important;border-bottom-color:#285363!important;
+}
+:root[data-theme="dark"] .crm-app .review-table tbody tr.cp-retry-row-active:hover>td{
+ background:#1a3b49!important;
+}
+:root[data-theme="dark"] .crm-app .review-table .cp-retry-state-queued,
+:root[data-theme="dark"] .crm-app .review-table .cp-retry-state-processing,
+:root[data-theme="dark"] .crm-app .review-table .cp-retry-state-calling{
+ background:#194453;color:#a9e8f5;border-color:#367487;
+}
