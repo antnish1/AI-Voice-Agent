@@ -69,9 +69,9 @@ const customerStatus=(g:CustomerCallGroup):string=>{
  if(g.booked)return "Booked";
  const calls=[...g.calls].reverse();
  if(calls.some(c=>c.humanStatus==="human"&&/callback|call back|follow.?up|pickup requested/i.test(c.category+" "+c.nextAction)))return "Callback";
- if(calls.some(c=>c.humanStatus==="human"))return "Connected";
+ if(calls.some(c=>c.humanStatus==="human"||c.status==="answered"&&(Boolean(c.transcript)||Boolean(c.summary?.trim())||Boolean(c.duration&&c.duration>0))))return "Connected";
  const latest=g.latest;
- if(latest.humanStatus==="voicemail")return "Voicemail";
+ if(calls.some(c=>c.humanStatus==="voicemail"))return "Voicemail";
  const status=latest.status.toLowerCase();
  if(status==="busy")return "Busy";
  if(["no_answer","not_answered"].includes(status))return "No Answer";
@@ -81,7 +81,7 @@ const customerStatus=(g:CustomerCallGroup):string=>{
 };
 const CUSTOMER_STATUSES=["Booked","Callback","Connected","Voicemail","Busy","No Answer","Failed","Pending"] as const;
 const customerStatusColor=(status:string):string=>({
- Booked:"#087a54",Callback:"#195bb7",Connected:"#087a54",Voicemail:"#7253a2",Busy:"#bb6d17","No Answer":"#64748b",Failed:"#c72c41",Pending:"#64748b"
+ Booked:"#075e3c",Callback:"#2155a5",Connected:"#087b68",Voicemail:"#6944a8",Busy:"#b86b12","No Answer":"#64748b",Failed:"#b72c3d",Pending:"#64748b"
 } as Record<string,string>)[status]??"#64748b";
 export function CampaignCallRecords({campaign,batch,columns,rows,recordError,calls,filter,kpiContent,readOnly}:Props){
  const [retryMessage,setRetryMessage]=useState(""),[retrySubmitting,setRetrySubmitting]=useState(false),[retrySelected,setRetrySelected]=useState<string[]>([]),[retryDialog,setRetryDialog]=useState(false),[retryAttempts,setRetryAttempts]=useState(DEFAULT_MANUAL_RETRY_POLICY.attempts),[retryInterval,setRetryInterval]=useState(DEFAULT_MANUAL_RETRY_POLICY.intervalMinutes);
@@ -120,7 +120,16 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
   return check.eligible?"":check.reason;
  };
  const eligible=(call:CampaignCallRecord)=>!retryReason(call);
- const eligibleGroup=(g:CustomerCallGroup)=>!g.booked&&!g.calls.some(c=>c.humanStatus==="human"||c.humanStatus==="voicemail"||c.appointment||Boolean(c.summary?.trim())||Boolean(c.nextAction?.trim())||Boolean(c.transcript))&&eligible(g.latest);
+ const priorOutcome=(g:CustomerCallGroup):string=>{
+  if(g.booked)return "Appointment already booked.";
+  if(g.calls.some(c=>c.humanStatus==="voicemail"))return "Voicemail detected in an earlier attempt.";
+  if(g.calls.some(c=>c.humanStatus==="human"||c.status==="answered"&&(Boolean(c.transcript)||Boolean(c.summary?.trim())||Boolean(c.duration&&c.duration>0))))return "An earlier attempt connected with the customer.";
+  if(g.calls.some(c=>Boolean(c.nextAction?.trim())))return "A previous attempt recorded a follow-up action.";
+  if(g.calls.some(c=>Boolean(c.transcript)||Boolean(c.summary?.trim())))return "A previous attempt contains a conversation or summary.";
+  return "";
+ };
+ const groupRetryReason=(g:CustomerCallGroup)=>priorOutcome(g)||retryReason(g.latest);
+ const eligibleGroup=(g:CustomerCallGroup)=>!groupRetryReason(g);
  const eligibleFiltered=filtered.filter(eligibleGroup);
  const pages=Math.max(1,Math.ceil(filtered.length/15)),current=Math.min(page,pages),offset=(current-1)*15;
  return <section className="crm-panel review-panel">
@@ -142,9 +151,9 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
      <td><div className="cp-call-record-customer"><strong>{call.name||"—"}</strong><small>{call.phone||"—"}</small></div></td>
      <td>{call.registration||"—"}</td><td>{call.model||"—"}</td><td>{call.service||"—"}</td>
      <td><strong>{group.calls.length}</strong></td>
-     <td><span className="cp-call-record-badge" style={{background:customerStatusColor(customerStatus(group)),color:"#fff"}} title={customerStatus(group)}>{customerStatus(group)}</span></td>
+     <td><span className="cp-call-record-badge" style={{backgroundColor:customerStatusColor(customerStatus(group)),backgroundImage:"none",color:"#fff",borderColor:customerStatusColor(customerStatus(group))}} title={customerStatus(group)}>{customerStatus(group)}</span></td>
      <td>{call.duration===null?"—":call.duration+"s"}</td>
-     <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td><td><button type="button" className="cp-manual-retry-btn" disabled={!eligibleGroup(group)} title={!eligibleGroup(group)?"Customer has a connected call, outcome, or active retry.":retryReason(latest)||"Configure manual retry"} onClick={()=>{setRetrySelected([group.phone]);setRetryDialog(true);}}>Retry</button></td>
+     <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td><td><button type="button" className="cp-manual-retry-btn" disabled={!eligibleGroup(group)} title={groupRetryReason(group)||"Configure manual retry"} onClick={()=>{setRetrySelected([group.phone]);setRetryDialog(true);}}>Retry</button></td>
     </tr>;})}{!filtered.length&&<tr><td colSpan={12}><EmptyState kind="calls" title="No call records available" description="No stored calls match this campaign and the current selection." action={query?<button type="button" onClick={()=>{setQuery("");setPage(1);}}>Clear search</button>:undefined}/></td></tr>}</tbody>
    </table>
   </div>
