@@ -1191,3 +1191,12 @@
  background:linear-gradient(180deg,#d5f5ff 0%,#6dccff 18%,#2098ed 48%,#0c6dcb 52%,#07549e 100%)!important;
  color:#fff!important;
 }
+
+/* Center the shared glossy empty state in the full-height Driver Assignments table. */
+.crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-row{background:transparent!important}
+.crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-cell{height:clamp(340px,calc(100dvh - 340px),740px)!important;padding:16px!important;text-align:center;vertical-align:middle!important;background:transparent!important}
+.crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-content{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:100%;color:var(--bo-ink,#17304d)}
+.crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-content img{width:200px;height:190px;object-fit:contain;max-width:100%}
+.crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-content strong{font-size:17px;font-weight:750}
+.crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-content span{font-size:12px;color:var(--bo-muted,#6b7c92)}
+@media(max-width:600px){.crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-cell{height:320px!important}.crm-app .bo-redesign .bo-pickup-expanded .bo-glossy-empty-content img{width:145px;height:140px}}
