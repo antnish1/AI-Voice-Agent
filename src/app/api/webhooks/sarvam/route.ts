@@ -133,15 +133,18 @@ export async function POST(req:NextRequest){
  const {data:originalLink,error:lookupError}=await admin.from("voice_campaign_links").select("dealership_id,agent_id,campaign_id").eq("sarvam_campaign_id",campaign).maybeSingle();
  if(lookupError)return fail(503,"Campaign lookup unavailable");
  let link=originalLink;
+ let retryVersion:number|null=null;
  if(!link){
   const {data:retry,error:retryError}=await admin.from("voice_campaign_manual_retry_requests")
-   .select("campaign_id,dealership_id,recipient_phone,state").eq("provider_campaign_id",campaign).maybeSingle();
+   .select("campaign_id,dealership_id,recipient_phone,state,retry_agent_id,retry_agent_version").eq("provider_campaign_id",campaign).eq("recipient_phone",normalizePhone(phone??"")??"").maybeSingle();
   if(retryError)return fail(503,"Retry campaign lookup unavailable");
   if(retry&&["submitting","submitted","completed","needs_reconciliation"].includes(retry.state)){
    const {data:snapshot,error:snapshotError}=await admin.from("voice_campaign_input_snapshots")
     .select("agent_id").eq("campaign_id",retry.campaign_id).eq("dealership_id",retry.dealership_id).maybeSingle();
    if(snapshotError||!snapshot)return fail(503,"Retry agent verification unavailable");
    if(normalizePhone(phone??"")!==normalizePhone(retry.recipient_phone))return fail(422,"Retry recipient mismatch");
+   if(retry.retry_agent_id&&retry.retry_agent_id!==snapshot.agent_id)return fail(422,"Retry agent mismatch");
+   retryVersion=retry.retry_agent_version;
    link={campaign_id:retry.campaign_id,dealership_id:retry.dealership_id,agent_id:snapshot.agent_id};
   }
  }
@@ -150,7 +153,7 @@ export async function POST(req:NextRequest){
  const record={
   dealership_id:link.dealership_id,sarvam_attempt_id:attempt,sarvam_campaign_id:campaign,agent_id:agent,
   sarvam_interaction_id:textOf(payload.interaction_id,200)||null,dialed_number:phone||null,
-  ...common
+  ...common,...(retryVersion?{output_variables:{...(output??{}),agent_version:retryVersion}}:{})
  };
  const existing=record.sarvam_interaction_id?await admin.from("voice_call_records").select("id,transcript").eq("dealership_id",link.dealership_id).eq("sarvam_interaction_id",record.sarvam_interaction_id).maybeSingle():{data:null,error:null};
  if(existing.error)return fail(503,"Interaction reconciliation unavailable");
@@ -161,7 +164,7 @@ export async function POST(req:NextRequest){
  // Link every signed provider attempt to the originating manual retry audit.
  if(!originalLink){
   const {data:retryLink,error:retryLookupError}=await admin.from("voice_campaign_manual_retry_requests")
-   .select("id").eq("provider_campaign_id",campaign).maybeSingle();
+   .select("id").eq("provider_campaign_id",campaign).eq("dealership_id",link.dealership_id).eq("recipient_phone",normalizePhone(phone??"")??"").maybeSingle();
   if(retryLookupError||!retryLink)return fail(503,"Manual retry lookup unavailable");
   const {error:auditError}=await admin.from("voice_campaign_manual_retry_events").insert({
    retry_request_id:retryLink.id,event_type:"signed_call_outcome",

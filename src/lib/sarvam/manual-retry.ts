@@ -6,6 +6,21 @@ export function validateManualRetryPolicy(p:ManualRetryPolicy){
  if(!Number.isInteger(p.intervalMinutes)||p.intervalMinutes<5||p.intervalMinutes>1440)throw Error("Select an interval of 5 to 1440 minutes.");
  return p;
 }
+// Empty provider transcript arrays and explicit FALSE outputs are not evidence
+// of a conversation. Preserve the conservative exclusion of real conversations.
+export function retryHasTranscript(value:unknown):boolean{
+ if(Array.isArray(value))return value.length>0;
+ if(typeof value==="string")return !["","[]","{}","null"].includes(value.trim().toLowerCase());
+ return value!==null&&value!==undefined&&typeof value==="object"&&Object.keys(value).length>0;
+}
+export function retryHasValue(value:unknown):boolean{
+ return value===true||(typeof value==="string"&&!["","false","no","0","null","none","n/a"].includes(value.trim().toLowerCase()))||(typeof value==="number"&&value!==0);
+}
+export function retryHasConversation(item:{human_status?:unknown;transcript?:unknown;output_variables?:unknown;duration_seconds?:unknown}):boolean{
+ const out=item.output_variables&&typeof item.output_variables==="object"?item.output_variables as Record<string,unknown>:{};
+ return item.human_status==="human"||item.human_status==="voicemail"||retryHasTranscript(item.transcript)||
+  ["call_summary","booking_reference","appointment_id","booking_confirmed","callback_requested","callback_required","feedback_completed"].some(key=>retryHasValue(out[key]));
+}
 export function manualRetryEligibility(c:RetryCandidate):{eligible:boolean;reason:string}{
  if(!c.phone)return {eligible:false,reason:"Missing verified phone."};
  if(c.optedOut)return {eligible:false,reason:"Customer opted out."};
@@ -13,7 +28,7 @@ export function manualRetryEligibility(c:RetryCandidate):{eligible:boolean;reaso
  if(c.callbackPending)return {eligible:false,reason:"Agreed callback pending."};
  if(c.activeAttempt||c.pendingRetry)return {eligible:false,reason:"A call or retry is already pending."};
  if(c.humanStatus==="human"||c.humanStatus==="voicemail")return {eligible:false,reason:"Human conversation or voicemail must not be automatically redialed."};
- if(["busy","no_answer","not_answered","failed"].includes(c.status)||(c.status==="other"&&c.noConversationEvidence))return {eligible:true,reason:""};
+ if(["busy","no_answer","not_answered","failed"].includes(c.status)||(["other","answered"].includes(c.status)&&c.humanStatus==="unknown"&&c.noConversationEvidence))return {eligible:true,reason:""};
  return {eligible:false,reason:"Last call status is not safely retryable."};
 }
 export function nextPermittedRetryStart(from:Date,schedule:{timezone:"Asia/Kolkata";from:string;to:string;days:string[]}):Date{

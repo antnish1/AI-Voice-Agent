@@ -8,7 +8,8 @@ export function reportAgentVersionKey(row:Row){return JSON.stringify([str(row.de
 const groupKey=(row:Row)=>JSON.stringify([str(row.dealership_id),str(row.sarvam_campaign_id),str(row.agent_id)]);
 // The page supplies only tenant-scoped, RLS-authorized call records, links and launch snapshots.
 // Historical provider reads are GET-only and verify both campaign and agent identity.
-export async function resolveReportAgentVersions(calls:Row[],links:Row[],launches:Row[],configs:Row[],allowRemote=true){
+export async function resolveReportAgentVersions(calls:Row[],links:Row[],launches:Row[],configs:Row[],allowRemote=true,retryLinks:Row[]=[]){
+ const retryMap=new Map(retryLinks.map(r=>[JSON.stringify([str(r.dealership_id),str(r.sarvam_campaign_id),str(r.retry_agent_id)]),positiveVersion(r.retry_agent_version)]));
  const resolved=new Map<string,string>(),missing=new Map<string,Row[]>();
  const linkMap=new Map(links.map(l=>[str(l.sarvam_campaign_id),str(l.campaign_id)]));
  const launchMap=new Map(launches.map(l=>[str(l.campaign_id),l]));
@@ -18,7 +19,8 @@ export async function resolveReportAgentVersions(calls:Row[],links:Row[],launche
   const launch=launchMap.get(id),config=configMap.get(id);
   const explicit=positiveVersion(vars.agent_version)||positiveVersion(vars.app_version);
   const committed=launch&&str(launch.sarvam_campaign_id)===external&&config&&str(config.agent_label)===agent?positiveVersion(config.agent_version_label):"";
-  const version=explicit||committed;
+  const pinned=retryMap.get(groupKey(call));
+  const version=pinned||explicit||committed;
   if(version){resolved.set(reportAgentVersionKey(call),version);continue;}
   if(!external||!agent||!/^[A-Za-z0-9_-]{1,200}$/.test(external))continue;
   const k=groupKey(call),group=missing.get(k)??[];group.push(call);missing.set(k,group);

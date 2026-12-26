@@ -186,3 +186,15 @@
 :root[data-theme="dark"] .cp-customer-modal .ccm-attempt-item{background:#223449;border-color:#3d5368;color:#e6f2fc}
 :root[data-theme="dark"] .cp-customer-modal .ccm-attempt-item.is-active{background:#164557;border-color:#49b6d0}
 @media(max-width:560px){.cp-customer-modal .ccm-attempt-item{grid-template-columns:1fr 1fr!important}.cp-customer-modal .ccm-attempt-item span:last-child{grid-column:1/-1}}
+
+/* Retry-specific agent selection, without editing original campaign settings. */
+.cp-retry-overlay .cp-retry-dialog{width:min(490px,100%)!important;overflow-y:auto!important}
+.cp-retry-original{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:14px}
+.cp-retry-version{margin-bottom:14px;display:grid;gap:6px;font-size:12px;font-weight:650}
+.cp-retry-version>div{display:flex;gap:8px;align-items:center}
+.cp-retry-version input,.cp-retry-schedule-options>input{min-width:0;width:100%;height:38px;padding:6px 10px;border:1px solid #ccd9e5;border-radius:8px;background:var(--surface,#fff);color:inherit}
+.cp-retry-version button{flex:none;font-size:12px;padding:7px 9px;border:1px solid #b9c9d8;border-radius:8px;background:#e8f5fa;color:#135b73;cursor:pointer}
+.cp-retry-version small,.cp-retry-schedule-options small{font-size:11px;font-weight:400;line-height:1.4}
+.cp-retry-schedule-options{display:grid;gap:8px;margin-top:14px;font-size:12px}
+.cp-retry-schedule-options label{display:flex;align-items:center;gap:7px;cursor:pointer}
+:root[data-theme="dark"] .cp-retry-version input,:root[data-theme="dark"] .cp-retry-schedule-options>input{background:#25364a;color:#fff;border-color:#4c6075}
