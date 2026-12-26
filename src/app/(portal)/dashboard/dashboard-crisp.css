@@ -1247,3 +1247,25 @@
     height:100%!important;
   }
 }
+
+
+/* Fill the left calendar itself, not just its containing panel. */
+@media(min-width:1051px) and (min-height:650px){
+  .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-month{
+    display:flex!important;
+    flex-direction:column!important;
+    height:100%!important;
+    min-height:0!important;
+  }
+  .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-month-grid{
+    flex:1 1 auto!important;
+    display:grid!important;
+    grid-template-rows:repeat(6,minmax(48px,1fr))!important;
+    align-content:stretch!important;
+  }
+  .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-month-grid .ab-date,
+  .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-month-grid .ab-date-empty{
+    height:100%!important;
+    min-height:48px!important;
+  }
+}
