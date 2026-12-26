@@ -124,7 +124,7 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
       setCallbackAnchor(null);
      }}>Update status</button>:<span>View only</span>}</td>}
    </tr>)}
-   {!filtered.length&&<tr><td colSpan={appointmentDesign?6:kind==="callbacks"?10:5} className="crm-ops-empty">No {cfg.label.toLowerCase()} records found. Counts are based on actual dealership data.</td></tr>}
+   {!filtered.length&&<tr><td colSpan={appointmentDesign?6:kind==="callbacks"?10:5} className="crm-ops-empty">{kind==="appointments"?<div className="ab-glossy-empty-state"><img src="/assets/artwork/Glossy%20Clipboard%20with%20Megaphone%20and%20Checkmark.png" alt="" decoding="async"/><strong>No appointment requests yet</strong><span>Appointment requests will appear here when available.</span></div>:<>No {cfg.label.toLowerCase()} records found. Counts are based on actual dealership data.</>}</td></tr>}
   </tbody></table></div>
   {kind==="callbacks"&&<footer className="crm-callback-pagination"><span className="crm-callback-record-count" role="status">Showing {filtered.length?callbackOffset+1:0}–{Math.min(callbackOffset+CALLBACK_PAGE_SIZE,filtered.length)} of {filtered.length} records{records.length>=200?" (loaded)":""}</span><Pagination page={currentCallbackPage} pages={callbackPages} onChange={changeCallbackPage} label="Callback pages"/></footer>}
   {kind==="callbacks"&&callbackAnchor&&selected&&canManage&&typeof document!=="undefined"&&createPortal(
