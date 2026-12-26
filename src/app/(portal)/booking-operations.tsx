@@ -129,7 +129,7 @@ export function DriverDashboard({items,bookings,dealer,vehicleByAppointment,deal
     <td><span className={"bo-pickup-call-status"+(["due","missed"].includes(r.assignment?.notice_status??"")?" is-due":"")+(r.assignment?.notice_status==="cancelled"?" is-cancelled":"")}>{callStatus}</span></td>
     <td><span className={"bo-redesign-pill "+(isPending?"pending":"assigned")}>{pickupStatus}</span>{!isPending&&canEditDealer&&["pending","due","missed"].includes(r.assignment!.notice_status)&&<span className="bo-driver-hidden-action"><DriverStatusAction dealer={dealer} id={r.assignment!.id} mobile={r.mobile}/></span>}</td>
    </tr>;})}
-  {!filteredRows.length&&<tr><td colSpan={9} className="bo-empty">No pickup bookings match these filters.</td></tr>}
+  {!filteredRows.length&&<tr className="bo-glossy-empty-row"><td colSpan={9} className="bo-empty bo-glossy-empty-cell"><div className="bo-glossy-empty-content"><img src="/assets/artwork/Glossy%20Clipboard%20with%20Megaphone%20and%20Checkmark.png" alt="" decoding="async"/><strong>No pickup bookings yet</strong><span>Bookings will appear here when available.</span></div></td></tr>}
   </tbody></table></div>
   <footer className="bo-driver-pagination"><span role="status">Showing {filteredRows.length?pageStart+1:0}–{Math.min(pageStart+DRIVER_PAGE_SIZE,filteredRows.length)} of {filteredRows.length} records</span><Pagination label="Driver assignment pages" page={currentPage} pages={pages} onChange={setPage}/></footer>
  </section>
