@@ -20,5 +20,5 @@ export function EmptyState({kind,title,description,action,compact=false}:{kind:K
  const pathname=usePathname();
  const excluded=pathname==="/dashboard";
  return <div className={"crm-empty-state"+(compact?" crm-empty-compact":"")}>
- {!excluded && <img className="crm-empty-art" src="/assets/artwork/Glossy%20Clipboard%20with%20Megaphone%20and%20Checkmark.png" alt="" aria-hidden="true" decoding="async" />}<h3>{title}</h3>{description&&<p>{description}</p>}{action&&<div className="crm-empty-action">{action}</div>}</div>;
+ {!excluded && <img className="crm-empty-art" src="/assets/artwork/Glossy%20Clipboard%20with%20Megaphone%20and%20Checkmark.png?v=color-empty-20261226" alt="" aria-hidden="true" decoding="async" />}<h3>{title}</h3>{description&&<p>{description}</p>}{action&&<div className="crm-empty-action">{action}</div>}</div>;
 }
