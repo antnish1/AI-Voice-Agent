@@ -377,3 +377,19 @@
 :root[data-theme="dark"] .crm-app.crm-app .ab-requests .ab-status{color:#146746!important}
 :root[data-theme="dark"] .crm-app.crm-app .ab-requests .ab-status.ab-requested{color:#875a0a!important}
 :root[data-theme="dark"] .crm-app.crm-app .ab-requests .ab-status.ab-cancelled{color:#96364e!important}
+
+
+/* Compact appointment type and date range triggers, without changing their menus. */
+.ab-redesigned-filters .ab-glossy-filter{min-width:0}
+.ab-redesigned-filters .ab-glossy-filter-trigger{
+ width:auto;
+ min-height:28px;
+ padding:4px 10px;
+ gap:6px;
+ font-size:11px;
+ line-height:16px;
+ justify-content:flex-start;
+}
+.ab-redesigned-filters .ab-glossy-filter-trigger span{font-size:13px;line-height:1}
+.ab-redesigned-filters .ab-range-picker{min-width:0;flex:0 0 auto}
+.ab-redesigned-filters .ab-range-picker>.ab-glossy-filter-trigger{min-height:28px;padding:4px 10px;gap:6px}
