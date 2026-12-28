@@ -231,3 +231,13 @@ html body .crm-app button.crm-appointment-add-inline:active{
 /* Match the Call Logs illustration scale across appointment record tabs. */
 .crm-app .ab-glossy-empty-state img{width:140px!important;height:110px!important}
 @media(max-width:600px){.crm-app .ab-glossy-empty-state img{width:120px!important;height:100px!important}}
+
+
+/* Compact appointment type pills and date-range filter */
+.ab-appointment-type-badge{display:inline-flex;align-items:center;justify-content:center;min-width:94px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:inset 0 2px 2px #ffffffb3,inset 0 -2px 3px #00000018,0 3px 6px #00000020}
+.ab-type-self{color:#fff;background:linear-gradient(180deg,#6ce5e0 0%,#13a9ae 47%,#087b87 100%);border:1px solid #13999e}
+.ab-type-pickup{color:#fff;background:linear-gradient(180deg,#c8a5f8 0%,#9855d8 48%,#7131ad 100%);border:1px solid #9556d3}
+.ab-date-range-filter{display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #b7d7e7;border-radius:999px;background:linear-gradient(180deg,#fff,#e2f5ff);box-shadow:inset 0 2px 3px #fff,0 3px 7px #102e4620;color:#12395a;white-space:nowrap}
+.ab-date-range-filter input{width:125px;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-size:12px;outline-offset:2px}
+.ab-date-range-filter button{border:0;border-radius:50%;background:#d4eaf6;color:#153b57;cursor:pointer}
+@media(max-width:1050px){.ab-date-range-filter{flex-wrap:wrap;border-radius:16px}.ab-date-range-filter input{width:115px}}
