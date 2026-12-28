@@ -1242,3 +1242,26 @@
   color:#fff!important;
   box-shadow:inset 0 2px 1px rgba(255,255,255,.75),inset 0 -2px 3px rgba(0,45,41,.22),0 4px 9px rgba(7,91,84,.3)!important;
 }
+
+
+/* Compact glossy blue Scheduled badges in Appointments > Booking Reminders only. */
+.ab-reminders .bo-reminder-table td.bo-reminder-status .bo-badge.bo-scheduled{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ min-width:76px;
+ min-height:23px;
+ padding:3px 10px;
+ border-radius:999px;
+ border:1px solid #8dc9ed;
+ background:linear-gradient(180deg,#fff 0%,#eaf9ff 24%,#b5e8ff 55%,#70c5f5 85%,#5bb4ec 100%);
+ color:#103d70;
+ font-size:10px;
+ font-weight:750;
+ line-height:1.15;
+ text-shadow:0 1px 0 #ffffffc9;
+ box-shadow:inset 0 2px 2px #ffffffec,inset 0 -2px 2px #2b91d344,0 2px 5px #1d7aaf40;
+ animation:none;
+ filter:none;
+ will-change:auto;
+}
