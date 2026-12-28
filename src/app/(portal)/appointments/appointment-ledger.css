@@ -2581,3 +2581,19 @@
 .ab-requests .crm-appointment-requests .crm-ops-toolbar .crm-appointment-add-inline:hover{
  background:linear-gradient(180deg,#edfffe 0%,#54e6df 25%,#0bbbbb 65%,#00878e 100%);
 }
+
+
+/* Reference-matched compact mint water pill for confirmed appointment requests. */
+.ab-requests .crm-appointment-requests .crm-ops-status[data-status="confirmed"]{
+ min-width:78px;
+ padding:4px 11px;
+ border:1px solid #9cddc5;
+ border-radius:999px;
+ color:#08764d;
+ font-size:10px;
+ font-weight:750;
+ line-height:1.2;
+ text-shadow:0 1px 0 rgba(255,255,255,.75);
+ background:linear-gradient(180deg,#ffffff 0%,#f1fff9 18%,#c8f8e5 48%,#91e6c6 79%,#69cfa9 100%);
+ box-shadow:inset 0 2px 2px rgba(255,255,255,.95),inset 0 -2px 3px rgba(22,135,94,.20),0 3px 6px rgba(14,123,85,.22);
+}
