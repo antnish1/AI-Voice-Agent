@@ -103,8 +103,8 @@ export function WorkflowManager({kind,records,dealershipId,canManage,dealershipN
     <td data-label={kind==="callbacks"?"Customer":undefined}>{appointmentDesign?<div className="crm-appointment-person"><span className="crm-appointment-avatar" aria-hidden="true">{r.customer_name.trim().slice(0,1).toUpperCase()||"?"}</span><div><strong>{r.customer_name}</strong></div></div>:<><strong>{r.customer_name}</strong><small>{r.mobile}</small></>}{kind!=="callbacks"&&dealershipNames&&<small>{dealershipNames[r.dealership_id]??"Assigned dealership"}</small>}</td>
     {appointmentDesign?<><td><span className="crm-appointment-mobile">{r.mobile||"—"}</span></td><td><span className="crm-appointment-reference">{r.booking_reference?.trim()||"—"}</span></td>
     <td>{shownTime(r.appointment_at)}</td>
-    <td><span className="crm-appointment-type">{r.purpose?.toLowerCase().includes("pickup")?"Pickup & Drop":"Self-visit"}</span></td>
-    <td><span className="crm-ops-status">{r.status.replaceAll("_"," ")}</span>{appointmentDesign&&<span className="crm-appointment-hidden-action">{canManage?<button type="button" aria-expanded={selected===r.id} onClick={e=>{
+    <td><span className="crm-appointment-type" data-visit-type={r.purpose?.toLowerCase().includes("pickup")?"pickup":"self"}>{r.purpose?.toLowerCase().includes("pickup")?"Pickup & Drop":"Self-visit"}</span></td>
+    <td><span className="crm-ops-status" data-status={r.status.toLowerCase()}>{r.status.replaceAll("_"," ")}</span>{appointmentDesign&&<span className="crm-appointment-hidden-action">{canManage?<button type="button" aria-expanded={selected===r.id} onClick={e=>{
       const closing=selected===r.id;
       setSelected(closing?null:r.id);
       if(appointmentDesign)setError("");
