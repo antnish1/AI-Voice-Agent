@@ -258,3 +258,29 @@ html body .crm-app button.crm-appointment-add-inline:active{
 .ab-range-calendar-grid>button.ab-range-endpoint{background:linear-gradient(180deg,#39d7c9,#087f83);color:#fff;font-weight:700;box-shadow:0 3px 7px #087f8350}
 .ab-range-calendar-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:11px;color:#536c7b}
 .ab-range-calendar-footer button{border:1px solid #a9d4dc;background:#edfafa;color:#086b74;border-radius:9px;padding:6px 12px;cursor:pointer}
+
+
+/* Date range popup uses a flat, conventional calendar; only the filter trigger remains glossy. */
+.ab-range-calendar .ab-range-calendar-grid>button,
+.ab-range-calendar .ab-range-calendar-header>button,
+.ab-range-calendar .ab-range-calendar-footer>button{
+ appearance:none;
+ box-shadow:none;
+ background-image:none;
+ text-shadow:none;
+ transform:none;
+ filter:none;
+ border-radius:6px;
+}
+.ab-range-calendar .ab-range-calendar-grid>button::before,
+.ab-range-calendar .ab-range-calendar-grid>button::after,
+.ab-range-calendar .ab-range-calendar-header>button::before,
+.ab-range-calendar .ab-range-calendar-header>button::after,
+.ab-range-calendar .ab-range-calendar-footer>button::before,
+.ab-range-calendar .ab-range-calendar-footer>button::after{content:none;display:none}
+.ab-range-calendar .ab-range-calendar-grid>button{background:#fff;border:0;color:#24384a}
+.ab-range-calendar .ab-range-calendar-grid>button:hover{background:#edf5f7}
+.ab-range-calendar .ab-range-calendar-grid>button.ab-range-between{background:#e5f5f3;border-radius:3px}
+.ab-range-calendar .ab-range-calendar-grid>button.ab-range-endpoint{background:#087f83;color:#fff;font-weight:700}
+.ab-range-calendar .ab-range-calendar-header>button{background:#f5f7f9;border:1px solid #e0e6eb;color:#24384a}
+.ab-range-calendar .ab-range-calendar-footer>button{background:#f5f7f9;border:1px solid #dce5e9;color:#24384a}
