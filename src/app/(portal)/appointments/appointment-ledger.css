@@ -2544,3 +2544,56 @@
   flex:1 1 auto!important;min-height:0!important;
  }
 }
+
+
+/* Requests: distinguish visit type and confirmed status with compact glossy badges. */
+.ab-requests .crm-appointment-requests .crm-appointment-type{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-width:88px;padding:5px 12px;border-radius:999px;
+ background:linear-gradient(180deg,#e7ffff 0%,#39d7d0 22%,#04a7a6 60%,#007e83 100%);
+ border:1px solid #079e9e;color:#fff;font-size:11px;font-weight:750;line-height:1.2;
+ text-shadow:0 1px 1px #005e6670;
+ box-shadow:inset 0 2px 1px #ffffffc9,inset 0 -2px 2px #00646b75,0 3px 6px #075d6b33;
+}
+.ab-requests .crm-appointment-requests .crm-appointment-type[data-visit-type="pickup"]{
+ background:linear-gradient(180deg,#f5e7ff 0%,#bb64ee 24%,#9226ce 62%,#6913a8 100%);
+ border-color:#8d38ca;box-shadow:inset 0 2px 1px #ffffffc9,inset 0 -2px 2px #52127c80,0 3px 6px #5d26804a;
+}
+.ab-requests .crm-appointment-requests .crm-ops-status{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-width:96px;padding:5px 12px;border-radius:999px;
+ background:linear-gradient(180deg,#e6ffdf 0%,#6fe84a 23%,#18b91b 60%,#068a12 100%);
+ border:1px solid #2aaf35;color:#fff;font-size:11px;font-weight:750;line-height:1.2;
+ text-shadow:0 1px 1px #066d1380;
+ box-shadow:inset 0 2px 1px #ffffffc9,inset 0 -2px 2px #096b1c80,0 3px 7px #146f273d;
+}
+.ab-requests .crm-appointment-requests .crm-ops-status:not([data-status="confirmed"]){
+ background:linear-gradient(180deg,#fff 0%,#f0f5fa 38%,#dbe5ed 100%);
+ border-color:#c4d3e0;color:#344e61;text-shadow:none;
+ box-shadow:inset 0 2px 1px #fff,0 2px 5px #233f5526;
+}
+.ab-requests .crm-appointment-requests .crm-ops-toolbar .crm-appointment-add-inline{
+ border:1px solid #078e92;border-radius:999px;
+ background:linear-gradient(180deg,#d8fffc 0%,#31d9d0 23%,#05a9a9 62%,#007d85 100%);
+ color:#fff;text-shadow:0 1px 1px #00646c80;
+ box-shadow:inset 0 2px 2px #ffffffbf,inset 0 -2px 2px #005d6870,0 4px 9px #007b8740;
+}
+.ab-requests .crm-appointment-requests .crm-ops-toolbar .crm-appointment-add-inline:hover{
+ background:linear-gradient(180deg,#edfffe 0%,#54e6df 25%,#0bbbbb 65%,#00878e 100%);
+}
+
+
+/* Reference-matched compact mint water pill for confirmed appointment requests. */
+.ab-requests .crm-appointment-requests .crm-ops-status[data-status="confirmed"]{
+ min-width:78px;
+ padding:4px 11px;
+ border:1px solid #9cddc5;
+ border-radius:999px;
+ color:#08764d;
+ font-size:10px;
+ font-weight:750;
+ line-height:1.2;
+ text-shadow:0 1px 0 rgba(255,255,255,.75);
+ background:linear-gradient(180deg,#ffffff 0%,#f1fff9 18%,#c8f8e5 48%,#91e6c6 79%,#69cfa9 100%);
+ box-shadow:inset 0 2px 2px rgba(255,255,255,.95),inset 0 -2px 3px rgba(22,135,94,.20),0 3px 6px rgba(14,123,85,.22);
+}
