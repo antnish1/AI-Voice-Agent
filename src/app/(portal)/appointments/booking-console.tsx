@@ -28,6 +28,29 @@ function GlossyFilter({label,value,options,onChange}:{label:string;value:string;
  </div>;
 }
 
+function DateRangeFilter({start,end,onChange}:{start:string;end:string;onChange:(start:string,end:string)=>void}){
+ const [open,setOpen]=useState(false);
+ const [month,setMonth]=useState(()=>new Date().toISOString().slice(0,7));
+ const root=useRef<HTMLDivElement>(null);
+ useEffect(()=>{if(!open)return;const close=(event:PointerEvent)=>{if(!root.current?.contains(event.target as Node))setOpen(false);};document.addEventListener("pointerdown",close);return()=>document.removeEventListener("pointerdown",close);},[open]);
+ const [year,number]=month.split("-").map(Number);
+ const first=new Date(year,number-1,1);
+ const offset=first.getDay();
+ const total=new Date(year,number,0).getDate();
+ const cells=Array.from({length:Math.ceil((offset+total)/7)*7},(_,i)=>{const day=i-offset+1;return day>0&&day<=total?month+"-"+pad(day):null;});
+ const navigate=(delta:number)=>{const next=new Date(year,number-1+delta,1);setMonth(next.getFullYear()+"-"+pad(next.getMonth()+1));};
+ const choose=(date:string)=>{if(!start||end||date<start){onChange(date,"");return;}onChange(start,date);setOpen(false);};
+ const label=start&&end?start+" – "+end:start?start+" – Select end":"Date Range";
+ return <div className="ab-range-picker" ref={root}>
+  <button type="button" className="ab-glossy-filter-trigger" aria-label="Date Range" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{if(!open&&start)setMonth(start.slice(0,7));setOpen(v=>!v);}}>{label}<span aria-hidden="true">⌄</span></button>
+  {open&&<div className="ab-range-calendar" role="dialog" aria-label="Select appointment date range">
+   <div className="ab-range-calendar-header"><button type="button" aria-label="Previous month" onClick={()=>navigate(-1)}>‹</button><strong>{first.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</strong><button type="button" aria-label="Next month" onClick={()=>navigate(1)}>›</button></div>
+   <div className="ab-range-calendar-grid">{["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=><span key={d} className="ab-range-weekday">{d}</span>)}{cells.map((date,i)=>date?<button key={date} type="button" aria-label={date} aria-pressed={date===start||date===end} className={[date===start||date===end?"ab-range-endpoint":"",start&&end&&date>start&&date<end?"ab-range-between":""].join(" ")} onClick={()=>choose(date)}>{Number(date.slice(-2))}</button>:<span key={"empty-"+i}/>)}</div>
+   <div className="ab-range-calendar-footer"><span>{start?(end?start+" to "+end:"Select end date"):"Select start date"}</span><button type="button" onClick={()=>{onChange("","");setOpen(false);}}>Clear</button></div>
+  </div>}
+ </div>;
+}
+
 type AppointmentTableDetails={vehicle_number:string;vehicle_model:string;service_type:string;reminder_status:string;driver_status:string};
 type VehicleChoice={registration_number:string;vehicle_model:string;service_type:string;customer_name:string};
 const zone="Asia/Kolkata";
@@ -190,7 +213,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
    {tab!=="requests"&&tab!=="reminders"&&<div className="ab-filters ab-redesigned-filters">
     <label className="ab-search-field"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={e=>{setSearch(e.target.value);changePage(1);}} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/></label>
     <GlossyFilter label="Booking type" value={kind} options={[{value:"all",label:"All types"},{value:"service",label:"Self-visit"},{value:"pickup",label:"Pickup & drop"}]} onChange={v=>{setKind(v as Kind);changePage(1);}}/>
-    {tab==="all"&&<div className="ab-date-range-filter" role="group" aria-label="Appointment date range"><span aria-hidden="true">▦</span><input type="date" aria-label="From date" value={dateStart} max={dateEnd||undefined} onChange={e=>{setDateStart(e.target.value);changePage(1);}}/><span aria-hidden="true">–</span><input type="date" aria-label="To date" value={dateEnd} min={dateStart||undefined} onChange={e=>{setDateEnd(e.target.value);changePage(1);}}/>{(dateStart||dateEnd)&&<button type="button" aria-label="Clear date range" onClick={()=>{setDateStart("");setDateEnd("");changePage(1);}}>×</button>}</div>}
+    {tab==="all"&&<DateRangeFilter start={dateStart} end={dateEnd} onChange={(from,to)=>{setDateStart(from);setDateEnd(to);changePage(1);}}/>}
    </div>}
    </div>
    {tab==="calendar"&&<div className="ab-calendar-layout">
