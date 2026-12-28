@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const ui=readFileSync("src/app/(portal)/appointments/booking-console.tsx","utf8");
 const css=readFileSync("src/app/(portal)/appointments/appointment-ledger.css","utf8");
-const calendar=ui.slice(ui.indexOf('{tab==="calendar"&&'),ui.indexOf('{tab==="all"&&'));
+const calendar=ui.slice(ui.indexOf('{tab==="calendar"&&'),ui.indexOf('{tab==="all"&&<div className="ab-appointments-expanded"'));
 const refinement=css.slice(css.indexOf("/* Calendar only: compact month occupies 31%"));
 test("calendar uses 31/69 split while preserving full-height calendar and booking panel",()=>{
  assert.match(refinement,/grid-template-columns:minmax\(0,31fr\) minmax\(0,69fr\)/);
