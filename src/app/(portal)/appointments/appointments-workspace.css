@@ -241,3 +241,20 @@ html body .crm-app button.crm-appointment-add-inline:active{
 .ab-date-range-filter input{width:125px;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-size:12px;outline-offset:2px}
 .ab-date-range-filter button{border:0;border-radius:50%;background:#d4eaf6;color:#153b57;cursor:pointer}
 @media(max-width:1050px){.ab-date-range-filter{flex-wrap:wrap;border-radius:16px}.ab-date-range-filter input{width:115px}}
+
+
+/* Unified appointment date-range calendar */
+.ab-range-picker{position:relative;flex:0 0 auto;min-width:170px}
+.ab-range-picker>.ab-glossy-filter-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;white-space:nowrap}
+.ab-range-calendar{position:absolute;right:0;top:calc(100% + 8px);width:292px;z-index:80;padding:14px;border:1px solid #b8d8e5;border-radius:18px;background:#fff;box-shadow:0 14px 35px #173e5c30;color:#16364b}
+.ab-range-calendar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ab-range-calendar-header button{border:1px solid #d1e5ed;background:#f2faff;border-radius:10px;font-size:23px;width:32px;height:32px;cursor:pointer}
+.ab-range-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.ab-range-calendar-grid>span,.ab-range-calendar-grid>button{min-height:34px;display:grid;place-items:center;font-size:12px}
+.ab-range-weekday{font-weight:700;color:#5a7383}
+.ab-range-calendar-grid>button{border:0;border-radius:9px;background:transparent;color:#173a50;cursor:pointer}
+.ab-range-calendar-grid>button:hover{background:#d7f2f4}
+.ab-range-calendar-grid>button.ab-range-between{background:#dcf7f5;border-radius:3px}
+.ab-range-calendar-grid>button.ab-range-endpoint{background:linear-gradient(180deg,#39d7c9,#087f83);color:#fff;font-weight:700;box-shadow:0 3px 7px #087f8350}
+.ab-range-calendar-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:11px;color:#536c7b}
+.ab-range-calendar-footer button{border:1px solid #a9d4dc;background:#edfafa;color:#086b74;border-radius:9px;padding:6px 12px;cursor:pointer}
