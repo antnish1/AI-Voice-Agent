@@ -1,6 +1,7 @@
 "use client";
 import {cloneElement,isValidElement,useEffect,useMemo,useRef,useState,useTransition,type ReactNode} from "react";
 import {Pagination} from "@/components/pagination";
+import {CampaignCallDetails,type CampaignCallRecord,type CustomerCallGroup} from "../campaigns/campaign-call-records";
 import {usePortalRouter as useRouter} from "@/components/portal-data";
 import {useSearchParams} from "next/navigation";
 import {bookStaffAppointment,linkAppointmentVehicle} from "./booking-actions";
@@ -28,6 +29,29 @@ function GlossyFilter({label,value,options,onChange}:{label:string;value:string;
  </div>;
 }
 
+function DateRangeFilter({start,end,onChange}:{start:string;end:string;onChange:(start:string,end:string)=>void}){
+ const [open,setOpen]=useState(false);
+ const [month,setMonth]=useState(()=>new Date().toISOString().slice(0,7));
+ const root=useRef<HTMLDivElement>(null);
+ useEffect(()=>{if(!open)return;const close=(event:PointerEvent)=>{if(!root.current?.contains(event.target as Node))setOpen(false);};document.addEventListener("pointerdown",close);return()=>document.removeEventListener("pointerdown",close);},[open]);
+ const [year,number]=month.split("-").map(Number);
+ const first=new Date(year,number-1,1);
+ const offset=first.getDay();
+ const total=new Date(year,number,0).getDate();
+ const cells=Array.from({length:Math.ceil((offset+total)/7)*7},(_,i)=>{const day=i-offset+1;return day>0&&day<=total?month+"-"+pad(day):null;});
+ const navigate=(delta:number)=>{const next=new Date(year,number-1+delta,1);setMonth(next.getFullYear()+"-"+pad(next.getMonth()+1));};
+ const choose=(date:string)=>{if(!start||end||date<start){onChange(date,"");return;}onChange(start,date);setOpen(false);};
+ const label=start&&end?start+" – "+end:start?start+" – Select end":"Date Range";
+ return <div className="ab-range-picker" ref={root}>
+  <button type="button" className="ab-glossy-filter-trigger" aria-label="Date Range" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{if(!open&&start)setMonth(start.slice(0,7));setOpen(v=>!v);}}>{label}<span aria-hidden="true">⌄</span></button>
+  {open&&<div className="ab-range-calendar" role="dialog" aria-label="Select appointment date range">
+   <div className="ab-range-calendar-header"><button type="button" aria-label="Previous month" onClick={()=>navigate(-1)}>‹</button><strong>{first.toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</strong><button type="button" aria-label="Next month" onClick={()=>navigate(1)}>›</button></div>
+   <div className="ab-range-calendar-grid">{["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=><span key={d} className="ab-range-weekday">{d}</span>)}{cells.map((date,i)=>date?<button key={date} type="button" aria-label={date} aria-pressed={date===start||date===end} className={[date===start||date===end?"ab-range-endpoint":"",start&&end&&date>start&&date<end?"ab-range-between":""].join(" ")} onClick={()=>choose(date)}>{Number(date.slice(-2))}</button>:<span key={"empty-"+i}/>)}</div>
+   <div className="ab-range-calendar-footer"><span>{start?(end?start+" to "+end:"Select end date"):"Select start date"}</span><button type="button" onClick={()=>{onChange("","");setOpen(false);}}>Clear</button></div>
+  </div>}
+ </div>;
+}
+
 type AppointmentTableDetails={vehicle_number:string;vehicle_model:string;service_type:string;reminder_status:string;driver_status:string};
 type VehicleChoice={registration_number:string;vehicle_model:string;service_type:string;customer_name:string};
 const zone="Asia/Kolkata";
@@ -43,9 +67,8 @@ function timeLabel(v:string){return new Date("2000-01-01T"+v+":00").toLocaleTime
 function kindOf(a:Appointment){return a.purpose?.toLowerCase().includes("pickup")?"pickup":"service";}
 const calendarMonths=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const APPOINTMENTS_PAGE_SIZE=10;
-const statusOptions=["all","confirmed","requested","pending","completed","cancelled"];
-export function BookingConsole({dealershipId,canManage,records,appointmentTable,vehicleOptions,children,reminders,dealershipNames,isGlobalView}:{
- dealershipId:string;dealershipName:string;dealershipNames:Record<string,string>;isGlobalView:boolean;canManage:boolean;records:Appointment[];appointmentTable:Record<string,AppointmentTableDetails>;vehicleOptions:VehicleChoice[];children?:ReactNode;reminders?:ReactNode;
+export function BookingConsole({dealershipId,canManage,records,appointmentTable,callSummaries,vehicleOptions,children,reminders,dealershipNames,isGlobalView}:{
+ dealershipId:string;dealershipName:string;dealershipNames:Record<string,string>;isGlobalView:boolean;canManage:boolean;records:Appointment[];appointmentTable:Record<string,AppointmentTableDetails>;callSummaries:Record<string,CampaignCallRecord[]>;vehicleOptions:VehicleChoice[];children?:ReactNode;reminders?:ReactNode;
 }){
  const router=useRouter();
  const searchParams=useSearchParams();
@@ -82,7 +105,8 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
  const [requestToolbarTarget,setRequestToolbarTarget]=useState<HTMLDivElement|null>(null);
  const [reminderToolbarTarget,setReminderToolbarTarget]=useState<HTMLDivElement|null>(null);
  const [kind,setKind]=useState<Kind>("all");
- const [status,setStatus]=useState("all");
+ const [dateStart,setDateStart]=useState("");
+ const [dateEnd,setDateEnd]=useState("");
  const [search,setSearch]=useState("");
  const [page,setPage]=useState(1);
  const tableScroll=useRef<HTMLDivElement>(null);
@@ -104,6 +128,8 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
  },[tab]);
  const [bookingOpen,setBookingOpen]=useState(false);
  const [details,setDetails]=useState<Appointment|null>(null);
+ const [callDetails,setCallDetails]=useState<CustomerCallGroup|null>(null);
+ const showRowDetails=(r:Appointment)=>{const calls=callSummaries[r.id]??[];if(!calls.length){setDetails(r);return;}const ordered=[...calls].sort((a,b)=>(a.reportingDate??"").localeCompare(b.reportingDate??""));const latest=ordered[ordered.length-1];setCallDetails({key:r.id,phone:latest.phone,calls:ordered,latest,meaningful:[...ordered].reverse().find(c=>c.summary)||latest,booked:true});};
  const [vehicleSelection,setVehicleSelection]=useState("");
  const [vehicleConfirmation,setVehicleConfirmation]=useState(false);
  const [vehicleError,setVehicleError]=useState("");
@@ -125,10 +151,11 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
  },[month]);
  const matched=useMemo(()=>real.filter(r=>{
   if(kind!=="all"&&kindOf(r)!==kind)return false;
-  if(status!=="all"&&r.status!==status)return false;
+  if(tab==="all"&&dateStart&&at(r.appointment_at!).date<dateStart)return false;
+  if(tab==="all"&&dateEnd&&at(r.appointment_at!).date>dateEnd)return false;
   const q=search.trim().toLowerCase();
   return !q||[r.customer_name,r.mobile,r.booking_reference,r.purpose,r.notes,dealershipNames[r.dealership_id],appointmentTable[r.id]?.vehicle_number,appointmentTable[r.id]?.vehicle_model,appointmentTable[r.id]?.service_type].some(s=>String(s??"").toLowerCase().includes(q));
- }),[real,kind,status,search,appointmentTable,dealershipNames]);
+ }),[real,kind,tab,dateStart,dateEnd,search,appointmentTable,dealershipNames]);
  const pages=Math.max(1,Math.ceil(matched.length/pageSize));
  const currentPage=Math.min(page,pages);
  const pageStart=(currentPage-1)*pageSize;
@@ -189,7 +216,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
    {tab!=="requests"&&tab!=="reminders"&&<div className="ab-filters ab-redesigned-filters">
     <label className="ab-search-field"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={e=>{setSearch(e.target.value);changePage(1);}} placeholder="Search customer, mobile or reference" aria-label="Search appointments"/></label>
     <GlossyFilter label="Booking type" value={kind} options={[{value:"all",label:"All types"},{value:"service",label:"Self-visit"},{value:"pickup",label:"Pickup & drop"}]} onChange={v=>{setKind(v as Kind);changePage(1);}}/>
-    <GlossyFilter label="Status" value={status} options={statusOptions.map(v=>({value:v,label:v==="all"?"All statuses":v[0].toUpperCase()+v.slice(1)}))} onChange={v=>{setStatus(v);changePage(1);}}/>
+    {tab==="all"&&<DateRangeFilter start={dateStart} end={dateEnd} onChange={(from,to)=>{setDateStart(from);setDateEnd(to);changePage(1);}}/>}
    </div>}
    </div>
    {tab==="calendar"&&<div className="ab-calendar-layout">
@@ -243,18 +270,19 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
       {canManage&&day>=today&&<button type="button" className="ab-button ab-primary" onClick={()=>showBooking(day)}>+ Create booking</button>}</div>}
     </div>
    </div>}
-   {tab==="all"&&<><div className="ab-table-wrap ab-paginated-table" ref={tableScroll}>{matched.length?<table className="ab-table ab-appointments-expanded"><thead><tr><th>Customer</th><th className="ab-reference-column">Ref. No.</th>{isGlobalView&&<th className="ab-dealership-heading">Dealership</th>}<th>Appointment Date &amp; Time (IST)</th><th>Appointment Type</th><th>Reminder Status</th><th>Driver Status</th><th>Booking Status</th></tr></thead>
-    <tbody>{pageRows.map(r=>{const detail=appointmentTable[r.id];return <tr key={r.id} className="ab-clickable-appointment-row" role="button" tabIndex={0} aria-label={"View appointment details for "+r.customer_name} onClick={e=>{if(e.target instanceof Element&&e.target.closest("button,a,input,select,textarea,[role='button']"))return;setDetails(r);}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();setDetails(r);}}}><td><div className="ab-table-customer"><span className="ab-table-avatar" aria-hidden="true">{r.customer_name?.trim().charAt(0).toUpperCase()||"?"}</span><div><button type="button" className="ab-customer-details-trigger" aria-label={"View appointment details for "+r.customer_name} onClick={()=>setDetails(r)}>{r.customer_name}</button><small>{r.mobile}</small></div></div></td><td className="ab-reference-column">{r.booking_reference?.trim()||"—"}</td>
+   {tab==="all"&&<><div className="ab-table-wrap ab-paginated-table" ref={tableScroll}>{matched.length?<table className="ab-table ab-appointments-expanded"><thead><tr><th>Customer</th><th className="ab-reference-column">Ref. No.</th>{isGlobalView&&<th className="ab-dealership-heading">Dealership</th>}<th>Appointment Date &amp; Time (IST)</th><th>Appointment Type</th><th>Reminder Status</th><th>Driver Status</th></tr></thead>
+    <tbody>{pageRows.map(r=>{const detail=appointmentTable[r.id];return <tr key={r.id} className="ab-clickable-appointment-row" role="button" tabIndex={0} aria-label={"View appointment details for "+r.customer_name} onClick={e=>{if(e.target instanceof Element&&e.target.closest("button,a,input,select,textarea,[role='button']"))return;showRowDetails(r);}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();showRowDetails(r);}}}><td><div className="ab-table-customer"><span className="ab-table-avatar" aria-hidden="true">{r.customer_name?.trim().charAt(0).toUpperCase()||"?"}</span><div><button type="button" className="ab-customer-details-trigger" aria-label={"View appointment details for "+r.customer_name} onClick={()=>showRowDetails(r)}>{r.customer_name}</button><small>{r.mobile}</small></div></div></td><td className="ab-reference-column">{r.booking_reference?.trim()||"—"}</td>
      {isGlobalView&&<td className="ab-dealership-column">{dealershipNames[r.dealership_id]??"Unknown dealership"}</td>}
      <td className="ab-date-column">{displayDate(at(r.appointment_at!).date)} · {timeLabel(at(r.appointment_at!).time)}</td>
-     <td className="ab-type-column">{kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</td>
+     <td className="ab-type-column"><span className={"ab-appointment-type-badge "+(kindOf(r)==="pickup"?"ab-type-pickup":"ab-type-self")}>{kindOf(r)==="pickup"?"Pickup & drop":"Self-visit"}</span></td>
      <td className="ab-reminder-column"><span className="ab-operation-state">{detail?.reminder_status??"—"}</span></td>
      <td className="ab-driver-column"><span className="ab-operation-state">{detail?.driver_status??"—"}</span></td>
-     <td className="ab-status-column"><span className={"ab-status ab-"+r.status}>{r.status}</span></td>
+
      </tr>;})}</tbody></table>:<div className="ab-empty ab-glossy-empty-state"><img src="/assets/artwork/Glossy%20Clipboard%20with%20Megaphone%20and%20Checkmark.png" alt="" decoding="async"/><strong>No appointments yet</strong><span>Appointments will appear here when available.</span></div>}</div><footer className="ab-pagination-footer"><span role="status">Showing {matched.length?pageStart+1:0}–{Math.min(pageStart+pageSize,matched.length)} of {matched.length} records</span><Pagination label="Appointment pages" page={currentPage} pages={pages} onChange={changePage}/></footer></>}
    {tab==="requests"&&<div className="ab-requests">{requestToolbarTarget&&isValidElement<{appointmentToolbarTarget?:HTMLElement}>(children)?cloneElement(children,{appointmentToolbarTarget:requestToolbarTarget}):children}</div>}
    {tab==="reminders"&&<div className="ab-reminders">{reminderToolbarTarget&&isValidElement<{reminderToolbarTarget?:HTMLElement}>(reminders)?cloneElement(reminders,{reminderToolbarTarget}):reminders}</div>}
   </div>
+  {callDetails&&<CampaignCallDetails group={callDetails} onClose={()=>setCallDetails(null)}/>}
   {details&&<div className="ab-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setDetails(null);}}>
    <div className="ab-dialog ab-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="ab-details-title">
     <header className="ab-detail-header">

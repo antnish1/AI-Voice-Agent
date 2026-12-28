@@ -46,7 +46,7 @@ const stamp=(value:string|null,source:CampaignCallRecord["reportingSource"])=>{
   time:source==="started"||source==="attempted"?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):source==="synced"?"Sync date; start unknown":"End date; start unknown",
  };
 };
-type CustomerCallGroup={key:string;phone:string;calls:CampaignCallRecord[];latest:CampaignCallRecord;meaningful:CampaignCallRecord;booked:boolean};
+export type CustomerCallGroup={key:string;phone:string;calls:CampaignCallRecord[];latest:CampaignCallRecord;meaningful:CampaignCallRecord;booked:boolean};
 function consolidateCalls(calls:CampaignCallRecord[]):CustomerCallGroup[]{
  const groups=new Map<string,CampaignCallRecord[]>();
  for(const call of calls){
@@ -239,7 +239,7 @@ function DetailIcon({kind}:{kind:string}){
  const shapes:Record<string,ReactNode>={phone:<path d="M5 3h4l2 5-3 2c2 3 4 6 6 6l2-3 5 2v4c0 2-2 4-4 4C9 21 3 15 3 7c0-2 0-4 2-4z"/>,user:<><circle cx="12" cy="8" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></>,car:<><path d="m5 10 2-6h10l2 6M3 10h18v8H3zM5 18v3m14-3v3M6 14h2m8 0h2"/></>,calendar:<><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></>,service:<><circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M19 5l-3 3m-8 8-3 3"/></>,clock:<><circle cx="12" cy="13" r="8"/><path d="M12 9v5l3 2M9 2h6"/></>,status:<path d="M5 20v-6m7 6V9m7 11V4"/>,summary:<><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8m-8 4h8m-8 4h5"/></>,action:<><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 6-7"/></>,play:<><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></>};
  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[kind]}</svg>;
 }
-function CampaignCallDetails({group,onClose}:{group:CustomerCallGroup;onClose:()=>void}){
+export function CampaignCallDetails({group,onClose}:{group:CustomerCallGroup;onClose:()=>void}){
  const call=group.meaningful;
  const [active,setActive]=useState(call.id);
  const current=group.calls.find(c=>c.id===active)??call;

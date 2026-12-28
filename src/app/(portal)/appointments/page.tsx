@@ -10,7 +10,7 @@ import {BookingConsole} from "./booking-console";
 type Data=NonNullable<Awaited<ReturnType<typeof loadPageData>>>;
 export default function Page(){return <PortalData<Data> module="appointments" title="Appointments" >{data=><PageView data={data}/>}</PortalData>;}
 function PageView({data}:{data:Data}){
- const {dealer,manage,records,appointmentTable,vehicleOptions,appointmentDrivers}=data;
+ const {dealer,manage,records,appointmentTable,callSummaries,vehicleOptions,appointmentDrivers}=data;
  return <BookingConsole
   dealershipId={dealer}
   dealershipName={data.dealershipName}
@@ -19,6 +19,7 @@ function PageView({data}:{data:Data}){
   canManage={manage}
   records={records}
   appointmentTable={appointmentTable}
+  callSummaries={callSummaries}
   vehicleOptions={vehicleOptions}
   reminders={<ReminderDashboard items={data.reminders} dealer={dealer}/>}>
   <WorkflowManager kind="appointments" records={records} dealershipId={dealer} canManage={data.canPrepare} appearance="appointments" appointmentDrivers={appointmentDrivers}/>
