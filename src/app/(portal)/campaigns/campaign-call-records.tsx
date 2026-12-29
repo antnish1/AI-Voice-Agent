@@ -106,7 +106,28 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
    setRetrySubmitting(false);
   }
  }
- useEffect(()=>{if(readOnly)return;let active=true;fetch("/api/sarvam/manual-retry?campaignId="+encodeURIComponent(campaign.id),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(active&&Array.isArray(data?.requests)){setRetryHistory(data.requests);setOriginalAgent(String(data.originalAgent??""));setOriginalVersion(String(data.originalVersion??""));setRetryHistoryReady(true);}}).catch(()=>{});return()=>{active=false;};},[campaign.id,readOnly]);
+ useEffect(()=>{
+  if(readOnly)return;
+  let active=true;
+  const refresh=async()=>{
+   if(document.visibilityState==="hidden")return;
+   try{
+    const response=await fetch("/api/sarvam/manual-retry?campaignId="+encodeURIComponent(campaign.id),{cache:"no-store"});
+    if(!response.ok)return;
+    const data=await response.json();
+    if(active&&Array.isArray(data.requests)){
+     setRetryHistory(data.requests);
+     setOriginalAgent(String(data.originalAgent??""));
+     setOriginalVersion(String(data.originalVersion??""));
+     setRetryHistoryReady(true);
+    }
+   }catch{/* Retain last confirmed retry state until the next refresh. */}
+  };
+  void refresh();
+  const interval=window.setInterval(()=>void refresh(),60000);
+  document.addEventListener("visibilitychange",refresh);
+  return()=>{active=false;window.clearInterval(interval);document.removeEventListener("visibilitychange",refresh);};
+ },[campaign.id,readOnly]);
  const activeRetries=new Map(retryHistory.filter(r=>["queued","submitting","submitted","needs_reconciliation"].includes(r.state)).map(r=>[normalizePhone(r.recipient_phone),r]));
  const activeRetryPhones=new Set(activeRetries.keys());
  const [statusFilter,setStatusFilter]=useState("All Statuses");
