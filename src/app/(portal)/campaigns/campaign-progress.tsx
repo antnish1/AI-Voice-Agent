@@ -1,4 +1,5 @@
 "use client";
+import {classifyCall,customerOutcome,CUSTOMER_STATUSES} from "@/lib/campaign-call-outcome";
 import {recordedCampaignProgress,CAMPAIGN_PROGRESS_REFRESH_MS} from "@/lib/campaign-progress";
 import {flushSync} from "react-dom";
 import {useState,useEffect,useRef,useCallback,useTransition} from "react";
@@ -19,7 +20,7 @@ const time=(v:string|null)=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLoca
 function CampaignPerformance({daily,totalCalls}:{daily:PerformanceDay[];totalCalls:number}){
  const step=Math.max(1,Math.ceil(Math.max(0,...daily.map(d=>d.calls))/5)),max=step*5;
  const dated=daily.reduce((sum,d)=>sum+d.calls,0);
- return <section className="crm-panel cp-panel cp-performance"><div className="cp-performance-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 20V9h4v11M10 20V4h4v16M16 20v-8h4v8"/></svg>Campaign Performance</h2><div className="cp-performance-legend"><span><i className="calls"/>Calls</span><span><i className="connected"/>Connected</span><span><i className="conversion"/>Appointment request %</span></div></div>
+ return <section className="crm-panel cp-panel cp-performance"><div className="cp-performance-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 20V9h4v11M10 20V4h4v16M16 20v-8h4v8"/></svg>Campaign Performance</h2><div className="cp-performance-legend"><span><i className="calls"/>Calls</span><span><i className="connected"/>Human Conversations</span><span><i className="conversion"/>Appointment request %</span></div></div>
  {daily.length?<div className="cp-performance-plot"><div className="cp-performance-axis" aria-label="Call count axis">{Array.from({length:6},(_,i)=><span key={i}>{max-i*step}</span>)}</div><div className="cp-performance-body"><div className="cp-performance-grid" aria-hidden="true">{Array.from({length:6},(_,i)=><span key={i}/>)}</div><div className="cp-performance-scroll">{daily.map(d=>{const rate=100*d.appointments/d.calls;return <div className="cp-performance-day" key={d.day}><div className="cp-performance-bars" role="img" aria-label={d.day+": "+d.calls+" calls, "+d.connected+" connected, "+Math.round(rate)+"% appointment requests"}>{[{key:"calls",label:String(d.calls),height:100*d.calls/max},{key:"connected",label:String(d.connected),height:100*d.connected/max},{key:"conversion",label:Math.round(rate)+"%",height:rate}].map(bar=><div key={bar.key} className={"cp-performance-bar "+bar.key} style={{height:bar.height+"%"}}><span>{bar.label}</span></div>)}</div><small>{new Date(d.day+"T12:00:00+05:30").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})}</small></div>})}</div></div><div className="cp-performance-axis cp-performance-rate" aria-label="Appointment request percentage axis">{Array.from({length:6},(_,i)=><span key={i}>{100-i*20}%</span>)}</div></div>:<p className="cp-performance-empty cp-muted">No dated call records available</p>}
  <div className="cp-performance-foot cp-muted"><span>Reporting date (IST; sync fallback)</span><span>{totalCalls} recorded calls{dated!==totalCalls?" · "+(totalCalls-dated)+" undated":""}</span></div></section>;
 }
@@ -41,18 +42,17 @@ export function CampaignProgress(p:Props){
  const completed=p.customers.filter(c=>c.ended&&!(allowedRetries>0&&!providerTerminal&&c.attempts>0&&!c.connected&&
    ["busy","no_answer","failed"].includes(c.rawStatus??"")&&c.attempts<allowedRetries+1)).length;
  const progress=recordedCampaignProgress(p.total,completed);
+ const customerCalls=new Map<string,CampaignCallRecord[]>();
+ for(const call of p.calls){const key=call.phone.replace(/\D/g,"");const list=customerCalls.get(key)??[];list.push(call);customerCalls.set(key,list);}
+ const results=[...customerCalls.values()].map(list=>customerOutcome([...list].sort((a,b)=>(a.attemptNumber??0)-(b.attemptNumber??0))));
  const kpis=[
-  {label:"Total Customers",value:p.total,filter:"All",art:"contacts"},
-  {label:"Calls Attempted",value:attempted,filter:"Attempted",art:"outgoing-call"},
-  {label:"Connected",value:connected,filter:"Connected",art:"incoming-call"},
-  {label:"Voicemail",value:p.outcomeCounts.voicemail,filter:"Voicemail",art:"missed-call"},
-  {label:"No Answer",value:p.outcomeCounts.no_answer,filter:"No Answer",art:"missed-call"},
-  {label:"Busy",value:p.outcomeCounts.busy,filter:"Busy",art:"call-pending"},
-  {label:"Appointments",value:p.campaignType==="PSF"?null:appointments,filter:"Appointments",art:"calendar"},
-  {label:"Remaining",value:remaining,filter:"Pending",art:"scheduled-task"},
- ] as const;
+  {label:"Total Customers",value:p.total,filter:"All"},
+  {label:"Calls Attempted",value:p.calls.length,filter:"Attempted"},
+  {label:"Human Conversations",value:[...customerCalls.values()].filter(list=>list.some(c=>classifyCall(c).human)).length,filter:"Connected"},
+  ...CUSTOMER_STATUSES.map(label=>({label,value:results.filter(o=>o.status===label).length,filter:label}))
+ ];
  const visibleKpis=kpis.filter(k=>typeof k.value==="number"&&k.value>0);
- const showKpis=visibleKpis.length>5;
+ const showKpis=visibleKpis.length>0;
  const activeFilter=showKpis&&(filter==="All"||visibleKpis.some(k=>k.filter===filter))?filter:"All";
  useEffect(()=>{if(filter!==activeFilter)setFilter(activeFilter);},[filter,activeFilter]);
  const outcomes=([{key:"answered",label:"Human Answered",color:"#00a77b"},{key:"voicemail",label:"Voicemail",color:"#8b83a6"},{key:"failed",label:"Failed",color:"#df3049"},{key:"busy",label:"Busy",color:"#2584ef"},{key:"no_answer",label:"No Answer",color:"#9254dc"},{key:"other",label:"Other",color:"#7d90ad"},{key:"cancelled",label:"Cancelled",color:"#ef9027"}] as const).map(item=>({...item,count:p.outcomeCounts[item.key]}));

@@ -10,7 +10,9 @@ test("progress loads retry provider IDs scoped to the original campaign and deal
  assert.match(source,/\.in\("sarvam_campaign_id",providerCampaignIds\)/);
 });
 test("progress treats confirmed retry booking references as appointments",()=>{
- assert.match(source,/Boolean\(textValue\(output\.booking_reference\)\)/);
+ assert.match(source,/from\("crm_appointments"\)/);
+ assert.match(source,/call.appointment=appointments.some/);
+ assert.match(source,/normalizePhone\(a.mobile\)===normalizePhone\(call.phone\)/);
 });
 test("retry attempts remain individually visible",()=>{
  assert.match(source,/campaignCalls\.push\(/);

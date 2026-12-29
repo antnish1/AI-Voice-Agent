@@ -1,4 +1,5 @@
 import "server-only";
+import {classifyCall} from "@/lib/campaign-call-outcome";
 import {hasTerminalCallOutcome,callReportingDate} from "@/lib/call-reporting";
 import {notFound,redirect} from "next/navigation";
 import {createClient} from "@supabase/supabase-js";
@@ -99,14 +100,16 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
     service:textValue(output.service_type)||textValue(output.service_category)||(phone?serviceByPhone.get(phone):undefined)||uploaded("service_type","work_type"),
     status:providerStatus||"other",
     humanStatus:call.human_status==="human"?"human":call.human_status==="voicemail"?"voicemail":"unknown",
-    category:bucket==="answered"?reportCallCategory(call):bucket==="voicemail"?"Voicemail":"",
+    category:reportCallCategory(call),
+    output,
+    resultFinal:!!call.ended_at,
     reportingDate:reported.date,
     reportingSource:reported.source,
     duration:call.duration_seconds??null,
     summary:textValue(output.call_summary),
     nextAction:textValue(output.next_sales_followup_action),
     transcript:call.transcript??null,
-    appointment:textValue(output.appointment_requested).toLowerCase()==="true"||Boolean(textValue(output.booking_reference))
+    appointment:false
    });
    if(!phone)continue;
    const row:ProgressCustomer=customers.get(phone)??{phone,name:textValue(output.customer_name),vehicle:textValue(output.vehicle_model),registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number),attempts:0,connected:false,ended:false,busyCall:false,noAnswerCall:false,last:null,duration:null,outcome:"",followup:"",summary:"",transcript:null};
@@ -115,6 +118,37 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
   }
   if((data??[]).length<250)break;
  }
+ // Read only exact references and source-call callbacks through the authorized
+ // tenant session. Unavailable verification fails closed, never invents a booking.
+ const refs=[...new Set(campaignCalls.map(c=>textValue(c.output?.booking_reference)).filter(Boolean))];
+ const appointments:{booking_reference:string;mobile:string;vehicle_registration_number:string|null;status:string}[]=[];
+ for(let i=0;i<refs.length;i+=100){
+  const {data,error}=await supabase.from("crm_appointments").select("booking_reference,mobile,vehicle_registration_number,status").eq("dealership_id",dealer).in("booking_reference",refs.slice(i,i+100));
+  if(error)throw Error("Unable to verify campaign appointments.");
+  appointments.push(...(data??[]));
+ }
+ const callbackIds=new Set<string>();
+ for(let i=0;i<campaignCalls.length;i+=100){
+  const {data,error}=await supabase.from("crm_callbacks").select("source_call_record_id,status").eq("dealership_id",dealer).in("source_call_record_id",campaignCalls.slice(i,i+100).map(c=>c.id));
+  if(error)throw Error("Unable to verify campaign callbacks.");
+  for(const cb of data??[])if(["pending","in_progress","scheduled"].includes(String(cb.status).toLowerCase())&&cb.source_call_record_id)callbackIds.add(cb.source_call_record_id);
+ }
+ for(const call of campaignCalls){
+  call.appointment=appointments.some(a=>a.booking_reference===textValue(call.output?.booking_reference)&&normalizePhone(a.mobile)===normalizePhone(call.phone)&&["confirmed","scheduled"].includes(String(a.status).toLowerCase())&&(!a.vehicle_registration_number||a.vehicle_registration_number.replace(/[^a-z0-9]/gi,"").toUpperCase().endsWith(call.registration.replace(/[^a-z0-9]/gi,"").toUpperCase())&&!!call.registration));
+  call.callbackRecorded=callbackIds.has(call.id);
+ }
+ // Recompute conversation counts using the same evidence rules as the row.
+ const previouslyAnswered=outcomeCounts.answered+outcomeCounts.voicemail;
+ outcomeCounts.answered=0;outcomeCounts.voicemail=0;
+ for(const day of daily.values())day.connected=0;
+ for(const call of campaignCalls){
+  const outcome=classifyCall(call);
+  if(outcome.human)outcomeCounts.answered++;
+  else if(outcome.reason==="Voicemail")outcomeCounts.voicemail++;
+  if(call.reportingDate&&call.reportingSource!=="synced"&&outcome.human){const day=daily.get(new Date(call.reportingDate).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"}));if(day)day.connected++;}
+ }
+ outcomeCounts.other+=previouslyAnswered-outcomeCounts.answered-outcomeCounts.voicemail;
+ for(const customer of customers.values())customer.connected=campaignCalls.some(c=>normalizePhone(c.phone)===customer.phone&&classifyCall(c).human);
  // Include linked manual retry campaigns alongside native attempts. Assign a stable
  // per-recipient ordinal to every stored provider attempt, never replacing
  // the first attempt with a retry or counting extra recipients.
@@ -126,8 +160,8 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
  }
  for(const group of grouped.values()){
   group.sort((a,b)=>{
-   const aa=a.reportingDate?Date.parse(a.reportingDate):NaN;
-   const bb=b.reportingDate?Date.parse(b.reportingDate):NaN;
+   const aa=a.reportingSource!=="synced"&&a.reportingDate?Date.parse(a.reportingDate):NaN;
+   const bb=b.reportingSource!=="synced"&&b.reportingDate?Date.parse(b.reportingDate):NaN;
    if(Number.isFinite(aa)&&Number.isFinite(bb)&&aa!==bb)return aa-bb;
    if(Number.isFinite(aa)!==Number.isFinite(bb))return Number.isFinite(aa)?-1:1;
    return a.id.localeCompare(b.id);

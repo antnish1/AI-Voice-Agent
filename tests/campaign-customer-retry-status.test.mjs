@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const ui=readFileSync("src/app/(portal)/campaigns/campaign-call-records.tsx","utf8");
 const api=readFileSync("src/app/api/sarvam/manual-retry/route.ts","utf8");
-test("customer status has explicit busy, no answer, voicemail, connected, callback and booked values",()=>{
- for(const status of ["Booked","Callback","Connected","Voicemail","Busy","No Answer","Failed"])assert.ok(ui.includes('"'+status+'"'));
- assert.match(ui,/customerStatus\(group\)/);
+test("customer outcome badge uses the shared classifier and exposes its reason",()=>{
+ assert.match(ui,/customerOutcome\(ordered\)/);
+ assert.match(ui,/group\.outcome\.reason/);
+ assert.match(ui,/Latest: \{label\(latest\)\}/);
 });
 test("checkbox supports unchecking without opening row",()=>{
  assert.match(ui,/onClick=\{e=>e\.stopPropagation\(\)\}/);

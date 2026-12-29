@@ -1,3 +1,4 @@
+import {classifyCall} from "@/lib/campaign-call-outcome";
 import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {requireItSuperUser} from "@/lib/it-access";
@@ -56,18 +57,22 @@ export async function POST(request:Request){
   for(const phone of phones){
    if(accepted.length>0&&accepted.length%50===0)batchId=randomUUID();
    if(!members.has(phone)){rejected.push({phone,reason:"Not in verified original cohort."});continue;}
-   const [{data:records,error:callError},{data:suppressions,error:suppressError},{data:customer,error:customerError}]=await Promise.all([
+   const [{data:records,error:callError},{data:suppressions,error:suppressError},{data:customer,error:customerError},{data:activeBookings,error:bookingError},{data:activeCallbacks,error:callbackError}]=await Promise.all([
     db.from("voice_call_records").select("id,status,human_status,output_variables,transcript,duration_seconds,started_at,attempted_at").eq("dealership_id",campaign.dealership_id).in("sarvam_campaign_id",providerIds).eq("dialed_number",phone).order("attempted_at",{ascending:false}).limit(100),
     db.from("crm_contact_suppressions").select("id").eq("dealership_id",campaign.dealership_id).eq("mobile",phone).limit(1),
-    db.from("customers").select("do_not_call,consent_status").eq("dealership_id",campaign.dealership_id).eq("mobile",phone).limit(1)
+    db.from("customers").select("do_not_call,consent_status").eq("dealership_id",campaign.dealership_id).eq("mobile",phone).limit(1),
+    db.from("crm_appointments").select("id").eq("dealership_id",campaign.dealership_id).eq("mobile",phone).in("status",["confirmed","scheduled"]).limit(1),
+    db.from("crm_callbacks").select("id").eq("dealership_id",campaign.dealership_id).eq("mobile",phone).in("status",["pending","scheduled","in_progress"]).limit(1)
    ]);
-   if(callError||suppressError||customerError){rejected.push({phone,reason:"Could not verify current safety checks."});continue;}
+   if(callError||suppressError||customerError||bookingError||callbackError||records?.length===100){rejected.push({phone,reason:"Could not verify current safety checks."});continue;}
+   if(activeBookings?.length||activeCallbacks?.length){rejected.push({phone,reason:"Active CRM booking or callback requires staff follow-up."});continue;}
    const history=records??[];
    const hasConversation=history.some(retryHasConversation);
-   if(hasConversation){rejected.push({phone,reason:"A previous attempt has a conversation, voicemail, booking or callback."});continue;}
+   if(hasConversation){rejected.push({phone,reason:"A previous attempt requires staff follow-up or reconciliation."});continue;}
    const call=records?.[0],c=customer?.[0],out=(call?.output_variables??{}) as Record<string,unknown>;
+   const interpreted=call?classifyCall({id:call.id,status:String(call.status),humanStatus:String(call.human_status),transcript:call.transcript,output:out,summary:String(out.call_summary??""),duration:call.duration_seconds}):null;
    const optedOut=!!suppressions?.length||!!c?.do_not_call||["declined","denied","revoked","withdrawn","opted_out"].includes(String(c?.consent_status??"").toLowerCase());
-   const eligible=manualRetryEligibility({phone,status:String(call?.status??""),humanStatus:call?.human_status==="human"?"human":call?.human_status==="voicemail"?"voicemail":"unknown",optedOut,appointment:[out.booking_reference,out.appointment_id,out.booking_confirmed].some(retryHasValue),completedFeedback:retryHasValue(out.feedback_completed),callbackPending:retryHasValue(out.callback_requested)||retryHasValue(out.callback_required),noConversationEvidence:!retryHasTranscript(call?.transcript)&&!retryHasValue(out.call_summary)&&(!call?.duration_seconds||call.duration_seconds<=0)});
+   const eligible=manualRetryEligibility({phone,status:String(call?.status??""),humanStatus:interpreted?.human?"human":interpreted?.reason==="Voicemail"?"voicemail":"unknown",optedOut,appointment:[out.booking_reference,out.appointment_id,out.booking_confirmed].some(retryHasValue),completedFeedback:retryHasValue(out.feedback_completed),callbackPending:retryHasValue(out.callback_requested)||retryHasValue(out.callback_required),noConversationEvidence:interpreted?.retryable===true});
    if(!call||!eligible.eligible){rejected.push({phone,reason:eligible.reason||"No verified final call."});continue;}
    const {data:reservation,error:reserveError}=await db.from("voice_campaign_manual_retry_requests").insert({campaign_id:campaignId,dealership_id:campaign.dealership_id,recipient_phone:phone,source_call_id:call.id,requested_by:user.id,attempts:policy.attempts,interval_minutes:policy.intervalMinutes,scheduled_start:start.toISOString(),retry_agent_id:agent,retry_agent_version:version,retry_batch_id:batchId,retry_ready_for_dispatch:false}).select("id").single();
    if(reserveError||!reservation){rejected.push({phone,reason:"An open retry already exists or reservation failed."});continue;}
