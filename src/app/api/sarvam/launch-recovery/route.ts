@@ -32,15 +32,26 @@ export async function POST(request:Request){
   let providerLookup:"verified_match"|"no_match_unverified"|"unavailable"="unavailable";
   if(launch.failure_stage!=="input_snapshot"){
    try{
-    const result=await sarvamGet(sarvamPath("campaigns"));
-    const entries=Array.isArray(result.campaigns)?result.campaigns:Array.isArray(result.items)?result.items:Array.isArray(result.data)?result.data:null;
-    if(entries){
-     const matches=entries.filter((item:unknown)=>item&&typeof item==="object"&&"name" in item&&(item as {name:unknown}).name===campaign.name);
-     const candidate=matches.length===1?matches[0] as Record<string,unknown>:null;
-     const id=candidate&&typeof candidate.campaign_id==="string"?candidate.campaign_id:candidate&&typeof candidate.id==="string"?candidate.id:null;
-     if(id){providerMatch={id,status:String(candidate?.status??"unknown")};providerLookup="verified_match";}
-     else providerLookup="no_match_unverified";
+    const found:Record<string,unknown>[]=[];
+    let offset=0,complete=false;
+    for(let page=0;page<100;page++){
+     const result=await sarvamGet(sarvamPath("campaigns")+"?limit=100&offset="+offset);
+     const entries=Array.isArray(result.campaigns)?result.campaigns:Array.isArray(result.items)?result.items:Array.isArray(result.data)?result.data:null;
+     if(!entries)throw Error("Unrecognized provider campaign list");
+     for(const entry of entries)if(entry&&typeof entry==="object"&&entry.name===campaign.name)found.push(entry as Record<string,unknown>);
+     const pagination=result.pagination as {more?:boolean;next_offset?:number;total?:number}|undefined;
+     const next=pagination?.next_offset;
+     if(pagination?.more===false||typeof pagination?.total==="number"&&offset+entries.length>=pagination.total){complete=true;break;}
+     if(entries.length===0){complete=true;break;}
+     if(typeof next!=="number"||next<=offset)throw Error("Provider pagination could not be verified");
+     offset=next;
     }
+    if(!complete)throw Error("Provider campaign listing incomplete");
+    if(found.length===1){
+     const candidate=found[0];const id=typeof candidate.campaign_id==="string"?candidate.campaign_id:typeof candidate.id==="string"?candidate.id:null;
+     if(id){providerMatch={id,status:String(candidate.status??"unknown")};providerLookup="verified_match";}
+    }else if(found.length===0)providerLookup="no_match_unverified";
+
    }catch{providerLookup="unavailable";}
   }
   const remotePossiblyCreated=launch.failure_stage!=="input_snapshot";
