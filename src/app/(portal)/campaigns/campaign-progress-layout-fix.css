@@ -1,0 +1,43 @@
+/* Campaign Progress layout repair: keep KPI numbers and labels intact.
+   Scoped to this page to avoid changing Reports, Dashboard, or other tables. */
+.crm-app .cp-page .cp-uploaded-records,
+.crm-app .cp-page .cp-uploaded-records .review-panel {min-width:0;max-width:100%;box-sizing:border-box}
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-panel>.cp-kpis.cp-kpis-scroll{
+ display:flex!important;flex-flow:row nowrap!important;gap:8px!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ overflow-x:auto!important;overflow-y:hidden!important;
+ overscroll-behavior-x:contain;padding:8px 4px 12px!important;
+ scrollbar-width:thin;scrollbar-gutter:stable;
+}
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-panel>.cp-kpis.cp-kpis-scroll>.cp-kpi{
+ flex:1 0 145px!important;width:auto!important;min-width:145px!important;
+ max-width:none!important;min-height:40px!important;height:auto!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;padding:7px 11px!important;box-sizing:border-box!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-kpis>.cp-kpi .cp-kpi-label{
+ min-width:0!important;white-space:normal!important;overflow-wrap:normal!important;
+ word-break:normal!important;line-height:1.2!important;font-size:11px!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-kpis>.cp-kpi .cp-kpi-count{
+ display:block!important;flex:0 0 auto!important;min-width:max-content!important;
+ width:auto!important;white-space:nowrap!important;word-break:keep-all!important;
+ overflow-wrap:normal!important;font-size:17px!important;line-height:1.15!important;
+}
+.crm-app .cp-page .cp-uploaded-records .review-panel>.review-table{
+ width:100%;min-width:0;max-width:100%;overflow-x:auto!important;
+}
+.crm-app .cp-page .cp-uploaded-records .review-panel>.review-table table{
+ min-width:1150px;width:100%;table-layout:auto;
+}
+.crm-app .cp-page .cp-uploaded-records .review-panel>.review-toolbar,
+.crm-app .cp-page .cp-uploaded-records .review-panel>.cp-toolbar{
+ min-width:0;max-width:100%;flex-wrap:wrap;row-gap:8px;
+}
+.crm-app .cp-page .cp-uploaded-records .review-panel input,
+.crm-app .cp-page .cp-uploaded-records .review-panel select{max-width:100%;min-width:0}
+@media(max-width:700px){
+ :root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-panel>.cp-kpis.cp-kpis-scroll>.cp-kpi{
+  flex:0 0 145px!important;min-width:145px!important;
+ }
+}
