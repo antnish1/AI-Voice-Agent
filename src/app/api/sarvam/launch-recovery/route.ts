@@ -1,5 +1,6 @@
 import {NextResponse} from "next/server";
 import {requireItSuperUser} from "@/lib/it-access";
+import {sarvamGet,sarvamPath} from "@/lib/sarvam/outbound-provider";
 export const runtime="nodejs";
 
 /**
@@ -25,6 +26,23 @@ export async function POST(request:Request){
    if(resetError||!reset)return NextResponse.json({error:"Atomic reset could not be verified. Do not restart until the recovery migration is applied and the launch is rechecked."},{status:409});
    return NextResponse.json({ok:true,reset:true,message:"The pre-provider reservation was safely reset. Review the campaign and confirm Start again; no calls were initiated."});
   }
+  // A provider listing can positively identify a matching campaign, but an
+  // empty or paginated listing cannot establish non-creation. Fail closed.
+  let providerMatch:{id:string,status:string}|null=null;
+  let providerLookup:"verified_match"|"no_match_unverified"|"unavailable"="unavailable";
+  if(launch.failure_stage!=="input_snapshot"){
+   try{
+    const result=await sarvamGet(sarvamPath("campaigns"));
+    const entries=Array.isArray(result.campaigns)?result.campaigns:Array.isArray(result.items)?result.items:Array.isArray(result.data)?result.data:null;
+    if(entries){
+     const matches=entries.filter((item:unknown)=>item&&typeof item==="object"&&"name" in item&&(item as {name:unknown}).name===campaign.name);
+     const candidate=matches.length===1?matches[0] as Record<string,unknown>:null;
+     const id=candidate&&typeof candidate.campaign_id==="string"?candidate.campaign_id:candidate&&typeof candidate.id==="string"?candidate.id:null;
+     if(id){providerMatch={id,status:String(candidate?.status??"unknown")};providerLookup="verified_match";}
+     else providerLookup="no_match_unverified";
+    }
+   }catch{providerLookup="unavailable";}
+  }
   const remotePossiblyCreated=launch.failure_stage!=="input_snapshot";
   const savedProviderId=Boolean(launch.sarvam_campaign_id||launch.sarvam_cohort_id);
   const mustVerify=remotePossiblyCreated||savedProviderId;
@@ -33,9 +51,12 @@ export async function POST(request:Request){
   // that no chargeable campaign was created.
   return NextResponse.json({
    ok:true,recoverable:false,providerVerificationRequired:mustVerify,
+   providerLookup,providerMatch,
    stage:launch.failure_stage,status:launch.failure_http_status,
    safeToAutomaticallyRestart:!mustVerify,
-   message:mustVerify
+   message:providerMatch
+    ?"A matching campaign exists in Sarvam. Do not restart: verify and restore its provider linkage before any new launch."
+    :mustVerify
     ?"The provider may have accepted this launch. Verify the campaign and cohort in Sarvam before resetting its reservation. A missing saved provider ID or HTTP 429 does not prove non-creation."
     :"This failed before a provider campaign was submitted. Recovery requires an atomic database reservation reset and a new launch confirmation.",
    campaignId:launch.sarvam_campaign_id,cohortId:launch.sarvam_cohort_id
