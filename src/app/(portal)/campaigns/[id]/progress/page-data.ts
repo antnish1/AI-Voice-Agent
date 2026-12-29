@@ -89,13 +89,20 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
    const customer=phone?customers.get(phone):undefined;
    const cohort=phone?uploadedByPhone.get(phone):undefined;
    const uploaded=(...names:string[])=>{const idx=columns.findIndex(h=>names.includes(h.trim().toLowerCase()));return idx>=0?cohort?.[idx]??"":"";};
+   // Prefer the original full registration in the verified campaign upload.
+   // Agent output is often deliberately limited to the last four digits for speech.
+   const fullUploadedRegistration=uploaded("vehicle_registration_number","registration_number","registration no","registration no.","registration number","reg. no.","reg. no","reg no","vehicle number","vehicle_no","vehicle_registration_no");
+   const reportedRegistration=textValue(output.vehicle_registration_number)||textValue(output.registration_number);
+   const registrationForDisplay=(fullUploadedRegistration.replace(/[^a-z0-9]/gi,"").length>4?fullUploadedRegistration:"")
+    ||(customer?.registration&&customer.registration.replace(/[^a-z0-9]/gi,"").length>4?customer.registration:"")
+    ||reportedRegistration||fullUploadedRegistration||customer?.registration||uploaded("vehicle_registration_last4");
    const reported=callReportingDate(call);
    campaignCalls.push({
     id:call.id,
     agentVersion:call.sarvam_campaign_id===launch.sarvam_campaign_id?config?.agent_version_label??"":String(retryVersions.get(JSON.stringify([call.sarvam_campaign_id,phone]))??""),
     phone:call.dialed_number??phone??"",
     name:textValue(output.customer_name)||customer?.name||uploaded("customer_name","name"),
-    registration:textValue(output.vehicle_registration_number)||textValue(output.registration_number)||customer?.registration||uploaded("vehicle_registration_number","registration_number","vehicle_registration_last4"),
+    registration:registrationForDisplay,
     model:textValue(output.vehicle_model)||customer?.vehicle||uploaded("vehicle_model"),
     service:textValue(output.service_type)||textValue(output.service_category)||(phone?serviceByPhone.get(phone):undefined)||uploaded("service_type","work_type"),
     status:providerStatus||"other",
