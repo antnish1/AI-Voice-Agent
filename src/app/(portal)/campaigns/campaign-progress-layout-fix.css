@@ -106,3 +106,28 @@
  box-shadow:inset 0 2px 2px #ffffffad,inset 0 -2px 3px #ac32445c,0 2px 5px #9c3c4a33!important;
  text-shadow:0 1px 2px #9a3442!important;
 }
+
+
+/* Reference-matched compact orange Bulk Retry capsule.
+   Preserve disabled behavior and keep existing status/KPI badge dimensions. */
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records button.cp-manual-bulk-retry,
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records button.cp-manual-bulk-retry:disabled{
+ box-sizing:border-box!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;min-width:0!important;max-width:max-content!important;
+ height:27px!important;min-height:27px!important;
+ padding:0 12px!important;border-radius:999px!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ font-size:11px!important;font-weight:600!important;line-height:1!important;
+ background:radial-gradient(ellipse 85% 65% at 48% 0%,#ffffff9c,transparent 78%),linear-gradient(180deg,#ffc26c 0%,#ff9b27 45%,#ef7309 100%)!important;
+ border:1px solid #ffa23d!important;
+ box-shadow:inset 0 2px 2px #ffffffa3,inset 0 -2px 3px #a94b0059,0 2px 5px #b9681847!important;
+ text-shadow:0 1px 2px #9a4c13!important;
+ opacity:1!important;filter:none!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records button.cp-manual-bulk-retry:disabled{
+ cursor:not-allowed!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records button.cp-manual-bulk-retry:not(:disabled):hover{
+ filter:brightness(1.07)!important;
+}
