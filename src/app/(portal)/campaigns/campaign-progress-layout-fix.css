@@ -291,3 +291,50 @@
   flex:0 0 auto!important;
  }
 }
+
+/* Reference-matched glossy capsule controls, sized for the existing toolbar.
+   One blue download button and one green export button. */
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-excel-download-group,
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-export-table-btn{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;gap:9px!important;
+ height:34px!important;min-height:34px!important;
+ padding:0 16px!important;border-radius:999px!important;
+ font-size:12px!important;font-weight:750!important;line-height:1!important;
+ letter-spacing:.1px!important;white-space:nowrap!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ text-shadow:0 1px 2px #0006!important;
+ opacity:1!important;filter:none!important;
+ box-shadow:inset 0 2px 2px #ffffffc0,inset 0 -3px 4px #0003,0 3px 7px #152c4b40!important;
+ transition:transform .14s ease,filter .14s ease,box-shadow .14s ease!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-excel-download-group{
+ background:radial-gradient(ellipse 92% 55% at 50% 7%,#ffffff85,transparent 88%),linear-gradient(180deg,#59c9fa 0%,#168fe7 47%,#0763cc 100%)!important;
+ border:1px solid #167ccf!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-export-table-btn{
+ background:radial-gradient(ellipse 92% 55% at 50% 7%,#ffffff85,transparent 88%),linear-gradient(180deg,#65df99 0%,#17b86d 47%,#07874e 100%)!important;
+ border:1px solid #13965c!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-excel-download-group svg,
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-export-table-btn svg{
+ display:block!important;width:17px!important;height:17px!important;flex:0 0 17px!important;
+ color:#fff!important;stroke:#fff!important;opacity:1!important;
+ filter:drop-shadow(0 1px 1px #0005);
+}
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-excel-download-group:not(:disabled):hover,
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-export-table-btn:not(:disabled):hover{
+ filter:brightness(1.08)!important;transform:translateY(-1px)!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-excel-download-group:not(:disabled):active,
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-export-table-btn:not(:disabled):active{
+ transform:translateY(1px)!important;filter:brightness(.96)!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-excel-download-group:disabled,
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-export-table-btn:disabled{
+ cursor:not-allowed!important;opacity:.55!important;
+}
+@media(prefers-reduced-motion:reduce){
+ .cp-page .cp-uploaded-records .review-record-head button.cp-excel-download-group,
+ .cp-page .cp-uploaded-records .review-record-head button.cp-export-table-btn{transition:none!important;transform:none!important}
+}
