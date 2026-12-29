@@ -152,6 +152,23 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
    &&(statusFilter==="All Statuses"||customerStatus(g)===statusFilter)
    &&(!q||[g.outcome.status,g.outcome.reason].some(v=>v.toLowerCase().includes(q))||g.calls.some(call=>[call.name,call.phone,call.registration,call.model,call.service,call.status,call.category,call.summary].some(v=>v.toLowerCase().includes(q))));
  });
+ function exportFilteredTable(){
+  if(!filtered.length)return;
+  setExportError("");
+  try{
+   const headers=["Sr. No.","Outcome Call Date & Time (IST)","Customer Name","Mobile Number","Reg. No.","Model","Service Type","Attempts","Call Status","Outcome Call Duration","Call Summary"];
+   const data=filtered.map((group,index)=>{
+    const call=group.meaningful;
+    const {date,time}=stamp(call.reportingDate,call.reportingSource);
+    return [String(index+1),[date,time].filter(Boolean).join(" "),call.name||"",call.phone||"",call.registration||"",call.model||"",call.service||"",String(group.calls.length),customerStatus(group),call.duration===null?"":call.duration+"s",call.summary||""];
+   });
+   const file=makeServiceReport(data,headers);
+   const url=URL.createObjectURL(file),a=document.createElement("a");
+   a.href=url;
+   a.download=(campaign.name.trim().replace(/[^a-zA-Z0-9_-]+/g,"_").slice(0,120)||campaign.id)+"_Call_Records.xlsx";
+   try{document.body.appendChild(a);a.click();}finally{a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  }catch{setExportError("Unable to export call records. Please try again.");}
+ }
  const latestByPhone=new Map(groups.map(g=>[g.phone,g.latest]));
  const retryReason=(call:CampaignCallRecord)=>{
   if(readOnly)return "Retry requires an authorized account.";
@@ -181,6 +198,10 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
    <div className="cp-excel-download-group"><span>Your Uploaded Excel</span>
     <button type="button" className="review-download-records" disabled={!canDownload} onClick={downloadRecords} title="Download uploaded customer Excel" aria-label="Download uploaded customer Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
    </div>
+   <button type="button" className="cp-export-table-btn" onClick={exportFilteredTable} disabled={!filtered.length} title="Export all matching call records to Excel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4zM15 4v5h5M8 13h8M8 17h8"/></svg>
+    Export
+   </button>
   </div>
   {kpiContent}
   {exportError&&<p role="alert" className="review-note">{exportError}</p>}
