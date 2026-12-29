@@ -213,21 +213,21 @@
  text-shadow:none!important;
 }
 
-/* Retry action: reference-matched orange glossy capsule, even when disabled.
-   Disabled retry remains non-clickable; styling does not alter eligibility. */
+/* Compact white glossy Retry buttons with black text, matching the reference.
+   Keep the existing dimensions and retry eligibility/disabled behavior. */
 :root:root .crm-app.crm-app .cp-page .cp-uploaded-records button.cp-manual-retry-btn,
 :root:root .crm-app.crm-app .cp-page .cp-uploaded-records button.cp-manual-retry-btn:disabled,
 :root:root .crm-app.crm-app .cp-page .cp-uploaded-records button.cp-manual-retry-btn:not(:disabled){
- background:radial-gradient(ellipse 85% 50% at 50% 0%,#ffffffb8,transparent 82%),linear-gradient(180deg,#ffd8a1 0%,#ffad51 40%,#ed8125 100%)!important;
- background-image:radial-gradient(ellipse 85% 50% at 50% 0%,#ffffffb8,transparent 82%),linear-gradient(180deg,#ffd8a1 0%,#ffad51 40%,#ed8125 100%)!important;
- border:1px solid #f5a44e!important;
- color:#fff!important;-webkit-text-fill-color:#fff!important;
+ background:radial-gradient(ellipse 85% 55% at 50% 0%,#ffffff 0%,#ffffff00 85%),linear-gradient(180deg,#ffffff 0%,#ffffff 45%,#eeeeee 100%)!important;
+ background-image:radial-gradient(ellipse 85% 55% at 50% 0%,#ffffff 0%,#ffffff00 85%),linear-gradient(180deg,#ffffff 0%,#ffffff 45%,#eeeeee 100%)!important;
+ border:1px solid #c9cdd1!important;
+ color:#000!important;
+ -webkit-text-fill-color:#000!important;
  border-radius:999px!important;
  opacity:1!important;
- box-shadow:inset 0 2px 2px #ffffffb8,inset 0 -2px 3px #ad56165e,0 2px 5px #b96b2d42!important;
- text-shadow:0 1px 2px #995117!important;
+ box-shadow:inset 0 2px 2px #ffffff,inset 0 -2px 2px #b8bec655,0 2px 4px #11182724!important;
+ text-shadow:none!important;
 }
-
 
 /* Compact glossy green Export Table action beside the uploaded Excel download. */
 .cp-page .cp-uploaded-records .review-record-head .cp-export-table-btn{
