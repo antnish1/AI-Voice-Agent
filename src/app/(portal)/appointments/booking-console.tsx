@@ -1,5 +1,6 @@
 "use client";
 import {cloneElement,isValidElement,useEffect,useMemo,useRef,useState,useTransition,type ReactNode} from "react";
+import {customerOutcome} from "@/lib/campaign-call-outcome";
 import {Pagination} from "@/components/pagination";
 import {CampaignCallDetails,type CampaignCallRecord,type CustomerCallGroup} from "../campaigns/campaign-call-records";
 import {usePortalRouter as useRouter} from "@/components/portal-data";
@@ -129,7 +130,7 @@ export function BookingConsole({dealershipId,canManage,records,appointmentTable,
  const [bookingOpen,setBookingOpen]=useState(false);
  const [details,setDetails]=useState<Appointment|null>(null);
  const [callDetails,setCallDetails]=useState<CustomerCallGroup|null>(null);
- const showRowDetails=(r:Appointment)=>{const calls=callSummaries[r.id]??[];if(!calls.length){setDetails(r);return;}const ordered=[...calls].sort((a,b)=>(a.reportingDate??"").localeCompare(b.reportingDate??""));const latest=ordered[ordered.length-1];setCallDetails({key:r.id,phone:latest.phone,calls:ordered,latest,meaningful:[...ordered].reverse().find(c=>c.summary)||latest,booked:true});};
+ const showRowDetails=(r:Appointment)=>{const calls=callSummaries[r.id]??[];if(!calls.length){setDetails(r);return;}const ordered=[...calls].sort((a,b)=>(a.reportingDate??"").localeCompare(b.reportingDate??""));const latest=ordered[ordered.length-1];setCallDetails({key:r.id,phone:latest.phone,calls:ordered,latest,meaningful:[...ordered].reverse().find(c=>c.summary)||latest,booked:true,outcome:customerOutcome(ordered)});};
  const [vehicleSelection,setVehicleSelection]=useState("");
  const [vehicleConfirmation,setVehicleConfirmation]=useState(false);
  const [vehicleError,setVehicleError]=useState("");

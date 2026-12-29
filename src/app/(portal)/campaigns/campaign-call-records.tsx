@@ -39,7 +39,7 @@ const stamp=(value:string|null,source:CampaignCallRecord["reportingSource"])=>{
  const d=new Date(value);
  return {
   date:d.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"}),
-  time:source==="started"||source==="attempted"?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):source==="synced"?"Sync date; start unknown":"End date; start unknown",
+  time:source==="started"||source==="attempted"?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):"End date; start unknown",
  };
 };
 export type CustomerCallGroup={key:string;phone:string;calls:CampaignCallRecord[];latest:CampaignCallRecord;meaningful:CampaignCallRecord;booked:boolean;outcome:CallOutcome};

@@ -60,7 +60,9 @@ test("both retry buttons use the same popup, and latest lookup does not mutate t
  assert.match(ui,/Select all eligible filtered customers across all pages/);
 });
 test("empty transcripts and explicit false fields are not mistaken for conversations",async()=>{
- const outcomeCode=stripTypeScriptTypes(read("src/lib/campaign-call-outcome.ts"));\n const outcomeUrl="data:text/javascript;base64,"+Buffer.from(outcomeCode).toString("base64");\n const code=stripTypeScriptTypes(read("src/lib/sarvam/manual-retry.ts").replace('"../campaign-call-outcome"',JSON.stringify(outcomeUrl)));
+ const outcomeCode=stripTypeScriptTypes(read("src/lib/campaign-call-outcome.ts"));
+ const outcomeUrl="data:text/javascript;base64,"+Buffer.from(outcomeCode).toString("base64");
+ const code=stripTypeScriptTypes(read("src/lib/sarvam/manual-retry.ts").replace('"../campaign-call-outcome"',JSON.stringify(outcomeUrl)));
  const {retryHasConversation,retryHasTranscript,manualRetryEligibility}=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
  assert.equal(retryHasConversation({human_status:"unknown",status:"busy",transcript:[],output_variables:{booking_confirmed:"FALSE",callback_requested:"false"}}),false);
  assert.equal(retryHasConversation({human_status:"human",transcript:[]}),true);
