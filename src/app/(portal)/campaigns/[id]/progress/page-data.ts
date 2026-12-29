@@ -89,13 +89,24 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
    const customer=phone?customers.get(phone):undefined;
    const cohort=phone?uploadedByPhone.get(phone):undefined;
    const uploaded=(...names:string[])=>{const idx=columns.findIndex(h=>names.includes(h.trim().toLowerCase()));return idx>=0?cohort?.[idx]??"":"";};
-   // Prefer the original full registration in the verified campaign upload.
-   // Agent output is often deliberately limited to the last four digits for speech.
-   const fullUploadedRegistration=uploaded("vehicle_registration_number","registration_number","registration no","registration no.","registration number","reg. no.","reg. no","reg no","vehicle number","vehicle_no","vehicle_registration_no");
+   // Match the verified upload's actual header names and variable mapping.
+   // Do not let a four-digit voice-agent field mask an available full registration.
+   const mapping=batch?.variable_mapping&&typeof batch.variable_mapping==="object"&&!Array.isArray(batch.variable_mapping)?batch.variable_mapping as Record<string,unknown>:{};
+   const normalizedHeader=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]/g,"");
+   const registrationAliases=["vehicle_registration_number","registration_number","Registration Number","Reg. No.","Reg. Number","registration no","vehicle number","vehicle_no","vehicle_registration_no","registration","reg_no","reg number","vehicle registration"];
+   const registrationCandidates:string[]=[];
+   for(const alias of registrationAliases){
+    for(const candidate of [textValue(mapping[alias]),alias]){
+     if(!candidate)continue;
+     const index=columns.findIndex(header=>normalizedHeader(header)===normalizedHeader(candidate));
+     if(index>=0&&cohort?.[index]?.trim())registrationCandidates.push(cohort[index].trim());
+    }
+   }
+   if(customer?.registration)registrationCandidates.push(customer.registration);
    const reportedRegistration=textValue(output.vehicle_registration_number)||textValue(output.registration_number);
-   const registrationForDisplay=(fullUploadedRegistration.replace(/[^a-z0-9]/gi,"").length>4?fullUploadedRegistration:"")
-    ||(customer?.registration&&customer.registration.replace(/[^a-z0-9]/gi,"").length>4?customer.registration:"")
-    ||reportedRegistration||fullUploadedRegistration||customer?.registration||uploaded("vehicle_registration_last4");
+   if(reportedRegistration)registrationCandidates.push(reportedRegistration);
+   const registrationForDisplay=registrationCandidates.find(value=>value.replace(/[^a-z0-9]/gi,"").length>4)
+    ||registrationCandidates[0]||uploaded("vehicle_registration_last4");
    const reported=callReportingDate(call);
    campaignCalls.push({
     id:call.id,
