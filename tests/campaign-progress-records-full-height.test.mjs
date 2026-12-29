@@ -31,7 +31,7 @@ test("call record logic and mobile overflow are unchanged",()=>{
  assert.match(records,/className="cp-clickable-call-row" role="button" tabIndex=\{0\}/);
  assert.match(records,/setSelected\(group\)/);
  assert.doesNotMatch(records,/<th>Actions<\/th>/);
- assert.match(records,/className="review-download-records"/);
+ assert.match(records,/className="cp-excel-download-group review-download-records"/);
  assert.match(layout,/@media\(max-width:760px\)/);
  assert.match(layout,/overflow-x:auto/);
 });

@@ -195,9 +195,9 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
    <div className="review-search"><input type="search" placeholder="Search customer records…" aria-label="Search customer call records" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></div>
    <select aria-label="Filter call records by status" value={statusFilter} onChange={e=>{setStatusFilter(e.target.value);setPage(1);}}><option>All Statuses</option>{VISIBLE_CALL_STATUSES.map(status=><option key={status}>{status}</option>)}</select>
    {!readOnly&&<button type="button" className="cp-manual-bulk-retry" disabled={!retrySelected.length} onClick={()=>openRetry(retrySelected)}>Bulk Retry ({retrySelected.length})</button>}
-   <div className="cp-excel-download-group"><span>Your Uploaded Excel</span>
-    <button type="button" className="review-download-records" disabled={!canDownload} onClick={downloadRecords} title="Download uploaded customer Excel" aria-label="Download uploaded customer Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
-   </div>
+   <button type="button" className="cp-excel-download-group review-download-records" disabled={!canDownload} onClick={downloadRecords} title="Download uploaded customer Excel" aria-label="Download uploaded customer Excel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Your Uploaded Excel</span>
+   </button>
    <button type="button" className="cp-export-table-btn" onClick={exportFilteredTable} disabled={!filtered.length} title="Export all matching call records to Excel">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4zM15 4v5h5M8 13h8M8 17h8"/></svg>
     Export
