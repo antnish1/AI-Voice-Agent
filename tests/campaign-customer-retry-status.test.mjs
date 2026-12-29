@@ -5,8 +5,8 @@ const ui=readFileSync("src/app/(portal)/campaigns/campaign-call-records.tsx","ut
 const api=readFileSync("src/app/api/sarvam/manual-retry/route.ts","utf8");
 test("customer outcome badge uses the shared classifier and exposes its reason",()=>{
  assert.match(ui,/customerOutcome\(ordered\)/);
- assert.match(ui,/group\.outcome\.reason/);
- assert.match(ui,/Latest: \{label\(latest\)\}/);
+ assert.match(ui,/title=\{group\.outcome\.reason\}/);\n assert.doesNotMatch(ui,/>\{group\.outcome\.reason\}<\/small>/);
+ assert.match(ui,/Latest: \{visibleCallStatus\(classifyCall\(latest\)\)\}/);
 });
 test("checkbox supports unchecking without opening row",()=>{
  assert.match(ui,/onClick=\{e=>e\.stopPropagation\(\)\}/);
