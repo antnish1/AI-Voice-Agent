@@ -131,3 +131,15 @@
 :root:root .crm-app.crm-app .cp-page .cp-uploaded-records button.cp-manual-bulk-retry:not(:disabled):hover{
  filter:brightness(1.07)!important;
 }
+
+
+/* Compact only the glossy KPI number bubble (e.g. 120).
+   Keep each capsule, value color, and filtering behavior unchanged. */
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-panel>.cp-kpis .cp-kpi .cp-kpi-count{
+ min-width:30px!important;
+ height:26px!important;
+ padding:0 7px!important;
+ font-size:15px!important;
+ line-height:1!important;
+ border-radius:999px!important;
+}
