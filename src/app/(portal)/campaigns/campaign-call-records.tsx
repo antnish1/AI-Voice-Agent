@@ -1,5 +1,5 @@
 "use client";
-import {classifyCall,customerOutcome,CUSTOMER_STATUSES,customerStatusColor,type CallOutcome} from "@/lib/campaign-call-outcome";
+import {classifyCall,customerOutcome,VISIBLE_CALL_STATUSES,visibleCallStatus,visibleStatusColor,type CallOutcome} from "@/lib/campaign-call-outcome";
 import {useState,useEffect,useRef} from "react";
 import {normalizePhone} from "@/lib/sarvam/recipient-validation";
 import {DEFAULT_MANUAL_RETRY_POLICY,manualRetryEligibility,retryHasTranscript} from "@/lib/sarvam/manual-retry";
@@ -62,7 +62,7 @@ function consolidateCalls(calls:CampaignCallRecord[]):CustomerCallGroup[]{
   return {key,phone:normalizePhone(latest.phone)||latest.phone,calls:ordered,latest,meaningful,booked:outcome.status==="Booked",outcome};
  });
 }
-const customerStatus=(g:CustomerCallGroup):string=>g.outcome.status;
+const customerStatus=(g:CustomerCallGroup):string=>visibleCallStatus(g.outcome);
 export function CampaignCallRecords({campaign,batch,columns,rows,recordError,calls,filter,kpiContent,readOnly}:Props){
  const [retryMessage,setRetryMessage]=useState(""),[retrySubmitting,setRetrySubmitting]=useState(false),[retrySelected,setRetrySelected]=useState<string[]>([]),[retryDialog,setRetryDialog]=useState(false),[retryAttempts,setRetryAttempts]=useState(DEFAULT_MANUAL_RETRY_POLICY.attempts),[retryInterval,setRetryInterval]=useState(DEFAULT_MANUAL_RETRY_POLICY.intervalMinutes);
  const [retryHistory,setRetryHistory]=useState<{recipient_phone:string;state:string;provider_status:string|null;scheduled_start:string;retry_agent_version?:number|null}[]>([]);
@@ -127,7 +127,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
  const groups=consolidateCalls(calls);
  const q=query.trim().toLowerCase();
  const filtered=groups.filter(g=>{
-  return (filter==="Appointments"?g.booked:filter==="Attempted"?true:filter==="All"||!filter?true:(CUSTOMER_STATUSES as readonly string[]).includes(filter)?g.outcome.status===filter:g.calls.some(call=>matchesFilter(call,filter)))
+  return (filter==="Appointments"?g.booked:filter==="Attempted"?true:filter==="All"||!filter?true:(VISIBLE_CALL_STATUSES as readonly string[]).includes(filter)?visibleCallStatus(g.outcome)===filter:g.calls.some(call=>matchesFilter(call,filter)))
    &&(statusFilter==="All Statuses"||customerStatus(g)===statusFilter)
    &&(!q||[g.outcome.status,g.outcome.reason].some(v=>v.toLowerCase().includes(q))||g.calls.some(call=>[call.name,call.phone,call.registration,call.model,call.service,call.status,call.category,call.summary].some(v=>v.toLowerCase().includes(q))));
  });
@@ -155,7 +155,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
   <div className="panel-title review-record-head">
    <h2><ReviewArtwork kind="excel"/>Call Records</h2>
    <div className="review-search"><input type="search" placeholder="Search customer records…" aria-label="Search customer call records" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></div>
-   <select aria-label="Filter call records by status" value={statusFilter} onChange={e=>{setStatusFilter(e.target.value);setPage(1);}}><option>All Statuses</option>{CUSTOMER_STATUSES.map(status=><option key={status}>{status}</option>)}</select>
+   <select aria-label="Filter call records by status" value={statusFilter} onChange={e=>{setStatusFilter(e.target.value);setPage(1);}}><option>All Statuses</option>{VISIBLE_CALL_STATUSES.map(status=><option key={status}>{status}</option>)}</select>
    {!readOnly&&<button type="button" className="cp-manual-bulk-retry" disabled={!retrySelected.length} onClick={()=>openRetry(retrySelected)}>Bulk Retry ({retrySelected.length})</button>}
    <div className="cp-excel-download-group"><span>Your Uploaded Excel</span>
     <button type="button" className="review-download-records" disabled={!canDownload} onClick={downloadRecords} title="Download uploaded customer Excel" aria-label="Download uploaded customer Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
@@ -170,7 +170,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
      <td><div className="cp-call-record-customer"><strong>{call.name||"—"}</strong><small>{call.phone||"—"}</small></div></td>
      <td>{call.registration||"—"}</td><td>{call.model||"—"}</td><td>{call.service||"—"}</td>
      <td><strong>{group.calls.length}</strong></td>
-     <td><span className="cp-call-record-badge" style={{backgroundColor:customerStatusColor(customerStatus(group)),backgroundImage:"none",color:"#fff",borderColor:customerStatusColor(customerStatus(group))}} title={group.outcome.reason}>{customerStatus(group)}</span><small className="cp-muted" style={{display:"block"}}>{group.outcome.reason}</small><small className="cp-muted" style={{display:"block"}}>Latest: {label(latest)}</small></td>
+     <td><span className="cp-call-record-badge" style={{backgroundColor:visibleStatusColor(customerStatus(group)),backgroundImage:"none",color:"#fff",borderColor:visibleStatusColor(customerStatus(group))}} title={group.outcome.reason}>{customerStatus(group)}</span><small className="cp-muted" style={{display:"block"}}>Latest: {visibleCallStatus(classifyCall(latest))}</small></td>
      <td>{call.duration===null?"—":call.duration+"s"}</td>
      <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td><td><button type="button" className="cp-manual-retry-btn" disabled={!eligibleGroup(group)} title={groupRetryReason(group)||"Configure manual retry"} onClick={()=>openRetry([group.phone])}>{pending?(pending.state==="queued"?"Queued":pending.state==="needs_reconciliation"?"Review":"In progress")+(pending.retry_agent_version?" · V"+pending.retry_agent_version:""):"Retry"}</button></td>
     </tr>;})}{!filtered.length&&<tr><td colSpan={12}><EmptyState kind="calls" title="No call records available" description="No stored calls match this campaign and the current selection." action={query?<button type="button" onClick={()=>{setQuery("");setPage(1);}}>Clear search</button>:undefined}/></td></tr>}</tbody>

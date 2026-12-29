@@ -1,5 +1,5 @@
 "use client";
-import {classifyCall,customerOutcome,CUSTOMER_STATUSES} from "@/lib/campaign-call-outcome";
+import {classifyCall,customerOutcome,VISIBLE_CALL_STATUSES,visibleCallStatus} from "@/lib/campaign-call-outcome";
 import {recordedCampaignProgress,CAMPAIGN_PROGRESS_REFRESH_MS} from "@/lib/campaign-progress";
 import {flushSync} from "react-dom";
 import {useState,useEffect,useRef,useCallback,useTransition} from "react";
@@ -49,7 +49,7 @@ export function CampaignProgress(p:Props){
   {label:"Total Customers",value:p.total,filter:"All"},
   {label:"Calls Attempted",value:p.calls.length,filter:"Attempted"},
   {label:"Human Conversations",value:[...customerCalls.values()].filter(list=>list.some(c=>classifyCall(c).human)).length,filter:"Connected"},
-  ...CUSTOMER_STATUSES.map(label=>({label,value:results.filter(o=>o.status===label).length,filter:label}))
+  ...VISIBLE_CALL_STATUSES.map(label=>({label,value:results.filter(o=>visibleCallStatus(o)===label).length,filter:label}))
  ];
  const visibleKpis=kpis.filter(k=>typeof k.value==="number"&&k.value>0);
  const showKpis=visibleKpis.length>0;

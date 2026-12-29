@@ -57,3 +57,15 @@ export function customerOutcome(calls:OutcomeCall[]):CallOutcome{
  return outcomes.findLast(o=>o.human&&o.status!=="No Decision")??outcomes.findLast(o=>o.human)??outcomes.at(-1)??{status:"Pending",reason:"Not called",human:false,retryable:false,callId:"",ruleVersion:OUTCOME_RULE_VERSION};
 }
 export const customerStatusColor=(status:string)=>({Booked:"#075e3c","Action Required":"#a56709","Service Planned":"#2155a5",Closed:"#64748b","No Decision":"#087b68","Not Reached":"#64748b","Call Failed":"#b72c3d",Pending:"#64748b"} as Record<string,string>)[status]??"#64748b";
+
+export const VISIBLE_CALL_STATUSES=["Busy","No Answer","Not Connected","Voicemail","No Decision","Follow Up","Appointment"] as const;
+export function visibleCallStatus(o:CallOutcome):typeof VISIBLE_CALL_STATUSES[number]{
+ if(o.status==="Booked")return "Appointment";
+ if(o.status==="Action Required"||o.status==="Service Planned")return "Follow Up";
+ if(o.human||o.status==="Closed")return "No Decision";
+ if(/voicemail/i.test(o.reason))return "Voicemail";
+ if(o.reason==="Busy")return "Busy";
+ if(o.reason==="No answer")return "No Answer";
+ return "Not Connected";
+}
+export const visibleStatusColor=(status:string)=>({"Busy":"#B4690E","No Answer":"#C0392B","Not Connected":"#596579","Voicemail":"#7041A6","No Decision":"#167D8D","Follow Up":"#245AC4","Appointment":"#13834B"} as Record<string,string>)[status]??"#596579";
