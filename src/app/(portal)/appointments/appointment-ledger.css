@@ -2629,3 +2629,39 @@
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded td.ab-mobile-column{
  white-space:nowrap;font-variant-numeric:tabular-nums;
 }
+
+
+/* Prevent date/time from entering the appointment-type column.
+   The previous proportional widths totaled >100% and squeezed the date cell. */
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-table-wrap{
+ overflow-x:auto!important;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded{
+ table-layout:fixed!important;
+ width:100%!important;
+ min-width:1360px!important;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td){
+ min-width:0!important;
+ max-width:none!important;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td):nth-child(1){width:17%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td):nth-child(2){width:13%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-reference-column{width:8%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-dealership-column,
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>th.ab-dealership-heading{width:11%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-date-column{width:20%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-type-column{width:12%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-reminder-column{width:10%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-driver-column{width:9%!important}
+/* Global view: 17+13+8+11+20+12+10+9 = 100%; local view has no dealership. */
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:not(:has(.ab-dealership-heading)) tr>:is(th,td):nth-child(1){width:18%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:not(:has(.ab-dealership-heading)) tr>:is(th,td):nth-child(2){width:15%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:not(:has(.ab-dealership-heading)) tr>:is(th,td).ab-reference-column{width:9%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:not(:has(.ab-dealership-heading)) tr>:is(th,td).ab-date-column{width:24%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:not(:has(.ab-dealership-heading)) tr>:is(th,td).ab-type-column{width:14%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:not(:has(.ab-dealership-heading)) tr>:is(th,td).ab-reminder-column{width:11%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:not(:has(.ab-dealership-heading)) tr>:is(th,td).ab-driver-column{width:9%!important}
