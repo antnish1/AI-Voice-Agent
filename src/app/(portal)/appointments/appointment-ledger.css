@@ -2714,3 +2714,16 @@
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-driver-column{width:6%!important}
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:not(:has(.ab-dealership-heading)) tr>:is(th,td):nth-child(1){width:18%!important}
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:not(:has(.ab-dealership-heading)) tr>:is(th,td).ab-date-column{width:27%!important}
+
+
+/* All Appointments: align the Customer heading with the customer name,
+   and tighten the horizontal gutter without affecting other tables. */
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded thead th:first-child{
+ padding-left:58px!important;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td){
+ padding-right:9px!important;
+}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded{
+ min-width:1630px!important;
+}
