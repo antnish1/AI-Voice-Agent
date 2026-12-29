@@ -7,7 +7,7 @@ test("customer outcome badge uses the shared classifier and exposes its reason",
  assert.match(ui,/customerOutcome\(ordered\)/);
  assert.match(ui,/title=\{group\.outcome\.reason\}/);
  assert.doesNotMatch(ui,/>\{group\.outcome\.reason\}<\/small>/);
- assert.match(ui,/Latest: \{visibleCallStatus\(classifyCall\(latest\)\)\}/);
+ assert.equal(ui.includes("Latest:"),false);
 });
 test("checkbox supports unchecking without opening row",()=>{
  assert.match(ui,/onClick=\{e=>e\.stopPropagation\(\)\}/);
