@@ -200,3 +200,15 @@
  line-height:1!important;
  border-radius:999px!important;
 }
+
+
+/* Match Follow Up's flat, compact status badge treatment; retain red identity. */
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-table .cp-call-record-badge[data-call-status="Not Connected"]{
+ background:#e64b62!important;
+ background-image:none!important;
+ border-color:#e64b62!important;
+ color:#fff!important;
+ -webkit-text-fill-color:#fff!important;
+ box-shadow:none!important;
+ text-shadow:none!important;
+}
