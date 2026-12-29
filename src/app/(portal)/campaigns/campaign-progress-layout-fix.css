@@ -131,3 +131,14 @@
 :root:root .crm-app.crm-app .cp-page .cp-uploaded-records button.cp-manual-bulk-retry:not(:disabled):hover{
  filter:brightness(1.07)!important;
 }
+
+
+/* Selected Campaign Progress KPI: teal outline only; no filled selection. */
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-panel>.cp-kpis.cp-kpis-scroll>.cp-kpi.cp-selected,
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-panel>.cp-kpis.cp-kpis-scroll>.cp-kpi.cp-selected:hover,
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-panel>.cp-kpis.cp-kpis-scroll>.cp-kpi.cp-selected:focus-visible{
+ border:1px solid #079e97!important;
+ background:#fff!important;
+ background-image:none!important;
+ box-shadow:0 0 0 1px #079e97,0 2px 5px #15223816!important;
+}
