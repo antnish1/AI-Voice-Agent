@@ -13,11 +13,11 @@ test("eight columns separate customer and mobile, nine for global users",()=>{
  const section=ui.slice(ui.indexOf('{tab==="all"&&<><div className="ab-table-wrap'),ui.indexOf('{tab==="requests"&&<div className="ab-requests">'));
  const labels=["Customer","Mobile Number","Appointment Date &amp; Time (IST)","Appointment Type","Reminder Status","Driver Status"];
  for(const label of labels)assert.ok(section.includes("<th>"+label+"</th>")||section.includes("<th className=\"ab-"+({"Appointment Date &amp; Time (IST)":"date","Appointment Type":"type","Reminder Status":"reminder","Driver Status":"driver"}[label])+"-column\">"+label+"</th>"),label);
- assert.equal((section.match(/<th(?:\s[^>]*)?>/g)||[]).length,8);
+ assert.equal((section.match(/<th(?:\s[^>]*)?>/g)||[]).length,9);
  assert.match(section,/isGlobalView&&<th className="ab-dealership-heading">Dealership<\/th>/);
  assert.match(css,/thead th\.ab-dealership-heading\{\s*top:0!important/);
  assert.doesNotMatch(section,/Booking Source|Booking Status|<th>Reference<\/th>/);
- assert.match(section,/<th>Customer<\/th><th>Mobile Number<\/th><th className="ab-reference-column">Ref\. No\.<\/th>/);
+ assert.match(section,/<th>Customer<\/th><th>Mobile Number<\/th><th className="ab-reference-column">Ref\. No\.<\/th><th className="ab-campaign-column">Campaign No\.<\/th>/);
  assert.match(section,/className="ab-mobile-column">\{r.mobile\|\|"—"\}<\/td><td className="ab-reference-column">/);
  assert.doesNotMatch(section,/<small>Ref |Customer \/ Reference/);
  assert.match(css,/\.ab-reference-column\{\s*width:90px;min-width:90px;max-width:90px;text-align:center!important/);

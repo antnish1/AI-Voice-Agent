@@ -99,6 +99,7 @@ export async function loadPageData(){
   }];
  }));
  const callSummaries:Record<string,import("../campaigns/campaign-call-records").CampaignCallRecord[]>={};
+ const appointmentCampaignNumbers:Record<string,string>={};
  // Link calls to bookings by the provider's exact booking reference and dealership.
  // Never infer ownership from phone/name alone.
  const referenceMap=new Map<string,string[]>();
@@ -133,6 +134,8 @@ export async function loadPageData(){
   const matched=matchedCalls.get(appointment.id)??[];
   if(!matched.length)continue;
   const ids=new Set(matched.map(c=>c.sarvam_campaign_id).filter(Boolean));
+  // A campaign identifier is shown only when verified booking-reference calls agree.
+  if(ids.size===1)appointmentCampaignNumbers[appointment.id]=[...ids][0] as string;
   const phones=new Set(matched.map(c=>(c.dialed_number??"").replace(/\\D/g,"").slice(-10)).filter(Boolean));
   // Include retries from the same verified provider campaign/phone only.
   const relevant=matched.filter(c=>ids.has(c.sarvam_campaign_id)&&phones.has((c.dialed_number??"").replace(/\\D/g,"").slice(-10)));
@@ -157,5 +160,5 @@ export async function loadPageData(){
   if(dealersError)throw new Error("Unable to load dealership names.");
   dealershipNames=Object.fromEntries((allDealers??[]).map(d=>[d.id,d.name]));
  }else dealershipNames[dealer]=membership.dealerships?.name??"Your dealership";
- return {dealer,dealershipName:membership.dealerships?.name??"Your dealership",dealershipNames,itUser,manage,records,appointmentTable,callSummaries,vehicleOptions,reminders:(reminders??[]) as unknown as ReminderItem[],canPrepare:canPrepare(membership.role),appointmentDrivers};
+ return {dealer,dealershipName:membership.dealerships?.name??"Your dealership",dealershipNames,itUser,manage,records,appointmentTable,callSummaries,appointmentCampaignNumbers,vehicleOptions,reminders:(reminders??[]) as unknown as ReminderItem[],canPrepare:canPrepare(membership.role),appointmentDrivers};
 }
