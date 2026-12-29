@@ -1,3 +1,4 @@
+import {classifyCall} from "../campaign-call-outcome";
 export type RetryCandidate={phone:string;status:string;humanStatus?:"human"|"voicemail"|"unknown";appointment?:boolean;completedFeedback?:boolean;optedOut?:boolean;callbackPending?:boolean;activeAttempt?:boolean;pendingRetry?:boolean;noConversationEvidence?:boolean};
 export type ManualRetryPolicy={attempts:number;intervalMinutes:number};
 export const DEFAULT_MANUAL_RETRY_POLICY:ManualRetryPolicy={attempts:2,intervalMinutes:10};
@@ -16,10 +17,10 @@ export function retryHasTranscript(value:unknown):boolean{
 export function retryHasValue(value:unknown):boolean{
  return value===true||(typeof value==="string"&&!["","false","no","0","null","none","n/a"].includes(value.trim().toLowerCase()))||(typeof value==="number"&&value!==0);
 }
-export function retryHasConversation(item:{human_status?:unknown;transcript?:unknown;output_variables?:unknown;duration_seconds?:unknown}):boolean{
+export function retryHasConversation(item:{status?:unknown;human_status?:unknown;transcript?:unknown;output_variables?:unknown;duration_seconds?:unknown}):boolean{
  const out=item.output_variables&&typeof item.output_variables==="object"?item.output_variables as Record<string,unknown>:{};
- return item.human_status==="human"||item.human_status==="voicemail"||retryHasTranscript(item.transcript)||
-  ["call_summary","booking_reference","appointment_id","booking_confirmed","callback_requested","callback_required","feedback_completed"].some(key=>retryHasValue(out[key]));
+ const outcome=classifyCall({id:"retry-check",status:String(item.status??"answered"),humanStatus:String(item.human_status??"unknown"),transcript:item.transcript,output:out,summary:String(out.call_summary??""),duration:typeof item.duration_seconds==="number"?item.duration_seconds:null});
+ return outcome.human||!outcome.retryable||["booking_reference","appointment_id","booking_confirmed","callback_requested","callback_required","feedback_completed","do_not_call"].some(key=>retryHasValue(out[key]));
 }
 export function manualRetryEligibility(c:RetryCandidate):{eligible:boolean;reason:string}{
  if(!c.phone)return {eligible:false,reason:"Missing verified phone."};
@@ -27,7 +28,8 @@ export function manualRetryEligibility(c:RetryCandidate):{eligible:boolean;reaso
  if(c.appointment||c.completedFeedback)return {eligible:false,reason:"Intended outcome already completed."};
  if(c.callbackPending)return {eligible:false,reason:"Agreed callback pending."};
  if(c.activeAttempt||c.pendingRetry)return {eligible:false,reason:"A call or retry is already pending."};
- if(c.humanStatus==="human"||c.humanStatus==="voicemail")return {eligible:false,reason:"Human conversation or voicemail must not be automatically redialed."};
+ if(c.humanStatus==="human")return {eligible:false,reason:"Human conversation requires staff follow-up."};
+ if(c.humanStatus==="voicemail"&&c.noConversationEvidence)return {eligible:true,reason:""};
  if(["busy","no_answer","not_answered","failed"].includes(c.status)||(["other","answered"].includes(c.status)&&c.humanStatus==="unknown"&&c.noConversationEvidence))return {eligible:true,reason:""};
  return {eligible:false,reason:"Last call status is not safely retryable."};
 }

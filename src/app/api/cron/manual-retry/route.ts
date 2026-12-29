@@ -1,3 +1,4 @@
+import {classifyCall} from "@/lib/campaign-call-outcome";
 import {NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {callingEnabled,sarvamPost,sarvamGet,sarvamPath,friendlySarvamFailure} from "@/lib/sarvam/outbound-provider";
@@ -73,16 +74,19 @@ async function dispatch(db:DB,rows:RetryRow[]){
   await Promise.all(rows.slice(offset,offset+8).map(async item=>{
    try{
     if(item.retry_agent_id!==agent||item.retry_agent_version!==version||item.campaign_id!==row.campaign_id||item.dealership_id!==row.dealership_id||item.attempts!==row.attempts||item.interval_minutes!==row.interval_minutes||item.scheduled_start!==row.scheduled_start)throw Error("Incompatible retry batch");
-    const [{data:history,error:historyError},{data:suppression,error:suppressionError},{data:customer,error:customerError}]=await Promise.all([
+    const [{data:history,error:historyError},{data:suppression,error:suppressionError},{data:customer,error:customerError},{data:activeBookings,error:bookingError},{data:activeCallbacks,error:callbackError}]=await Promise.all([
      db.from("voice_call_records").select("id,status,human_status,output_variables,transcript,duration_seconds").eq("dealership_id",item.dealership_id).in("sarvam_campaign_id",providerIds).eq("dialed_number",item.recipient_phone).order("attempted_at",{ascending:false}).limit(100),
      db.from("crm_contact_suppressions").select("id").eq("dealership_id",item.dealership_id).eq("mobile",item.recipient_phone).limit(1),
-     db.from("customers").select("do_not_call,consent_status").eq("dealership_id",item.dealership_id).eq("mobile",item.recipient_phone).limit(1)
+     db.from("customers").select("do_not_call,consent_status").eq("dealership_id",item.dealership_id).eq("mobile",item.recipient_phone).limit(1),
+     db.from("crm_appointments").select("id").eq("dealership_id",item.dealership_id).eq("mobile",item.recipient_phone).in("status",["confirmed","scheduled"]).limit(1),
+     db.from("crm_callbacks").select("id").eq("dealership_id",item.dealership_id).eq("mobile",item.recipient_phone).in("status",["pending","scheduled","in_progress"]).limit(1)
     ]);
-    if(historyError||suppressionError||customerError||!history?.length||!history.some(c=>c.id===item.source_call_id))throw Error("Current recipient safety checks unavailable");
+    if(historyError||suppressionError||customerError||bookingError||callbackError||history?.length===100||activeBookings?.length||activeCallbacks?.length||!history?.length||!history.some(c=>c.id===item.source_call_id))throw Error("Current recipient safety checks unavailable");
     if(history.some(retryHasConversation))throw Error("A conversation, booking, feedback or callback is already recorded");
     const source=history[0],c=customer?.[0],out=(source.output_variables??{}) as Record<string,unknown>;
+    const interpreted=classifyCall({id:source.id,status:String(source.status),humanStatus:String(source.human_status),transcript:source.transcript,output:out,summary:String(out.call_summary??""),duration:source.duration_seconds});
     const optedOut=!!suppression?.length||!!c?.do_not_call||["declined","denied","revoked","withdrawn","opted_out"].includes(String(c?.consent_status??"").toLowerCase());
-    const eligibility=manualRetryEligibility({phone:item.recipient_phone,status:String(source.status??""),humanStatus:source.human_status==="human"?"human":source.human_status==="voicemail"?"voicemail":"unknown",optedOut,appointment:[out.booking_reference,out.appointment_id,out.booking_confirmed].some(retryHasValue),completedFeedback:retryHasValue(out.feedback_completed),callbackPending:retryHasValue(out.callback_requested)||retryHasValue(out.callback_required),noConversationEvidence:!retryHasTranscript(source.transcript)&&!retryHasValue(out.call_summary)&&(!source.duration_seconds||source.duration_seconds<=0)});
+    const eligibility=manualRetryEligibility({phone:item.recipient_phone,status:String(source.status??""),humanStatus:interpreted.human?"human":interpreted.reason==="Voicemail"?"voicemail":"unknown",optedOut,appointment:[out.booking_reference,out.appointment_id,out.booking_confirmed].some(retryHasValue),completedFeedback:retryHasValue(out.feedback_completed),callbackPending:retryHasValue(out.callback_requested)||retryHasValue(out.callback_required),noConversationEvidence:interpreted.retryable});
     if(!eligibility.eligible)throw Error("Recipient is no longer eligible: "+eligibility.reason);
     const matches=users.filter(u=>normalizePhone(u.user_phone_number)===item.recipient_phone);
     if(matches.length!==1)throw Error("Recipient is missing or duplicated in verified original cohort");

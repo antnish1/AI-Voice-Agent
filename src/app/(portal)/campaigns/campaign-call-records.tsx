@@ -1,4 +1,5 @@
 "use client";
+import {classifyCall,customerOutcome,CUSTOMER_STATUSES,customerStatusColor,type CallOutcome} from "@/lib/campaign-call-outcome";
 import {useState,useEffect,useRef} from "react";
 import {normalizePhone} from "@/lib/sarvam/recipient-validation";
 import {DEFAULT_MANUAL_RETRY_POLICY,manualRetryEligibility,retryHasTranscript} from "@/lib/sarvam/manual-retry";
@@ -16,37 +17,32 @@ import "./campaign-review.css";
 export type CampaignCallRecord={
  id:string;phone:string;name:string;registration:string;model:string;service:string;attemptNumber?:number;attemptTotal?:number;agentVersion?:string;
  status:string;humanStatus?:"human"|"voicemail"|"unknown";category:string;reportingDate:string|null;reportingSource:"started"|"attempted"|"ended"|"synced"|null;
- duration:number|null;summary:string;nextAction:string;transcript:unknown;appointment:boolean;
+ duration:number|null;summary:string;nextAction:string;transcript:unknown;appointment:boolean;output?:Record<string,unknown>;callbackRecorded?:boolean;resultFinal?:boolean;
 };
 type Props={campaign:{id:string;name:string};batch:{eligible_records:number}|null;
  columns:string[];rows:string[][];recordError:string;calls:CampaignCallRecord[];filter:string;kpiContent?:ReactNode;readOnly?:boolean};
-const label=(call:CampaignCallRecord)=>{
- if(call.humanStatus==="voicemail")return "Voicemail";
- if(call.status==="answered"&&call.humanStatus==="unknown")return "Connected — No Conversation";
- if(call.status==="answered")return call.category||"Answered";
- return ({no_answer:"No Answer",not_answered:"No Answer",cancelled:"Cancelled",canceled:"Cancelled",busy:"Busy",failed:"Failed"} as Record<string,string>)[call.status]??call.status.replace(/_/g," ").replace(/\b\w/g,v=>v.toUpperCase());
-};
+const label=(call:CampaignCallRecord)=>classifyCall(call).reason;
 const matchesFilter=(call:CampaignCallRecord,filter:string)=>{
  switch(filter){
  case "Attempted":return true;
- case "Connected":return call.status==="answered"&&call.humanStatus==="human";
- case "Voicemail":return call.humanStatus==="voicemail";
+ case "Connected":return classifyCall(call).human;
+ case "Voicemail":return classifyCall(call).reason==="Voicemail";
  case "No Answer":return ["no_answer","not_answered"].includes(call.status);
  case "Busy":return call.status==="busy";
  case "Appointments":return call.appointment;
- case "Pending":return !["answered","failed","busy","no_answer","not_answered","cancelled","canceled"].includes(call.status);
+ case "Pending":return classifyCall(call).status==="Pending";
  default:return true;
  }
 };
 const stamp=(value:string|null,source:CampaignCallRecord["reportingSource"])=>{
- if(!value||!Number.isFinite(Date.parse(value)))return {date:"—",time:""};
+ if(source==="synced"||!value||!Number.isFinite(Date.parse(value)))return {date:"—",time:""};
  const d=new Date(value);
  return {
   date:d.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"}),
   time:source==="started"||source==="attempted"?d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}):source==="synced"?"Sync date; start unknown":"End date; start unknown",
  };
 };
-export type CustomerCallGroup={key:string;phone:string;calls:CampaignCallRecord[];latest:CampaignCallRecord;meaningful:CampaignCallRecord;booked:boolean};
+export type CustomerCallGroup={key:string;phone:string;calls:CampaignCallRecord[];latest:CampaignCallRecord;meaningful:CampaignCallRecord;booked:boolean;outcome:CallOutcome};
 function consolidateCalls(calls:CampaignCallRecord[]):CustomerCallGroup[]{
  const groups=new Map<string,CampaignCallRecord[]>();
  for(const call of calls){
@@ -57,32 +53,16 @@ function consolidateCalls(calls:CampaignCallRecord[]):CustomerCallGroup[]{
  }
  return [...groups].map(([key,items])=>{
   const ordered=[...items].sort((a,b)=>{
-   const ta=a.reportingDate?Date.parse(a.reportingDate):0,tb=b.reportingDate?Date.parse(b.reportingDate):0;
+   const ta=a.reportingSource!=="synced"&&a.reportingDate?Date.parse(a.reportingDate):0,tb=b.reportingSource!=="synced"&&b.reportingDate?Date.parse(b.reportingDate):0;
    return ta-tb||(a.attemptNumber??0)-(b.attemptNumber??0)||a.id.localeCompare(b.id);
   });
   const latest=ordered[ordered.length-1];
-  const meaningful=[...ordered].reverse().find(c=>c.appointment)||[...ordered].reverse().find(c=>c.summary||c.nextAction||c.humanStatus==="human")||latest;
-  return {key,phone:normalizePhone(latest.phone)||latest.phone,calls:ordered,latest,meaningful,booked:ordered.some(c=>c.appointment)};
+  const outcome=customerOutcome(ordered);
+  const meaningful=ordered.find(c=>c.id===outcome.callId)||latest;
+  return {key,phone:normalizePhone(latest.phone)||latest.phone,calls:ordered,latest,meaningful,booked:outcome.status==="Booked",outcome};
  });
 }
-const customerStatus=(g:CustomerCallGroup):string=>{
- if(g.booked)return "Booked";
- const calls=[...g.calls].reverse();
- if(calls.some(c=>c.humanStatus==="human"&&/callback|call back|follow.?up|pickup requested/i.test(c.category+" "+c.nextAction)))return "Callback";
- if(calls.some(c=>c.humanStatus==="human"||c.status==="answered"&&(retryHasTranscript(c.transcript)||Boolean(c.summary?.trim())||Boolean(c.duration&&c.duration>0))))return "Connected";
- const latest=g.latest;
- if(calls.some(c=>c.humanStatus==="voicemail"))return "Voicemail";
- const status=latest.status.toLowerCase();
- if(status==="busy")return "Busy";
- if(["no_answer","not_answered"].includes(status))return "No Answer";
- if(["failed","cancelled","canceled","unreachable","switched_off"].includes(status))return "Failed";
- if(status==="answered")return "Connected";
- return "Pending";
-};
-const CUSTOMER_STATUSES=["Booked","Callback","Connected","Voicemail","Busy","No Answer","Failed","Pending"] as const;
-const customerStatusColor=(status:string):string=>({
- Booked:"#075e3c",Callback:"#2155a5",Connected:"#087b68",Voicemail:"#6944a8",Busy:"#b86b12","No Answer":"#64748b",Failed:"#b72c3d",Pending:"#64748b"
-} as Record<string,string>)[status]??"#64748b";
+const customerStatus=(g:CustomerCallGroup):string=>g.outcome.status;
 export function CampaignCallRecords({campaign,batch,columns,rows,recordError,calls,filter,kpiContent,readOnly}:Props){
  const [retryMessage,setRetryMessage]=useState(""),[retrySubmitting,setRetrySubmitting]=useState(false),[retrySelected,setRetrySelected]=useState<string[]>([]),[retryDialog,setRetryDialog]=useState(false),[retryAttempts,setRetryAttempts]=useState(DEFAULT_MANUAL_RETRY_POLICY.attempts),[retryInterval,setRetryInterval]=useState(DEFAULT_MANUAL_RETRY_POLICY.intervalMinutes);
  const [retryHistory,setRetryHistory]=useState<{recipient_phone:string;state:string;provider_status:string|null;scheduled_start:string;retry_agent_version?:number|null}[]>([]);
@@ -147,9 +127,9 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
  const groups=consolidateCalls(calls);
  const q=query.trim().toLowerCase();
  const filtered=groups.filter(g=>{
-  return (filter==="Appointments"?g.booked:filter==="Attempted"?true:filter==="All"||!filter?true:g.calls.some(call=>matchesFilter(call,filter)))
+  return (filter==="Appointments"?g.booked:filter==="Attempted"?true:filter==="All"||!filter?true:(CUSTOMER_STATUSES as readonly string[]).includes(filter)?g.outcome.status===filter:g.calls.some(call=>matchesFilter(call,filter)))
    &&(statusFilter==="All Statuses"||customerStatus(g)===statusFilter)
-   &&(!q||g.calls.some(call=>[call.name,call.phone,call.registration,call.model,call.service,call.status,call.category,call.summary].some(v=>v.toLowerCase().includes(q))));
+   &&(!q||[g.outcome.status,g.outcome.reason].some(v=>v.toLowerCase().includes(q))||g.calls.some(call=>[call.name,call.phone,call.registration,call.model,call.service,call.status,call.category,call.summary].some(v=>v.toLowerCase().includes(q))));
  });
  const latestByPhone=new Map(groups.map(g=>[g.phone,g.latest]));
  const retryReason=(call:CampaignCallRecord)=>{
@@ -157,17 +137,14 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
   if(!retryHistoryReady||!originalAgent||!originalVersion)return "Verified retry configuration unavailable.";
   if(activeRetryPhones.has(normalizePhone(call.phone)))return "A retry is already queued or active.";
   if(latestByPhone.get(call.phone)?.id!==call.id)return "An earlier attempt; select the customer's latest attempt.";
-  const check=manualRetryEligibility({phone:call.phone,status:call.status,humanStatus:call.humanStatus,appointment:call.appointment,
-   noConversationEvidence:(call.duration===null||call.duration===0)&&!call.summary&&!retryHasTranscript(call.transcript)});
+  const check=manualRetryEligibility({phone:call.phone,status:call.status,humanStatus:classifyCall(call).reason==="Voicemail"?"voicemail":classifyCall(call).human?"human":"unknown",appointment:call.appointment,
+   noConversationEvidence:classifyCall(call).retryable});
   return check.eligible?"":check.reason;
  };
  const eligible=(call:CampaignCallRecord)=>!retryReason(call);
  const priorOutcome=(g:CustomerCallGroup):string=>{
-  if(g.booked)return "Appointment already booked.";
-  if(g.calls.some(c=>c.humanStatus==="voicemail"))return "Voicemail detected in an earlier attempt.";
-  if(g.calls.some(c=>c.humanStatus==="human"||c.status==="answered"&&(retryHasTranscript(c.transcript)||Boolean(c.summary?.trim())||Boolean(c.duration&&c.duration>0))))return "An earlier attempt connected with the customer.";
-  if(g.calls.some(c=>Boolean(c.nextAction?.trim())))return "A previous attempt recorded a follow-up action.";
-  if(g.calls.some(c=>retryHasTranscript(c.transcript)||Boolean(c.summary?.trim())))return "A previous attempt contains a conversation or summary.";
+  if(g.outcome.status!=="Not Reached"&&g.outcome.status!=="Call Failed")return g.outcome.reason;
+  if(g.calls.some(c=>classifyCall(c).human))return "Previous conversation requires staff follow-up.";
   return "";
  };
  const groupRetryReason=(g:CustomerCallGroup)=>priorOutcome(g)||retryReason(g.latest);
@@ -187,13 +164,13 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
   {kpiContent}
   {exportError&&<p role="alert" className="review-note">{exportError}</p>}
   <div className="tablewrap review-table" tabIndex={0} role="region" aria-label="Campaign call records, scroll horizontally to see all columns">
-   <table className="crm-table"><thead><tr><th><input type="checkbox" aria-label="Select all eligible filtered customers across all pages" title="Select all eligible filtered customers across all pages" checked={eligibleFiltered.length>0&&eligibleFiltered.every(g=>retrySelected.includes(g.phone))} disabled={!eligibleFiltered.length} onChange={e=>setRetrySelected(e.target.checked?Array.from(new Set([...retrySelected,...eligibleFiltered.map(g=>g.phone)])):retrySelected.filter(phone=>!eligibleFiltered.some(g=>g.phone===phone)))}/></th><th>Sr. No.</th><th>Call Date &amp; Time</th><th>Customer Details</th><th>Reg. No.</th><th>Model</th><th>Service Type</th><th>Attempts</th><th>Call Status</th><th>Duration</th><th>Call Summary</th><th>Retry</th></tr></thead>
+   <table className="crm-table"><thead><tr><th><input type="checkbox" aria-label="Select all eligible filtered customers across all pages" title="Select all eligible filtered customers across all pages" checked={eligibleFiltered.length>0&&eligibleFiltered.every(g=>retrySelected.includes(g.phone))} disabled={!eligibleFiltered.length} onChange={e=>setRetrySelected(e.target.checked?Array.from(new Set([...retrySelected,...eligibleFiltered.map(g=>g.phone)])):retrySelected.filter(phone=>!eligibleFiltered.some(g=>g.phone===phone)))}/></th><th>Sr. No.</th><th>Outcome Call Date &amp; Time</th><th>Customer Details</th><th>Reg. No.</th><th>Model</th><th>Service Type</th><th>Attempts</th><th>Call Status</th><th>Outcome Call Duration</th><th>Call Summary</th><th>Retry</th></tr></thead>
     <tbody>{filtered.slice(offset,offset+15).map((group,i)=>{const call=group.meaningful;const latest=group.latest;const pending=activeRetries.get(normalizePhone(group.phone));return <tr key={group.key} className="cp-clickable-call-row" role="button" tabIndex={0} aria-label={"View call details for "+(call.name||call.phone||"customer")} onClick={e=>{const control=e.target instanceof Element?e.target.closest("button,a,input,select,textarea,[role='button']"):null;if(control&&control!==e.currentTarget)return;setSelected(group);}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelected(group);}}}>
      <td><input type="checkbox" aria-label={"Select "+(call.name||call.phone)+" for retry"} disabled={!eligibleGroup(group)} checked={retrySelected.includes(group.phone)} onClick={e=>e.stopPropagation()} onChange={e=>{const checked=e.currentTarget.checked;setRetrySelected(old=>checked?Array.from(new Set([...old,group.phone])):old.filter(phone=>phone!==group.phone));}}/></td><td>{offset+i+1}</td><td><span className="cp-call-record-date">{(()=>{const {date,time}=stamp(call.reportingDate,call.reportingSource);return <><strong>{date}</strong>{time&&<small>{time}</small>}</>;})()}</span></td>
      <td><div className="cp-call-record-customer"><strong>{call.name||"—"}</strong><small>{call.phone||"—"}</small></div></td>
      <td>{call.registration||"—"}</td><td>{call.model||"—"}</td><td>{call.service||"—"}</td>
      <td><strong>{group.calls.length}</strong></td>
-     <td><span className="cp-call-record-badge" style={{backgroundColor:customerStatusColor(customerStatus(group)),backgroundImage:"none",color:"#fff",borderColor:customerStatusColor(customerStatus(group))}} title={customerStatus(group)}>{customerStatus(group)}</span></td>
+     <td><span className="cp-call-record-badge" style={{backgroundColor:customerStatusColor(customerStatus(group)),backgroundImage:"none",color:"#fff",borderColor:customerStatusColor(customerStatus(group))}} title={group.outcome.reason}>{customerStatus(group)}</span><small className="cp-muted" style={{display:"block"}}>{group.outcome.reason}</small><small className="cp-muted" style={{display:"block"}}>Latest: {label(latest)}</small></td>
      <td>{call.duration===null?"—":call.duration+"s"}</td>
      <td><span className="cp-call-record-summary" title={call.summary}>{call.summary||"—"}</span></td><td><button type="button" className="cp-manual-retry-btn" disabled={!eligibleGroup(group)} title={groupRetryReason(group)||"Configure manual retry"} onClick={()=>openRetry([group.phone])}>{pending?(pending.state==="queued"?"Queued":pending.state==="needs_reconciliation"?"Review":"In progress")+(pending.retry_agent_version?" · V"+pending.retry_agent_version:""):"Retry"}</button></td>
     </tr>;})}{!filtered.length&&<tr><td colSpan={12}><EmptyState kind="calls" title="No call records available" description="No stored calls match this campaign and the current selection." action={query?<button type="button" onClick={()=>{setQuery("");setPage(1);}}>Clear search</button>:undefined}/></td></tr>}</tbody>
@@ -249,7 +226,7 @@ export function CampaignCallDetails({group,onClose}:{group:CustomerCallGroup;onC
  <div className="ccm-content">
   <header className="ccm-header"><span className="ccm-icon rose"><DetailIcon kind="user"/></span><h2 id="cp-call-detail-title">Customer Call Summary</h2><button type="button" className="ccm-close" aria-label="Close customer details" onClick={onClose}>×</button></header>
   <div className="ccm-identity"><div className="ccm-person"><span className="ccm-avatar"><DetailIcon kind="user"/></span><div><strong>{call.name||"—"}</strong><small>{group.phone}</small></div></div><div className="ccm-vehicle"><DetailIcon kind="car"/><div><strong>{call.model||"—"} · {call.registration||"—"}</strong><small>{call.service||"Service not specified"}</small></div></div></div>
-  <dl className="ccm-metrics">{[{name:"Total Attempts",value:String(group.calls.length),icon:"phone",tone:"blue"},{name:"Latest Outcome",value:group.booked?"Booked":label(call),icon:"status",tone:"green"},{name:"Service Type",value:call.service||"—",icon:"service",tone:"violet"},{name:"Last Conversation",value:call.duration===null?"—":call.duration+"s",icon:"clock",tone:"amber"}].map(f=><div key={f.name}><span className={"ccm-icon "+f.tone}><DetailIcon kind={f.icon}/></span><div><dt>{f.name}</dt><dd>{f.value}</dd></div></div>)}</dl>
+  <dl className="ccm-metrics">{[{name:"Total Attempts",value:String(group.calls.length),icon:"phone",tone:"blue"},{name:"Customer Outcome",value:group.outcome.status+" — "+group.outcome.reason,icon:"status",tone:"green"},{name:"Service Type",value:call.service||"—",icon:"service",tone:"violet"},{name:"Outcome Call Duration",value:call.duration===null?"—":call.duration+"s",icon:"clock",tone:"amber"}].map(f=><div key={f.name}><span className={"ccm-icon "+f.tone}><DetailIcon kind={f.icon}/></span><div><dt>{f.name}</dt><dd>{f.value}</dd></div></div>)}</dl>
   <section className="ccm-summary"><h3><span className="ccm-icon violet"><DetailIcon kind="summary"/></span>Call Summary</h3><p>{call.summary||"No conversation summary available."}</p></section>
   {call.nextAction&&<section className="ccm-action"><h3><span className="ccm-icon blue"><DetailIcon kind="action"/></span>Next Action</h3><p>{call.nextAction}</p></section>}
   <section className="ccm-attempts"><h3>Call History · {group.calls.length} attempts</h3><div className="ccm-attempt-list">{group.calls.map((attempt,i)=><button type="button" key={attempt.id} className={"ccm-attempt-item"+(active===attempt.id?" is-active":"")} onClick={()=>setActive(attempt.id)} aria-pressed={active===attempt.id}><strong>Attempt {i+1}{attempt.agentVersion&&" · V"+attempt.agentVersion}</strong><span>{stamp(attempt.reportingDate,attempt.reportingSource).date}</span><span>{label(attempt)}</span></button>)}</div></section>
