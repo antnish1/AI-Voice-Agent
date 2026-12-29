@@ -6,6 +6,7 @@ import {normalizePhone} from "@/lib/sarvam/recipient-validation";
 import {manualRetryEligibility,nextPermittedRetryStart,validateManualRetryPolicy,retryHasConversation,retryHasTranscript,retryHasValue} from "@/lib/sarvam/manual-retry";
 import {retryAgentSchema,retryVersion} from "@/lib/sarvam/retry-agent-version";
 import {randomUUID} from "node:crypto";
+import {sarvamGet,sarvamPath} from "@/lib/sarvam/outbound-provider";
 export const runtime="nodejs";
 const DAYS:Record<string,string>={Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday",Sun:"Sunday"};
 export async function POST(request:Request){
@@ -108,6 +109,29 @@ export async function GET(request:Request){
     .eq("campaign_id",campaignId).order("created_at",{ascending:false}).order("id").range(offset,offset+249);
    if(error)return NextResponse.json({error:"Retry history unavailable"},{status:503});
    requests.push(...(data??[]));if((data??[]).length<250)break;
+  }
+  // Reconcile provider campaign status when the page requests retry history.
+  // The cron remains the background safety net; this prevents stale "In progress"
+  // badges when the browser was open before the provider campaign ended.
+  const activeIds=[...new Set(requests.filter(r=>r.state==="submitted"&&typeof r.provider_campaign_id==="string").map(r=>String(r.provider_campaign_id)))];
+  for(const providerId of activeIds.slice(0,10)){
+   try{
+    const remote=await sarvamGet(sarvamPath("campaigns","/"+encodeURIComponent(providerId)));
+    const providerStatus=String(remote.status??"").toLowerCase();
+    if(!["scheduled","active","in_progress","paused","completed","ended","cancelled","canceled","failed"].includes(providerStatus))continue;
+    const terminal=["completed","ended","cancelled","canceled","failed"].includes(providerStatus);
+    const linked=requests.filter(r=>r.provider_campaign_id===providerId&&r.state==="submitted");
+    const phones=linked.map(r=>String(r.recipient_phone));
+    const {data:callRows,error:callError}=terminal?await db.from("voice_call_records").select("dialed_number").eq("sarvam_campaign_id",providerId).in("dialed_number",phones):{data:[],error:null};
+    if(callError)continue;
+    const called=new Set((callRows??[]).map(r=>String(r.dialed_number)));
+    for(const row of linked){
+     const state=terminal?(providerStatus==="failed"?"failed":called.has(String(row.recipient_phone))?"completed":"needs_reconciliation"):"submitted";
+     const {error}=await db.from("voice_campaign_manual_retry_requests").update({state,provider_status:providerStatus,last_checked_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",row.id).eq("state","submitted");
+     if(error)continue;
+     row.state=state;row.provider_status=providerStatus;
+    }
+   }catch{/* Provider unreachable: preserve the last verified state. */}
   }
   const {data:snapshot,error:snapshotError}=await db.from("voice_campaign_input_snapshots").select("agent_id,agent_version").eq("campaign_id",campaignId).maybeSingle();
   if(snapshotError)return NextResponse.json({error:"Original agent snapshot unavailable"},{status:503});
