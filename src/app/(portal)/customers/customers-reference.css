@@ -295,7 +295,7 @@
 /* Preserve main removal of selection column; center customer heading and values per latest request. */
 :root .crm-app .customers-reference .customers-records-table :is(th,td):first-child{width:auto;min-width:180px;text-align:center!important}
 
-.customers-consent-tag.customer-contact-unconnected{background:#fff3da;color:#805000}.customers-consent-tag.customer-contact-unattempted{background:#eef1f5;color:#475569}
+.customers-consent-tag.customer-contact-unconnected{background:#fff3da;color:#805000}.customers-consent-tag.customer-contact-unattempted{background:#d58a20;color:#fff;-webkit-text-fill-color:#fff}
 
 .crm-app .customers-reference .customers-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px}
 .crm-app .customers-reference .customer-rich-card{display:flex;flex-direction:column;gap:10px;padding:15px;min-width:0;border:1px solid #dce4ed;border-radius:12px;transition:box-shadow .18s ease,transform .18s ease}
