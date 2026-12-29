@@ -162,17 +162,22 @@ export async function POST(request:Request){return run(request);}
 async function run(request:Request){
  const token=request.headers.get("authorization");
  if(!process.env.CRON_SECRET||token!=="Bearer "+process.env.CRON_SECRET)return NextResponse.json({error:"Unauthorized"},{status:401});
- if(process.env.ENABLE_MANUAL_RETRY_DISPATCH!=="true"||!callingEnabled("campaign"))
-  return NextResponse.json({error:"Manual retry dispatch is disabled. No provider calls were initiated."},{status:403});
+ const dispatchEnabled=process.env.ENABLE_MANUAL_RETRY_DISPATCH==="true"&&callingEnabled("campaign");
  try{
   const db=dbClient();
   const {data:pending}=await db.from("voice_campaign_manual_retry_requests").select("*").in("state",["submitted"]).order("last_checked_at",{ascending:true,nullsFirst:true}).limit(30);
   for(const row of (pending??[]) as RetryRow[])await reconcile(db,row);
   const {data:due,error}=await db.from("voice_campaign_manual_retry_requests").select("*").eq("state","queued").eq("retry_ready_for_dispatch",true).lte("scheduled_start",new Date(Date.now()+5*60000).toISOString()).order("scheduled_start",{ascending:true}).limit(20);
   if(error)throw Error("Could not load retry queue");
+  const {count:overdueCount,error:overdueError}=await db.from("voice_campaign_manual_retry_requests").select("id",{count:"exact",head:true}).eq("state","queued").eq("retry_ready_for_dispatch",true).lt("scheduled_start",new Date(Date.now()-15*60000).toISOString());
+  if(overdueError)throw Error("Could not inspect overdue retry requests");
+  const {data:inflight,error:inflightError}=await db.from("voice_campaign_manual_retry_requests").select("id,provider_campaign_id,retry_batch_id,state").in("state",["submitting","submitted","needs_reconciliation"]).limit(500);
+  if(inflightError)throw Error("Could not inspect active retry requests");
+  const activeCampaigns=new Set((inflight??[]).map(r=>r.provider_campaign_id??r.retry_batch_id??r.id)).size;
+  const blockedReason=!dispatchEnabled?"dispatch_disabled":activeCampaigns>=5?"active_campaign_limit":null;
   let processed=0;
   const seen=new Set<string>();
-  for(const row of (due??[]) as RetryRow[]){
+  for(const row of (dispatchEnabled?(due??[]):[]) as RetryRow[]){
    const key=row.retry_batch_id??row.id;if(seen.has(key))continue;seen.add(key);
    const {data:claimed,error:claimError}=await db.rpc("frontvox_claim_manual_retry_batch",{p_id:row.id});
    if(claimError||!Array.isArray(claimed)||!claimed.length)continue;
@@ -191,6 +196,6 @@ async function run(request:Request){
     }
    }
   }
-  return NextResponse.json({ok:true,claimed:processed,reconciled:pending?.length??0});
+  return NextResponse.json({ok:true,dispatchEnabled,claimed:processed,reconciled:pending?.length??0,queuedDue:due?.length??0,overdue:overdueCount??0,activeCampaigns,blockedReason,notice:!dispatchEnabled?"Retry dispatch disabled by server configuration; no new provider calls were initiated.":activeCampaigns>=5?"Retry capacity limit reached; queued requests will be reconsidered on the next cron run.":null});
  }catch{return NextResponse.json({error:"Retry dispatch failed; inspect audit events before rerunning."},{status:503});}
 }
