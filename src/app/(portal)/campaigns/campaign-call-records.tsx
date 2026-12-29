@@ -200,7 +200,7 @@ export function CampaignCallRecords({campaign,batch,columns,rows,recordError,cal
    </div>
    <button type="button" className="cp-export-table-btn" onClick={exportFilteredTable} disabled={!filtered.length} title="Export all matching call records to Excel">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4zM15 4v5h5M8 13h8M8 17h8"/></svg>
-    Export Table
+    Export
    </button>
   </div>
   {kpiContent}
