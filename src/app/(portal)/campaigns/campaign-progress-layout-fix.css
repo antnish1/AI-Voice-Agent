@@ -259,3 +259,35 @@
 :root:root .crm-app.crm-app .cp-page .cp-uploaded-records button.cp-export-table-btn svg{
  stroke:#ffffff!important;opacity:1!important;
 }
+
+/* Full-height Call Records: target the actual page hierarchy directly.
+   The previous .crm-main ancestor selector does not match every portal layout,
+   leaving a one-row table collapsed at the top of the viewport. */
+@media (min-width:761px) and (min-height:651px){
+ :root:root .crm-app .cp-page:not(:has(>.cp-analytics.is-expanded)){
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:calc(100dvh - 112px)!important;
+  height:calc(100dvh - 112px)!important;
+  max-height:none!important;
+ }
+ :root:root .crm-app .cp-page:not(:has(>.cp-analytics.is-expanded))>.cp-uploaded-records{
+  display:flex!important;flex-direction:column!important;
+  flex:1 1 0!important;min-height:0!important;
+ }
+ :root:root .crm-app .cp-page:not(:has(>.cp-analytics.is-expanded))>.cp-uploaded-records>.review-panel{
+  display:flex!important;flex-direction:column!important;
+  flex:1 1 0!important;min-height:0!important;
+ }
+ :root:root .crm-app .cp-page:not(:has(>.cp-analytics.is-expanded))>.cp-uploaded-records>.review-panel>.review-table{
+  flex:1 1 0!important;min-height:0!important;
+  max-height:none!important;height:auto!important;
+  overflow:auto!important;
+ }
+ :root:root .crm-app .cp-page:not(:has(>.cp-analytics.is-expanded))>.cp-uploaded-records>.review-panel>.review-pagination{
+  flex:0 0 auto!important;margin-top:auto!important;
+ }
+ :root:root .crm-app .cp-page:not(:has(>.cp-analytics.is-expanded))>footer.cp-footer{
+  flex:0 0 auto!important;
+ }
+}
