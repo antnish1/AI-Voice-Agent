@@ -131,3 +131,51 @@
 :root:root .crm-app.crm-app .cp-page .cp-uploaded-records button.cp-manual-bulk-retry:not(:disabled):hover{
  filter:brightness(1.07)!important;
 }
+
+
+/* Always use the available desktop viewport for Campaign Progress records.
+   One or zero matching rows leave whitespace INSIDE the table, not below
+   the panel. Pagination stays at the bottom and the header stays sticky. */
+@media (min-width:761px) and (min-height:651px){
+ :root:root .crm-app .crm-main .cp-page{
+  height:calc(100dvh - 65px)!important;
+  min-height:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+ }
+ :root:root .crm-app .crm-main .cp-page>.cp-uploaded-records{
+  flex:1 1 0!important;
+  min-height:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+ }
+ :root:root .crm-app .crm-main .cp-page>.cp-uploaded-records>.review-panel{
+  flex:1 1 0!important;
+  min-height:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+ }
+ :root:root .crm-app .crm-main .cp-page>.cp-uploaded-records>.review-panel>.review-table{
+  flex:1 1 0!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:auto!important;
+ }
+ :root:root .crm-app .crm-main .cp-page>.cp-uploaded-records>.review-panel>.review-pagination{
+  flex:0 0 auto!important;
+  margin-top:auto!important;
+ }
+ :root:root .crm-app .crm-main .cp-page>.cp-uploaded-records>.review-panel>.review-table thead th{
+  position:sticky!important;top:0!important;z-index:2!important;
+ }
+ :root:root .crm-app .crm-main .cp-page>footer.cp-footer{
+  flex:0 0 auto!important;
+ }
+}
+/* Expanded analytics uses natural document flow instead of clipping content. */
+@media (min-width:761px){
+ :root:root .crm-app .crm-main .cp-page:has(>.cp-analytics.is-expanded){
+  height:auto!important;min-height:calc(100dvh - 65px)!important;
+ }
+}
