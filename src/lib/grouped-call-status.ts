@@ -22,7 +22,7 @@ export function groupedCallStatusColor(group:GroupedCallStatus):string {
  return ({
  "Appointment Confirmed":"#087A54","Callback Required":"#195BB7",
  "Deferred":"#C88719","Not Interested":"#785765",
- "Unsuccessful":"#C72C41","Incomplete":"#64748b",
+ "Unsuccessful":"#C72C41","Incomplete":"#8054C9",
  "Escalation Required":"#a94c19",
  } as const)[group];
 }
