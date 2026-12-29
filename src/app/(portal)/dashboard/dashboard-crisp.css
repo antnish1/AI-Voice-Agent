@@ -1269,3 +1269,19 @@
     min-height:48px!important;
   }
 }
+
+
+/* Keep weekday labels directly above the first calendar week.
+   The earlier six equal grid rows stretched the weekday-label row. */
+@media(min-width:1051px) and (min-height:650px){
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-month-grid{
+  grid-template-rows:24px repeat(5,minmax(48px,1fr))!important;
+  grid-auto-rows:minmax(48px,1fr)!important;
+  align-content:stretch!important;
+ }
+ .crm-app .ref-dashboard.dashboard-reference .dashboard-calendar-layout .ab-month-grid .ab-weekday{
+  height:24px!important;
+  min-height:0!important;
+  align-self:center!important;
+ }
+}
