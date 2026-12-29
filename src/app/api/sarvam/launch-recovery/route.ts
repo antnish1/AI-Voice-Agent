@@ -18,11 +18,17 @@ export async function POST(request:Request){
   const {data:launch,error}=await supabase.from("voice_campaign_launches").select("state,sarvam_campaign_id,sarvam_cohort_id,failure_stage,failure_http_status,failure_message").eq("campaign_id",campaignId).eq("dealership_id",campaign.dealership_id).maybeSingle();
   if(error||!launch)return NextResponse.json({error:"Launch reservation unavailable"},{status:409});
   if(launch.state!=="needs_reconciliation")return NextResponse.json({error:"Campaign is not awaiting launch reconciliation"},{status:409});
-  const remotePossiblyCreated=!["input_snapshot"].includes(launch.failure_stage??"");
+  const remotePossiblyCreated=launch.failure_stage!=="input_snapshot";
+  const savedProviderId=Boolean(launch.sarvam_campaign_id||launch.sarvam_cohort_id);
+  const mustVerify=remotePossiblyCreated||savedProviderId;
+  // The provider can accept a campaign even if its HTTP response is lost.
+  // A 429 response and absent local provider IDs are never sufficient evidence
+  // that no chargeable campaign was created.
   return NextResponse.json({
-   ok:true,recoverable:false,providerVerificationRequired:remotePossiblyCreated,
+   ok:true,recoverable:false,providerVerificationRequired:mustVerify,
    stage:launch.failure_stage,status:launch.failure_http_status,
-   message:remotePossiblyCreated
+   safeToAutomaticallyRestart:false,
+   message:mustVerify
     ?"The provider may have accepted this launch. Verify the campaign and cohort in Sarvam before resetting its reservation. A missing saved provider ID or HTTP 429 does not prove non-creation."
     :"This failed before a provider campaign was submitted. Recovery requires an atomic database reservation reset and a new launch confirmation.",
    campaignId:launch.sarvam_campaign_id,cohortId:launch.sarvam_cohort_id
