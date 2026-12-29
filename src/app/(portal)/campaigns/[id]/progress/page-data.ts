@@ -105,8 +105,12 @@ export async function loadPageData({params}:{params:Promise<{id:string}>}){
    if(customer?.registration)registrationCandidates.push(customer.registration);
    const reportedRegistration=textValue(output.vehicle_registration_number)||textValue(output.registration_number);
    if(reportedRegistration)registrationCandidates.push(reportedRegistration);
+   // Never reconstruct or invent a full plate from the four spoken digits.
+   // Prefer verified full plates; otherwise retain the known suffix or show —.
    const registrationForDisplay=registrationCandidates.find(value=>value.replace(/[^a-z0-9]/gi,"").length>4)
-    ||registrationCandidates[0]||uploaded("vehicle_registration_last4");
+    ||registrationCandidates.find(value=>value.replace(/[^a-z0-9]/gi,"").length===4)
+    ||uploaded("vehicle_registration_last4").trim()
+    ||"—";
    const reported=callReportingDate(call);
    campaignCalls.push({
     id:call.id,
