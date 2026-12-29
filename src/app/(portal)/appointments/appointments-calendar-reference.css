@@ -393,3 +393,16 @@
 .ab-redesigned-filters .ab-glossy-filter-trigger span{font-size:13px;line-height:1}
 .ab-redesigned-filters .ab-range-picker{min-width:0;flex:0 0 auto}
 .ab-redesigned-filters .ab-range-picker>.ab-glossy-filter-trigger{min-height:28px;padding:4px 10px;gap:6px}
+
+
+/* Subtly compact only the All Appointments type and date-range controls. */
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="all"] .ab-redesigned-filters .ab-glossy-filter-trigger{
+ min-height:26px!important;
+ padding:3px 25px 3px 9px!important;
+ font-size:10.5px!important;
+ line-height:16px!important;
+ gap:5px!important;
+}
+:root .crm-app .crm-main.ref-main .ab[data-appointment-view="all"] .ab-redesigned-filters .ab-glossy-filter-trigger>span[aria-hidden="true"]{
+ right:8px!important;
+}
