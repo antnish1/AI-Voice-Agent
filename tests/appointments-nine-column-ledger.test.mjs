@@ -12,7 +12,7 @@ const {appointmentVehicleData,reminderLabel,driverLabel}=await import("data:text
 test("eight columns separate customer and mobile, nine for global users",()=>{
  const section=ui.slice(ui.indexOf('{tab==="all"&&<><div className="ab-table-wrap'),ui.indexOf('{tab==="requests"&&<div className="ab-requests">'));
  const labels=["Customer","Mobile Number","Appointment Date &amp; Time (IST)","Appointment Type","Reminder Status","Driver Status"];
- for(const label of labels)assert.ok(section.includes("<th>"+label+"</th>"),label);
+ for(const label of labels)assert.ok(section.includes("<th>"+label+"</th>")||section.includes("<th className=\"ab-"+({"Appointment Date &amp; Time (IST)":"date","Appointment Type":"type","Reminder Status":"reminder","Driver Status":"driver"}[label])+"-column\">"+label+"</th>"),label);
  assert.equal((section.match(/<th(?:\s[^>]*)?>/g)||[]).length,8);
  assert.match(section,/isGlobalView&&<th className="ab-dealership-heading">Dealership<\/th>/);
  assert.match(css,/thead th\.ab-dealership-heading\{\s*top:0!important/);
