@@ -981,10 +981,10 @@
 .crm-app .cp-page .review-table .cp-call-record-badge[title="Connected"]{background:#087b68!important;background-image:none!important;border-color:#087b68!important;color:#fff!important;box-shadow:none!important}
 .crm-app .cp-page .review-table .cp-call-record-badge[title="Callback"]{background:#2155a5!important;background-image:none!important;border-color:#2155a5!important;color:#fff!important;box-shadow:none!important}
 .crm-app .cp-page .review-table .cp-call-record-badge[title="Busy"]{background:#b86b12!important;background-image:none!important;border-color:#b86b12!important;color:#fff!important;box-shadow:none!important}
-.crm-app .cp-page .review-table .cp-call-record-badge[title="No Answer"]{background:#64748b!important;background-image:none!important;border-color:#64748b!important;color:#fff!important;box-shadow:none!important}
+.crm-app .cp-page .review-table .cp-call-record-badge[title="No Answer"]{background:#7650c6!important;background-image:none!important;border-color:#7650c6!important;color:#fff!important;box-shadow:none!important}
 .crm-app .cp-page .review-table .cp-call-record-badge[title="Voicemail"]{background:#6944a8!important;background-image:none!important;border-color:#6944a8!important;color:#fff!important;box-shadow:none!important}
 .crm-app .cp-page .review-table .cp-call-record-badge[title="Failed"]{background:#b72c3d!important;background-image:none!important;border-color:#b72c3d!important;color:#fff!important;box-shadow:none!important}
-.crm-app .cp-page .review-table .cp-call-record-badge[title="Pending"]{background:#64748b!important;background-image:none!important;border-color:#64748b!important;color:#fff!important;box-shadow:none!important}
+.crm-app .cp-page .review-table .cp-call-record-badge[title="Pending"]{background:#c58b19!important;background-image:none!important;border-color:#c58b19!important;color:#fff!important;box-shadow:none!important}
 
 
 /* Let vertical wheel gestures over Call Records scroll the page, not get trapped
