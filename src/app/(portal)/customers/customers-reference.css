@@ -1268,3 +1268,13 @@
   border-color:#1c4979!important;
   text-shadow:none!important;
 }
+
+
+/* Only Not Attempted: compact amber/orange 3D gloss, pure-white lettering. */
+.crm-app .customers-consent-tag.customers-not-attempted-gloss{
+ background:radial-gradient(ellipse 85% 52% at 50% 4%,#ffffffa8,transparent 82%),linear-gradient(180deg,#ffd28d 0%,#f6a637 47%,#cf7910 100%)!important;
+ border:1px solid #e9a54c!important;border-radius:999px!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ box-shadow:inset 0 2px 2px #ffffffa8,inset 0 -2px 3px #8e4d2059,0 2px 5px #8f5b2e38!important;
+ text-shadow:0 1px 2px #8e4d20!important;
+}
