@@ -2698,3 +2698,19 @@
 /* Without the Dealership column, redistribute its width to date and customer. */
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:not(:has(.ab-dealership-heading)) tr>:is(th,td):nth-child(1){width:20%!important}
 :root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:not(:has(.ab-dealership-heading)) tr>:is(th,td).ab-date-column{width:30%!important}
+
+
+/* Campaign number is an additional, separately aligned appointment column. */
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded{min-width:1700px!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td):nth-child(1){width:15%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td):nth-child(2){width:11%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-reference-column{width:7%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-campaign-column{width:12%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-dealership-column,
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>th.ab-dealership-heading{width:9%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-date-column{width:21%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-type-column{width:11%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-reminder-column{width:8%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded tr>:is(th,td).ab-driver-column{width:6%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:not(:has(.ab-dealership-heading)) tr>:is(th,td):nth-child(1){width:18%!important}
+:root:root .crm-app.crm-app .ab[data-appointment-view="all"] .ab-appointments-expanded:not(:has(.ab-dealership-heading)) tr>:is(th,td).ab-date-column{width:27%!important}
