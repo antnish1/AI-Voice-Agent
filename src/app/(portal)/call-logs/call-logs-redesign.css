@@ -1135,3 +1135,17 @@
 :root:not([data-theme="dark"]) .crm-app .calllogs-reference .calllogs-table-card:has(.calllogs-empty-row) .calllogs-table-footer{
  background:#fff!important;background-image:none!important;
 }
+
+
+/* Let wheel/touch scrolling propagate from the records table to the page
+   when the table reaches its scroll boundary. Preserve the sticky header. */
+.crm-app .calllogs-reference .calllogs-unified-panel>.calllogs-table-card>.tablewrap{
+ overscroll-behavior-y:auto!important;
+}
+.crm-app .calllogs-reference .calllogs-unified-panel{
+ overscroll-behavior-y:auto!important;
+}
+.crm-app .crm-main:has(.calllogs-reference){
+ overflow-y:auto!important;
+ overscroll-behavior-y:auto!important;
+}
