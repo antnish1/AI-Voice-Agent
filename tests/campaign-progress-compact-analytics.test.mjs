@@ -9,13 +9,13 @@ test("campaign KPI visibility excludes zero and unknown counts",()=>{
  assert.deepEqual([0,null,1,5,-1].map(value=>select({value})),[false,false,true,true,false]);
  const threshold=ui.match(/const showKpis=([^;]+);/)[1];
  const shouldShow=Function("visibleKpis","return "+threshold);
- for(let n=0;n<=8;n++)assert.equal(shouldShow(Array(n)),n>5);
+ for(let n=0;n<=8;n++)assert.equal(shouldShow(Array(n)),n>0);
  assert.match(ui,/\{showKpis&&<div className="cp-kpis cp-kpis-dynamic cp-kpis-scroll"/);
  assert.match(ui,/const activeFilter=showKpis&&/);
  assert.match(ui,/visibleKpis\.map\(k=>/);
  assert.match(ui,/filter="\{activeFilter\}"|filter=\{activeFilter\}/);
 });
-test("only groups above the threshold are displayed and scroll",()=>{
+test("available outcome cards remain accessible and scroll",()=>{
  assert.doesNotMatch(ui,/cp-kpis-fit/);
  assert.match(css,/\.cp-kpis\.cp-kpis-scroll\{[^}]*overflow-x:auto!important/);
 });
