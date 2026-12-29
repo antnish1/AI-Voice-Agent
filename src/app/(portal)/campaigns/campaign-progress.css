@@ -1088,3 +1088,36 @@
 :root:root .crm-app .cp-page .review-table .cp-call-record-badge[data-call-status="Follow Up"]{background:#245AC4!important;background-image:none!important;border-color:#245AC4!important;color:#fff!important;box-shadow:none!important;text-shadow:none!important}
 
 :root:root .crm-app .cp-page .review-table .cp-call-record-badge[data-call-status="Appointment"]{background:#13834B!important;background-image:none!important;border-color:#13834B!important;color:#fff!important;box-shadow:none!important;text-shadow:none!important}
+
+
+/* Full-height SMR Campaign Progress: target the actual component classes,
+   not the optional .crm-main ancestor. The campaign-review grid otherwise
+   shrinks its single grid row to its content height. */
+@media (min-width:761px) and (min-height:651px){
+ .cp-page:not(:has(> .cp-analytics.is-expanded)):not(:has(> .fc-psf-insights)){
+  display:flex!important;flex-direction:column!important;
+  height:calc(100dvh - 65px)!important;min-height:0!important;
+  overflow:hidden!important;
+ }
+ .cp-page:not(:has(> .cp-analytics.is-expanded)):not(:has(> .fc-psf-insights))>.campaign-review.cp-uploaded-records{
+  display:flex!important;flex-direction:column!important;
+  flex:1 1 0!important;min-height:0!important;
+  height:auto!important;overflow:hidden!important;
+ }
+ .cp-page:not(:has(> .cp-analytics.is-expanded)):not(:has(> .fc-psf-insights))>.campaign-review.cp-uploaded-records>.review-panel{
+  display:flex!important;flex-direction:column!important;
+  flex:1 1 0!important;min-height:0!important;
+  height:auto!important;overflow:hidden!important;
+ }
+ .cp-page:not(:has(> .cp-analytics.is-expanded)):not(:has(> .fc-psf-insights))>.campaign-review.cp-uploaded-records>.review-panel>.review-table{
+  flex:1 1 0!important;min-height:0!important;
+  height:auto!important;max-height:none!important;
+  overflow:auto!important;
+ }
+ .cp-page:not(:has(> .cp-analytics.is-expanded)):not(:has(> .fc-psf-insights))>.campaign-review.cp-uploaded-records>.review-panel>.review-pagination{
+  flex:0 0 auto!important;margin-top:auto!important;
+ }
+ .cp-page:not(:has(> .cp-analytics.is-expanded)):not(:has(> .fc-psf-insights))>footer.cp-footer{
+  flex:0 0 auto!important;
+ }
+}
