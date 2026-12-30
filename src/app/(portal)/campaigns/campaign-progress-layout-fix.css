@@ -419,3 +419,54 @@
   height:auto!important;
  }
 }
+
+/* Call Records: 10 complete rows at normal desktop height, expanding up to
+   all 15 when viewport height increases (e.g. browser zoomed out). Scroll
+   only when rows exceed available height. Keep pagination/footer outside. */
+@media(min-width:761px){
+ :root:root .crm-app .cp-page .campaign-review.cp-uploaded-records>.review-panel>.review-table{
+  display:block!important;
+  flex:0 0 auto!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:clamp(498px,calc(100dvh - 360px),728px)!important;
+  overflow-x:auto!important;
+  overflow-y:auto!important;
+  scrollbar-gutter:stable!important;
+  overscroll-behavior:contain!important;
+  clip-path:none!important;
+ }
+ :root:root .crm-app .cp-page .campaign-review.cp-uploaded-records>.review-panel>.review-table .crm-table{
+  height:auto!important;
+  min-height:0!important;
+  border-collapse:separate!important;
+  border-spacing:0!important;
+ }
+ :root:root .crm-app .cp-page .campaign-review.cp-uploaded-records>.review-panel>.review-table .crm-table thead th{
+  position:sticky!important;
+  top:0!important;
+  z-index:3!important;
+  height:36px!important;
+  box-sizing:border-box!important;
+  background:#15395c!important;
+ }
+ :root:root .crm-app .cp-page .campaign-review.cp-uploaded-records>.review-panel>.review-table .crm-table tbody tr{
+  height:46px!important;
+  min-height:46px!important;
+  max-height:46px!important;
+ }
+ :root:root .crm-app .cp-page .campaign-review.cp-uploaded-records>.review-panel>.review-table .crm-table tbody td{
+  height:46px!important;
+  box-sizing:border-box!important;
+  padding-top:4px!important;
+  padding-bottom:4px!important;
+  vertical-align:middle!important;
+ }
+ :root:root .crm-app .cp-page .campaign-review.cp-uploaded-records>.review-panel>.review-pagination{
+  position:relative!important;
+  flex:0 0 auto!important;
+  margin-top:0!important;
+  z-index:1!important;
+  background:var(--crm-panel-bg,#fff)!important;
+ }
+}
