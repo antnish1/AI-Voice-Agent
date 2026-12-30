@@ -338,3 +338,43 @@
  .cp-page .cp-uploaded-records .review-record-head button.cp-excel-download-group,
  .cp-page .cp-uploaded-records .review-record-head button.cp-export-table-btn{transition:none!important;transform:none!important}
 }
+
+/* Fix the inherited icon-only download width: the entire label belongs INSIDE
+   the blue capsule, never beside or underneath it. */
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-excel-download-group.review-download-records{
+ box-sizing:border-box!important;
+ width:190px!important;
+ min-width:190px!important;
+ max-width:none!important;
+ flex:0 0 190px!important;
+ overflow:visible!important;
+ margin-left:auto!important;
+ padding:0 14px!important;
+ white-space:nowrap!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-excel-download-group.review-download-records span{
+ display:inline-block!important;
+ flex:0 0 auto!important;
+ width:auto!important;
+ max-width:none!important;
+ white-space:nowrap!important;
+ overflow:visible!important;
+ color:#fff!important;
+ -webkit-text-fill-color:#fff!important;
+ opacity:1!important;
+ font-size:12px!important;
+ line-height:1!important;
+}
+:root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-export-table-btn{
+ flex:0 0 auto!important;
+ min-width:94px!important;
+ margin-left:0!important;
+}
+@media(max-width:960px){
+ :root:root .crm-app .cp-page .cp-uploaded-records .review-record-head{
+  flex-wrap:wrap!important;
+ }
+ :root:root .crm-app.crm-app .cp-page .cp-uploaded-records .review-record-head button.cp-excel-download-group.review-download-records{
+  margin-left:auto!important;
+ }
+}
