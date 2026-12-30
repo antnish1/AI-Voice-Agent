@@ -7,7 +7,7 @@ export const PORTAL_REFRESH_EVENT="frontier:portal-data-refresh";
 export function refreshPortalData(){window.dispatchEvent(new Event(PORTAL_REFRESH_EVENT));}
 export function usePortalRouter(){const router=useRouter();return useMemo(()=>({...router,refresh:()=>{refreshPortalData();router.refresh();}}),[router]);}
 const CacheContext=createContext<ReturnType<typeof createPortalPageCache>|null>(null);
-// Short-lived, account/dealership-scoped memory for directory views only.
+// Short-lived, account/dealership-scoped memory for read-only portal views.
 // No persistent storage, background prefetch of customer data, or caching of privileged settings/forms.
 const CACHEABLE_MODULES=new Set(["dashboard","campaigns","customers","call-logs","appointments","callbacks","driver-assignments","pickup-drop","reports","campaign-outbound","campaign-progress"]);
 export function PortalCacheProvider({children}:{children:ReactNode}){
@@ -70,7 +70,10 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
   async function load(){
    try{
     const cached=canCache?cache?.read<T>(scope):undefined;
-    const next=cached!==undefined?cached:canCache&&cache?await cache.load(scope,request):await request(controller.signal);
+    // Keep previously visited pages visible immediately. Revalidate stale
+    // data in the background without replacing the UI with a skeleton.
+    if(cached!==undefined&&active)setResult({scope,data:cached});
+    const next=cached!==undefined&&cache?.isFresh(scope)?cached:canCache&&cache?await cache.load(scope,request):await request(controller.signal);
     if(module==="campaign-outbound"&&next&&typeof next==="object"&&"navigateTo" in next){
      const destination=next.navigateTo,requestedId=qs.get("id");
      // Allow only the same, already authorized campaign's Progress page.
@@ -79,7 +82,13 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
      return;
     }
     if(active)setResult({scope,data:next});
-   }catch{if(active){setResult(previous=>module==="campaigns"&&previous?.scope===scope?previous:null);setError("Could not load "+title+". Please retry.");}}
+   }catch{if(active){
+     // A background refresh failure must not erase a usable cached view.
+     if(cached===undefined){
+      setResult(previous=>module==="campaigns"&&previous?.scope===scope?previous:null);
+      setError("Could not load "+title+". Please retry.");
+     }
+    }}
    finally{if(active)setLoading(false);}
   }
   void load();return()=>{active=false;controller.abort();};
