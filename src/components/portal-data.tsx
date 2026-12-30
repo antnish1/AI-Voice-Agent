@@ -27,10 +27,10 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
  const base=endpoint??"/api/portal/page-data/"+module;
  const url=base+(qs.size?(base.includes("?")?"&":"?")+qs.toString():"");
  const canCache=!!cache&&CACHEABLE_MODULES.has(module)&&!qs.has("create")&&(!campaignId||module==="campaign-outbound"||module==="campaign-progress")&&(!endpoint||endpoint==="/api/customers/page-data"||endpoint==="/api/reports/data?mode=summary");
- const [revision,setRevision]=useState(0),[result,setResult]=useState<{scope:string;data:T}|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState("");
+ const [revision,setRevision]=useState(0),[result,setResult]=useState<{scope:string;data:T}|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(""),[accessDenied,setAccessDenied]=useState(false);
  const scope=module+":"+url;
- const data=result?.scope===scope?result.data:(!error&&canCache?cache?.read<T>(scope)??null:null);
- const reload=useCallback(()=>{cache?.clear();setRevision(v=>v+1);},[cache]);
+ const data=accessDenied?null:result?.scope===scope?result.data:(!error&&canCache?cache?.read<T>(scope)??null:null);
+ const reload=useCallback(()=>{cache?.clear();setAccessDenied(false);setRevision(v=>v+1);},[cache]);
  useEffect(()=>{
   window.addEventListener(PORTAL_REFRESH_EVENT,reload);
   return()=>{window.removeEventListener(PORTAL_REFRESH_EVENT,reload);};
@@ -82,9 +82,10 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
      return;
     }
     if(active)setResult({scope,data:next});
-   }catch{if(active){
-     // A background refresh failure must not erase a usable cached view.
-     if(cached===undefined){
+   }catch(cause){if(active){
+     if(cause instanceof Error&&cause.message==="Unauthorized"){
+      cache?.clear();setResult(null);setAccessDenied(true);setError("Your session or access has changed. Please sign in again.");
+     }else if(cached===undefined){
       setResult(previous=>module==="campaigns"&&previous?.scope===scope?previous:null);
       setError("Could not load "+title+". Please retry.");
      }
