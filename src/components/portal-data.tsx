@@ -7,9 +7,9 @@ export const PORTAL_REFRESH_EVENT="frontier:portal-data-refresh";
 export function refreshPortalData(){window.dispatchEvent(new Event(PORTAL_REFRESH_EVENT));}
 export function usePortalRouter(){const router=useRouter();return useMemo(()=>({...router,refresh:()=>{refreshPortalData();router.refresh();}}),[router]);}
 const CacheContext=createContext<ReturnType<typeof createPortalPageCache>|null>(null);
-// Short-lived, account/dealership-scoped memory for directory views only.
+// Short-lived, account/dealership-scoped memory for read-only portal views.
 // No persistent storage, background prefetch of customer data, or caching of privileged settings/forms.
-const CACHEABLE_MODULES=new Set(["dashboard","campaigns","customers","call-logs","appointments","callbacks","driver-assignments","pickup-drop","reports"]);
+const CACHEABLE_MODULES=new Set(["dashboard","campaigns","customers","call-logs","appointments","callbacks","driver-assignments","pickup-drop","reports","campaign-outbound","campaign-progress"]);
 export function PortalCacheProvider({children}:{children:ReactNode}){
  const [cache]=useState(createPortalPageCache);
  useEffect(()=>{
@@ -26,17 +26,17 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
  if(campaignId&&typeof params.id==="string")qs.set("id",params.id);
  const base=endpoint??"/api/portal/page-data/"+module;
  const url=base+(qs.size?(base.includes("?")?"&":"?")+qs.toString():"");
- const canCache=!!cache&&CACHEABLE_MODULES.has(module)&&!qs.has("create")&&!campaignId&&(!endpoint||endpoint==="/api/customers/page-data"||endpoint==="/api/reports/data?mode=summary");
- const [revision,setRevision]=useState(0),[result,setResult]=useState<{scope:string;data:T}|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState("");
+ const canCache=!!cache&&CACHEABLE_MODULES.has(module)&&!qs.has("create")&&(!campaignId||["campaign-outbound","campaign-progress"].includes(module))&&(!endpoint||endpoint==="/api/customers/page-data"||endpoint==="/api/reports/data?mode=summary");
+ const [revision,setRevision]=useState(0),[result,setResult]=useState<{scope:string;data:T}|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(""),[accessDenied,setAccessDenied]=useState(false);
  const scope=module+":"+url;
- const data=result?.scope===scope?result.data:(!error&&canCache?cache?.read<T>(scope)??null:null);
+ const data=accessDenied?null:result?.scope===scope?result.data:(!error&&canCache?cache?.read<T>(scope)??null:null);
  const reload=useCallback(()=>{cache?.clear();setRevision(v=>v+1);},[cache]);
  useEffect(()=>{
   window.addEventListener(PORTAL_REFRESH_EVENT,reload);
   return()=>{window.removeEventListener(PORTAL_REFRESH_EVENT,reload);};
  },[reload]);
  useEffect(()=>{
-  const controller=new AbortController();setLoading(true);setError("");
+  const controller=new AbortController();setLoading(true);setError("");setAccessDenied(false);
   let active=true;
   async function request(signal:AbortSignal){
    const timeoutController=new AbortController();
@@ -68,9 +68,12 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
    }finally{window.clearTimeout(timer);signal.removeEventListener("abort",abort);}
   }
   async function load(){
+   const cached=canCache?cache?.read<T>(scope):undefined;
    try{
-    const cached=canCache&&cache?.isFresh(scope)?cache.read<T>(scope):undefined;
-    const next=cached!==undefined?cached:canCache&&cache?await cache.load(scope,request):await request(controller.signal);
+    // Keep previously visited pages visible immediately. Revalidate stale
+    // data in the background without replacing the UI with a skeleton.
+    if(cached!==undefined&&active)setResult({scope,data:cached});
+    const next=cached!==undefined&&cache?.isFresh(scope)?cached:canCache&&cache?await cache.load(scope,request):await request(controller.signal);
     if(module==="campaign-outbound"&&next&&typeof next==="object"&&"navigateTo" in next){
      const destination=next.navigateTo,requestedId=qs.get("id");
      // Allow only the same, already authorized campaign's Progress page.
@@ -79,10 +82,17 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
      return;
     }
     if(active)setResult({scope,data:next});
-   }catch{if(active){setResult(previous=>module==="campaigns"&&previous?.scope===scope?previous:null);setError("Could not load "+title+". Please retry.");}}
+   }catch(cause){if(active){
+     if(cause instanceof Error&&cause.message==="Unauthorized"){
+      cache?.clear();setResult(null);setAccessDenied(true);setError("Your session or access has changed. Please sign in again.");
+     }else if(cached===undefined){
+      setResult(previous=>module==="campaigns"&&previous?.scope===scope?previous:null);
+      setError("Could not load "+title+". Please retry.");
+     }
+    }}
    finally{if(active)setLoading(false);}
   }
   void load();return()=>{active=false;controller.abort();};
  },[url,revision,title,scope,canCache,cache]);
- return <>{!data&&(error?(module==="campaigns"?<section className="ps-campaign-unavailable" role="alert" aria-label="Campaigns unavailable"><div><strong>Campaigns are temporarily unavailable</strong><span>We couldn't retrieve the current records. Your campaigns have not been changed.</span></div><button type="button" className="btn-outline" onClick={reload}>Try again</button></section>:module==="campaign-outbound"?<section className="ps-campaign-unavailable" role="alert" aria-label="Campaign Review unavailable"><div><strong>Campaign Review is unavailable</strong><span>We couldn't load the review. Please retry; no campaign data was changed.</span></div><button type="button" className="btn-outline" onClick={reload}>Try again</button></section>:<section className="crm-panel"><h1>{title}</h1></section>):<PortalSkeleton module={module} title={title}/>)}{error&&module!=="campaigns"&&module!=="campaign-outbound"&&<p role="alert">{error} <button type="button" className="btn-outline" onClick={reload}>Retry</button></p>}{data&&<>{loading&&<span className="sr-only" role="status">Refreshing {title}…</span>}{children(data,refreshPortalData)}</>}</>;
+ return <>{!data&&(error?(module==="campaigns"?<section className="ps-campaign-unavailable" role="alert" aria-label="Campaigns unavailable"><div><strong>Campaigns are temporarily unavailable</strong><span>We couldn't retrieve the current records. Your campaigns have not been changed.</span></div><button type="button" className="btn-outline" onClick={reload}>Try again</button></section>:module==="campaign-outbound"?<section className="ps-campaign-unavailable" role="alert" aria-label="Campaign Review unavailable"><div><strong>Campaign Review is unavailable</strong><span>We couldn't load the review. Please retry; no campaign data was changed.</span></div><button type="button" className="btn-outline" onClick={reload}>Try again</button></section>:<section className="crm-panel"><h1>{title}</h1></section>):<PortalSkeleton module={module} title={title}/>)}{error&&!data&&module!=="campaigns"&&module!=="campaign-outbound"&&<p role="alert">{error} <button type="button" className="btn-outline" onClick={reload}>Retry</button></p>}{data&&<>{loading&&<span className="sr-only" role="status">Refreshing {title}…</span>}{children(data,refreshPortalData)}</>}</>;
 }

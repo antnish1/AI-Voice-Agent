@@ -5,7 +5,7 @@ const read=p=>readFileSync(p,"utf8");
 test("directory caching remains scoped to the authenticated portal and excludes privileged forms",()=>{
  const ui=read("src/components/portal-data.tsx"),layout=read("src/app/(portal)/layout.tsx");
  assert.match(ui,/CACHEABLE_MODULES=new Set\(\[/);
- assert.match(ui,/!qs.has\("create"\)&&!campaignId/);
+ assert.match(ui,/!qs.has\("create"\)&&\(!campaignId\|\|\["campaign-outbound","campaign-progress"\].includes\(module\)\)/);
  assert.match(ui,/cache:"no-store"/);
  assert.match(ui,/response.status===401\|\|response.status===403/);
  assert.match(ui,/pagehide/);
