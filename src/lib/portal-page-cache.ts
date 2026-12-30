@@ -21,7 +21,7 @@ export function createPortalPageCache(now:()=>number=Date.now){
    entries.delete(key);entries.set(key,{data,at:now()});
    while(entries.size>MAX_ENTRIES){const oldest=entries.keys().next().value;if(oldest===undefined)break;entries.delete(oldest);}
    return data;
-  }).catch(error=>{throw error;}).finally(()=>{if(pending.get(key)===task)pending.delete(key);})};
+  }).catch(error=>{if(error instanceof Error&&error.message==="unauthorized")entries.delete(key);throw error;}).finally(()=>{if(pending.get(key)===task)pending.delete(key);})};
   pending.set(key,task);return task.promise as Promise<T>;
  }
  return {read,isFresh,load,clear};
