@@ -15,7 +15,8 @@ const PREFETCH_ROUTES:Record<string,{module:string;url:string}>={
  "/callbacks":{module:"callbacks",url:"/api/portal/page-data/callbacks"},
  "/driver-assignments":{module:"driver-assignments",url:"/api/portal/page-data/driver-assignments"},
  "/reports":{module:"reports",url:"/api/reports/data?mode=summary"},
- "/customers":{module:"customers",url:"/api/customers/page-data"}
+ "/customers":{module:"customers",url:"/api/customers/page-data"},
+ "/pickup-drop":{module:"pickup-drop",url:"/api/portal/page-data/pickup-drop"}
 };
 export const PORTAL_PREFETCH_EVENT="frontier:portal-prefetch";
 export function prefetchPortalRoute(path:string){window.dispatchEvent(new CustomEvent(PORTAL_PREFETCH_EVENT,{detail:path}));}
@@ -29,7 +30,7 @@ export function PortalCacheProvider({children}:{children:ReactNode}){
   let disposed=false;
   const controllers=new Set<AbortController>();
   const timers=new Set<ReturnType<typeof setTimeout>>();
-  const routes=["/appointments","/campaigns","/dashboard","/call-logs","/callbacks","/driver-assignments","/reports","/customers"];
+  const routes=["/appointments","/campaigns","/dashboard","/call-logs","/callbacks","/driver-assignments","/reports","/customers","/pickup-drop"];
   let nextIndex=0,active=0;
   const prefetch=(path:string)=>{
    const entry=PREFETCH_ROUTES[path];
