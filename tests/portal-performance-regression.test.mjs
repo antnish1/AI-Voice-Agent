@@ -42,3 +42,10 @@ test("tab revalidation preserves mounted forms and filters",()=>{
  assert.doesNotMatch(ui,/const onVisibility=/);
  assert.match(ui,/const reload=useCallback\(\(\)=>\{cache\?\.clear\(\);setRevision\(v=>v\+1\);\}/);
 });
+
+test("page cache keeps a longer reusable window and preserves stale data after failed refresh",()=>{
+ const source=read("src/lib/portal-page-cache.ts");
+ assert.match(source,/PORTAL_CACHE_TTL_MS=300_000/);
+ assert.match(source,/PORTAL_CACHE_FRESH_MS=15_000/);
+ assert.doesNotMatch(source,/catch\(error=>\{if\(pending.get\(key\)===task\)entries.delete\(key\)/);
+});
