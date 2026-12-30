@@ -9,7 +9,7 @@ export function usePortalRouter(){const router=useRouter();return useMemo(()=>({
 const CacheContext=createContext<ReturnType<typeof createPortalPageCache>|null>(null);
 // Short-lived, account/dealership-scoped memory for directory views only.
 // No persistent storage, background prefetch of customer data, or caching of privileged settings/forms.
-const CACHEABLE_MODULES=new Set(["dashboard","campaigns","customers","call-logs","appointments","callbacks","driver-assignments","pickup-drop","reports"]);
+const CACHEABLE_MODULES=new Set(["dashboard","campaigns","customers","call-logs","appointments","callbacks","driver-assignments","pickup-drop","reports","campaign-outbound","campaign-progress"]);
 export function PortalCacheProvider({children}:{children:ReactNode}){
  const [cache]=useState(createPortalPageCache);
  useEffect(()=>{
@@ -26,7 +26,7 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
  if(campaignId&&typeof params.id==="string")qs.set("id",params.id);
  const base=endpoint??"/api/portal/page-data/"+module;
  const url=base+(qs.size?(base.includes("?")?"&":"?")+qs.toString():"");
- const canCache=!!cache&&CACHEABLE_MODULES.has(module)&&!qs.has("create")&&!campaignId&&(!endpoint||endpoint==="/api/customers/page-data"||endpoint==="/api/reports/data?mode=summary");
+ const canCache=!!cache&&CACHEABLE_MODULES.has(module)&&!qs.has("create")&&(!campaignId||module==="campaign-outbound"||module==="campaign-progress")&&(!endpoint||endpoint==="/api/customers/page-data"||endpoint==="/api/reports/data?mode=summary");
  const [revision,setRevision]=useState(0),[result,setResult]=useState<{scope:string;data:T}|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const scope=module+":"+url;
  const data=result?.scope===scope?result.data:(!error&&canCache?cache?.read<T>(scope)??null:null);
@@ -69,7 +69,7 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
   }
   async function load(){
    try{
-    const cached=canCache&&cache?.isFresh(scope)?cache.read<T>(scope):undefined;
+    const cached=canCache?cache?.read<T>(scope):undefined;
     const next=cached!==undefined?cached:canCache&&cache?await cache.load(scope,request):await request(controller.signal);
     if(module==="campaign-outbound"&&next&&typeof next==="object"&&"navigateTo" in next){
      const destination=next.navigateTo,requestedId=qs.get("id");
