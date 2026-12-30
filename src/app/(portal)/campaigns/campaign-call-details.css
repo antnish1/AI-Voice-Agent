@@ -322,3 +322,45 @@
 :root[data-theme="dark"] .crm-app .cp-customer-modal .ccm-attempt-item.is-active{
  background:#164557!important;border-color:#49b6d0!important;
 }
+
+/* Compact pass: tighten the popup without hiding call transcript/recording. */
+:root:root .crm-app .cp-customer-modal{
+ width:min(820px,calc(100vw - 32px))!important;
+}
+:root:root .crm-app .cp-customer-modal .ccm-content{
+ padding:10px 12px!important;
+}
+:root:root .crm-app .cp-customer-modal .ccm-identity{
+ padding:9px 12px!important;
+ gap:10px!important;
+}
+:root:root .crm-app .cp-customer-modal .ccm-vehicle-attempts{gap:2px!important}
+:root:root .crm-app .cp-customer-modal .ccm-metrics{
+ margin:8px 0!important;
+ gap:7px!important;
+ grid-template-columns:minmax(0,2fr) minmax(140px,.8fr) minmax(170px,1fr)!important;
+}
+:root:root .crm-app .cp-customer-modal .ccm-metrics>div{
+ padding:7px 9px!important;min-height:0!important;
+}
+:root:root .crm-app .cp-customer-modal .ccm-attempts{
+ margin:9px 0!important;padding:9px 11px!important;border-radius:9px!important;
+}
+:root:root .crm-app .cp-customer-modal .ccm-attempts h3{
+ margin:0 0 7px!important;
+}
+:root:root .crm-app .cp-customer-modal .ccm-attempt-list{gap:4px!important}
+:root:root .crm-app .cp-customer-modal .ccm-attempt-item,
+:root:root .crm-app .cp-customer-modal .ccm-attempt-item:not(:disabled){
+ min-height:32px!important;padding:5px 9px!important;
+ border-radius:6px!important;box-shadow:none!important;
+ background-image:none!important;
+}
+:root:root .crm-app .cp-customer-modal .ccm-attempt-item.is-active{
+ box-shadow:none!important;
+}
+@media(max-width:760px){
+ :root:root .crm-app .cp-customer-modal .ccm-metrics{
+  grid-template-columns:1fr!important;
+ }
+}
