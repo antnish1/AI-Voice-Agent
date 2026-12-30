@@ -68,8 +68,8 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
    }finally{window.clearTimeout(timer);signal.removeEventListener("abort",abort);}
   }
   async function load(){
+   const cached=canCache?cache?.read<T>(scope):undefined;
    try{
-    const cached=canCache?cache?.read<T>(scope):undefined;
     // Keep previously visited pages visible immediately. Revalidate stale
     // data in the background without replacing the UI with a skeleton.
     if(cached!==undefined&&active)setResult({scope,data:cached});
