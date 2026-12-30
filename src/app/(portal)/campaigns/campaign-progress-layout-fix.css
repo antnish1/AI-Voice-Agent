@@ -378,3 +378,44 @@
   margin-left:auto!important;
  }
 }
+
+/* Final cascade fix: legacy viewport-locked rules in this stylesheet were
+   overriding the natural-height repair in campaign-progress.css.  The table
+   must participate in normal document flow; no flex-shrunk scroll viewport
+   or pagination overlay is permitted. */
+@media (min-width:761px){
+ :root:root .crm-app .cp-page:not(:has(> .cp-analytics.is-expanded)):not(:has(> .fc-psf-insights)){
+  height:auto!important;
+  min-height:calc(100dvh - 115px)!important;
+  max-height:none!important;
+  overflow:visible!important;
+ }
+ :root:root .crm-app .cp-page:not(:has(> .cp-analytics.is-expanded)):not(:has(> .fc-psf-insights))>.campaign-review.cp-uploaded-records,
+ :root:root .crm-app .cp-page:not(:has(> .cp-analytics.is-expanded)):not(:has(> .fc-psf-insights))>.campaign-review.cp-uploaded-records>.review-panel{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  flex:0 0 auto!important;
+  overflow:visible!important;
+ }
+ :root:root .crm-app .cp-page:not(:has(> .cp-analytics.is-expanded)):not(:has(> .fc-psf-insights))>.campaign-review.cp-uploaded-records>.review-panel>.review-table{
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  flex:0 0 auto!important;
+  overflow-x:auto!important;
+  overflow-y:visible!important;
+  clip-path:none!important;
+ }
+ :root:root .crm-app .cp-page:not(:has(> .cp-analytics.is-expanded)):not(:has(> .fc-psf-insights))>.campaign-review.cp-uploaded-records>.review-panel>.review-pagination{
+  position:static!important;
+  flex:0 0 auto!important;
+  margin-top:0!important;
+  transform:none!important;
+  z-index:auto!important;
+ }
+ :root:root .crm-app .cp-page:not(:has(> .cp-analytics.is-expanded)):not(:has(> .fc-psf-insights))>.campaign-review.cp-uploaded-records>.review-panel>.review-table table{
+  height:auto!important;
+ }
+}
