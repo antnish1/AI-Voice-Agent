@@ -26,17 +26,17 @@ export function PortalData<T>({module,title,query=false,campaignId=false,endpoin
  if(campaignId&&typeof params.id==="string")qs.set("id",params.id);
  const base=endpoint??"/api/portal/page-data/"+module;
  const url=base+(qs.size?(base.includes("?")?"&":"?")+qs.toString():"");
- const canCache=!!cache&&CACHEABLE_MODULES.has(module)&&!qs.has("create")&&(!campaignId||module==="campaign-outbound"||module==="campaign-progress")&&(!endpoint||endpoint==="/api/customers/page-data"||endpoint==="/api/reports/data?mode=summary");
+ const canCache=!!cache&&CACHEABLE_MODULES.has(module)&&!qs.has("create")&&(!campaignId||["campaign-outbound","campaign-progress"].includes(module))&&(!endpoint||endpoint==="/api/customers/page-data"||endpoint==="/api/reports/data?mode=summary");
  const [revision,setRevision]=useState(0),[result,setResult]=useState<{scope:string;data:T}|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(""),[accessDenied,setAccessDenied]=useState(false);
  const scope=module+":"+url;
  const data=accessDenied?null:result?.scope===scope?result.data:(!error&&canCache?cache?.read<T>(scope)??null:null);
- const reload=useCallback(()=>{cache?.clear();setAccessDenied(false);setRevision(v=>v+1);},[cache]);
+ const reload=useCallback(()=>{cache?.clear();setRevision(v=>v+1);},[cache]);
  useEffect(()=>{
   window.addEventListener(PORTAL_REFRESH_EVENT,reload);
   return()=>{window.removeEventListener(PORTAL_REFRESH_EVENT,reload);};
  },[reload]);
  useEffect(()=>{
-  const controller=new AbortController();setLoading(true);setError("");
+  const controller=new AbortController();setLoading(true);setError("");setAccessDenied(false);
   let active=true;
   async function request(signal:AbortSignal){
    const timeoutController=new AbortController();
