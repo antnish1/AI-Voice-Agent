@@ -198,3 +198,52 @@
 .cp-retry-schedule-options{display:grid;gap:8px;margin-top:14px;font-size:12px}
 .cp-retry-schedule-options label{display:flex;align-items:center;gap:7px;cursor:pointer}
 :root[data-theme="dark"] .cp-retry-version input,:root[data-theme="dark"] .cp-retry-schedule-options>input{background:#25364a;color:#fff;border-color:#4c6075}
+
+/* Wide desktop Customer Call Summary: white, compact metric cards and flat
+   call attempts. Give the long outcome the remaining width, while keeping
+   Service Type and Outcome Call Duration labels on a single line. */
+@media(min-width:1000px){
+ :root:root .crm-app .cp-customer-modal{
+  width:min(1140px,calc(100vw - 48px))!important;
+  max-width:calc(100vw - 48px)!important;
+ }
+ :root:root .crm-app .cp-customer-modal .ccm-metrics{
+  display:grid!important;
+  grid-template-columns:minmax(135px,.7fr) minmax(390px,2.5fr) minmax(165px,.85fr) minmax(195px,1fr)!important;
+  gap:10px!important;
+ }
+ :root:root .crm-app .cp-customer-modal .ccm-metrics dt{
+  white-space:nowrap!important;
+ }
+ :root:root .crm-app .cp-customer-modal .ccm-metrics>div:nth-child(2) dd{
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+  font-size:12px!important;
+ }
+ :root:root .crm-app .cp-customer-modal .ccm-attempt-item{
+  grid-template-columns:160px 140px minmax(0,1fr)!important;
+ }
+ :root:root .crm-app .cp-customer-modal .ccm-attempt-item span:last-child{
+  white-space:nowrap!important;
+  text-align:right!important;
+ }
+}
+:root:root .crm-app .cp-customer-modal .ccm-metrics>div,
+:root:root .crm-app .cp-customer-modal .ccm-attempts,
+:root:root .crm-app .cp-customer-modal .ccm-attempt-item{
+ background:#fff!important;
+ background-image:none!important;
+ box-shadow:none!important;
+}
+:root:root .crm-app .cp-customer-modal .ccm-attempt-item.is-active{
+ background:#f2fbfd!important;
+ border-color:#8ecbd8!important;
+}
+:root[data-theme="dark"] .crm-app .cp-customer-modal .ccm-metrics>div,
+:root[data-theme="dark"] .crm-app .cp-customer-modal .ccm-attempts,
+:root[data-theme="dark"] .crm-app .cp-customer-modal .ccm-attempt-item{
+ background:#223449!important;
+}
+:root[data-theme="dark"] .crm-app .cp-customer-modal .ccm-attempt-item.is-active{
+ background:#164557!important;
+}
