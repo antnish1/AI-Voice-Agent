@@ -7,7 +7,7 @@ export function LoadingLink({children,loadingLabel="Opening…",onClick,onMouseE
  const [pending,setPending]=useState(false),locked=useRef(false);
  const pathname=usePathname(),search=useSearchParams().toString(),router=useRouter();
  const prefetched=useRef("");
- function prepare(href:string){if(!intentPrefetch||prefetched.current===href)return;const destination=new URL(href,window.location.href);if(destination.origin!==window.location.origin||destination.pathname===pathname)return;prefetched.current=href;prefetchPortalRoute(destination.pathname);router.prefetch(destination.pathname+destination.search);}
+ function prepare(href:string){if(prefetched.current===href)return;const destination=new URL(href,window.location.href);if(destination.origin!==window.location.origin||destination.pathname===pathname)return;prefetched.current=href;prefetchPortalRoute(destination.pathname);if(intentPrefetch)router.prefetch(destination.pathname+destination.search);}
  useEffect(()=>{prefetched.current="";},[pathname]);
  useEffect(()=>{locked.current=false;setPending(false);},[pathname,search]);
  useEffect(()=>{if(!pending)return;const reset=()=>{locked.current=false;setPending(false);};const t=window.setTimeout(reset,30000);window.addEventListener("pageshow",reset);return()=>{window.clearTimeout(t);window.removeEventListener("pageshow",reset);};},[pending]);
